@@ -19,7 +19,7 @@ import {
   puzzleNumberForDate,
   todayIso,
 } from "@/domain/daily";
-import { nearestRangePoint } from "@/domain/geo";
+import { nearestPointOnRange } from "@/domain/geo";
 import { DAILY_MULTIPLIERS, formatKm, formatRangeDistance, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
 import { playBirdsong, playHit, playMiss, playPin, setMuted } from "@/lib/audio";
@@ -224,7 +224,11 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     if (!species) return;
     setPlayingSong(true);
     setWave(0);
-    await playBirdsong(species.id, species.media.audioUrl);
+    try {
+      await playBirdsong(species.id, species.media.audioUrl);
+    } catch {
+      // Playback always resolves to a clip or a synthesized chirp.
+    }
   };
 
   useEffect(() => {
@@ -234,9 +238,13 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     };
   });
 
+  const arcTarget = useMemo(
+    () => (currentGuess && species ? nearestPointOnRange(currentGuess.tap, species.range) : null),
+    [currentGuess, species],
+  );
+
   if (!round || !species) return null;
 
-  const arcTarget = currentGuess ? nearestRangePoint(currentGuess.tap, species.range) : null;
   const kmLabel = currentGuess ? formatKm(currentGuess.distanceKm) : null;
 
   return (
@@ -357,8 +365,9 @@ export function PlayGame({ modeParam, dateParam }: Props) {
           <div className="mt-3 h-10 overflow-hidden rounded-lg bg-black/30 px-2">
             <div className="flex h-full items-end gap-1">
               {Array.from({ length: 28 }).map((_, index) => {
-                const active = wave > index / 28;
-                const height = 8 + ((index * 17) % 22);
+                const active = playingSong && wave > index / 28;
+                const pulse = playingSong ? Math.sin((wave * 18 + index) * 0.9) * 6 : 0;
+                const height = Math.max(6, 10 + ((index * 17) % 18) + pulse);
                 return (
                   <span
                     key={index}

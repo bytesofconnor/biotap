@@ -21,7 +21,7 @@ import {
   revealZoomForRange,
   type GlobeFraming,
 } from "@/domain/framing";
-import { geodesicArcPoints, midpoint, rangeBounds, rangeCentroid } from "@/domain/geo";
+import { geodesicArcPoints, haversineKm, midpoint, nearestPointOnRange, rangeBounds, rangeCentroid } from "@/domain/geo";
 import { splitRangeAtAntimeridian } from "@/domain/range-shape";
 import type { LngLat, RangeGeoJSON } from "@/domain/types";
 import { GLOBE_STYLE } from "@/lib/globe-style";
@@ -50,6 +50,25 @@ type Props = {
 
 function emptyCollection(): GeoJSON.FeatureCollection {
   return { type: "FeatureCollection", features: [] };
+}
+
+function arcLineFeatures(points: LngLat[]): GeoJSON.Feature[] {
+  const lines: number[][][] = [];
+  let current: number[][] = [];
+  for (const point of points) {
+    const previous = current[current.length - 1];
+    if (previous && Math.abs(point.lng - previous[0]) > 180) {
+      if (current.length >= 2) lines.push(current);
+      current = [];
+    }
+    current.push([point.lng, point.lat]);
+  }
+  if (current.length >= 2) lines.push(current);
+  return lines.map((coordinates) => ({
+    type: "Feature" as const,
+    properties: {},
+    geometry: { type: "LineString" as const, coordinates },
+  }));
 }
 
 function rangeFeatures(range: RangeGeoJSON): GeoJSON.FeatureCollection {
@@ -252,13 +271,15 @@ export function GlobeCanvas({
         id: "arc-glow",
         type: "line",
         source: "arc",
-        paint: { "line-color": "#e6a84c", "line-width": 12, "line-opacity": 0.55, "line-blur": 1.4 },
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#f5b53a", "line-width": 7, "line-opacity": 0.28 },
       });
       map.addLayer({
         id: "arc-line",
         type: "line",
         source: "arc",
-        paint: { "line-color": "#ffe29a", "line-width": 4.2, "line-opacity": 1 },
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#f5b53a", "line-width": 2.5, "line-opacity": 0.95 },
       });
     });
 
@@ -343,24 +364,18 @@ export function GlobeCanvas({
       outlineSource.setData(range ? rangeOutline(range) : emptyCollection());
 
       if (pin && arcTo) {
-        const points = geodesicArcPoints(pin, arcTo, 72);
+        const points = geodesicArcPoints(pin, arcTo, 64);
         const started = performance.now();
         const draw = (now: number) => {
           if (cancelled) return;
           const t = Math.min(1, (now - started) / 720);
           const count = Math.max(2, Math.round(2 + (points.length - 2) * t));
-          const coords = points.slice(0, count).map((point) => [point.lng, point.lat]);
           arcSource.setData({
             type: "FeatureCollection",
-            features: [
-              {
-                type: "Feature",
-                properties: {},
-                geometry: { type: "LineString", coordinates: coords },
-              },
-            ],
+            features: arcLineFeatures(points.slice(0, count)),
           });
           if (t < 1) frame = requestAnimationFrame(draw);
+          else map.triggerRepaint();
         };
         frame = requestAnimationFrame(draw);
       } else {
@@ -430,18 +445,27 @@ export function GlobeCanvas({
       const screen = midVisible
         ? midScreen
         : (index == null ? null : screens[index]) ?? midScreen;
+      const startScreen = screens[0] ?? screen;
+      const endScreen = screens[screens.length - 1] ?? screen;
+      const dx = endScreen.x - startScreen.x;
+      const dy = endScreen.y - startScreen.y;
+      const length = Math.hypot(dx, dy) || 1;
       const badgeW = badge.offsetWidth || 72;
       const badgeH = badge.offsetHeight || 26;
       const safeTop = mobile ? 196 : 150;
       const safeBottom = mobile ? height * 0.5 : height * 0.78;
       const safeLeft = 12;
       const safeRight = mobile ? width - 12 : width - 392;
+      const offset = 34;
+      const side = screen.y - offset > safeTop ? -1 : 1;
+      const anchorX = screen.x + (-dy / length) * offset * side;
+      const anchorY = screen.y + (dx / length) * offset * side;
       const left = Math.min(
-        Math.max(screen.x - badgeW / 2, safeLeft),
+        Math.max(anchorX - badgeW / 2, safeLeft),
         safeRight - badgeW,
       );
-      let top = screen.y - badgeH - 8;
-      if (top < safeTop) top = screen.y + 12;
+      let top = anchorY - badgeH / 2;
+      if (top < safeTop) top = safeTop;
       if (top + badgeH > safeBottom) top = Math.max(safeTop, safeBottom - badgeH);
       badge.style.visibility = "visible";
       badge.style.transform = `translate(${left}px, ${top}px)`;
@@ -510,6 +534,23 @@ export function GlobeCanvas({
     const spanLat = Math.abs(bounds.north - bounds.south);
     const zoom = revealZoomForRange(playZoomRef.current, spanLng, spanLat);
     const camera = revealCameraCenter(centroid.lng, centroid.lat);
+    const nearest = nearestPointOnRange(flyTarget.pin, flyTarget.range);
+    const missKm = haversineKm(flyTarget.pin, nearest);
+    if (missKm > 40 && missKm < 2500 && Math.abs(flyTarget.pin.lng - nearest.lng) < 180) {
+      map.fitBounds(
+        [
+          [Math.min(flyTarget.pin.lng, nearest.lng), Math.min(flyTarget.pin.lat, nearest.lat)],
+          [Math.max(flyTarget.pin.lng, nearest.lng), Math.max(flyTarget.pin.lat, nearest.lat)],
+        ],
+        {
+          padding: 160,
+          duration: 1400,
+          maxZoom: Math.min(playZoomRef.current + 1.6, 4.2),
+          essential: true,
+        },
+      );
+      return;
+    }
     if (spanLng > 90 || spanLat > 50 || Math.abs(centroid.lat) > 58) {
       map.easeTo({
         center: [camera.lng, camera.lat],

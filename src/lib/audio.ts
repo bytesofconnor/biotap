@@ -92,26 +92,58 @@ export async function playBirdCall(speciesId: string): Promise<void> {
   });
 }
 
+async function playClip(audioUrl: string): Promise<{ stop: () => void } | null> {
+  const element = new Audio();
+  element.crossOrigin = "anonymous";
+  element.preload = "auto";
+  element.src = audioUrl;
+
+  let timer = 0;
+  const failed = new Promise<never>((_, reject) => {
+    element.addEventListener("error", () => reject(new Error("audio clip failed")), { once: true });
+  });
+  const timeout = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error("audio clip timed out")), 2500);
+  });
+  failed.catch(() => undefined);
+  timeout.catch(() => undefined);
+
+  try {
+    await Promise.race([element.play(), failed, timeout]);
+    return {
+      stop: () => {
+        element.pause();
+        element.currentTime = 0;
+      },
+    };
+  } catch {
+    element.pause();
+    element.removeAttribute("src");
+    element.load();
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 export async function playBirdsong(
   speciesId: string,
   audioUrl?: string,
 ): Promise<{ stop: () => void; source: "clip" | "synth" }> {
-  if (audioUrl) {
-    try {
-      const element = new Audio(audioUrl);
-      element.crossOrigin = "anonymous";
-      await element.play();
-      return {
-        source: "clip",
-        stop: () => {
-          element.pause();
-          element.currentTime = 0;
-        },
-      };
-    } catch {
-      // Fall through to synthesized motif.
+  try {
+    if (muted) return { source: "synth", stop: () => undefined };
+    if (audioUrl) {
+      const clip = await playClip(audioUrl);
+      if (clip) return { source: "clip", stop: clip.stop };
     }
+    await playBirdCall(speciesId);
+    return { source: "synth", stop: () => undefined };
+  } catch {
+    try {
+      await playBirdCall(speciesId);
+    } catch {
+      // Keep Birds Mode playable even if Web Audio is unavailable.
+    }
+    return { source: "synth", stop: () => undefined };
   }
-  await playBirdCall(speciesId);
-  return { source: "synth", stop: () => undefined };
 }

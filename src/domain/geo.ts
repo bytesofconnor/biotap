@@ -132,22 +132,25 @@ export function geodesicArcPoints(a: LngLat, b: LngLat, samples = 64): LngLat[] 
   return points;
 }
 
-function distanceToSegmentKm(point: LngLat, start: LngLat, end: LngLat): number {
-  const segmentLength = haversineKm(start, end);
-  if (segmentLength < 0.05) return haversineKm(point, start);
+function normalizedTap(point: LngLat): LngLat {
+  return { lng: normalizeLng(point.lng), lat: clampLat(point.lat) };
+}
 
-  let best = Math.min(haversineKm(point, start), haversineKm(point, end));
-  const steps = Math.max(4, Math.ceil(segmentLength / 40));
-  for (let i = 1; i < steps; i++) {
-    const sample = interpolateGeodesic(start, end, i / steps);
-    const d = haversineKm(point, sample);
-    if (d < best) best = d;
+function ringVertex(coord: number[] | undefined): LngLat | null {
+  const lng = coord?.[0];
+  const lat = coord?.[1];
+  if (lng === undefined || lat === undefined || !Number.isFinite(lng) || !Number.isFinite(lat)) {
+    return null;
   }
+  // GeoJSON positions are [longitude, latitude], matching MapLibre rendering.
+  return { lng: normalizeLng(lng), lat: clampLat(lat) };
+}
 
-  // Local refinement around the current best sample using a ternary-like walk.
+function closestPointOnSegment(point: LngLat, start: LngLat, end: LngLat): LngLat {
+  if (haversineKm(start, end) < 0.05) return { ...start };
   let lo = 0;
   let hi = 1;
-  for (let i = 0; i < 18; i++) {
+  for (let step = 0; step < 18; step++) {
     const m1 = lo + (hi - lo) / 3;
     const m2 = hi - (hi - lo) / 3;
     const d1 = haversineKm(point, interpolateGeodesic(start, end, m1));
@@ -155,50 +158,69 @@ function distanceToSegmentKm(point: LngLat, start: LngLat, end: LngLat): number 
     if (d1 < d2) hi = m2;
     else lo = m1;
   }
-  const refined = haversineKm(point, interpolateGeodesic(start, end, (lo + hi) / 2));
-  return Math.min(best, refined);
+  const candidates = [
+    start,
+    end,
+    interpolateGeodesic(start, end, (lo + hi) / 2),
+  ];
+  let best = candidates[0] as LngLat;
+  let bestDistance = haversineKm(point, best);
+  for (const candidate of candidates.slice(1)) {
+    const distance = haversineKm(point, candidate);
+    if (distance < bestDistance) {
+      best = candidate;
+      bestDistance = distance;
+    }
+  }
+  return best;
 }
 
-function nearestPointOnRange(point: LngLat, range: RangeGeoJSON): { point: LngLat; distanceKm: number } {
-  let bestPoint = point;
+function nearestEdgeOnRange(point: LngLat, range: RangeGeoJSON): { point: LngLat; distanceKm: number } {
+  const tap = normalizedTap(point);
+  let bestPoint = tap;
   let bestDistance = Number.POSITIVE_INFINITY;
 
   for (const polygon of polygonsOf(range)) {
     for (const ring of polygon.coordinates) {
-      for (let i = 0; i < ring.length - 1; i++) {
-        const start = { lng: ring[i][0], lat: ring[i][1] };
-        const end = { lng: ring[i + 1][0], lat: ring[i + 1][1] };
-        const distance = distanceToSegmentKm(point, start, end);
+      if (ring.length < 2) continue;
+      const lastIndex = ring.length - 1;
+      const closed =
+        ring[0]?.[0] === ring[lastIndex]?.[0] && ring[0]?.[1] === ring[lastIndex]?.[1];
+      const segmentCount = closed ? lastIndex : ring.length;
+      for (let i = 0; i < segmentCount; i++) {
+        const start = ringVertex(ring[i]);
+        const end = ringVertex(ring[(i + 1) % ring.length]);
+        if (!start || !end) continue;
+        const candidate = closestPointOnSegment(tap, start, end);
+        const distance = haversineKm(tap, candidate);
         if (distance < bestDistance) {
           bestDistance = distance;
-          // Recover the closest interpolated sample for arc drawing.
-          let lo = 0;
-          let hi = 1;
-          for (let step = 0; step < 16; step++) {
-            const m1 = lo + (hi - lo) / 3;
-            const m2 = hi - (hi - lo) / 3;
-            const d1 = haversineKm(point, interpolateGeodesic(start, end, m1));
-            const d2 = haversineKm(point, interpolateGeodesic(start, end, m2));
-            if (d1 < d2) hi = m2;
-            else lo = m1;
-          }
-          bestPoint = interpolateGeodesic(start, end, (lo + hi) / 2);
+          bestPoint = candidate;
         }
       }
     }
   }
 
-  return { point: bestPoint, distanceKm: bestDistance };
+  return {
+    point: bestPoint,
+    distanceKm: Number.isFinite(bestDistance) ? bestDistance : 0,
+  };
 }
 
 export function distanceToRangeKm(point: LngLat, range: RangeGeoJSON): number {
-  if (pointInPolygon(point, range)) return 0;
-  return nearestPointOnRange(point, range).distanceKm;
+  const tap = normalizedTap(point);
+  if (pointInPolygon(tap, range)) return 0;
+  return nearestEdgeOnRange(tap, range).distanceKm;
+}
+
+export function nearestPointOnRange(point: LngLat, range: RangeGeoJSON): LngLat {
+  const tap = normalizedTap(point);
+  if (pointInPolygon(tap, range)) return tap;
+  return nearestEdgeOnRange(tap, range).point;
 }
 
 export function nearestRangePoint(point: LngLat, range: RangeGeoJSON): LngLat {
-  if (pointInPolygon(point, range)) return { ...point };
-  return nearestPointOnRange(point, range).point;
+  return nearestPointOnRange(point, range);
 }
 
 export function rangeCentroid(range: RangeGeoJSON): LngLat {

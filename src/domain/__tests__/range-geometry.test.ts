@@ -9,6 +9,27 @@ import {
 } from "../range-geometry";
 
 describe("range geometry validation", () => {
+  it("untwists a self-crossing bay without dropping the bay", () => {
+    const bay: Array<[number, number]> = [
+      [0, 4],
+      [4, 4],
+      [4, 0],
+      [3, 0],
+      [3, 3],
+      [1, 3],
+      [1, -1],
+      [2, -1],
+      [2, 0],
+      [0, 0],
+      [0, 4],
+    ];
+    expect(ringSelfIntersects(bay)).toBe(true);
+    const repaired = repairRing(bay);
+    expect(ringSelfIntersects(repaired)).toBe(false);
+    const lats = repaired.map((coord) => coord[1]);
+    expect(Math.min(...lats)).toBeLessThanOrEqual(0);
+  });
+
   it("detects a figure-8 ring and repairs it into a simple polygon", () => {
     const bowtie: Array<[number, number]> = [
       [0, 0],

@@ -108,21 +108,64 @@ function loopArea(points: Point[]): number {
   return Math.abs(ringArea(closeRing(points)));
 }
 
+function crossingCount(points: Point[]): number {
+  const count = points.length;
+  let crossings = 0;
+  for (let i = 0; i < count; i++) {
+    const a = points[i] as Point;
+    const b = points[(i + 1) % count] as Point;
+    for (let j = i + 1; j < count; j++) {
+      if (adjacent(i, j, count)) continue;
+      const c = points[j] as Point;
+      const d = points[(j + 1) % count] as Point;
+      if (segmentsIntersect(a, b, c, d)) crossings += 1;
+    }
+  }
+  return crossings;
+}
+
+function reverseBetween(points: Point[], start: number, end: number): Point[] {
+  const next = points.slice();
+  let lo = start;
+  let hi = end;
+  while (lo < hi) {
+    const swap = next[lo] as Point;
+    next[lo] = next[hi] as Point;
+    next[hi] = swap;
+    lo += 1;
+    hi -= 1;
+  }
+  return next;
+}
+
+function dropSmallerLoop(points: Point[], crossing: { i: number; j: number; point: Point }): Point[] {
+  const { i, j, point } = crossing;
+  const first: Point[] = [point];
+  for (let k = i + 1; k <= j; k++) first.push(points[k] as Point);
+  first.push(point);
+  const second: Point[] = [point];
+  for (let k = j + 1; k < points.length; k++) second.push(points[k] as Point);
+  for (let k = 0; k <= i; k++) second.push(points[k] as Point);
+  second.push(point);
+  const kept = loopArea(first) >= loopArea(second) ? first : second;
+  return openRing(kept);
+}
+
 export function repairRing(ring: number[][]): Array<[number, number]> {
   let points = openRing(ring);
-  for (let guard = 0; guard < 24; guard++) {
+  for (let guard = 0; guard < 32; guard++) {
     const crossing = findCrossing(points);
     if (!crossing) return closeRing(points);
-    const { i, j, point } = crossing;
-    const first: Point[] = [point];
-    for (let k = i + 1; k <= j; k++) first.push(points[k] as Point);
-    first.push(point);
-    const second: Point[] = [point];
-    for (let k = j + 1; k < points.length; k++) second.push(points[k] as Point);
-    for (let k = 0; k <= i; k++) second.push(points[k] as Point);
-    second.push(point);
-    const kept = loopArea(first) >= loopArea(second) ? first : second;
-    points = openRing(kept);
+
+    // 2-opt untwist keeps both lobes of a traced bay, such as Hudson Bay,
+    // instead of discarding the smaller loop and shrinking the native range.
+    const untwisted = reverseBetween(points, crossing.i + 1, crossing.j);
+    if (untwisted.length >= 3 && crossingCount(untwisted) < crossingCount(points)) {
+      points = untwisted;
+      continue;
+    }
+
+    points = dropSmallerLoop(points, crossing);
     if (points.length < 3) return closeRing(openRing(ring));
   }
   return closeRing(points);
