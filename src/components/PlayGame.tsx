@@ -6,17 +6,19 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { usePlayerStore } from "@/lib/player-store";
 import { AcousticBadge } from "@/components/AcousticBadge";
 import { BirdWaveform } from "@/components/BirdWaveform";
+import { ChallengeError } from "@/components/ChallengeError";
 import { DriverBadge } from "@/components/DriverBadge";
 import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { PackSummary } from "@/components/PackSummary";
 import { ScoreCard } from "@/components/ScoreCard";
+import { VersusScoreCard } from "@/components/VersusScoreCard";
 import { INITIAL_SHEET, reduceSheet, type SheetMachine } from "@/components/fieldNoteSheet.machine";
 import { getPack, isPackSlug, type PackSlug } from "@/content/practicePacks";
 import { ScoreCountUp } from "@/components/ScoreCountUp";
 import { SpecimenImage } from "@/components/SpecimenImage";
-import { REALM_LOOKUP, SPECIES_CATALOG, getSpecies } from "@/data";
+import { REALM_LOOKUP, SPECIES_BY_ID, SPECIES_CATALOG, getSpecies } from "@/data";
 import { discoverSpecies } from "@/domain/atlas";
 import {
   applyStreak,
@@ -34,6 +36,13 @@ import { resolveTapToConfirm } from "@/domain/tap-mode";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
 import { setMuted } from "@/lib/audio";
 import { playBirdsong, stopBirdsong, syncBirdMute } from "@/lib/birdAudio";
+import {
+  buildRematchToken,
+  catalogHasChallengeSpecies,
+  decodeChallenge,
+  type ChallengePayload,
+} from "@/lib/challenge";
+import { CHALLENGE_COPIED_TOAST, shareChallengeLink } from "@/lib/shareChallenge";
 import { driverForSpecies, forceCategoryForDriver } from "@/lib/earthForces/drivers";
 import type { ForcesFocus } from "@/lib/earthForces/earthForcesLayers";
 import {
@@ -62,14 +71,31 @@ type Props = {
   dateParam?: string;
   packParam?: string;
   replayParam?: string;
+  challengeParam?: string;
 };
 
-function resolveMode(modeParam?: string, dateParam?: string, packParam?: string): GameMode {
+function resolveMode(
+  modeParam?: string,
+  dateParam?: string,
+  packParam?: string,
+  challengeParam?: string,
+): GameMode {
+  if (challengeParam) return "challenge";
   if (packParam && isPackSlug(packParam)) return "pack";
   if (modeParam === "birds") return "birds";
   if (modeParam === "endless") return "endless";
   if (dateParam && dateParam !== todayIso()) return "archive";
   return "daily";
+}
+
+function readChallenge(challengeParam?: string): { payload: ChallengePayload | null; error: string | null } {
+  if (!challengeParam) return { payload: null, error: null };
+  const decoded = decodeChallenge(challengeParam);
+  if (!decoded.ok) return { payload: null, error: decoded.error };
+  if (!catalogHasChallengeSpecies(decoded.payload.speciesIds, Object.keys(SPECIES_BY_ID))) {
+    return { payload: null, error: "This challenge link is invalid or corrupted." };
+  }
+  return { payload: decoded.payload, error: null };
 }
 
 function endlessPuzzle(date: string): DailyPuzzle {
@@ -132,11 +158,13 @@ function FieldNoteBody({ species, onLearnMore }: { species: Species; onLearnMore
   );
 }
 
-export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props) {
+export function PlayGame({ modeParam, dateParam, packParam, replayParam, challengeParam }: Props) {
   const router = useRouter();
   const today = todayIso();
   const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : today;
-  const mode = resolveMode(modeParam, dateParam, packParam);
+  const challengeState = readChallenge(challengeParam);
+  const challenge = challengeState.payload;
+  const mode = resolveMode(modeParam, dateParam, packParam, challengeParam);
   const pack = packParam && isPackSlug(packParam) ? getPack(packParam) : undefined;
   const audioFirst = mode === "birds" || Boolean(pack?.audioFirst);
   const [replayNonce] = useState(() => {
@@ -149,6 +177,19 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
     return nonce;
   });
   const puzzle = useMemo(() => {
+    if (mode === "challenge" && challenge) {
+      return {
+        date,
+        puzzleNumber: puzzleNumberForDate(date),
+        mode: "daily" as const,
+        rounds: challenge.speciesIds.map((speciesId, index) => ({
+          index,
+          speciesId,
+          difficulty: getSpecies(speciesId).difficulty,
+          multiplier: DAILY_MULTIPLIERS[index] ?? 1,
+        })),
+      };
+    }
     if (mode === "pack" && pack) {
       const daily = buildDailyPuzzle(SPECIES_CATALOG, date, "daily");
       const dailyDone = Boolean(findRunSafe(date, "daily"));
@@ -174,7 +215,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
     }
     if (mode === "endless") return endlessPuzzle(date);
     return buildDailyPuzzle(SPECIES_CATALOG, date, mode === "birds" ? "birds" : "daily");
-  }, [date, mode, pack, replayParam, replayNonce]);
+  }, [challenge, date, mode, pack, replayParam, replayNonce]);
 
   const [roundIndex, setRoundIndex] = useState(0);
   const [guesses, setGuesses] = useState<RoundGuess[]>([]);
@@ -373,7 +414,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
     const stats = loadStats();
     const streak =
       mode === "daily" || mode === "birds" ? applyStreak(stats.streak, date) : stats.streak;
-    if (mode !== "pack") {
+    if (mode !== "pack" && mode !== "challenge") {
       saveStats({
         streak: mode === "daily" ? streak : stats.streak,
         totalRuns: stats.totalRuns + 1,
@@ -476,6 +517,10 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
     applySheet({ type: "POINTER_UP", dy, velocity: dy / dt });
   };
 
+  if (challengeParam && challengeState.error) {
+    return <ChallengeError message={challengeState.error} />;
+  }
+
   if (!round || !species) return null;
 
   const kmLabel = currentGuess ? formatKm(currentGuess.distanceKm) : null;
@@ -529,9 +574,16 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
             <span>
               {mode === "pack" && pack
                 ? `PACK · ${pack.title.toUpperCase()} · ROUND ${roundIndex + 1}/5`
-                : `BIOTAP #${puzzle.puzzleNumber} · ${date}`}
+                : mode === "challenge"
+                  ? `CHALLENGE · ROUND ${roundIndex + 1}/5`
+                  : `BIOTAP #${puzzle.puzzleNumber} · ${date}`}
             </span>
           </div>
+          {mode === "challenge" && challenge && (
+            <p className="mb-2 inline-flex rounded-full border border-[#e6a84c]/55 bg-[#e6a84c]/12 px-3 py-1 text-[11px] tracking-[0.14em] text-[#e6a84c]">
+              VERSUS · BEAT {challenge.handle.toUpperCase()}&apos;S {challenge.totalScore}
+            </p>
+          )}
           <div className="flex items-start gap-3">
             {!audioFirst || photoHint || revealed ? (
               <button
@@ -664,7 +716,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
         </button>
       )}
 
-      {revealed && currentGuess && reveal && !(isMobile && sheetPeek) && (
+      {revealed && !finished && currentGuess && reveal && !(isMobile && sheetPeek) && (
         <div className="pointer-events-none absolute inset-0 z-10">
           <div
             className={`hud-panel absolute inset-x-3 w-auto rounded-2xl p-3 text-left shadow-[0_12px_40px_rgba(0,0,0,0.45)] md:inset-x-auto md:bottom-auto md:right-8 md:top-24 md:w-[min(92vw,380px)] md:border-transparent md:bg-transparent md:p-0 md:shadow-none ${
@@ -712,7 +764,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
         </div>
       )}
 
-      {isMobile && revealed && currentGuess && reveal && (
+      {isMobile && revealed && !finished && currentGuess && reveal && (
         <div
           className={`field-note-sheet hud-panel fixed inset-x-0 bottom-0 z-40 flex flex-col rounded-t-[20px] bg-[rgba(11,22,27,0.92)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
             sheetPeek ? "is-peek pointer-events-auto" : sheetExpanded || sheet.state === "dragging" ? "is-open pointer-events-auto max-h-[68dvh]" : "pointer-events-none"
@@ -857,10 +909,47 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
           completedToday={Object.entries(loadPackStats())
             .filter(([, stat]) => stat.completedDates.includes(date))
             .map(([slug]) => slug as PackSlug)}
+          onToast={setToast}
         />
       )}
 
-      {finished && mode !== "pack" && (
+      {finished && mode === "challenge" && challenge && (
+        <VersusScoreCard
+          result={finished}
+          challenge={challenge}
+          onInspect={(index) => {
+            setFinished(null);
+            setRoundIndex(index);
+            const guess = finished.guesses[index];
+            if (!guess) return;
+            setGuesses(finished.guesses);
+            setPending(guess.tap);
+            setRevealed(true);
+            setNoteOpen(true);
+          }}
+          onRematch={() => {
+            const token = buildRematchToken({
+              catalogIds: SPECIES_CATALOG.map((item) => item.id),
+              previousSpeciesIds: finished.guesses.map((guess) => guess.speciesId),
+              roundScores: finished.guesses.map((guess) => guess.percent),
+              totalScore: finished.totalScore,
+              nonce: Date.now(),
+            });
+            void shareChallengeLink(token).then((outcome) => {
+              if (outcome === "copied") {
+                setToast(CHALLENGE_COPIED_TOAST);
+                window.setTimeout(() => setToast(null), 1800);
+              }
+              if (outcome === "shared") {
+                setToast("Challenge shared");
+                window.setTimeout(() => setToast(null), 1800);
+              }
+            });
+          }}
+        />
+      )}
+
+      {finished && mode !== "pack" && mode !== "challenge" && (
         <ScoreCard
           result={finished}
           shareText={formatShareCard(finished, loadStats().streak.current).text}

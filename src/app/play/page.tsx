@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PlayGame } from "@/components/PlayGame";
 
 type Props = {
-  searchParams: Promise<{ mode?: string; date?: string; pack?: string; replay?: string }>;
+  searchParams: Promise<{ mode?: string; date?: string; pack?: string; replay?: string; challenge?: string }>;
 };
 
 async function PlayInner({ searchParams }: Props) {
@@ -13,6 +13,7 @@ async function PlayInner({ searchParams }: Props) {
       dateParam={params.date}
       packParam={params.pack}
       replayParam={params.replay}
+      challengeParam={params.challenge}
     />
   );
 }

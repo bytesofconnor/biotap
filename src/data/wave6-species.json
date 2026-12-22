@@ -1,0 +1,200 @@
+[
+  {
+    "id": "bar-tailed-godwit",
+    "commonName": "Bar-tailed Godwit",
+    "binomial": "Limosa lapponica",
+    "taxon": "Birds",
+    "realm": "Australasian",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Non-stop Pacific endurance",
+    "whyHere": "The baueri subspecies winters on New Zealand and Australian tidal mudflats after a non-stop Pacific crossing from Arctic breeding grounds.",
+    "fieldNote": {
+      "binomial": "Limosa lapponica",
+      "realm": "Australasian",
+      "habitat": "Arctic tundra breeding grounds and Australasian tidal mudflats",
+      "elevation": "Sea-level coasts to low Arctic tundra",
+      "evolutionaryStory": "Eleven Days Without Landing",
+      "body": "The subspecies baueri breeds on Alaskan tundra and rides favorable tailwinds 13,560 km non-stop across the open Pacific to New Zealand tidal mudflats—the longest non-stop bird migration recorded on Earth. Siberian breeders use a parallel flyway, then the birds spend the austral summer probing rich estuary mud."
+    },
+    "biomeCue": "Arctic tundra and Australasian tidal mudflats",
+    "conservation": "Near Threatened",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              -166,
+              61
+            ],
+            [
+              -158,
+              59.5
+            ],
+            [
+              -148,
+              60
+            ],
+            [
+              -142,
+              63
+            ],
+            [
+              -145,
+              69
+            ],
+            [
+              -156,
+              71.2
+            ],
+            [
+              -165,
+              68
+            ],
+            [
+              -166,
+              61
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              150,
+              64
+            ],
+            [
+              160,
+              62
+            ],
+            [
+              172,
+              64
+            ],
+            [
+              178,
+              68
+            ],
+            [
+              170,
+              71
+            ],
+            [
+              158,
+              70
+            ],
+            [
+              150,
+              64
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              166.4,
+              -46.6
+            ],
+            [
+              168.2,
+              -46.8
+            ],
+            [
+              171.5,
+              -44.5
+            ],
+            [
+              174.8,
+              -41.2
+            ],
+            [
+              176.2,
+              -38.4
+            ],
+            [
+              174.6,
+              -36.8
+            ],
+            [
+              172.8,
+              -37.6
+            ],
+            [
+              170.4,
+              -40.8
+            ],
+            [
+              167.2,
+              -44.2
+            ],
+            [
+              166.4,
+              -46.6
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              145.2,
+              -38.2
+            ],
+            [
+              148.5,
+              -38.6
+            ],
+            [
+              151.2,
+              -35.4
+            ],
+            [
+              153.4,
+              -28.2
+            ],
+            [
+              152.6,
+              -25.4
+            ],
+            [
+              150.2,
+              -24.8
+            ],
+            [
+              148.8,
+              -28.6
+            ],
+            [
+              146.4,
+              -34.2
+            ],
+            [
+              145.2,
+              -38.2
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -156,
+      "lat": 65
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg/960px-Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg/330px-Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg",
+      "photoCredit": "PotMart186",
+      "photoLicense": "Bar-tailed Godwit at Lake Wollumboola, Jervis Bay National Park NSW.jpg · PotMart186 · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Eleven Days Without Landing",
+    "driverId": "polar-ice",
+    "notes": {
+      "family": "Scolopacidae",
+      "order": "Charadriiformes",
+      "biome": "Arctic tundra and tidal mudflats",
+      "climate": "Polar breeding season, mild coastal non-breeding season",
+      "fieldCues": "Look for a long, slightly upturned bill on estuary mudflats in New Zealand and eastern Australia, or on Alaskan tundra in the breeding season. Inland deserts and closed forest are the wrong habitat."
+    },
+    "biome": "migration-flyways"
+  }
+]

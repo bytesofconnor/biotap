@@ -133,9 +133,12 @@ describe("earth-forces.geojson", () => {
 });
 
 describe("driver badges (#21)", () => {
-  it("T21-7 defines exactly 8 drivers, each with label, colors, blurb, and field-guide rule", () => {
-    expect(DRIVER_ORDER).toHaveLength(8);
-    expect(new Set(DRIVER_ORDER).size).toBe(8);
+  it("T21-7 defines exactly 9 drivers, each with label, colors, blurb, and field-guide rule", () => {
+    expect(DRIVER_ORDER).toHaveLength(9);
+    expect(new Set(DRIVER_ORDER).size).toBe(9);
+    expect(DRIVER_ORDER).toContain("temperate-forest");
+    expect(DRIVERS["temperate-forest"].label).toBe("Temperate & Boreal");
+    expect(DRIVERS["temperate-forest"].color).toBe("#52b788");
     for (const id of DRIVER_ORDER) {
       const meta = DRIVERS[id];
       expect(meta.label.length).toBeGreaterThan(2);
@@ -147,7 +150,7 @@ describe("driver badges (#21)", () => {
 
   it("T21-8 every species in the merged catalog gets a valid driver and a one-line why", () => {
     expect(corpus.length).toBeGreaterThan(0);
-    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(99);
+    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(100);
     expect(SPECIES_CATALOG.every((species) => isValidRange(species.range))).toBe(true);
     for (const species of corpus) {
       const driver = getSpeciesDriver(species);

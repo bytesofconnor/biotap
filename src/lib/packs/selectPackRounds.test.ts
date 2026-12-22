@@ -190,7 +190,7 @@ describe("practice pack selection", () => {
   });
 
   it("T16-10 every pack has at least five eligible species", () => {
-    expect(new Set(PRACTICE_PACKS.map((pack) => pack.slug)).size).toBe(7);
+    expect(new Set(PRACTICE_PACKS.map((pack) => pack.slug)).size).toBe(9);
     for (const pack of PRACTICE_PACKS) {
       expect(packIsPlayable(pack, SPECIES_CATALOG), pack.slug).toBe(true);
       expect(packPool(pack, SPECIES_CATALOG).length).toBeGreaterThanOrEqual(5);

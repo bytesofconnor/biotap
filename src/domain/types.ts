@@ -92,7 +92,7 @@ export type Species = {
   driverId?: string;
 };
 
-export type GameMode = "daily" | "birds" | "endless" | "archive" | "pack";
+export type GameMode = "daily" | "birds" | "endless" | "archive" | "pack" | "challenge";
 
 export type DailyRound = {
   index: number;

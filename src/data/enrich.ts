@@ -8,9 +8,10 @@ import { ORGANIC_RANGES } from "./organic-ranges";
 import { packMetaFor } from "./packMembership";
 import { WAVE4_NOTES, WAVE4_RANGES } from "./wave4";
 import { WAVE5_NOTES, WAVE5_RANGES } from "./wave5";
+import { WAVE6_NOTES, WAVE6_RANGES } from "./wave6";
 
-const NOTES = { ...NATURALIST_NOTES, ...WAVE4_NOTES, ...WAVE5_NOTES };
-const RANGES = { ...ORGANIC_RANGES, ...WAVE4_RANGES, ...WAVE5_RANGES };
+const NOTES = { ...NATURALIST_NOTES, ...WAVE4_NOTES, ...WAVE5_NOTES, ...WAVE6_NOTES };
+const RANGES = { ...ORGANIC_RANGES, ...WAVE4_RANGES, ...WAVE5_RANGES, ...WAVE6_RANGES };
 
 export type RawFieldNote = Omit<FieldNote, "family" | "order" | "biome" | "climate" | "fieldCues">;
 

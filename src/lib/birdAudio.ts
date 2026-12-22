@@ -81,6 +81,7 @@ const PROFILES: Record<string, BirdCallProfile> = {
   oilbird: profile("oilbird", "chatter", 2480, [1, 1.12, 0.78, 1.2], 8, 95, [1, 0.35], 0.2, 11, 0.07, 0.44, "Steatornithidae"),
   wrybill: profile("wrybill", "whistle", 3380, [0.94, 1.09, 0.97], 5, 245, [1, 0.08], 0.03, 6, 0.03, 0.4, "Charadriidae"),
   "namaqua-sandgrouse": profile("namaqua-sandgrouse", "whistle", 1520, [1.1, 0.86, 1.22], 6, 275, [1, 0.25, 0.08], 0.05, 7, 0.04, 0.42, "Pteroclidae"),
+  "bar-tailed-godwit": profile("bar-tailed-godwit", "wail", 1680, [0.82, 1.18, 1.32, 0.88], 5, 335, [1, 0.34, 0.12], 0.09, 4.2, 0.09, 0.44, "Scolopacidae"),
 };
 
 const FAMILY_BASE: Record<string, { callType: BirdCallType; baseHz: number }> = {

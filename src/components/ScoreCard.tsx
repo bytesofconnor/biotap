@@ -6,12 +6,14 @@ import { getSpecies } from "@/data";
 import { nextScoreRank, rankForScore } from "@/domain/ranks";
 import { DAILY_MULTIPLIERS, scoreTone } from "@/domain/scoring";
 import type { RunResult } from "@/domain/types";
+import { encodeRunChallenge } from "@/lib/challenge";
 import {
   defaultShareFormat,
   downloadShareCard,
   renderShareCardPng,
   type ShareCardFormat,
 } from "@/lib/shareCard";
+import { CHALLENGE_COPIED_TOAST, shareChallengeLink } from "@/lib/shareChallenge";
 import { loadStats } from "@/lib/storage";
 
 type Props = {
@@ -91,6 +93,17 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
     toast("Copied to clipboard");
   };
 
+  const challengeFriend = async () => {
+    const token = encodeRunChallenge({
+      speciesIds: result.guesses.map((guess) => guess.speciesId),
+      roundScores: result.guesses.map((guess) => guess.percent),
+      totalScore: result.totalScore,
+    });
+    const outcome = await shareChallengeLink(token);
+    if (outcome === "copied") toast(CHALLENGE_COPIED_TOAST);
+    if (outcome === "shared") toast("Challenge shared");
+  };
+
   const savePng = () => {
     if (!pngBlob) {
       toast("Score card still rendering");
@@ -160,6 +173,13 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
             onClick={() => void shareResult()}
           >
             Share Result
+          </button>
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center rounded-full border border-[#e6a84c]/50 px-4 py-2 text-sm text-[#e6a84c]"
+            onClick={() => void challengeFriend()}
+          >
+            Challenge a Friend
           </button>
           {!isMobile && (
             <button

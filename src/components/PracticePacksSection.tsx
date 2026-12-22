@@ -23,7 +23,11 @@ function PackIcon({ pack }: { pack: PracticePack }) {
                 ? "♣"
                 : pack.icon === "forces"
                   ? "≈"
-                  : "◉"}
+                  : pack.icon === "flyway"
+                    ? "↝"
+                    : pack.icon === "relic"
+                      ? "◈"
+                      : "◉"}
     </span>
   );
 }
@@ -56,7 +60,7 @@ export function PracticePacksSection() {
     <section id="practice-packs" className="mt-1">
       <div className="mb-3 flex items-end justify-between gap-3">
         <h2 className="font-serif text-2xl">Practice Packs</h2>
-        <p className="text-xs text-[#9aaba3]">7 packs · practice never affects your streak</p>
+        <p className="text-xs text-[#9aaba3]">9 packs · practice never affects your streak</p>
       </div>
       <div
         ref={scroller}

@@ -1,6 +1,7 @@
 import type { PackSlug } from "@/content/practicePacks";
 import { WAVE4_BIOMES } from "./wave4";
 import { WAVE5_BIOMES } from "./wave5";
+import { WAVE6_BIOMES } from "./wave6";
 
 export type WallaceaSide = "sunda" | "wallacea" | "sahul";
 export type IslandGroup = "madagascar" | "galapagos" | "new-zealand" | "socotra" | "seychelles" | "other";
@@ -23,9 +24,9 @@ const BIOME_TO_PACK: Record<string, PackSlug | undefined> = {
 };
 
 const OVERRIDES: Record<string, Partial<PackMeta> & { packs?: PackSlug[] }> = {
-  "emperor-penguin": { packs: ["alpine-polar", "birdsong-masters"] },
-  "snowy-owl": { packs: ["alpine-polar", "birdsong-masters"] },
-  "atlantic-puffin": { packs: ["birdsong-masters"] },
+  "emperor-penguin": { packs: ["alpine-polar", "birdsong-masters", "migration-flyways"] },
+  "snowy-owl": { packs: ["alpine-polar", "birdsong-masters", "migration-flyways"] },
+  "atlantic-puffin": { packs: ["birdsong-masters", "migration-flyways"] },
   "bald-eagle": { packs: ["birdsong-masters"] },
   "northern-cardinal": { packs: ["birdsong-masters"] },
   "harpy-eagle": { packs: ["rainforest-canopy", "birdsong-masters"], rainforestBlock: "amazon" },
@@ -44,11 +45,11 @@ const OVERRIDES: Record<string, Partial<PackMeta> & { packs?: PackSlug[] }> = {
   "superb-lyrebird": { packs: ["wallacea-australasia", "birdsong-masters"], wallaceaSide: "sahul" },
   kea: { packs: ["island-endemics", "alpine-polar", "birdsong-masters"], islandGroup: "new-zealand" },
   kakapo: { packs: ["island-endemics", "birdsong-masters"], islandGroup: "new-zealand" },
-  "wandering-albatross": { packs: ["birdsong-masters"] },
+  "wandering-albatross": { packs: ["birdsong-masters", "migration-flyways"] },
   "blue-footed-booby": { packs: ["island-endemics", "birdsong-masters"], islandGroup: "galapagos" },
   "snow-leopard": { packs: ["alpine-polar"] },
   "polar-bear": { packs: ["alpine-polar"] },
-  "arctic-fox": { packs: ["alpine-polar"] },
+  "arctic-fox": { packs: ["alpine-polar", "migration-flyways"] },
   jaguar: { packs: ["rainforest-canopy"], rainforestBlock: "amazon" },
   "mountain-gorilla": { packs: ["rainforest-canopy"], rainforestBlock: "congo" },
   okapi: { packs: ["rainforest-canopy"], rainforestBlock: "congo" },
@@ -86,7 +87,7 @@ const OVERRIDES: Record<string, Partial<PackMeta> & { packs?: PackSlug[] }> = {
   "himalayan-monal": { packs: ["alpine-polar", "birdsong-masters"] },
   kagu: { packs: ["island-endemics", "birdsong-masters"], islandGroup: "other" },
   "new-caledonian-crow": { packs: ["island-endemics", "birdsong-masters"], islandGroup: "other" },
-  "snow-petrel": { packs: ["alpine-polar", "birdsong-masters"] },
+  "snow-petrel": { packs: ["alpine-polar", "birdsong-masters", "migration-flyways"] },
   pronghorn: { packs: ["desert-rain-shadow"] },
   "fennec-fox": { packs: ["desert-rain-shadow"] },
   addax: { packs: ["desert-rain-shadow"] },
@@ -108,7 +109,7 @@ const OVERRIDES: Record<string, Partial<PackMeta> & { packs?: PackSlug[] }> = {
   "gila-monster": { packs: ["desert-rain-shadow"] },
   "thorny-devil": { packs: ["desert-rain-shadow", "wallacea-australasia"], wallaceaSide: "sahul" },
   "aldabra-giant-tortoise": { packs: ["island-endemics"], islandGroup: "seychelles" },
-  narwhal: { packs: ["alpine-polar"] },
+  narwhal: { packs: ["alpine-polar", "migration-flyways"] },
   "coconut-crab": { packs: ["island-endemics"], islandGroup: "other" },
   "socotra-dragon-blood-tree": { packs: ["island-endemics", "desert-rain-shadow"], islandGroup: "socotra" },
   "antarctic-hair-grass": { packs: ["alpine-polar"] },
@@ -122,9 +123,11 @@ const OVERRIDES: Record<string, Partial<PackMeta> & { packs?: PackSlug[] }> = {
   gemsbok: { packs: ["desert-rain-shadow"] },
   "lowland-anoa": { packs: ["wallacea-australasia", "island-endemics"], wallaceaSide: "wallacea" },
   quokka: { packs: ["island-endemics", "wallacea-australasia"], islandGroup: "other", wallaceaSide: "sahul" },
-  "saiga-antelope": { packs: ["desert-rain-shadow"] },
+  "saiga-antelope": { packs: ["desert-rain-shadow", "migration-flyways"] },
   olm: { packs: ["island-endemics"], islandGroup: "other" },
   "puya-raimondii": { packs: ["alpine-polar"] },
+  "bar-tailed-godwit": { packs: ["migration-flyways", "birdsong-masters"] },
+  "blue-whale": { packs: ["migration-flyways"] },
 };
 
 function difficultyFromTier(tier: number): 1 | 2 | 3 {
@@ -135,7 +138,7 @@ function difficultyFromTier(tier: number): 1 | 2 | 3 {
 
 export function packMetaFor(speciesId: string, difficulty: number, taxon: string): PackMeta {
   const override = OVERRIDES[speciesId];
-  const biome = WAVE4_BIOMES[speciesId] ?? WAVE5_BIOMES[speciesId];
+  const biome = WAVE4_BIOMES[speciesId] ?? WAVE5_BIOMES[speciesId] ?? WAVE6_BIOMES[speciesId];
   const seeded = biome ? BIOME_TO_PACK[biome] : undefined;
   const packs = new Set<PackSlug>(override?.packs ?? (seeded ? [seeded] : []));
   if (taxon === "Birds") packs.add("birdsong-masters");

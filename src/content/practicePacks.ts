@@ -5,11 +5,13 @@ export type PackSlug =
   | "rainforest-canopy"
   | "desert-rain-shadow"
   | "birdsong-masters"
-  | "earth-forces";
+  | "earth-forces"
+  | "migration-flyways"
+  | "gondwana-relics";
 
 export type BarePlanetRule = 1 | 2 | 3;
 
-export type PackIconId = "island" | "line" | "peak" | "canopy" | "dune" | "song" | "forces";
+export type PackIconId = "island" | "line" | "peak" | "canopy" | "dune" | "song" | "forces" | "flyway" | "relic";
 
 export type PracticePack = {
   slug: PackSlug;
@@ -100,6 +102,28 @@ export const PRACTICE_PACKS: PracticePack[] = [
     audioFirst: false,
     accent: "brass",
     icon: "forces",
+  },
+  {
+    slug: "migration-flyways",
+    title: "Great Migrations",
+    eyebrow: "PACK 08 · FLYWAYS",
+    tagline: "Arctic breeders, ocean wanderers, and non-stop Pacific crossings",
+    lesson: "Some animals commute across hemispheres, following seasonal food from polar tundra to distant coasts.",
+    rule: 1,
+    audioFirst: false,
+    accent: "ice",
+    icon: "flyway",
+  },
+  {
+    slug: "gondwana-relics",
+    title: "Gondwana Relics",
+    eyebrow: "PACK 09 · ANCIENT SOUTH",
+    tagline: "Madagascar, Australia, New Zealand, and other southern isolates",
+    lesson: "When Gondwana split, leftover lands kept lineages that evolved on their own.",
+    rule: 3,
+    audioFirst: false,
+    accent: "brass",
+    icon: "relic",
   },
 ];
 

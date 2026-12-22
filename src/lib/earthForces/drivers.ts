@@ -10,7 +10,8 @@ export type DriverId =
   | "sky-island"
   | "arid-belt"
   | "equatorial-belt"
-  | "polar-ice";
+  | "polar-ice"
+  | "temperate-forest";
 
 /** Overlay-only id used by warm-current features in earth-forces.geojson (no reveal badge). */
 export type ForceDriverId = DriverId | "warm-current";
@@ -31,7 +32,7 @@ export interface DriverMeta {
 
 export const DRIVER_ORDER: DriverId[] = [
   "cold-current", "rain-shadow", "deep-trench", "gondwana-relic",
-  "sky-island", "arid-belt", "equatorial-belt", "polar-ice",
+  "sky-island", "arid-belt", "equatorial-belt", "polar-ice", "temperate-forest",
 ];
 
 export const DRIVERS: Record<DriverId, DriverMeta> = {
@@ -83,6 +84,12 @@ export const DRIVERS: Record<DriverId, DriverMeta> = {
     blurb: "Near the poles, ice and long cold seasons shape who can survive.",
     forceTypes: ["cold_current"], rule: 1,
   },
+  "temperate-forest": {
+    id: "temperate-forest", label: "Temperate & Boreal", color: "#52b788",
+    tint: "rgba(82,183,136,.14)", border: "rgba(82,183,136,.42)",
+    blurb: "Seasonal temperate woodlands and boreal forests shaped by mid-latitude westerlies and winter freeze-thaw cycles.",
+    forceTypes: [], rule: 1,
+  },
 };
 
 export function isDriverId(x: unknown): x is DriverId {
@@ -123,8 +130,8 @@ type Curated = [DriverId, string];
 export const CURATED_DRIVERS: Record<string, Curated> = {
   // Original catalog (50)
   "emperor-penguin": ["polar-ice", "Breeds on stable Antarctic fast ice, where chicks can fledge before the ice breaks out."],
-  "bald-eagle": ["cold-current", "Follows fish-rich rivers, lakes, and coasts across temperate North America."],
-  "northern-cardinal": ["equatorial-belt", "Thrives in thickets and woodland edges of the warm, humid eastern lowlands."],
+  "bald-eagle": ["temperate-forest", "Follows fish-rich rivers, lakes, and coasts through temperate and boreal North America."],
+  "northern-cardinal": ["temperate-forest", "Thrives in thickets and woodland edges of the seasonal temperate forests of eastern North America."],
   "harpy-eagle": ["equatorial-belt", "Hunts in the canopy of lowland tropical rainforest from southern Mexico to Amazonia."],
   "resplendent-quetzal": ["sky-island", "Nests in humid montane cloud forest of the Central American highlands."],
   "scarlet-macaw": ["equatorial-belt", "Follows the humid tropical forests of Central and South America."],
@@ -226,6 +233,9 @@ export const CURATED_DRIVERS: Record<string, Curated> = {
   "olm": ["sky-island", "Lives only in isolated flooded caves of the Dinaric Karst along the Adriatic."],
   "welwitschia": ["cold-current", "Gets much of its moisture from fog off the cold Benguela Current along the Namib coast."],
   "puya-raimondii": ["sky-island", "Grows in scattered high-Andean grasslands, mostly between about 3,200 and 4,800 meters."],
+
+  // Wave 6 milestone species
+  "bar-tailed-godwit": ["polar-ice", "Breeds on Arctic tundra in Alaska and Siberia, then winters on New Zealand and Australian tidal mudflats."],
 };
 
 // ---------------------------------------------------------------------------
@@ -353,9 +363,10 @@ export function inferDriver(species: DriverSpeciesInput): { driverId: DriverId; 
       ? { driverId: "equatorial-belt", why: DRIVERS["equatorial-belt"].blurb }
       : { driverId: "gondwana-relic", why: DRIVERS["gondwana-relic"].blurb };
   }
-  // 9. Latitude bands as the last resort
+  // 9. Latitude bands as the last resort. Mid-latitude leftovers are temperate, never equatorial.
   if (absLat !== null && absLat >= 55) return { driverId: "polar-ice", why: DRIVERS["polar-ice"].blurb };
-  if (absLat !== null && absLat >= 22 && absLat <= 38) return { driverId: "arid-belt", why: DRIVERS["arid-belt"].blurb };
+  if (absLat !== null && absLat > 28) return { driverId: "temperate-forest", why: DRIVERS["temperate-forest"].blurb };
+  if (absLat !== null && absLat >= 22 && absLat <= 28) return { driverId: "arid-belt", why: DRIVERS["arid-belt"].blurb };
   return { driverId: "equatorial-belt", why: DRIVERS["equatorial-belt"].blurb };
 }
 

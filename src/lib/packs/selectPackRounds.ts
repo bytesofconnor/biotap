@@ -35,6 +35,9 @@ export function packPool(pack: PracticePack, corpus: Species[]): Species[] {
   if (pack.slug === "earth-forces") {
     return corpus.filter((species) => EARTH_FORCES_PACK_DRIVERS.includes(driverForSpecies(species).driverId));
   }
+  if (pack.slug === "gondwana-relics") {
+    return corpus.filter((species) => driverForSpecies(species).driverId === "gondwana-relic");
+  }
   return corpus.filter((species) => species.packs?.includes(pack.slug));
 }
 
