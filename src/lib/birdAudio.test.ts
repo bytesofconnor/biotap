@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BIRD_SPECIES } from "@/data";
+import { BIRDS_MODE_SPECIES } from "@/data";
 import {
   MAX_CALL_DURATION_MS,
   getBirdCallProfile,
@@ -7,7 +7,7 @@ import {
   profileDurationMs,
 } from "./birdAudio";
 
-const NAMED_PRESETS = BIRD_SPECIES.map((bird) => bird.id);
+const NAMED_PRESETS = BIRDS_MODE_SPECIES.map((bird) => bird.id);
 
 describe("bird call profiles", () => {
   it("ships a named preset for every catalog bird, all under 5 seconds and gain 0.65", () => {
@@ -18,18 +18,18 @@ describe("bird call profiles", () => {
       expect(profileDurationMs(profile)).toBeLessThan(MAX_CALL_DURATION_MS);
     }
     const namedIds = new Set(listBirdCallProfiles().map((profile) => profile.id));
-    expect(BIRD_SPECIES.every((bird) => namedIds.has(bird.id))).toBe(true);
-    expect(listBirdCallProfiles().length).toBeGreaterThanOrEqual(BIRD_SPECIES.length);
+    expect(BIRDS_MODE_SPECIES.every((bird) => namedIds.has(bird.id))).toBe(true);
+    expect(listBirdCallProfiles().length).toBeGreaterThanOrEqual(BIRDS_MODE_SPECIES.length);
   });
 
   it("gives every catalog bird a distinct profile under the duration bound", () => {
     const signatures = new Set<string>();
-    for (const bird of BIRD_SPECIES) {
+    for (const bird of BIRDS_MODE_SPECIES) {
       const profile = getBirdCallProfile(bird.id, bird.fieldNote.family);
       expect(profileDurationMs(profile)).toBeLessThan(MAX_CALL_DURATION_MS);
       signatures.add(`${profile.callType}:${profile.baseHz}:${profile.cadenceMs}`);
     }
-    expect(signatures.size).toBe(BIRD_SPECIES.length);
+    expect(signatures.size).toBe(BIRDS_MODE_SPECIES.length);
   });
 
   it("falls back deterministically with a pitch offset so unknown birds are not identical beeps", () => {

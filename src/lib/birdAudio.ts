@@ -1,11 +1,5 @@
-import {
-  SYNTH_FIELD_SKETCH_CAPTION,
-  isOggRecording,
-  isWavRecording,
-  playbackCandidates,
-  proxiedAudioUrl,
-} from "@/data/verifiedBirdAudio";
-import { isMuted, readyAudio } from "@/lib/audio";
+import { playbackCandidates } from "@/data/verifiedBirdAudio";
+import { isMuted } from "@/lib/audio";
 
 export type BirdCallType =
   | "whistle"
@@ -35,7 +29,6 @@ export type BirdCallProfile = {
   family?: string;
 };
 
-export const SYNTH_FALLBACK_CAPTION = SYNTH_FIELD_SKETCH_CAPTION;
 export const CLIP_READY_TIMEOUT_MS = 3500;
 export const MAX_CALL_DURATION_MS = 5000;
 export const MAX_CLIP_DURATION_MS = 25000;
@@ -174,256 +167,93 @@ export function getBirdCallProfile(speciesId: string, family?: string): BirdCall
 
 type PlaybackHandle = {
   stop: () => void;
-  source: "clip" | "synth";
+  source: "clip";
   durationMs: number;
   caption: string | null;
   attributionUrl: string | null;
 };
 
-let analyser: AnalyserNode | null = null;
-let muteGain: GainNode | null = null;
 let activeStop: (() => void) | null = null;
 
 export function getBirdAnalyser(): AnalyserNode | null {
-  return analyser;
+  return null;
 }
 
-function ensureGraph(audio: AudioContext): { analyser: AnalyserNode; muteGain: GainNode } {
-  if (!analyser || !muteGain) {
-    analyser = audio.createAnalyser();
-    analyser.fftSize = 2048;
-    analyser.smoothingTimeConstant = 0.72;
-    muteGain = audio.createGain();
-    analyser.connect(muteGain);
-    muteGain.connect(audio.destination);
-  }
-  muteGain.gain.value = isMuted() ? 0 : 1;
-  return { analyser, muteGain };
-}
+let activeElement: HTMLAudioElement | null = null;
 
-function oscillatorType(callType: BirdCallType): OscillatorType {
-  if (callType === "caw" || callType === "rattle" || callType === "chatter") return "sawtooth";
-  if (callType === "boom" || callType === "hoot") return "sine";
-  if (callType === "trumpet" || callType === "laugh") return "square";
-  return "triangle";
-}
-
-function playSynth(audio: AudioContext, profileValue: BirdCallProfile): { stop: () => void; durationMs: number } {
-  const graph = ensureGraph(audio);
-  const durationMs = Math.min(MAX_CALL_DURATION_MS - 1, profileDurationMs(profileValue));
-  const nodes: AudioScheduledSourceNode[] = [];
-  const now = audio.currentTime;
-  const syllableSec = Math.max(0.07, profileValue.cadenceMs * 0.00072);
-
-  for (let i = 0; i < profileValue.syllables; i++) {
-    const start = now + (i * profileValue.cadenceMs) / 1000;
-    const contour = profileValue.contour[i % profileValue.contour.length] ?? 1;
-    const freq = profileValue.baseHz * contour;
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.type = oscillatorType(profileValue.callType);
-    osc.frequency.setValueAtTime(freq, start);
-    const endContour = profileValue.contour[(i + 1) % profileValue.contour.length] ?? contour;
-    osc.frequency.linearRampToValueAtTime(profileValue.baseHz * endContour, start + syllableSec);
-
-    if (profileValue.vibratoDepth > 0) {
-      const lfo = audio.createOscillator();
-      const lfoGain = audio.createGain();
-      lfo.frequency.value = profileValue.vibratoHz;
-      lfoGain.gain.value = freq * profileValue.vibratoDepth;
-      lfo.connect(lfoGain);
-      lfoGain.connect(osc.frequency);
-      lfo.start(start);
-      lfo.stop(start + syllableSec + 0.02);
-      nodes.push(lfo);
-    }
-
-    if (profileValue.fmDepth > 0) {
-      const fm = audio.createOscillator();
-      const fmGain = audio.createGain();
-      fm.frequency.value = freq * 1.5;
-      fmGain.gain.value = freq * profileValue.fmDepth;
-      fm.connect(fmGain);
-      fmGain.connect(osc.frequency);
-      fm.start(start);
-      fm.stop(start + syllableSec + 0.02);
-      nodes.push(fm);
-    }
-
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(profileValue.gain, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + syllableSec);
-    osc.connect(gain);
-    gain.connect(graph.analyser);
-    osc.start(start);
-    osc.stop(start + syllableSec + 0.03);
-    nodes.push(osc);
-
-    profileValue.harmonics.slice(1).forEach((level, harmonicIndex) => {
-      const harmonic = audio.createOscillator();
-      const harmonicGain = audio.createGain();
-      harmonic.type = "sine";
-      harmonic.frequency.value = freq * (harmonicIndex + 2);
-      harmonicGain.gain.setValueAtTime(0.0001, start);
-      harmonicGain.gain.exponentialRampToValueAtTime(profileValue.gain * level * 0.35, start + 0.02);
-      harmonicGain.gain.exponentialRampToValueAtTime(0.0001, start + syllableSec);
-      harmonic.connect(harmonicGain);
-      harmonicGain.connect(graph.analyser);
-      harmonic.start(start);
-      harmonic.stop(start + syllableSec + 0.03);
-      nodes.push(harmonic);
-    });
-  }
-
-  return {
-    durationMs,
-    stop: () => {
-      nodes.forEach((node) => {
-        try {
-          node.stop();
-        } catch {
-          // Already stopped.
-        }
-      });
-    },
-  };
-}
-
-export function canPlayOggVorbis(): boolean {
-  if (typeof Audio === "undefined") return false;
-  const probe = new Audio();
-  return probe.canPlayType('audio/ogg; codecs="vorbis"') !== "";
-}
-
-async function playClip(
-  audio: AudioContext,
+async function playLocalMp3(
   audioUrl: string,
   capMs: number,
-): Promise<{ stop: () => void; durationMs: number } | null> {
-  if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+): Promise<{ stop: () => void; durationMs: number }> {
+  if (typeof Audio === "undefined") {
+    throw new Error("HTML audio is unavailable");
+  }
 
   const element = new Audio();
-  element.crossOrigin = "anonymous";
   element.preload = "auto";
   element.src = audioUrl;
-  const graph = ensureGraph(audio);
-
-  let timer = 0;
-  const failed = new Promise<never>((_, reject) => {
-    element.addEventListener("error", () => reject(new Error("audio clip failed")), { once: true });
-  });
-  const timeout = new Promise<never>((_, reject) => {
-    timer = window.setTimeout(() => reject(new Error("audio clip timed out")), CLIP_READY_TIMEOUT_MS);
-  });
-  failed.catch(() => undefined);
-  timeout.catch(() => undefined);
+  element.muted = isMuted();
+  activeElement = element;
 
   const ready = new Promise<void>((resolve, reject) => {
-    if (element.readyState >= 3) {
+    if (element.readyState >= 2) {
       resolve();
       return;
     }
     element.addEventListener("canplay", () => resolve(), { once: true });
     element.addEventListener("error", () => reject(new Error("audio clip failed")), { once: true });
   });
+  const timeout = new Promise<never>((_, reject) => {
+    window.setTimeout(() => reject(new Error("audio clip timed out")), CLIP_READY_TIMEOUT_MS);
+  });
 
-  let media: MediaElementAudioSourceNode | null = null;
-  try {
-    media = audio.createMediaElementSource(element);
-    media.connect(graph.analyser);
-    await Promise.race([ready, failed, timeout]);
-    await Promise.race([element.play(), failed, timeout]);
-    const naturalMs =
-      Number.isFinite(element.duration) && element.duration > 0 ? element.duration * 1000 : Math.min(capMs, 8000);
-    const durationMs = Math.min(capMs, naturalMs);
-    const stopAt = window.setTimeout(() => {
-      element.pause();
-    }, durationMs);
-    return {
-      durationMs,
-      stop: () => {
-        window.clearTimeout(stopAt);
-        element.pause();
-        element.currentTime = 0;
-        media?.disconnect();
-      },
-    };
-  } catch {
+  await Promise.race([ready, timeout]);
+  await element.play();
+
+  const naturalMs =
+    Number.isFinite(element.duration) && element.duration > 0 ? element.duration * 1000 : Math.min(capMs, 8000);
+  const durationMs = Math.min(capMs, naturalMs);
+  const stopAt = window.setTimeout(() => {
     element.pause();
-    element.removeAttribute("src");
-    element.load();
-    media?.disconnect();
-    return null;
-  } finally {
-    window.clearTimeout(timer);
-  }
+  }, durationMs);
+
+  return {
+    durationMs,
+    stop: () => {
+      window.clearTimeout(stopAt);
+      element.pause();
+      element.currentTime = 0;
+      if (activeElement === element) activeElement = null;
+    },
+  };
 }
 
-export async function playBirdsong(
-  speciesId: string,
-  audioUrl?: string,
-  family?: string,
-): Promise<PlaybackHandle> {
+export async function playBirdsong(speciesId: string): Promise<PlaybackHandle> {
   activeStop?.();
-  const profileValue = getBirdCallProfile(speciesId, family);
-  const audio = await readyAudio();
-  const synthHandle = (): PlaybackHandle => {
-    if (!audio) {
-      return {
-        source: "synth",
-        stop: () => undefined,
-        durationMs: profileDurationMs(profileValue),
-        caption: SYNTH_FALLBACK_CAPTION,
-        attributionUrl: null,
-      };
-    }
-    const synth = playSynth(audio, profileValue);
-    activeStop = synth.stop;
-    return {
-      ...synth,
-      source: "synth",
-      caption: SYNTH_FALLBACK_CAPTION,
-      attributionUrl: null,
-    };
+  const candidate = playbackCandidates(speciesId)[0];
+  if (!candidate || !candidate.url.startsWith("/audio/birds/") || !candidate.url.endsWith(".mp3")) {
+    throw new Error(`No verified local MP3 for ${speciesId}`);
+  }
+
+  const clip = await playLocalMp3(candidate.url, MAX_CLIP_DURATION_MS);
+  activeStop = clip.stop;
+  return {
+    ...clip,
+    source: "clip",
+    caption: candidate.creditLine,
+    attributionUrl: candidate.attributionUrl,
   };
-
-  if (!audio) return synthHandle();
-  ensureGraph(audio);
-
-  const candidates = playbackCandidates(speciesId);
-  const oggOk = canPlayOggVorbis();
-  for (const candidate of candidates) {
-    const media = { mimeType: candidate.mimeType, codec: candidate.codec, audioUrl: candidate.url };
-    if (isOggRecording(media) && !oggOk) continue;
-    const capMs = isWavRecording(media) ? MAX_CLIP_DURATION_MS : MAX_CLIP_DURATION_MS;
-    const clip = await playClip(audio, proxiedAudioUrl(speciesId, candidate.url), capMs);
-    if (clip) {
-      activeStop = clip.stop;
-      return {
-        ...clip,
-        source: "clip",
-        caption: candidate.creditLine,
-        attributionUrl: candidate.attributionUrl,
-      };
-    }
-  }
-
-  if (audioUrl && candidates.length === 0) {
-    const clip = await playClip(audio, audioUrl, MAX_CLIP_DURATION_MS);
-    if (clip) {
-      activeStop = clip.stop;
-      return { ...clip, source: "clip", caption: null, attributionUrl: null };
-    }
-  }
-
-  return synthHandle();
 }
 
 export function stopBirdsong(): void {
   activeStop?.();
   activeStop = null;
+  if (activeElement) {
+    activeElement.pause();
+    activeElement = null;
+  }
 }
 
 export function syncBirdMute(): void {
-  if (muteGain) muteGain.gain.value = isMuted() ? 0 : 1;
+  if (activeElement) activeElement.muted = isMuted();
 }

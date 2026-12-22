@@ -28,6 +28,7 @@ describe("daily selection", () => {
     const birds = selectDailySpecies(SPECIES_CATALOG, "2026-12-22", "birds");
     expect(birds).toHaveLength(5);
     expect(birds.every((species) => species.taxon === "Birds")).toBe(true);
+    expect(birds.every((species) => species.id !== "california-condor" && species.id !== "stellers-sea-eagle")).toBe(true);
   });
 
   it("changes with the date seed", () => {

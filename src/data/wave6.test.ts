@@ -7,10 +7,10 @@ import { packIsPlayable, packPool } from "@/lib/packs/selectPackRounds";
 import { BIRD_SPECIES, SPECIES_CATALOG, getSpecies } from "./species";
 
 describe("wave 6 catalog, packs, and driver sanity", () => {
-  it("lands on exactly 100 species and 36 birds, including the Bar-tailed Godwit", () => {
-    expect(SPECIES_CATALOG).toHaveLength(100);
-    expect(BIRD_SPECIES).toHaveLength(36);
-    expect(new Set(SPECIES_CATALOG.map((species) => species.id)).size).toBe(100);
+  it("lands on exactly 150 species and 50 birds, including the Bar-tailed Godwit", () => {
+    expect(SPECIES_CATALOG).toHaveLength(150);
+    expect(BIRD_SPECIES).toHaveLength(50);
+    expect(new Set(SPECIES_CATALOG.map((species) => species.id)).size).toBe(150);
     const godwit = getSpecies("bar-tailed-godwit");
     expect(godwit.commonName).toBe("Bar-tailed Godwit");
     expect(godwit.binomial).toBe("Limosa lapponica");

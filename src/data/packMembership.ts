@@ -2,6 +2,7 @@ import type { PackSlug } from "@/content/practicePacks";
 import { WAVE4_BIOMES } from "./wave4";
 import { WAVE5_BIOMES } from "./wave5";
 import { WAVE6_BIOMES } from "./wave6";
+import { WAVE13_BIOMES } from "./species-wave13";
 
 export type WallaceaSide = "sunda" | "wallacea" | "sahul";
 export type IslandGroup = "madagascar" | "galapagos" | "new-zealand" | "socotra" | "seychelles" | "other";
@@ -138,7 +139,7 @@ function difficultyFromTier(tier: number): 1 | 2 | 3 {
 
 export function packMetaFor(speciesId: string, difficulty: number, taxon: string): PackMeta {
   const override = OVERRIDES[speciesId];
-  const biome = WAVE4_BIOMES[speciesId] ?? WAVE5_BIOMES[speciesId] ?? WAVE6_BIOMES[speciesId];
+  const biome = WAVE4_BIOMES[speciesId] ?? WAVE5_BIOMES[speciesId] ?? WAVE6_BIOMES[speciesId] ?? WAVE13_BIOMES[speciesId];
   const seeded = biome ? BIOME_TO_PACK[biome] : undefined;
   const packs = new Set<PackSlug>(override?.packs ?? (seeded ? [seeded] : []));
   if (taxon === "Birds") packs.add("birdsong-masters");

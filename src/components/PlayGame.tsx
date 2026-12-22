@@ -619,7 +619,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setSongCaption(null);
     setSongAttributionUrl(null);
     try {
-      const playback = await playBirdsong(species.id, species.media.audioUrl, species.fieldNote.family);
+      const playback = await playBirdsong(species.id);
       setSongCaption(playback.caption);
       setSongAttributionUrl(playback.attributionUrl);
       songTimerRef.current = window.setTimeout(() => {

@@ -5,9 +5,9 @@ import { BIRD_SPECIES, SPECIES_CATALOG, getSpecies } from "@/data";
 import { WAVE7_AUDIT_BY_ID, WAVE7_RANGE_IDS, WAVE7_RANGES } from "@/data/wave7";
 
 describe("wave 7 scientific accuracy", () => {
-  it("keeps 100 species and 36 birds after the range and taxonomy merge", () => {
-    expect(SPECIES_CATALOG).toHaveLength(100);
-    expect(BIRD_SPECIES).toHaveLength(36);
+  it("keeps 150 species and 50 birds after the range and taxonomy merge", () => {
+    expect(SPECIES_CATALOG).toHaveLength(150);
+    expect(BIRD_SPECIES).toHaveLength(50);
   });
 
   it("merges all 33 upgraded polygons as valid GeoJSON with non-empty rings", () => {

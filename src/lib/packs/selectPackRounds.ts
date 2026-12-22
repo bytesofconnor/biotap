@@ -2,6 +2,7 @@ import { PRACTICE_PACKS, type PackSlug, type PracticePack } from "@/content/prac
 import { packMetaFor } from "@/data/packMembership";
 import { hashString, mulberry32 } from "@/domain/daily";
 import type { Species } from "@/domain/types";
+import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { getBirdCallProfile } from "@/lib/birdAudio";
 import { driverForSpecies, EARTH_FORCES_PACK_DRIVERS } from "@/lib/earthForces/drivers";
 
@@ -30,7 +31,7 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
 
 export function packPool(pack: PracticePack, corpus: Species[]): Species[] {
   if (pack.slug === "birdsong-masters") {
-    return corpus.filter((species) => species.taxon === "Birds");
+    return corpus.filter((species) => species.taxon === "Birds" && hasBirdModeRecording(species.id));
   }
   if (pack.slug === "earth-forces") {
     return corpus.filter((species) => EARTH_FORCES_PACK_DRIVERS.includes(driverForSpecies(species).driverId));

@@ -1,40 +1,82 @@
-import raw from "./verified-bird-audio.json";
+import manifest from "./bird-audio-manifest.json";
+import { sanitizeSpoilerText } from "@/domain/spoiler";
 
-export type VerifiedBirdAlternate = {
-  source: string;
-  title?: string;
-  audioUrl: string;
-  license?: string;
-  recordist?: string;
-  location?: string | null;
+export type BirdAudioManifestEntry = {
+  speciesId: string;
+  commonName: string;
+  scientificName: string;
+  recordist: string;
+  location: string | null;
+  license: string;
+  attributionUrl: string;
+  sourceUrl?: string;
+  localPath: string;
   durationSec?: number;
-  attributionUrl?: string;
+  sizeBytes?: number;
 };
+
+type BirdAudioManifest = {
+  verifiedCount: number;
+  birds: BirdAudioManifestEntry[];
+  excludedFromBirdsMode: string[];
+};
+
+const MANIFEST = manifest as BirdAudioManifest;
 
 export type VerifiedBirdAudio = {
   id: string;
   commonName: string;
   scientificName: string;
-  originWave?: string;
-  source?: string | null;
   audioUrl: string | null;
+  localPath: string | null;
   recordist?: string | null;
   location?: string | null;
   license?: string | null;
-  licenseCode?: string | null;
   attributionUrl?: string | null;
   mimeType?: string | null;
-  codec?: string | null;
-  corsAllowOrigin?: string | null;
   fallbackOnly: boolean;
   fallbackReason?: string;
   creditLine?: string | null;
   durationSec?: number | null;
   bytes?: number | null;
-  alternates?: VerifiedBirdAlternate[];
 };
 
-export const VERIFIED_BIRD_AUDIO = raw as unknown as Record<string, VerifiedBirdAudio>;
+function spoilerSafeRecordist(recordist: string): string {
+  const cleaned = sanitizeSpoilerText(recordist)
+    .replace(/\(\s*\)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return cleaned || "Field recordist";
+}
+
+function creditLineFor(entry: BirdAudioManifestEntry): string {
+  const location = entry.location?.trim() || "location not stated";
+  return `Field recording · ${spoilerSafeRecordist(entry.recordist)} · ${location} (${entry.license})`;
+}
+
+export const VERIFIED_BIRD_AUDIO: Record<string, VerifiedBirdAudio> = Object.fromEntries(
+  MANIFEST.birds.map((entry) => [
+    entry.speciesId,
+    {
+      id: entry.speciesId,
+      commonName: entry.commonName,
+      scientificName: entry.scientificName,
+      audioUrl: entry.localPath,
+      localPath: entry.localPath,
+      recordist: entry.recordist,
+      location: entry.location,
+      license: entry.license,
+      attributionUrl: entry.attributionUrl,
+      mimeType: "audio/mpeg",
+      fallbackOnly: false,
+      creditLine: creditLineFor(entry),
+      durationSec: entry.durationSec ?? null,
+      bytes: entry.sizeBytes ?? null,
+    } satisfies VerifiedBirdAudio,
+  ]),
+);
+
+export const EXCLUDED_FROM_BIRDS_MODE = MANIFEST.excludedFromBirdsMode;
 
 export const SYNTH_FIELD_SKETCH_CAPTION = "Synthesized field sketch";
 
@@ -47,34 +89,40 @@ export function listVerifiedBirdAudio(): VerifiedBirdAudio[] {
 }
 
 export function verifiedRecordingCount(): number {
-  return listVerifiedBirdAudio().filter((entry) => !entry.fallbackOnly && Boolean(entry.audioUrl)).length;
+  return listVerifiedBirdAudio().filter((entry) => !entry.fallbackOnly && Boolean(entry.localPath)).length;
 }
 
 export function fallbackOnlyCount(): number {
   return listVerifiedBirdAudio().filter((entry) => entry.fallbackOnly).length;
 }
 
-export function isOggRecording(entry: Pick<VerifiedBirdAudio, "mimeType" | "codec" | "audioUrl">): boolean {
-  const mime = entry.mimeType ?? "";
-  const codec = entry.codec ?? "";
-  const url = entry.audioUrl ?? "";
-  return mime.includes("ogg") || codec === "vorbis" || url.endsWith(".ogg");
+export function localBirdAudioPath(speciesId: string): string | null {
+  const entry = getVerifiedBirdAudio(speciesId);
+  if (!entry || entry.fallbackOnly || !entry.localPath) return null;
+  return entry.localPath;
 }
 
-export function isWavRecording(entry: Pick<VerifiedBirdAudio, "mimeType" | "codec" | "audioUrl">): boolean {
-  const mime = entry.mimeType ?? "";
-  const codec = entry.codec ?? "";
-  const url = entry.audioUrl ?? "";
-  return mime.includes("wav") || codec === "wav" || url.includes(".wav");
+export function hasBirdModeRecording(speciesId: string): boolean {
+  return Boolean(localBirdAudioPath(speciesId));
 }
 
-const ALLOWED_AUDIO_URLS = new Set<string>();
-for (const entry of listVerifiedBirdAudio()) {
-  if (entry.audioUrl) ALLOWED_AUDIO_URLS.add(entry.audioUrl);
-  for (const alternate of entry.alternates ?? []) {
-    if (alternate.audioUrl) ALLOWED_AUDIO_URLS.add(alternate.audioUrl);
-  }
+export function isOggRecording(entry: Pick<VerifiedBirdAudio, "mimeType" | "audioUrl">): boolean {
+  const mime = entry.mimeType ?? "";
+  const url = entry.audioUrl ?? "";
+  return mime.includes("ogg") || url.endsWith(".ogg");
 }
+
+export function isWavRecording(entry: Pick<VerifiedBirdAudio, "mimeType" | "audioUrl">): boolean {
+  const mime = entry.mimeType ?? "";
+  const url = entry.audioUrl ?? "";
+  return mime.includes("wav") || url.includes(".wav");
+}
+
+const ALLOWED_AUDIO_URLS = new Set<string>(
+  listVerifiedBirdAudio()
+    .map((entry) => entry.localPath)
+    .filter((path): path is string => Boolean(path)),
+);
 
 export function isAllowlistedAudioUrl(url: string): boolean {
   return ALLOWED_AUDIO_URLS.has(url);
@@ -92,14 +140,10 @@ export function resolveAllowlistedAudioUrl(options: {
   const url = options.url?.trim() || null;
 
   if (speciesId) {
-    const entry = getVerifiedBirdAudio(speciesId);
-    if (!entry || entry.fallbackOnly) return null;
-    if (url) {
-      const belongs =
-        entry.audioUrl === url || (entry.alternates ?? []).some((alternate) => alternate.audioUrl === url);
-      return belongs && isAllowlistedAudioUrl(url) ? url : null;
-    }
-    return entry.audioUrl && isAllowlistedAudioUrl(entry.audioUrl) ? entry.audioUrl : null;
+    const localPath = localBirdAudioPath(speciesId);
+    if (!localPath) return null;
+    if (url && url !== localPath) return null;
+    return localPath;
   }
 
   if (url && isAllowlistedAudioUrl(url)) return url;
@@ -120,31 +164,14 @@ export function playbackCandidates(speciesId: string): Array<{
   attributionUrl: string | null;
 }> {
   const entry = getVerifiedBirdAudio(speciesId);
-  if (!entry || entry.fallbackOnly || !entry.audioUrl || !entry.creditLine) return [];
-  const primary = {
-    url: entry.audioUrl,
-    mimeType: entry.mimeType ?? null,
-    codec: entry.codec ?? null,
-    creditLine: entry.creditLine,
-    attributionUrl: entry.attributionUrl ?? null,
-  };
-  const alternates = (entry.alternates ?? [])
-    .filter((alternate) => Boolean(alternate.audioUrl))
-    .map((alternate) => ({
-      url: alternate.audioUrl,
-      mimeType: alternate.audioUrl.includes(".ogg")
-        ? "application/ogg"
-        : alternate.audioUrl.includes(".wav")
-          ? "audio/wav"
-          : alternate.audioUrl.includes(".m4a")
-            ? "audio/mp4"
-            : "audio/mpeg",
-      codec: alternate.audioUrl.includes(".ogg") ? "vorbis" : null,
-      creditLine:
-        alternate.recordist && alternate.location && alternate.license
-          ? `Field recording · ${alternate.recordist} · ${alternate.location} (${alternate.license})`
-          : entry.creditLine ?? SYNTH_FIELD_SKETCH_CAPTION,
-      attributionUrl: alternate.attributionUrl ?? entry.attributionUrl ?? null,
-    }));
-  return [primary, ...alternates];
+  if (!entry || entry.fallbackOnly || !entry.localPath || !entry.creditLine) return [];
+  return [
+    {
+      url: entry.localPath,
+      mimeType: "audio/mpeg",
+      codec: "mp3",
+      creditLine: entry.creditLine,
+      attributionUrl: entry.attributionUrl ?? null,
+    },
+  ];
 }

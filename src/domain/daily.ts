@@ -1,3 +1,4 @@
+import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { rankForScore } from "./ranks";
 import { shareEmojiForPercent } from "./reveal-copy";
 import { DAILY_MULTIPLIERS, scoreTone, totalScore } from "./scoring";
@@ -106,7 +107,10 @@ function selectDailySpeciesAttempt(
   attempt: number,
 ): Species[] {
   const seed = attempt === 0 ? `${mode}:${date}:biotap-v1` : `${mode}:${date}:biotap-v1:realm${attempt}`;
-  const pool = mode === "birds" ? catalog.filter((species) => species.taxon === "Birds") : catalog;
+  const pool =
+    mode === "birds"
+      ? catalog.filter((species) => species.taxon === "Birds" && hasBirdModeRecording(species.id))
+      : catalog;
   const rng = mulberry32(hashString(seed));
   const chosen: Species[] = [];
   const used = new Set<string>();

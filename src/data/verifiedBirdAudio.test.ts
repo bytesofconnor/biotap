@@ -1,28 +1,27 @@
 import { describe, expect, it } from "vitest";
 import {
-  SYNTH_FIELD_SKETCH_CAPTION,
   fallbackOnlyCount,
   getVerifiedBirdAudio,
+  hasBirdModeRecording,
   isAllowlistedAudioUrl,
   listVerifiedBirdAudio,
   resolveAllowlistedAudioUrl,
   verifiedRecordingCount,
 } from "./verifiedBirdAudio";
+import { BIRDS_MODE_SPECIES } from "./species";
 
 describe("verified bird audio manifest", () => {
-  it("ships 32 verified wild recordings and 10 fallback-only birds with exact credit lines", () => {
+  it("ships 33 local MP3 field recordings and zero Birds Mode synth fallbacks", () => {
     const entries = listVerifiedBirdAudio();
-    expect(entries).toHaveLength(42);
-    expect(verifiedRecordingCount()).toBe(32);
-    expect(fallbackOnlyCount()).toBe(10);
+    expect(entries).toHaveLength(33);
+    expect(verifiedRecordingCount()).toBe(33);
+    expect(fallbackOnlyCount()).toBe(0);
 
     for (const entry of entries) {
-      if (entry.fallbackOnly) {
-        expect(entry.audioUrl).toBeNull();
-        expect(entry.fallbackReason).toBeTruthy();
-        continue;
-      }
-      expect(entry.audioUrl).toMatch(/^https:\/\//);
+      expect(entry.fallbackOnly).toBe(false);
+      expect(entry.localPath).toBe(`/audio/birds/${entry.id}.mp3`);
+      expect(entry.audioUrl).toBe(entry.localPath);
+      expect(entry.mimeType).toBe("audio/mpeg");
       expect(entry.creditLine).toMatch(/^Field recording · .+ · .+ \(.+\)$/);
       expect(entry.attributionUrl).toMatch(/^https:\/\//);
       expect(entry.recordist).toBeTruthy();
@@ -30,16 +29,19 @@ describe("verified bird audio manifest", () => {
     }
 
     expect(getVerifiedBirdAudio("kakapo")?.creditLine).toBe(
-      "Field recording · Department of Conservation (New Zealand) · location not stated (CC BY 4.0)",
+      "Field recording · Department of Conservation · location not stated (CC BY 4.0)",
     );
-    expect(SYNTH_FIELD_SKETCH_CAPTION).toBe("Synthesized field sketch");
+    expect(getVerifiedBirdAudio("wrybill")?.creditLine).toContain("Manawatū Estuary, Foxton Beach, New Zealand");
+    expect(BIRDS_MODE_SPECIES.every((bird) => hasBirdModeRecording(bird.id))).toBe(true);
+    expect(BIRDS_MODE_SPECIES.some((bird) => bird.id === "california-condor")).toBe(false);
+    expect(BIRDS_MODE_SPECIES.some((bird) => bird.id === "stellers-sea-eagle")).toBe(false);
   });
 
-  it("allowlists only exact verified URLs and rejects arbitrary proxy targets", () => {
+  it("allowlists only exact local MP3 paths and rejects arbitrary proxy targets", () => {
     const cardinal = getVerifiedBirdAudio("northern-cardinal");
-    expect(cardinal?.audioUrl).toBeTruthy();
-    expect(isAllowlistedAudioUrl(cardinal!.audioUrl!)).toBe(true);
-    expect(resolveAllowlistedAudioUrl({ speciesId: "northern-cardinal" })).toBe(cardinal!.audioUrl);
+    expect(cardinal?.localPath).toBe("/audio/birds/northern-cardinal.mp3");
+    expect(isAllowlistedAudioUrl(cardinal!.localPath!)).toBe(true);
+    expect(resolveAllowlistedAudioUrl({ speciesId: "northern-cardinal" })).toBe(cardinal!.localPath);
     expect(resolveAllowlistedAudioUrl({ url: "https://evil.example/steal.mp3" })).toBeNull();
     expect(resolveAllowlistedAudioUrl({ speciesId: "secretarybird" })).toBeNull();
     expect(

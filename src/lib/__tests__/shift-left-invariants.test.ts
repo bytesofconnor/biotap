@@ -1,33 +1,50 @@
+import { readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BIRD_SPECIES, SPECIES_CATALOG } from "@/data";
-import { listVerifiedBirdAudio, playbackCandidates } from "@/data/verifiedBirdAudio";
+import { BIRDS_MODE_SPECIES, BIRD_SPECIES, SPECIES_CATALOG } from "@/data";
+import {
+  EXCLUDED_FROM_BIRDS_MODE,
+  getVerifiedBirdAudio,
+  hasBirdModeRecording,
+  listVerifiedBirdAudio,
+  playbackCandidates,
+} from "@/data/verifiedBirdAudio";
 import { addDays, buildDailyPuzzle } from "@/domain/daily";
 import { habitatElevationHint } from "@/domain/hints";
 import { isCleanRangeGeometry, rangeGeometryIssues } from "@/domain/range-geometry";
 import { findSpoilerTokens } from "@/domain/spoiler";
 import { fieldRecordingCreditForReveal } from "@/lib/birdCredit";
+import { driverForSpecies } from "@/lib/earthForces/drivers";
+import { isDriverId } from "@/lib/earthForces/drivers";
 
-const ALLOWED_AUDIO_HOST = /^https:\/\/(upload\.wikimedia\.org\/wikipedia\/commons\/|static\.inaturalist\.org\/)/;
+function mp3HeaderOk(bytes: Buffer): boolean {
+  if (bytes.length >= 3 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) return true;
+  return bytes.length >= 2 && bytes[0] === 0xff && (bytes[1] === 0xfb || bytes[1] === 0xf3 || bytes[1] === 0xf2);
+}
 
 describe("shift-left data and gameplay invariants", () => {
   it("keeps every pre-reveal clue, habitat hint, and Birds Mode credit free of place spoilers", () => {
+    expect(SPECIES_CATALOG).toHaveLength(150);
     for (const species of SPECIES_CATALOG) {
       expect(findSpoilerTokens(species.fieldHook), `${species.id} clue`).toEqual([]);
       expect(findSpoilerTokens(habitatElevationHint(species)), `${species.id} habitat hint`).toEqual([]);
+      expect(isDriverId(driverForSpecies(species).driverId), `${species.id} driver`).toBe(true);
     }
 
-    for (const bird of BIRD_SPECIES) {
+    for (const bird of BIRDS_MODE_SPECIES) {
       const captions = new Set<string>();
       for (const candidate of playbackCandidates(bird.id)) captions.add(candidate.creditLine);
+      expect(captions.size, `${bird.id} credit`).toBeGreaterThan(0);
       for (const caption of captions) {
         const masked = fieldRecordingCreditForReveal(bird.id, false, caption) ?? "";
         expect(findSpoilerTokens(masked), `${bird.id} masked credit`).toEqual([]);
+        expect(masked.startsWith("Field recording · "), `${bird.id} masked prefix`).toBe(true);
       }
     }
   });
 
   it("keeps every species range a closed, bounded, simple, non-zero GeoJSON polygon", () => {
-    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(100);
+    expect(SPECIES_CATALOG.length).toBe(150);
     for (const species of SPECIES_CATALOG) {
       expect(["Polygon", "MultiPolygon"]).toContain(species.range.type);
       const issues = rangeGeometryIssues(species.range);
@@ -36,16 +53,34 @@ describe("shift-left data and gameplay invariants", () => {
     }
   });
 
-  it("keeps bird audio on allowlisted hosts or explicit fallback, with provenance on every species", () => {
-    for (const entry of listVerifiedBirdAudio()) {
-      if (entry.fallbackOnly) {
-        expect(entry.fallbackReason, `${entry.id} fallback reason`).toBeTruthy();
-        continue;
+  it("gives every Birds Mode species a real local MP3 on disk and zero synth fallbacks", () => {
+    expect(listVerifiedBirdAudio()).toHaveLength(33);
+    expect(BIRDS_MODE_SPECIES.length).toBeGreaterThan(0);
+
+    for (const bird of BIRDS_MODE_SPECIES) {
+      expect(hasBirdModeRecording(bird.id), `${bird.id} recording`).toBe(true);
+      const entry = getVerifiedBirdAudio(bird.id);
+      expect(entry?.fallbackOnly, `${bird.id} fallback`).toBe(false);
+      expect(entry?.localPath).toBe(`/audio/birds/${bird.id}.mp3`);
+      const diskPath = join(process.cwd(), "public", "audio", "birds", `${bird.id}.mp3`);
+      const stat = statSync(diskPath);
+      expect(stat.size, `${bird.id} mp3 size`).toBeGreaterThan(10 * 1024);
+      const header = readFileSync(diskPath).subarray(0, 3);
+      expect(mp3HeaderOk(header), `${bird.id} mp3 header`).toBe(true);
+      for (const candidate of playbackCandidates(bird.id)) {
+        expect(candidate.url).toBe(`/audio/birds/${bird.id}.mp3`);
+        expect(candidate.url.endsWith(".ogg")).toBe(false);
+        expect(candidate.creditLine).not.toMatch(/synth/i);
       }
-      expect(entry.audioUrl, `${entry.id} audio URL`).toMatch(ALLOWED_AUDIO_HOST);
-      for (const alternate of entry.alternates ?? []) {
-        expect(alternate.audioUrl, `${entry.id} alternate audio URL`).toMatch(ALLOWED_AUDIO_HOST);
-      }
+    }
+
+    for (const bird of BIRD_SPECIES) {
+      if (BIRDS_MODE_SPECIES.some((entry) => entry.id === bird.id)) continue;
+      expect(hasBirdModeRecording(bird.id), `${bird.id} stays out of Birds Mode`).toBe(false);
+    }
+
+    for (const id of EXCLUDED_FROM_BIRDS_MODE) {
+      expect(BIRDS_MODE_SPECIES.some((bird) => bird.id === id), `${id} excluded`).toBe(false);
     }
 
     for (const species of SPECIES_CATALOG) {
@@ -64,6 +99,9 @@ describe("shift-left data and gameplay invariants", () => {
         expect(new Set(ids).size, `${mode} ${date} unique`).toBe(5);
         expect(difficulties.every((tier, index) => index === 0 || tier >= difficulties[index - 1]!)).toBe(true);
         expect(new Set(species.map((entry) => entry.realm)).size, `${mode} ${date} realms`).toBeGreaterThanOrEqual(3);
+        if (mode === "birds") {
+          expect(species.every((entry) => hasBirdModeRecording(entry.id)), `${date} birds mp3`).toBe(true);
+        }
       }
       date = addDays(date, 1);
     }
