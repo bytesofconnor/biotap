@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { TopNav } from "@/components/TopNav";
+import { AppShell } from "@/components/AppShell";
 import { priorDates, todayIso } from "@/domain/daily";
 import { formatDisplayDate } from "@/lib/hub";
 
@@ -10,10 +10,8 @@ export function ArchiveView() {
   const dates = priorDates(today, 14);
 
   return (
-    <div className="min-h-[100dvh] overflow-x-hidden pb-12">
-      <TopNav />
-      <main className="mx-auto w-full max-w-3xl px-4 md:px-6">
-        <h1 className="font-serif text-4xl">Prior Days</h1>
+    <AppShell>
+        <h1 className="font-serif text-[length:var(--text-2xl)]">Prior Days</h1>
         <p className="mt-2 text-sm text-[#b7c6be]">Replay any of the last two weeks of Daily 5 globes.</p>
         <div className="mt-5 space-y-2">
           {dates.map((date) => (
@@ -27,7 +25,6 @@ export function ArchiveView() {
             </Link>
           ))}
         </div>
-      </main>
-    </div>
+    </AppShell>
   );
 }

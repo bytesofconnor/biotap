@@ -9,9 +9,10 @@ import { packMetaFor } from "./packMembership";
 import { WAVE4_NOTES, WAVE4_RANGES } from "./wave4";
 import { WAVE5_NOTES, WAVE5_RANGES } from "./wave5";
 import { WAVE6_NOTES, WAVE6_RANGES } from "./wave6";
+import { WAVE7_RANGES, applyWave7Science } from "./wave7";
 
 const NOTES = { ...NATURALIST_NOTES, ...WAVE4_NOTES, ...WAVE5_NOTES, ...WAVE6_NOTES };
-const RANGES = { ...ORGANIC_RANGES, ...WAVE4_RANGES, ...WAVE5_RANGES, ...WAVE6_RANGES };
+const RANGES = { ...ORGANIC_RANGES, ...WAVE4_RANGES, ...WAVE5_RANGES, ...WAVE6_RANGES, ...WAVE7_RANGES };
 
 export type RawFieldNote = Omit<FieldNote, "family" | "order" | "biome" | "climate" | "fieldCues">;
 
@@ -45,32 +46,48 @@ function resolveCentroid(range: RangeGeoJSON, fallback: LngLat): LngLat {
       };
       if (pointInPolygon(nudged, range)) return nudged;
     }
+    const lngs = ring.map((coord) => coord[0] ?? 0);
+    const lats = ring.map((coord) => coord[1] ?? 0);
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    for (let y = 1; y < 12; y++) {
+      for (let x = 1; x < 12; x++) {
+        const probe = {
+          lng: minLng + ((maxLng - minLng) * x) / 12,
+          lat: minLat + ((maxLat - minLat) * y) / 12,
+        };
+        if (pointInPolygon(probe, range)) return probe;
+      }
+    }
   }
   return centroid;
 }
 
 export function enrichSpecies(raw: RawSpecies): Species {
-  const notes = NOTES[raw.id];
+  const scientific = applyWave7Science(raw);
+  const notes = NOTES[scientific.id];
   if (!notes) {
-    throw new Error(`Missing naturalist notes for ${raw.id}`);
+    throw new Error(`Missing naturalist notes for ${scientific.id}`);
   }
-  const organic = RANGES[raw.id];
+  const organic = RANGES[scientific.id];
   if (!organic) {
-    throw new Error(`Missing organic range for ${raw.id}`);
+    throw new Error(`Missing organic range for ${scientific.id}`);
   }
   const range = repairRange(splitRangeAtAntimeridian(organic));
-  if (!isOrganicRange(range, raw.microEndemic)) {
-    throw new Error(`Range for ${raw.id} is not organic`);
+  if (!isOrganicRange(range, scientific.microEndemic)) {
+    throw new Error(`Range for ${scientific.id} is not organic`);
   }
-  const packMeta = packMetaFor(raw.id, raw.difficulty, raw.taxon);
+  const packMeta = packMetaFor(scientific.id, scientific.difficulty, scientific.taxon);
   return {
-    ...raw,
+    ...scientific,
     range,
-    centroid: resolveCentroid(range, raw.centroid),
+    centroid: resolveCentroid(range, scientific.centroid),
     packs: packMeta.packs,
     packDifficulty: packMeta.packDifficulty,
     fieldNote: {
-      ...raw.fieldNote,
+      ...scientific.fieldNote,
       family: notes.family,
       order: notes.order,
       biome: notes.biome,

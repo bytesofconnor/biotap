@@ -1,0 +1,297 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { useState } from "react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AppShell } from "@/components/AppShell";
+import { AtlasView } from "@/components/AtlasView";
+import { PlayGame } from "@/components/PlayGame";
+import { RealmMasteryCard } from "@/components/MasteryDashboard";
+import { VersusScoreCard } from "@/components/VersusScoreCard";
+import { SPECIES_CATALOG } from "@/data";
+import type { RunResult } from "@/domain/types";
+import { notifyPlayerStore } from "@/lib/player-store";
+
+const nav = vi.hoisted(() => ({
+  pathname: "/",
+  search: "",
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => nav.pathname,
+  useSearchParams: () => new URLSearchParams(nav.search),
+  useRouter: () => ({ replace: vi.fn(), prefetch: vi.fn(), push: vi.fn() }),
+}));
+
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    ...props
+  }: {
+    href: string;
+    children: React.ReactNode;
+    [key: string]: unknown;
+  }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
+vi.mock("@/components/LazyGlobeCanvas", () => ({
+  GlobeCanvas: ({ onTap }: { onTap?: (tap: { lng: number; lat: number }) => void }) => (
+    <button type="button" data-testid="globe" onClick={() => onTap?.({ lng: -74, lat: 40 })}>
+      globe
+    </button>
+  ),
+}));
+
+vi.mock("@/lib/audio", () => ({ setMuted: vi.fn() }));
+vi.mock("@/lib/birdAudio", () => ({
+  playBirdsong: vi.fn(async () => ({ caption: "", durationMs: 0 })),
+  stopBirdsong: vi.fn(),
+  syncBirdMute: vi.fn(),
+}));
+vi.mock("@/lib/sfx", () => ({
+  playPinDrop: vi.fn(async () => undefined),
+  playRevealCue: vi.fn(async () => undefined),
+  playRoundAdvance: vi.fn(async () => undefined),
+}));
+
+const TOKENS = readFileSync(path.resolve(__dirname, "../styles/tokens.css"), "utf8");
+
+function sampleRun(): RunResult {
+  const ids = SPECIES_CATALOG.slice(0, 5).map((species) => species.id) as [
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
+  return {
+    id: "daily-test",
+    date: "2026-12-22",
+    mode: "daily",
+    puzzleNumber: 356,
+    guesses: ids.map((speciesId) => ({
+      speciesId,
+      tap: { lng: 0, lat: 0 },
+      usedPhotoHint: false,
+      distanceKm: 1200,
+      insideRange: false,
+      tappedRealm: null,
+      baseScore: 40,
+      multiplier: 1,
+      points: 40,
+      percent: 40,
+    })),
+    totalScore: 200,
+    maxScore: 1000,
+    perfects: 0,
+    completedAt: "2026-12-22T12:00:00.000Z",
+  };
+}
+
+describe("UI craft and accessibility", () => {
+  beforeEach(() => {
+    nav.pathname = "/";
+    nav.search = "";
+    window.localStorage.clear();
+    notifyPlayerStore();
+    Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 1280 });
+  });
+
+  it("exposes the skip link first and marks Today's Globe as the current page", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <AppShell>
+          <h1>Living Earth</h1>
+        </AppShell>
+      </>,
+    );
+    await user.tab();
+    const skip = screen.getByRole("link", { name: "Skip to main content" });
+    expect(skip).toHaveFocus();
+    expect(skip).toHaveAttribute("href", "#main-content");
+    const current = screen.getByRole("link", { current: "page" });
+    expect(current).toHaveAttribute("aria-current", "page");
+    expect(current.getAttribute("href")).toBe("/play");
+  });
+
+  it("flips HUD toggle aria-pressed and keeps SCORE off the button tree", async () => {
+    const user = userEvent.setup();
+    nav.pathname = "/play";
+    render(<PlayGame />);
+    expect(screen.getByText(/SCORE/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /SCORE/ })).not.toBeInTheDocument();
+
+    const mute = screen.getByRole("button", { name: "MUTE" });
+    expect(mute).toHaveAttribute("aria-pressed", "false");
+    await user.click(mute);
+    expect(screen.getByRole("button", { name: "UNMUTE" })).toHaveAttribute("aria-pressed", "true");
+
+    const lat = screen.getByRole("button", { name: "Latitude reference lines" });
+    expect(lat).toHaveAttribute("aria-pressed", "false");
+    await user.click(lat);
+    expect(lat).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByTestId("globe"));
+    const forces = await screen.findByRole("button", { name: "Earth forces overlay" });
+    expect(forces).toHaveAttribute("aria-pressed", "false");
+    await user.click(forces);
+    expect(forces).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("toggles Field Note disclosure aria-expanded and aria-controls", async () => {
+    const user = userEvent.setup();
+    nav.pathname = "/play";
+    render(<PlayGame />);
+    await user.click(screen.getByTestId("globe"));
+    const desktopToggle = await screen.findByRole("button", { name: /Field Note/ });
+    expect(desktopToggle).toHaveAttribute("aria-expanded", "false");
+    expect(desktopToggle).toHaveAttribute("aria-controls", "field-note-panel");
+    await user.click(desktopToggle);
+    expect(desktopToggle).toHaveAttribute("aria-expanded", "true");
+    expect(document.getElementById("field-note-panel")).toBeTruthy();
+  });
+
+  it("toggles the mobile Expand Note disclosure", async () => {
+    const user = userEvent.setup();
+    nav.pathname = "/play";
+    Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 390 });
+    render(<PlayGame />);
+    await waitFor(() => {
+      expect(window.innerWidth).toBe(390);
+    });
+    await user.click(screen.getByTestId("globe"));
+    const lock = screen.queryByRole("button", { name: "Lock In Guess" });
+    if (lock) await user.click(lock);
+    const expand = await screen.findByRole("button", { name: "Expand Note ↑" });
+    expect(expand).toHaveAttribute("aria-expanded", "false");
+    expect(expand).toHaveAttribute("aria-controls", "field-note-panel");
+    await user.click(expand);
+    await waitFor(() => {
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+  });
+
+  it("announces round start and guess reveal in a polite live region", async () => {
+    const user = userEvent.setup();
+    nav.pathname = "/play";
+    render(<PlayGame />);
+    const live = await screen.findByRole("status");
+    expect(live).toHaveAttribute("aria-live", "polite");
+    await waitFor(() => {
+      expect(live.textContent).toMatch(/Round 1 of 5: Find .+\. Clues:/);
+    });
+    await user.click(screen.getByTestId("globe"));
+    await waitFor(() => {
+      expect(live.textContent).toMatch(/% accuracy/);
+      expect(live.textContent).toMatch(/kilometers from nearest native range/);
+      expect(live.textContent).toMatch(/plus \d+ points/);
+    });
+  });
+
+  it("gives the Versus Score Card dialog semantics, Escape close, and focus restore", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const trigger = document.createElement("button");
+    trigger.textContent = "Open versus";
+    document.body.appendChild(trigger);
+    trigger.focus();
+
+    const ids = SPECIES_CATALOG.slice(0, 5).map((species) => species.id) as [
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      if (!open) return null;
+      return (
+        <VersusScoreCard
+          result={sampleRun()}
+          challenge={{
+            version: 1,
+            speciesIds: ids,
+            roundScores: [10, 20, 30, 40, 50],
+            totalScore: 150,
+            handle: "Fern",
+            nonce: 1,
+          }}
+          onInspect={() => undefined}
+          onRematch={() => undefined}
+          onClose={() => {
+            onClose();
+            setOpen(false);
+          }}
+        />
+      );
+    }
+
+    render(<Harness />);
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(screen.getAllByRole("button", { name: /close/i }).length).toBeGreaterThan(0);
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(trigger).toHaveFocus();
+    trigger.remove();
+  });
+
+  it("groups Field Atlas filters and updates chip aria-pressed", async () => {
+    const user = userEvent.setup();
+    nav.pathname = "/atlas";
+    render(<AtlasView />);
+    expect(screen.getByRole("group", { name: "Filter by biogeographic realm" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Filter by taxon" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Filter by earth force" })).toBeInTheDocument();
+
+    const realmGroup = screen.getByRole("group", { name: "Filter by biogeographic realm" });
+    const all = within(realmGroup).getByRole("button", { name: "All" });
+    const palearctic = within(realmGroup).getByRole("button", { name: "Palearctic" });
+    expect(all).toHaveAttribute("aria-pressed", "true");
+    await user.click(palearctic);
+    expect(palearctic).toHaveAttribute("aria-pressed", "true");
+    expect(all).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("exposes progressbar semantics on Realm Mastery and the Play round tracker", async () => {
+    nav.pathname = "/play";
+    const { unmount } = render(<RealmMasteryCard atlas={[]} />);
+    const masteryBars = screen.getAllByRole("progressbar");
+    expect(masteryBars.length).toBeGreaterThanOrEqual(8);
+    for (const bar of masteryBars) {
+      expect(bar).toHaveAttribute("aria-valuenow");
+      expect(bar).toHaveAttribute("aria-valuemax");
+      expect(bar.getAttribute("aria-label")).toBeTruthy();
+    }
+    unmount();
+
+    render(<PlayGame />);
+    const roundBar = await screen.findByRole("progressbar", { name: /Round 1 of 5/ });
+    expect(roundBar).toHaveAttribute("aria-valuenow");
+    expect(roundBar).toHaveAttribute("aria-valuemax", "5");
+    expect(roundBar.getAttribute("aria-label")).toBeTruthy();
+  });
+
+  it("defines a visible focus-visible outline and a reduced-motion override", () => {
+    expect(TOKENS).toMatch(/:focus-visible/);
+    expect(TOKENS).toMatch(/outline:\s*var\(--focus-ring-width\)\s+solid\s+var\(--focus-ring\)/);
+    expect(TOKENS).not.toMatch(/outline:\s*none/);
+    expect(TOKENS).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+    expect(TOKENS).toMatch(/transform:\s*none\s*!important/);
+  });
+});

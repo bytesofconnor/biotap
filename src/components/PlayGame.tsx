@@ -9,6 +9,7 @@ import { BirdWaveform } from "@/components/BirdWaveform";
 import { ChallengeError } from "@/components/ChallengeError";
 import { DriverBadge } from "@/components/DriverBadge";
 import { EarthForcesLegend } from "@/components/EarthForcesLegend";
+import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { PackSummary } from "@/components/PackSummary";
@@ -115,41 +116,78 @@ function endlessPuzzle(date: string): DailyPuzzle {
   return { date, puzzleNumber: puzzleNumberForDate(date), mode: "daily", rounds };
 }
 
-function FieldNoteBody({ species, onLearnMore }: { species: Species; onLearnMore?: () => void }) {
+function compactDailyBadge(puzzleNumber: number, date: string): string {
+  const [, month, day] = date.split("-").map(Number);
+  const label = new Date(Date.UTC(2026, (month ?? 1) - 1, day ?? 1)).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  return `#${puzzleNumber} · ${label}`;
+}
+
+function FieldNoteBody({
+  species,
+  onLearnMore,
+  compactHeader = false,
+}: {
+  species: Species;
+  onLearnMore?: () => void;
+  compactHeader?: boolean;
+}) {
   const driver = driverForSpecies(species);
+  const unverified = species.conservation === "Status unverified";
   return (
     <>
-      <p className="font-serif text-base italic text-white">{species.fieldNote.binomial}</p>
-      <p className="mt-1 text-xs tracking-[0.12em] text-[#9aaba3]">
+      {!compactHeader && (
+        <>
+          <p className="font-serif text-base italic text-[var(--ink-primary)]">{species.fieldNote.binomial}</p>
+          <p className="mt-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)]">
+            {species.realm.toUpperCase()} REALM
+          </p>
+          <DriverBadge driver={driver} showWhy onLearnMore={onLearnMore} />
+        </>
+      )}
+      <p className={`${compactHeader ? "" : "mt-3"} text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]`}>
         {species.fieldNote.family} · {species.fieldNote.order}
       </p>
-      <p className="mt-2 text-xs tracking-[0.14em] text-[#4ad691]">{species.realm.toUpperCase()} REALM</p>
-      <DriverBadge driver={driver} showWhy onLearnMore={onLearnMore} />
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-1.5">
         {[species.fieldNote.biome, species.fieldNote.elevation, species.fieldNote.climate].map((tag) => (
-          <span key={tag} className="rounded-full bg-white/8 px-2 py-0.5 text-[11px] text-[#eef3ee]">
+          <span key={tag} className="rounded-full bg-white/8 px-2 py-0.5 text-[length:var(--text-xs)] text-[var(--ink-secondary)]">
             {tag}
           </span>
         ))}
       </div>
-      <p className="mt-3">
-        <span className="text-[#e6a84c]">Field Cues.</span> {species.fieldNote.fieldCues}
+      <p className="mt-3 text-[length:var(--text-sm)] leading-[1.55] text-[var(--ink-primary)]">
+        <span className="font-semibold text-[var(--accent-brass)]">Field Cues.</span> {species.fieldNote.fieldCues}
       </p>
-      <p className="mt-2">
-        <span className="text-[#e6a84c]">Why Here?</span> {species.whyHere}
+      <p className="mt-3 text-[length:var(--text-sm)] leading-[1.55] text-[var(--ink-primary)]">
+        <span className="font-semibold text-[var(--accent-brass)]">Why Here?</span> {species.whyHere}
       </p>
-      <p className="mt-2">
-        <span className="text-[#e6a84c]">Habitat.</span> {species.fieldNote.habitat}
+      <p className="mt-3 text-[length:var(--text-sm)] leading-[1.55] text-[var(--ink-primary)]">
+        <span className="font-semibold text-[var(--accent-brass)]">Habitat.</span> {species.fieldNote.habitat}
       </p>
-      <p className="mt-1">
-        <span className="text-[#e6a84c]">Story.</span> {species.fieldNote.evolutionaryStory}
+      <p className="mt-3 text-[length:var(--text-sm)] leading-[1.55] text-[var(--ink-primary)]">
+        <span className="font-semibold text-[var(--accent-brass)]">Story.</span> {species.fieldNote.evolutionaryStory}
       </p>
-      <p className="mt-1">{species.fieldNote.body}</p>
+      <p className="mt-3 text-[length:var(--text-sm)] leading-[1.55] text-[var(--ink-primary)]">{species.fieldNote.body}</p>
+      {species.accuracyNote && (
+        <p className="mt-3 text-[length:var(--text-xs)] leading-[1.55] text-[var(--ink-secondary)]">{species.accuracyNote}</p>
+      )}
+      <p className="mt-3 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+        {species.provenanceLabel ?? "Catalog field record"}
+      </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-[#4ad691]/15 px-2 py-0.5 text-[11px] tracking-[0.08em] text-[#4ad691]">
-          IUCN {species.conservation}
-        </span>
-        <span className="text-[11px] text-[#9aaba3]">
+        {unverified ? (
+          <span className="rounded-full bg-white/6 px-2 py-0.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">
+            Status unverified
+          </span>
+        ) : (
+          <span className="rounded-full bg-[var(--accent-emerald-tint)] px-2 py-0.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)]">
+            IUCN {species.conservation}
+          </span>
+        )}
+        <span className="text-[length:var(--text-xs)] text-[var(--ink-muted)]">
           Photo: {species.media.photoCredit}
           {species.media.audioCredit ? ` · Audio: ${species.media.audioCredit}` : ""}
         </span>
@@ -367,11 +405,12 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setGuesses(nextGuesses);
     setPending(tap);
     setRevealed(true);
-    const preferPeek = roundIndex > 0 && lastSheetRef.current === "peek";
+    const preferPeek =
+      viewportWidth < 768 && !(roundIndex > 0 && lastSheetRef.current === "expanded");
     const nextSheet = reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek });
     setSheet(nextSheet);
     if (nextSheet.state === "peek" || nextSheet.state === "expanded") lastSheetRef.current = nextSheet.state;
-    setNoteOpen(nextSheet.state === "expanded");
+    setNoteOpen(isMobile && nextSheet.state === "expanded");
     if (earthForcesPref) {
       const category = forceCategoryForDriver(driverForSpecies(species).driverId);
       setForcesFocus(category ?? "all");
@@ -532,9 +571,19 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       : reveal?.celebration === "gold-shimmer"
         ? "reveal-gold-shimmer"
         : "";
+  const announce =
+    finished
+      ? ""
+      : revealed && currentGuess && reveal
+        ? `${currentGuess.percent}% accuracy, ${Math.round(currentGuess.distanceKm).toLocaleString("en-US")} kilometers from nearest native range, plus ${currentGuess.points} points. ${reveal.badge}.`
+        : `Round ${roundIndex + 1} of 5: Find ${species.commonName}. Clues: ${species.fieldHook}.`;
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden overscroll-none bg-[#00000f]">
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announce}
+      </div>
+      <main id="main-content" tabIndex={-1} className="absolute inset-0">
       <div className="absolute inset-0">
         <GlobeCanvas
           className="h-full w-full"
@@ -554,33 +603,37 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
         />
       </div>
 
+      <div className="hud-scrim" />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-44 bg-gradient-to-b from-[#060b0f]/80 via-[#060b0f]/35 to-transparent md:hidden" />
-      <div className="pointer-events-none safe-hud-top absolute inset-x-0 top-0 z-10 p-4 md:p-6">
+      <header className="pointer-events-none safe-hud-top absolute inset-x-0 top-0 z-10 p-4 md:p-6">
         <div className="pointer-events-auto max-w-md">
-          <div className="mb-2 flex items-center gap-3 text-[11px] tracking-[0.16em] text-[#c5d2cb]">
+          <nav aria-label="Primary" className="mb-2 flex items-center justify-between gap-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]">
+            <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/10 px-3 py-2 hover:bg-white/5"
+              className="btn-ghost touch-target inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-3 py-2"
             >
               MENU
             </Link>
             <button
               type="button"
               onClick={() => setGuideOpen(true)}
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 px-3 py-2 hover:bg-white/5"
+              className="btn-ghost touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3 py-2"
             >
-              FIELD GUIDE
+              <span className="max-[399px]:hidden">FIELD GUIDE</span>
+              <span className="hidden max-[399px]:inline">GUIDE</span>
             </button>
-            <span>
+            </div>
+            <span className="tnum whitespace-nowrap">
               {mode === "pack" && pack
                 ? `PACK · ${pack.title.toUpperCase()} · ROUND ${roundIndex + 1}/5`
                 : mode === "challenge"
                   ? `CHALLENGE · ROUND ${roundIndex + 1}/5`
-                  : `BIOTAP #${puzzle.puzzleNumber} · ${date}`}
+                  : compactDailyBadge(puzzle.puzzleNumber, date)}
             </span>
-          </div>
+          </nav>
           {mode === "challenge" && challenge && (
-            <p className="mb-2 inline-flex rounded-full border border-[#e6a84c]/55 bg-[#e6a84c]/12 px-3 py-1 text-[11px] tracking-[0.14em] text-[#e6a84c]">
+            <p className="mb-2 inline-flex rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 py-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">
               VERSUS · BEAT {challenge.handle.toUpperCase()}&apos;S {challenge.totalScore}
             </p>
           )}
@@ -602,34 +655,43 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               <AcousticBadge playing={playingSong} />
             )}
             <div>
-              <h1 className="font-serif text-3xl leading-none text-white md:text-4xl">
+              <h1 className="hud-float font-serif text-[length:var(--text-xl)] leading-none text-[var(--ink-primary)] md:text-4xl">
                 Find {species.commonName}
               </h1>
-              <p className="mt-1 text-sm text-[#d5e0da]">{species.fieldHook}</p>
+              <p className="hud-float mt-1 text-sm text-[var(--ink-secondary)]">{species.fieldHook}</p>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2">
+          <div
+            className="mt-3 flex items-center gap-2"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={5}
+            aria-valuenow={roundIndex + (revealed ? 1 : 0)}
+            aria-label={`Round ${roundIndex + 1} of 5`}
+          >
             {puzzle.rounds.map((item, index) => (
               <span
                 key={item.speciesId}
                 className={`h-1.5 flex-1 rounded-full ${
                   index < roundIndex || (index === roundIndex && revealed)
-                    ? "bg-[#4ad691]"
+                    ? "bg-[var(--accent-emerald)]"
                     : index === roundIndex
-                      ? "bg-[#e6a84c]"
+                      ? "bg-[var(--accent-brass)]"
                       : "bg-white/15"
                 }`}
               />
             ))}
           </div>
-          <p className="mt-1 text-[11px] tracking-[0.14em] text-[#9aaba3]">
+          <p className="hud-float tnum mt-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">
             {roundIndex + 1}/5 · ×{round.multiplier} · TIER {round.difficulty}
           </p>
-          <div className="hud-panel mt-2 inline-flex items-center gap-2 rounded-full px-2 py-1 text-xs text-[#eef3ee]">
-            <span className="tabular px-1">SCORE {score}</span>
+          <div className="hud-panel mt-2 inline-flex flex-wrap items-center gap-2 rounded-full px-2 py-1 text-[length:var(--text-xs)] text-[var(--ink-primary)]">
+            <span className="tnum cursor-default px-1 text-[var(--ink-muted)]">SCORE {score}</span>
+            <span className="h-5 w-px bg-[var(--border-subtle)]" aria-hidden />
             <button
               type="button"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
+              aria-pressed={muted}
+              className="btn-toggle touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
               onClick={() => {
                 persistSettings(!muted, tapToConfirm);
               }}
@@ -638,7 +700,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             </button>
             <button
               type="button"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
+              aria-pressed={tapToConfirm}
+              className="btn-toggle touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
               onClick={() => {
                 persistSettings(muted, !tapToConfirm);
               }}
@@ -649,9 +712,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               type="button"
               aria-pressed={latLines}
               aria-label="Latitude reference lines"
-              className={`inline-flex min-h-11 items-center justify-center rounded-full px-2 ${
-                latLines ? "bg-[#e6a84c]/15 text-[#e6a84c]" : ""
-              }`}
+              className="btn-toggle touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2"
               onClick={() => writeLatLinesPreference(!latLines)}
             >
               LAT LINES
@@ -661,9 +722,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 type="button"
                 aria-pressed={earthForcesPref}
                 aria-label="Earth forces overlay"
-                className={`inline-flex min-h-11 items-center justify-center rounded-full px-2 ${
-                  earthForcesPref ? "bg-[#e6a84c]/15 text-[#e6a84c]" : ""
-                }`}
+                className="btn-toggle touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2"
                 onClick={cycleEarthForces}
               >
                 FORCES
@@ -671,14 +730,14 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             )}
           </div>
           <p
-            className={`hud-panel mt-3 w-fit rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[#eef3ee] transition-opacity duration-500 ${
+            className={`hud-panel mt-3 w-fit rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 ${
               hintVisible && !runStarted && !revealed ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
             {tapToConfirm ? "Drop a pin, then lock in your guess" : "Tap where you think it lives"}
           </p>
         </div>
-      </div>
+      </header>
 
       {audioFirst && !revealed && !(tapToConfirm && pending) && (
         <div className="hud-panel safe-hud-bottom absolute left-1/2 z-10 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl p-4">
@@ -717,59 +776,70 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       )}
 
       {revealed && !finished && currentGuess && reveal && !(isMobile && sheetPeek) && (
-        <div className="pointer-events-none absolute inset-0 z-10">
+        <div className={isMobile ? "pointer-events-none absolute inset-0 z-10" : "reveal-column"}>
           <div
-            className={`hud-panel absolute inset-x-3 w-auto rounded-2xl p-3 text-left shadow-[0_12px_40px_rgba(0,0,0,0.45)] md:inset-x-auto md:bottom-auto md:right-8 md:top-24 md:w-[min(92vw,380px)] md:border-transparent md:bg-transparent md:p-0 md:shadow-none ${
-              isMobile ? "bottom-[calc(68dvh+0.5rem)]" : "bottom-4"
+            className={`reveal-summary hud-panel rounded-2xl p-3 text-left shadow-[0_12px_40px_rgba(0,0,0,0.45)] ${
+              isMobile
+                ? "absolute inset-x-3 bottom-[calc(68dvh+0.5rem)] w-auto"
+                : "hud-panel"
             } ${isMobile && sheetExpanded ? "hidden" : ""}`}
           >
-            <p className={`font-serif text-5xl text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] md:text-6xl ${celebrationClass}`}>
+            <p className={`tnum font-serif text-5xl text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] md:text-6xl ${celebrationClass}`}>
               <ScoreCountUp value={currentGuess.percent} />
-              <span className="ml-2 text-2xl text-[#4ad691]">+{currentGuess.points} pts</span>
+              <span className="ml-2 text-2xl text-[var(--accent-emerald)]">+{currentGuess.points} pts</span>
             </p>
-            <p className="hud-panel mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] tracking-[0.14em] text-[#e6a84c]">
+            <p className="hud-panel mt-2 inline-flex rounded-full px-2.5 py-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">
               {reveal.badge.toUpperCase()}
             </p>
             <p className="mt-1 text-sm italic text-[#f3f7f4] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.binomial}</p>
-            <p className="text-xs tracking-[0.16em] text-[#4ad691] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.realm.toUpperCase()} REALM</p>
+            <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.realm.toUpperCase()} REALM</p>
             <div className="pointer-events-auto">
               <DriverBadge driver={speciesDriver} onLearnMore={() => setGuideOpen(true)} />
             </div>
             <p className="mt-2 text-sm text-[#eef3ee] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.whyHere}</p>
-            <p className="mt-2 text-xs tracking-[0.04em] text-[#c5d2cb] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            <p className="mt-2 text-[length:var(--text-xs)] tracking-[0.04em] text-[var(--ink-secondary)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
               {reveal.distanceCopy}
             </p>
             <div className={`pointer-events-auto mt-4 flex flex-wrap gap-2 ${isMobile ? "hidden" : ""}`}>
               <button
                 type="button"
+                aria-expanded={noteOpen}
+                aria-controls="field-note-panel"
                 onClick={() => setNoteOpen((value) => !value)}
-                className="hud-panel inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm"
+                className="btn-ghost hud-panel inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm"
               >
-                Field Note {noteOpen ? "↓" : "↑"}
+                Field Note {noteOpen ? "↑" : "↓"}
               </button>
               <button
                 type="button"
                 onClick={nextRound}
-                className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-1.5 text-sm font-semibold text-[#1a1408]"
+                className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-sm"
               >
                 {roundIndex >= 4 ? "See Score →" : "Next Round →"}
               </button>
             </div>
-            {noteOpen && !isMobile && (
-              <div className="hud-panel pointer-events-auto mt-3 max-h-[52vh] overflow-auto rounded-2xl p-3 text-left text-sm text-[#d5e0da]">
-                <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} />
+          </div>
+            {!isMobile && (
+              <div
+                id="field-note-panel"
+                hidden={!noteOpen}
+                className="field-note-drawer hud-panel rounded-2xl p-3 text-left text-sm text-[var(--ink-secondary)]"
+              >
+                <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} compactHeader />
               </div>
             )}
-          </div>
         </div>
       )}
 
       {isMobile && revealed && !finished && currentGuess && reveal && (
         <div
-          className={`field-note-sheet hud-panel fixed inset-x-0 bottom-0 z-40 flex flex-col rounded-t-[20px] bg-[rgba(11,22,27,0.92)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
+          id="field-note-panel"
+          className={`field-note-sheet hud-panel fixed inset-x-0 bottom-0 z-40 flex flex-col rounded-t-[20px] bg-[var(--surface-hud-mobile)] pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
             sheetPeek ? "is-peek pointer-events-auto" : sheetExpanded || sheet.state === "dragging" ? "is-open pointer-events-auto max-h-[68dvh]" : "pointer-events-none"
           }`}
-          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+          role={sheetExpanded ? "dialog" : undefined}
+          aria-modal={sheetExpanded ? true : undefined}
+          aria-labelledby={sheetExpanded ? "mobile-field-note-title" : undefined}
           aria-hidden={!revealed}
         >
           <div
@@ -782,6 +852,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             <button
               type="button"
               aria-expanded={!sheetPeek}
+              aria-controls="field-note-panel"
               aria-label={sheetPeek ? "Expand Field Note" : "Collapse Field Note to peek at the globe"}
               className={`flex w-full items-center justify-center ${sheetPeek ? "h-4" : "h-11"}`}
               onClick={() => applySheet({ type: "TAP_HANDLE" })}
@@ -792,19 +863,21 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
 
           {sheetPeek ? (
             <div
-              className="flex h-[60px] items-center gap-2 px-3"
+              className="peek-bar"
               onPointerDown={(event) => onSheetPointerDown("peek", event)}
               onPointerMove={onSheetPointerMove}
               onPointerUp={onSheetPointerUp}
             >
               <div className="min-w-0 flex-1">
-                <p className="font-serif text-[22px] leading-none text-white">
+                <p className="tnum font-serif text-[22px] leading-none text-white">
                   {currentGuess.percent}%
-                  <span className="ml-2 text-[13px] tabular text-[#4ad691]">+{currentGuess.points} pts</span>
+                  <span className="ml-2 text-[13px] tabular text-[var(--accent-emerald)]">+{currentGuess.points} pts</span>
                 </p>
                 <button
                   type="button"
-                  className="inline-flex min-h-8 items-center text-[13px] text-[#e6a84c]"
+                  aria-expanded={false}
+                  aria-controls="field-note-panel"
+                  className="inline-flex min-h-11 items-center text-[13px] text-[var(--accent-brass)]"
                   onClick={() => applySheet({ type: "TAP_EXPAND" })}
                 >
                   Expand Note ↑
@@ -813,7 +886,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               <button
                 type="button"
                 onClick={nextRound}
-                className="inline-flex min-h-11 min-w-[132px] items-center justify-center rounded-full bg-[#e6a84c] px-3 text-sm font-semibold text-[#1a1408]"
+                className="btn-primary inline-flex min-h-11 min-w-[132px] items-center justify-center rounded-full px-3 text-sm"
               >
                 {roundIndex >= 4 ? "See Score →" : "Next Round →"}
               </button>
@@ -821,17 +894,17 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           ) : (
             <>
               <div className="flex items-center justify-between gap-3 px-4 pb-2">
-                <p className="font-serif text-xl text-white">Field Note</p>
+                <p id="mobile-field-note-title" className="font-serif text-xl text-white">Field Note</p>
                 <button
                   type="button"
                   onClick={() => applySheet({ type: "TAP_PEEK" })}
-                  className="inline-flex min-h-11 items-center rounded-full border border-white/12 px-3 text-sm text-[#d5e0da]"
+                  className="btn-ghost inline-flex min-h-11 items-center rounded-full px-3 text-sm"
                 >
                   Peek Globe ↓
                 </button>
               </div>
               <div
-                className="min-h-0 flex-1 overflow-auto px-4 pb-3 text-left text-sm text-[#d5e0da]"
+                className="min-h-0 flex-1 overflow-auto px-4 pb-3 text-left text-sm text-[var(--ink-secondary)]"
                 style={{ overscrollBehavior: "contain", touchAction: "pan-y" }}
                 onPointerDown={(event) => onSheetPointerDown("body", event)}
                 onPointerMove={onSheetPointerMove}
@@ -839,18 +912,18 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               >
                 <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} />
               </div>
-              <div className="flex gap-2 px-3 pb-3">
+              <div className="flex gap-2 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
                 <button
                   type="button"
                   onClick={() => applySheet({ type: "TAP_PEEK" })}
-                  className="hud-panel inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-3 py-2 text-sm"
+                  className="btn-ghost hud-panel inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-3 py-2 text-sm"
                 >
                   Peek Globe ↓
                 </button>
                 <button
                   type="button"
                   onClick={nextRound}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+                  className="btn-primary inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-4 py-2 text-sm"
                 >
                   {roundIndex >= 4 ? "See Score →" : "Next Round →"}
                 </button>
@@ -860,34 +933,32 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
         </div>
       )}
 
-      {lightbox && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/82 p-4 md:p-8">
-          <button
-            type="button"
-            className="absolute inset-0 cursor-default"
-            aria-label="Close species photo"
-            onClick={() => setLightbox(false)}
-          />
-          <figure className="relative z-10 flex max-h-[100dvh] w-full max-w-5xl flex-col items-center">
+      <AccessibleDialog
+        open={lightbox}
+        onClose={() => setLightbox(false)}
+        labelledBy="photo-lightbox-title"
+        className="relative z-10 flex max-h-[100dvh] w-full max-w-5xl flex-col items-center"
+      >
+          <figure className="flex max-h-[100dvh] w-full max-w-5xl flex-col items-center">
+            <h2 id="photo-lightbox-title" className="sr-only">{species.commonName} photo</h2>
             <SpecimenImage
               src={species.media.photoUrl}
               alt={species.commonName}
               className="max-h-[82dvh] w-full rounded-2xl object-contain"
             />
-            <figcaption className="mt-3 max-w-2xl text-center text-xs tracking-[0.04em] text-[#d5e0da]">
+            <figcaption className="mt-3 max-w-2xl text-center text-xs tracking-[0.04em] text-[var(--ink-secondary)]">
               {species.commonName} · {species.media.photoCredit}
               {species.media.photoLicense ? ` · ${species.media.photoLicense}` : ""}
             </figcaption>
             <button
               type="button"
               onClick={() => setLightbox(false)}
-              className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 px-4 text-sm text-[#eef3ee]"
+              className="btn-ghost mt-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-4 text-sm"
             >
               Close
             </button>
           </figure>
-        </div>
-      )}
+      </AccessibleDialog>
 
       {forcesOnReveal && (
         <div className={`absolute left-14 z-10 md:left-16 ${latLines ? "bottom-16" : "bottom-6"}`}>
@@ -910,6 +981,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             .filter(([, stat]) => stat.completedDates.includes(date))
             .map(([slug]) => slug as PackSlug)}
           onToast={setToast}
+          onClose={() => router.push("/")}
         />
       )}
 
@@ -917,6 +989,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
         <VersusScoreCard
           result={finished}
           challenge={challenge}
+          onClose={() => router.push("/")}
           onInspect={(index) => {
             setFinished(null);
             setRoundIndex(index);
@@ -953,6 +1026,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
         <ScoreCard
           result={finished}
           shareText={formatShareCard(finished, loadStats().streak.current).text}
+          onClose={() => router.push("/")}
           onInspect={(index) => {
             setFinished(null);
             setRoundIndex(index);
@@ -974,6 +1048,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       )}
 
       <FieldGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      </main>
     </div>
   );
 }

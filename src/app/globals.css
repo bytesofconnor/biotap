@@ -1,15 +1,16 @@
 @import "tailwindcss";
 @import "maplibre-gl/dist/maplibre-gl.css";
+@import "../styles/tokens.css";
 
 :root {
-  --space: #00000f;
-  --card: #111917;
-  --card-2: #16201c;
-  --brass: #e6a84c;
-  --sage: #4ad691;
-  --ink: #eef3ee;
-  --muted: #9aaba3;
-  --line: rgba(230, 168, 76, 0.18);
+  --space: var(--bg-space);
+  --card: var(--surface-card);
+  --card-2: var(--surface-elevated);
+  --brass: var(--accent-brass);
+  --sage: var(--accent-emerald);
+  --ink: var(--ink-primary);
+  --muted: var(--ink-muted);
+  --line: var(--border-accent);
 }
 
 @theme inline {
@@ -74,7 +75,7 @@ body {
 }
 
 .topo-card {
-  background-color: var(--card);
+  background-color: var(--surface-card);
   background-image:
     radial-gradient(circle at 20% 20%, rgba(74, 214, 145, 0.05), transparent 28%),
     repeating-radial-gradient(
@@ -87,7 +88,7 @@ body {
       transparent 0 16px,
       rgba(255, 255, 255, 0.015) 16px 17px
     );
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-default);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
 }
 
@@ -140,7 +141,7 @@ body {
   bottom: 6px;
   z-index: 3;
   margin: 0;
-  font-size: 9px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.04em;
   color: rgba(213, 224, 218, 0.55);
   pointer-events: none;
@@ -159,8 +160,8 @@ body {
 }
 
 .hud-panel {
-  background: rgba(8, 16, 20, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-hud);
+  border: 1px solid var(--border-control);
 }
 
 .globe-root .maplibregl-map,

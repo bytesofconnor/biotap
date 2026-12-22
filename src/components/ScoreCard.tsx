@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { getSpecies } from "@/data";
 import { nextScoreRank, rankForScore } from "@/domain/ranks";
 import { DAILY_MULTIPLIERS, scoreTone } from "@/domain/scoring";
@@ -21,9 +22,10 @@ type Props = {
   shareText: string;
   onInspect: (index: number) => void;
   onToast: (message: string) => void;
+  onClose: () => void;
 };
 
-export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
+export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Props) {
   const stats = loadStats();
   const streak = stats.streak.current;
   const rank = rankForScore(result.totalScore);
@@ -114,13 +116,24 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
   };
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-[rgba(8,16,20,0.88)] p-4 safe-pad-bottom">
-      <div className="topo-card w-full max-w-xl rounded-[28px] p-5">
-        <p className="text-xs tracking-[0.18em] text-[#e6a84c]">DAILY SCORE CARD</p>
-        <h2 className="font-serif mt-1 text-5xl text-white">
+    <AccessibleDialog
+      open
+      onClose={onClose}
+      labelledBy="daily-score-title"
+      className="topo-card relative z-10 w-full max-w-xl rounded-[28px] p-5"
+    >
+        <div className="flex items-start justify-between gap-3">
+        <div>
+        <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">DAILY SCORE CARD</p>
+        <h2 id="daily-score-title" className="font-serif tnum mt-1 text-5xl text-white">
           {result.totalScore}
-          <span className="text-2xl text-[#9aaba3]"> / {result.maxScore}</span>
+          <span className="text-2xl text-[var(--ink-muted)]"> / {result.maxScore}</span>
         </h2>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close Daily Score Card" className="btn-icon rounded-full text-lg">
+          ×
+        </button>
+        </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="inline-flex min-h-9 items-center rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#1a1408]">
             {rank.title}
@@ -155,11 +168,18 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
                 <span className="w-16 shrink-0 text-[11px] tracking-[0.08em] text-[#c5d2cb]">
                   R{index + 1} · ×{DAILY_MULTIPLIERS[index] ?? 1}
                 </span>
-                <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/8">
+                <span
+                  className="h-2 flex-1 overflow-hidden rounded-full border border-[var(--track-border)] bg-[var(--track-bg)]"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={guess.percent}
+                  aria-label={`Round ${index + 1} accuracy: ${guess.percent} percent`}
+                >
                   <span className={`block h-full ${color}`} style={{ width: `${guess.percent}%` }} />
                 </span>
-                <span className="tabular w-10 text-right text-sm text-white">{guess.percent}</span>
-                <span className="hidden truncate text-[11px] text-[#9aaba3] sm:inline sm:max-w-[9rem]">
+                <span className="tnum w-10 text-right text-sm text-white">{guess.percent}</span>
+                <span className="hidden truncate text-[length:var(--text-xs)] text-[var(--ink-muted)] sm:inline sm:max-w-[9rem]">
                   {species.commonName}
                 </span>
               </button>
@@ -197,7 +217,6 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
             Explore Field Atlas
           </Link>
         </div>
-      </div>
-    </div>
+    </AccessibleDialog>
   );
 }

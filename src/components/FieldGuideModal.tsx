@@ -1,5 +1,7 @@
 "use client";
 
+import { AccessibleDialog } from "@/components/AccessibleDialog";
+
 type Props = {
   open: boolean;
   onClose: () => void;
@@ -66,37 +68,42 @@ const TIPS = [
 ];
 
 export function FieldGuideModal({ open, onClose }: Props) {
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#00000f]/78 p-4 sm:items-center">
-      <button type="button" className="absolute inset-0 cursor-default" aria-label="Close field guide" onClick={onClose} />
-      <div className="topo-card relative z-10 w-full max-w-2xl rounded-[28px] p-5 md:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[11px] tracking-[0.18em] text-[#e6a84c]">FIELD GUIDE</p>
-            <h2 className="font-serif mt-1 text-3xl text-white">How to Read the Bare Planet</h2>
-            <p className="mt-1 text-sm text-[#b7c6be]">Three rules that turn climate, relief, and isolation into a guess.</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/10 px-3 text-sm text-[#d5e0da]"
-          >
-            Close
-          </button>
+    <AccessibleDialog
+      open={open}
+      onClose={onClose}
+      labelledBy="field-guide-title"
+      describedBy="field-guide-desc"
+      className="topo-card relative z-10 w-full max-w-2xl rounded-[28px] p-5 md:p-6"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">FIELD GUIDE</p>
+          <h2 id="field-guide-title" className="font-serif mt-1 text-3xl text-white">
+            How to Read the Bare Planet
+          </h2>
+          <p id="field-guide-desc" className="mt-1 text-sm text-[var(--ink-secondary)]">
+            Three rules that turn climate, relief, and isolation into a guess.
+          </p>
         </div>
-        <ol className="mt-5 space-y-3">
-          {TIPS.map((tip, index) => (
-            <li key={tip.title} className="rounded-2xl border border-white/8 bg-black/20 p-4">
-              <p className="text-[11px] tracking-[0.16em] text-[#4ad691]">RULE {index + 1}</p>
-              <h3 className="font-serif mt-1 text-xl text-white">{tip.title}</h3>
-              {tip.art}
-              <p className="mt-2 text-sm leading-relaxed text-[#d5e0da]">{tip.body}</p>
-            </li>
-          ))}
-        </ol>
+        <button
+          type="button"
+          onClick={onClose}
+          className="btn-ghost inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm"
+        >
+          Close
+        </button>
       </div>
-    </div>
+      <ol className="mt-5 space-y-3">
+        {TIPS.map((tip, index) => (
+          <li key={tip.title} className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4">
+            <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)]">RULE {index + 1}</p>
+            <h3 className="font-serif mt-1 text-xl text-white">{tip.title}</h3>
+            {tip.art}
+            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">{tip.body}</p>
+          </li>
+        ))}
+      </ol>
+    </AccessibleDialog>
   );
 }

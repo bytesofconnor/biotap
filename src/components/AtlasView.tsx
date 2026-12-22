@@ -7,7 +7,8 @@ import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { RealmMasteryCard } from "@/components/MasteryDashboard";
 import { SpecimenImage } from "@/components/SpecimenImage";
-import { TopNav } from "@/components/TopNav";
+import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { AppShell } from "@/components/AppShell";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { filterCatalog } from "@/domain/atlas";
 import type { BiogeographicRealm, Species, TaxonGroup } from "@/domain/types";
@@ -77,9 +78,8 @@ export function AtlasView() {
   const forcesFocus = driver === "all" ? "all" : (forceCategoryForDriver(driver) ?? "all");
 
   return (
-    <div className="min-h-[100dvh] overflow-x-hidden">
-      <TopNav />
-      <main className="mx-auto grid w-full max-w-6xl gap-4 px-4 pb-10 md:grid-cols-[1.4fr_0.8fr] md:px-6 lg:items-start">
+    <AppShell>
+      <div className="grid gap-4 md:grid-cols-[1.4fr_0.8fr] lg:items-start">
         <section className="topo-card relative overflow-hidden rounded-[28px] lg:sticky lg:top-20 lg:h-[calc(100dvh-6.5rem)]">
           <div className="relative h-[52dvh] min-h-[360px] md:h-[70dvh] lg:h-full">
             <GlobeCanvas
@@ -99,29 +99,30 @@ export function AtlasView() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
+                  aria-pressed={showRealms}
                   onClick={() => setShowRealms((value) => !value)}
-                  className={`inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
-                    showRealms ? "bg-[#4ad691] text-[#082016]" : "hud-panel text-[#eef3ee]"
+                  className={`btn-toggle inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
+                    showRealms ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "hud-panel text-[var(--ink-primary)]"
                   }`}
                 >
-                  {showRealms ? "Hide Biogeographic Realms" : "Show Biogeographic Realms"}
+                  Biogeographic Realms
                 </button>
                 <button
                   type="button"
                   aria-pressed={earthForces}
                   onClick={() => writeEarthForcesPreference(!earthForces)}
-                  className={`inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
-                    earthForces ? "bg-[#e6a84c]/15 text-[#e6a84c] border border-[#e6a84c]/55" : "hud-panel text-[#eef3ee]"
+                  className={`btn-toggle inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
+                    earthForces ? "bg-[var(--accent-brass-tint)] text-[var(--accent-brass)] border border-[var(--border-accent)]" : "hud-panel text-[var(--ink-primary)]"
                   }`}
                 >
-                  EARTH FORCES
+                  Earth Forces
                 </button>
               </div>
               {earthForces && <EarthForcesLegend focus={forcesFocus} />}
               {showRealms && (
                 <div className="hud-panel flex flex-wrap gap-1 rounded-2xl p-2">
                   {WWF_REALMS.map((item) => (
-                    <span key={item} className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#eef3ee]">
+                    <span key={item} className="rounded-full bg-white/10 px-2 py-0.5 text-[length:var(--text-xs)] text-[#eef3ee]">
                       {item}
                     </span>
                   ))}
@@ -132,45 +133,55 @@ export function AtlasView() {
         </section>
         <aside className="flex flex-col gap-3">
           <div className="topo-card rounded-[24px] p-4">
-            <h1 className="font-serif text-3xl">Field Atlas</h1>
-            <p className="mt-1 text-sm text-[#b7c6be]">
+            <h1 className="font-serif text-[length:var(--text-2xl)]">Field Atlas</h1>
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               {atlas.length} of {SPECIES_CATALOG.length} species discovered
             </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-3" role="group" aria-label="Filter by biogeographic realm">
+              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">REALM</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
               {(["All", ...WWF_REALMS] as const).map((item) => (
                 <button
                   key={item}
                   type="button"
+                  aria-pressed={realm === item}
                   onClick={() => setRealm(item)}
-                  className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 py-2 text-[11px] ${
-                    realm === item ? "bg-[#4ad691] text-[#082016]" : "bg-white/6 text-[#d5e0da]"
+                  className={`inline-flex h-8 min-h-8 items-center justify-center rounded-full px-3 text-[length:var(--text-xs)] ${
+                    realm === item ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                   }`}
                 >
                   {item}
                 </button>
               ))}
+              </div>
             </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-[14px]" role="group" aria-label="Filter by taxon">
+              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">TAXON</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
               {(["All", ...TAXON_GROUPS] as const).map((item) => (
                 <button
                   key={item}
                   type="button"
+                  aria-pressed={taxon === item}
                   onClick={() => setTaxon(item)}
-                  className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 py-2 text-[11px] ${
-                    taxon === item ? "bg-[#e6a84c] text-[#1a1408]" : "bg-white/6 text-[#d5e0da]"
+                  className={`inline-flex h-8 min-h-8 items-center justify-center rounded-full px-3 text-[length:var(--text-xs)] ${
+                    taxon === item ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                   }`}
                 >
                   {item}
                 </button>
               ))}
+              </div>
             </div>
-            <p className="mt-3 text-[11px] tracking-[0.14em] text-[#9aaba3]">EARTH FORCES</p>
+            <div className="mt-[14px]" role="group" aria-label="Filter by earth force">
+            <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">EARTH FORCES</p>
             <div className="mt-2 flex flex-wrap gap-1.5 pb-1">
               <button
                 type="button"
+                aria-pressed={driver === "all"}
                 onClick={() => chooseDriver("all")}
-                className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-2 text-[11px] ${
-                  driver === "all" ? "bg-[#e6a84c] text-[#1a1408]" : "bg-white/6 text-[#d5e0da]"
+                className={`inline-flex h-8 min-h-8 shrink-0 items-center rounded-full px-3 text-[length:var(--text-xs)] ${
+                  driver === "all" ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                 }`}
               >
                 All
@@ -185,19 +196,21 @@ export function AtlasView() {
                   <button
                     key={id}
                     type="button"
+                    aria-pressed={driver === id}
                     onClick={() => chooseDriver(id)}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[11px]"
+                    className="inline-flex h-8 min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[length:var(--text-xs)]"
                     style={{
-                      color: driver === id ? "#1a1408" : meta.color,
-                      background: driver === id ? meta.color : meta.tint,
+                      color: driver === id ? "var(--ink-on-emerald)" : meta.color,
+                      background: driver === id ? "var(--accent-emerald)" : meta.tint,
                       borderColor: meta.border,
                     }}
                   >
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: driver === id ? "#1a1408" : meta.color }} />
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: driver === id ? "var(--ink-on-emerald)" : meta.color }} />
                     {meta.label} {found}/{total}
                   </button>
                 );
               })}
+            </div>
             </div>
           </div>
           <RealmMasteryCard atlas={atlas} />
@@ -261,10 +274,15 @@ export function AtlasView() {
             )}
           </div>
         </aside>
-      </main>
-      {selected && (
-        <div className="safe-pad-bottom fixed inset-x-0 bottom-0 z-30 mx-auto max-w-3xl p-4">
-          <div className="topo-card rounded-[24px] p-4">
+      </div>
+      <AccessibleDialog
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        labelledBy="atlas-species-title"
+        className="topo-card relative z-10 w-full max-w-3xl rounded-[24px] p-4"
+      >
+        {selected && (
+          <>
             <div className="flex gap-3">
               <SpecimenImage
                 src={selected.media.photoThumbUrl}
@@ -272,26 +290,29 @@ export function AtlasView() {
                 className="h-20 w-20 rounded-xl object-cover"
               />
               <div className="flex-1">
-                <h2 className="font-serif text-2xl">{selected.commonName}</h2>
-                <p className="text-sm italic text-[#c5d2cb]">{selected.binomial}</p>
-                <p className="text-xs tracking-[0.14em] text-[#4ad691]">
+                <h2 id="atlas-species-title" className="font-serif text-2xl">{selected.commonName}</h2>
+                <p className="text-sm italic text-[var(--ink-secondary)]">{selected.binomial}</p>
+                <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)]">
                   {selected.realm} · {selected.fieldNote.family} · {selected.biomeCue}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm text-[#9aaba3]"
+                className="btn-ghost inline-flex min-h-11 min-w-11 items-center justify-center text-sm"
               >
                 Close
               </button>
             </div>
-            <p className="mt-3 text-sm text-[#eef3ee]">{selected.whyHere}</p>
-            <p className="mt-2 text-sm text-[#b7c6be]">{selected.fieldNote.fieldCues}</p>
-            <p className="mt-2 text-sm text-[#b7c6be]">{selected.fieldNote.body}</p>
-          </div>
-        </div>
-      )}
-    </div>
+            <p className="mt-3 text-sm text-[var(--ink-primary)]">{selected.whyHere}</p>
+            <p className="mt-2 text-sm text-[var(--ink-secondary)]">{selected.fieldNote.fieldCues}</p>
+            <p className="mt-2 text-sm text-[var(--ink-secondary)]">{selected.fieldNote.body}</p>
+            {selected.provenanceLabel && (
+              <p className="mt-2 text-[length:var(--text-xs)] text-[var(--ink-muted)]">{selected.provenanceLabel}</p>
+            )}
+          </>
+        )}
+      </AccessibleDialog>
+    </AppShell>
   );
 }

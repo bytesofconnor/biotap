@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 const LINKS = [
   { href: "/play", label: "Today's Globe", shortLabel: "Globe" },
@@ -12,28 +12,35 @@ const LINKS = [
 
 export function TopNav() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const birdsMode = pathname === "/play" && searchParams.get("mode") === "birds";
 
   return (
     <header className="safe-pad-top relative z-20 flex items-center justify-between gap-2 px-3 py-2 md:gap-3 md:px-8 md:py-3">
       <Link
         href="/"
-        className="inline-flex min-h-11 min-w-11 items-center font-serif text-xl tracking-tight text-[#eef3ee] md:text-2xl"
+        className="inline-flex min-h-11 min-w-11 items-center font-serif text-xl tracking-tight text-[var(--ink-primary)] md:text-2xl"
       >
         BioTap
       </Link>
-      <nav className="flex min-w-0 flex-nowrap items-center justify-end gap-0.5 text-xs text-[#c5d2cb] md:gap-2 md:text-sm">
+      <nav aria-label="Primary" className="flex min-w-0 flex-nowrap items-center justify-end gap-0.5 text-xs text-[var(--ink-secondary)] md:gap-2 md:text-sm">
         {LINKS.map((link) => {
+          const path = link.href.split("?")[0] ?? link.href;
           const active =
             link.href === "/play"
-              ? pathname === "/play"
-              : pathname.startsWith(link.href.split("?")[0] ?? link.href) &&
-                (link.href.includes("birds") ? false : true);
+              ? (pathname === "/" || pathname === "/play") && !birdsMode
+              : link.href.includes("birds")
+                ? birdsMode
+                : pathname === path || pathname.startsWith(`${path}/`);
           return (
             <Link
               key={link.href}
               href={link.href}
-              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 py-2 transition md:px-3 ${
-                active ? "bg-white/8 text-[#e6a84c]" : "hover:bg-white/5 hover:text-white"
+              aria-current={active ? "page" : undefined}
+              className={`btn-ghost touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 py-2 md:px-3 ${
+                active
+                  ? "border-[var(--border-control)] bg-[var(--surface-elevated)] text-[var(--accent-brass)]"
+                  : "border-transparent hover:bg-white/5 hover:text-white"
               }`}
             >
               <span className="md:hidden">{link.shortLabel}</span>

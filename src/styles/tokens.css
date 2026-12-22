@@ -1,0 +1,319 @@
+/* src/styles/tokens.css — BioTap Calm Field-Journal Design System */
+:root {
+  /* 1. Surfaces (4-tier calm elevation) */
+  --bg-space: #00000F;
+  --surface-card: #0C1611;
+  --surface-elevated: #13221B;
+  --surface-hud: rgba(9, 17, 13, 0.88);
+  --surface-hud-mobile: rgba(9, 17, 13, 0.92);
+  --surface-backdrop: rgba(0, 0, 15, 0.72);
+
+  /* 2. Borders */
+  --border-subtle: rgba(214, 232, 220, 0.10);
+  --border-default: rgba(214, 232, 220, 0.16);
+  --border-control: #597063;       /* 3.45:1 on #0C1611 (WCAG 1.4.11 >= 3:1) */
+  --border-hover: rgba(214, 232, 220, 0.36);
+  --border-accent: rgba(229, 179, 92, 0.62);
+
+  /* 3. Ink & Accents (WCAG 2.1 AA+ verified on #0C1611 and #13221B) */
+  --ink-primary: #F2F5F0;          /* 16.77:1 on #0C1611 */
+  --ink-secondary: #B8C7BC;        /* 10.48:1 on #0C1611 */
+  --ink-muted: #8FA696;            /* 7.08:1 on #0C1611; 6.34:1 on #13221B */
+  --accent-brass: #E5B35C;         /* 9.60:1 on #0C1611 */
+  --accent-brass-hover: #EDC172;
+  --accent-brass-tint: rgba(229, 179, 92, 0.14);
+  --ink-on-brass: #0B120E;         /* 9.88:1 on #E5B35C */
+  --accent-emerald: #4CD68A;       /* 9.92:1 on #0C1611 */
+  --accent-emerald-tint: rgba(76, 214, 138, 0.14);
+  --ink-on-emerald: #06150D;       /* 10.08:1 on #4CD68A */
+  --track-bg: #1B2C23;
+  --track-border: #3D5446;
+
+  /* 4. Focus Ring */
+  --focus-ring: #F0C36D;           /* 12.64:1 on #00000F; 11.18:1 on #0C1611 */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* 5. Typography Scale (11px strict floor) */
+  --font-serif: var(--font-display, "Newsreader", Georgia, serif);
+  --font-sans: var(--font-body, "Inter", system-ui, -apple-system, sans-serif);
+  --text-2xs: 0.6875rem;           /* 11px — uppercase eyebrows, sub-labels */
+  --text-xs: 0.75rem;              /* 12px — pills, chips, metadata */
+  --text-sm: 0.875rem;             /* 14px — body prose, descriptions */
+  --text-base: 1rem;               /* 16px — card titles, primary actions */
+  --text-lg: 1.25rem;              /* 20px — section headings */
+  --text-xl: 1.75rem;              /* 28px — play prompt, modal score */
+  --text-2xl: 2.25rem;             /* 36px — page display title */
+
+  /* 6. Spacing & Radii */
+  --container-max: 1120px;
+  --space-section: 2rem;           /* 32px desktop */
+  --space-section-sm: 1.5rem;      /* 24px mobile */
+  --pad-card: 1.5rem;              /* 24px desktop */
+  --pad-card-sm: 1rem;             /* 16px mobile */
+  --pad-tile: 0.875rem 1rem;       /* 14px 16px nested stat/story tiles */
+  --radius-sm: 0.5rem;             /* 8px */
+  --radius-md: 0.75rem;            /* 12px */
+  --radius-lg: 1rem;               /* 16px */
+  --radius-pill: 9999px;
+
+  /* 7. Motion */
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --duration-slow: 280ms;
+}
+
+/* Global Focus-Visible & Utility Primitives */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-brass);
+  color: var(--ink-on-brass);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform var(--duration-fast) var(--ease-calm);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Button States */
+.btn-primary {
+  background: var(--accent-brass);
+  color: var(--ink-on-brass);
+  border: 1px solid transparent;
+  font-weight: 600;
+  transition: background-color var(--duration-base) var(--ease-calm),
+              transform var(--duration-fast) var(--ease-calm),
+              box-shadow var(--duration-base) var(--ease-calm);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-brass-hover);
+  box-shadow: 0 4px 16px rgba(229, 179, 92, 0.22);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.985);
+}
+
+.btn-ghost,
+.btn-toggle {
+  background: transparent;
+  color: var(--ink-primary);
+  border: 1px solid var(--border-control);
+  font-weight: 500;
+  transition: background-color var(--duration-base) var(--ease-calm),
+              border-color var(--duration-base) var(--ease-calm),
+              color var(--duration-base) var(--ease-calm),
+              transform var(--duration-fast) var(--ease-calm);
+}
+.btn-ghost:hover:not(:disabled),
+.btn-toggle:hover:not(:disabled) {
+  background: var(--surface-elevated);
+  border-color: var(--border-hover);
+}
+.btn-ghost:active:not(:disabled),
+.btn-toggle:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.985);
+}
+.btn-toggle[aria-pressed="true"] {
+  background: var(--accent-brass-tint);
+  border-color: var(--border-accent);
+  color: var(--accent-brass);
+}
+.btn-icon {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-control);
+  background: transparent;
+  color: var(--ink-primary);
+  font-weight: 500;
+  transition: background-color var(--duration-base) var(--ease-calm),
+              border-color var(--duration-base) var(--ease-calm),
+              color var(--duration-base) var(--ease-calm),
+              transform var(--duration-fast) var(--ease-calm);
+}
+.btn-icon:hover:not(:disabled) {
+  background: var(--surface-elevated);
+  border-color: var(--border-hover);
+}
+.btn-icon:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.985);
+}
+
+.btn-primary:disabled,
+.btn-ghost:disabled,
+.btn-toggle:disabled,
+.btn-icon:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.hud-scrim {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 9;
+  width: min(560px, 100%);
+  height: 280px;
+  background: radial-gradient(ellipse at 0% 0%, rgba(0, 0, 15, 0.78) 0%, rgba(0, 0, 15, 0.36) 58%, transparent 100%);
+}
+
+.hud-float {
+  text-shadow: 0 1px 2px rgba(0, 0, 15, 0.85);
+}
+
+.reveal-column {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+.reveal-summary,
+.field-note-drawer {
+  pointer-events: auto;
+}
+.field-note-drawer {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.peek-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  padding: 10px 16px max(18px, env(safe-area-inset-bottom));
+}
+
+/* Interactive vs Locked Cards */
+.card-interactive {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  transition: background-color var(--duration-base) var(--ease-calm),
+              border-color var(--duration-base) var(--ease-calm),
+              transform var(--duration-base) var(--ease-calm);
+}
+.card-interactive:hover,
+.card-interactive:focus-visible {
+  background: var(--surface-elevated);
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+.card-interactive:active {
+  transform: translateY(0) scale(0.992);
+}
+.card-locked {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  cursor: default;
+}
+
+.page-shell {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 32px);
+  padding-block: 24px 56px;
+}
+
+.realm-row {
+  display: grid;
+  grid-template-columns: minmax(112px, 136px) 1fr 48px 148px;
+  align-items: center;
+  gap: 12px;
+}
+
+.touch-target {
+  position: relative;
+}
+@media (pointer: coarse) {
+  .touch-target::before {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --space-section: var(--space-section-sm);
+    --pad-card: var(--pad-card-sm);
+  }
+  .hud-panel,
+  .surface-hud {
+    background: var(--surface-hud-mobile);
+    backdrop-filter: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .hud-panel,
+  .surface-hud {
+    backdrop-filter: blur(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+  .btn-primary:active,
+  .btn-ghost:active,
+  .btn-toggle:active,
+  .btn-icon:active,
+  .card-interactive:hover,
+  .card-interactive:focus-visible,
+  .card-interactive:active {
+    transform: none !important;
+  }
+  .field-note-sheet,
+  .reveal-column,
+  [role="dialog"] {
+    transition: opacity 0.01ms linear !important;
+  }
+}

@@ -73,6 +73,7 @@ export type GlobeCanvasProps = {
   latLines?: boolean;
   earthForces?: boolean;
   earthForcesFocus?: ForcesFocus;
+  hideAttribution?: boolean;
   onTap?: (point: LngLat) => void;
 };
 
@@ -172,6 +173,7 @@ export function GlobeCanvas({
   latLines = false,
   earthForces = false,
   earthForcesFocus = "all",
+  hideAttribution = false,
   onTap,
 }: GlobeCanvasProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -961,7 +963,7 @@ export function GlobeCanvas({
       <div ref={kmBadgeRef} className="km-badge km-badge-float" style={{ visibility: "hidden" }}>
         {kmLabel}
       </div>
-      <p className="globe-attrib">Esri · Maxar · EOX</p>
+      {!hideAttribution && framing !== "home" && <p className="globe-attrib">Esri · Maxar · EOX</p>}
       {contextLost && (
         <div className="globe-recover" role="status">
           Restoring globe…

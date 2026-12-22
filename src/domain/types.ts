@@ -28,7 +28,8 @@ export type ConservationStatus =
   | "Vulnerable"
   | "Endangered"
   | "Critically Endangered"
-  | "Extinct in the Wild";
+  | "Extinct in the Wild"
+  | "Status unverified";
 
 export type LngLat = {
   lng: number;
@@ -90,6 +91,12 @@ export type Species = {
   packs?: string[];
   packDifficulty?: 1 | 2 | 3;
   driverId?: string;
+  gbifTaxonKey?: number | null;
+  inatTaxonId?: number | null;
+  iucnCode?: "LC" | "NT" | "VU" | "EN" | "CR" | "EW" | "EX" | "DD" | null;
+  scienceConfidence?: "HIGH" | "MEDIUM" | "LOW";
+  provenanceLabel?: string;
+  accuracyNote?: string;
 };
 
 export type GameMode = "daily" | "birds" | "endless" | "archive" | "pack" | "challenge";
