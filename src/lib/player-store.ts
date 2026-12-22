@@ -28,6 +28,7 @@ const SERVER_SNAPSHOT: Snapshot = {
     dragGuardMs: 500,
     pinchGuardMs: 500,
     inertiaSensitivity: 0.7,
+    startOnTodaysGlobe: false,
   },
 };
 

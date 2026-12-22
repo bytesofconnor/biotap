@@ -1,5 +1,31 @@
 import { Suspense } from "react";
 import { PlayGame } from "@/components/PlayGame";
+import { puzzleNumberForDate, todayIso } from "@/domain/daily";
+import { biotapShareMetadata } from "@/lib/og";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string; date?: string; challenge?: string }>;
+}) {
+  const params = await searchParams;
+  const date = params.date ?? todayIso();
+  const puzzleNumber = puzzleNumberForDate(date);
+  if (params.challenge) {
+    return biotapShareMetadata({
+      title: "BioTap Versus",
+      description: "Challenge a friend on the same five species.",
+      path: "/play",
+      imagePath: "/api/og?kind=versus",
+    });
+  }
+  return biotapShareMetadata({
+    title: `BioTap Daily #${puzzleNumber}`,
+    description: "Play today's five species on the living globe.",
+    path: "/play",
+    imagePath: `/api/og?kind=daily&n=${puzzleNumber}`,
+  });
+}
 
 type Props = {
   searchParams: Promise<{ mode?: string; date?: string; pack?: string; replay?: string; challenge?: string }>;

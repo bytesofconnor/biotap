@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/play?mode=birds", label: "Birds", shortLabel: "Birds" },
   { href: "/atlas", label: "Field Atlas", shortLabel: "Atlas" },
   { href: "/stats", label: "Stats", shortLabel: "Stats" },
+  { href: "/groups", label: "Groups", shortLabel: "Groups" },
 ];
 
 export function TopNav() {

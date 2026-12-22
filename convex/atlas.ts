@@ -24,10 +24,21 @@ export const listByPlayer = query({
     }),
   ),
   handler: async (ctx, args) => {
-    return await ctx.db
+    const rows = await ctx.db
       .query("atlasEntries")
       .withIndex("by_player", (q) => q.eq("playerKey", args.playerKey))
       .take(200);
+    return rows.map((row) => ({
+      _id: row._id,
+      _creationTime: row._creationTime,
+      playerKey: row.playerKey ?? args.playerKey,
+      speciesId: row.speciesId,
+      discoveredAt: row.discoveredAt,
+      bestPercent: row.bestPercent ?? row.bestPct ?? 0,
+      bestPoints: row.bestPoints ?? 0,
+      timesSeen: row.timesSeen ?? 1,
+      lastMode: row.lastMode ?? "daily",
+    }));
   },
 });
 
@@ -52,14 +63,18 @@ export const upsertEntry = mutation({
 
     if (existing) {
       await ctx.db.patch("atlasEntries", existing._id, {
-        bestPercent: Math.max(existing.bestPercent, args.bestPercent),
-        bestPoints: Math.max(existing.bestPoints, args.bestPoints),
-        timesSeen: existing.timesSeen + 1,
+        bestPercent: Math.max(existing.bestPercent ?? 0, args.bestPercent),
+        bestPct: Math.max(existing.bestPct ?? 0, args.bestPercent),
+        bestPoints: Math.max(existing.bestPoints ?? 0, args.bestPoints),
+        timesSeen: (existing.timesSeen ?? 0) + 1,
         lastMode: args.lastMode,
       });
       return existing._id;
     }
 
-    return await ctx.db.insert("atlasEntries", args);
+    return await ctx.db.insert("atlasEntries", {
+      ...args,
+      bestPct: args.bestPercent,
+    });
   },
 });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { GoogleSignInCard } from "@/components/GoogleSignInCard";
 import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
 import { artRankId } from "@/components/art/artIds";
 import { getSpecies } from "@/data";
@@ -219,6 +220,9 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
           <Link href="/atlas" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
             Explore Field Atlas
           </Link>
+        </div>
+        <div className="mt-4">
+          <GoogleSignInCard compact />
         </div>
     </AccessibleDialog>
   );

@@ -12,34 +12,62 @@ import { AppShell } from "@/components/AppShell";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { overallMasteryPercent, rankForProgress, realmMastery } from "@/domain/atlas";
 import { rankForScore } from "@/domain/ranks";
-import { communityRoundAverages } from "@/domain/community";
 import { storiesUnlocked, storyCardForRound } from "@/domain/stories";
 import {
   buildDailyPuzzle,
   findRunSafe,
   formatDisplayDate,
-  globalAverageForDate,
   todayIso,
   visibleStreak,
 } from "@/lib/hub";
+import { flushRunRetryQueue } from "@/lib/storage";
 import { usePlayerStore } from "@/lib/player-store";
+import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 
 export function HomeHub() {
-  const { runs, atlas, stats } = usePlayerStore();
+  const { runs, atlas, stats, settings } = usePlayerStore();
   const ready = true;
   const today = todayIso();
   const [priorOpen, setPriorOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [liveStats, setLiveStats] = useState<{ avgScore: number; percentile: number | null } | null>(null);
   const router = useRouter();
   const warmPlay = () => {
     router.prefetch("/play");
   };
 
   useEffect(() => {
+    if (settings.startOnTodaysGlobe) {
+      router.replace("/play");
+    }
+  }, [router, settings.startOnTodaysGlobe]);
+
+  useEffect(() => {
+    void flushRunRetryQueue();
     if (new URLSearchParams(window.location.search).get("packs") === "open") {
       document.getElementById("practice-packs")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch(`/api/biotap/daily-stats?dateKey=${today}&mode=daily`)
+      .then((response) => response.json())
+      .then((payload: { live?: boolean; avgScore?: number | null; totalPlayers?: number; percentile?: number | null }) => {
+        if (cancelled) return;
+        if (payload.live && typeof payload.avgScore === "number" && (payload.totalPlayers ?? 0) > 0) {
+          setLiveStats({ avgScore: payload.avgScore, percentile: payload.percentile ?? null });
+        } else {
+          setLiveStats(null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLiveStats(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [today]);
 
   const puzzle = useMemo(() => buildDailyPuzzle(SPECIES_CATALOG, today, "daily"), [today]);
   const todayRun = findRunSafe(runs, today, "daily");
@@ -56,7 +84,9 @@ export function HomeHub() {
         <section className="topo-card overflow-hidden rounded-[28px] p-[var(--pad-card)]">
           <div className="grid items-center gap-5 md:grid-cols-[280px_1fr]">
             <div className="relative mx-auto h-[240px] w-[240px] overflow-hidden rounded-full border border-[var(--border-default)] shadow-[0_0_40px_rgba(74,214,145,0.12)] md:h-[270px] md:w-[270px]">
-              <LazyHeroGlobe className="h-full w-full" />
+              <GlobeErrorBoundary>
+                <LazyHeroGlobe className="h-full w-full" />
+              </GlobeErrorBoundary>
             </div>
             <div>
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -75,30 +105,40 @@ export function HomeHub() {
                   value={todayRun ? String(todayRun.totalScore) : "—"}
                   tone="sage"
                 />
-                <StatTile label="GLOBAL AVG" value={String(globalAverageForDate(today))} tone="brass" />
+                {liveStats ? (
+                  <StatTile label="GLOBAL AVG" value={String(liveStats.avgScore)} tone="brass" />
+                ) : (
+                  <StatTile
+                    label="BEST DAILY"
+                    value={ready && stats.bestDailyScore > 0 ? String(stats.bestDailyScore) : "—"}
+                    tone="brass"
+                  />
+                )}
                 <StatTile
-                  label="PERFECTS"
-                  value={ready ? String(stats.totalPerfects) : "—"}
+                  label="SPECIES FOUND"
+                  value={ready ? String(atlas.length) : "—"}
                   tone="sage"
                 />
               </div>
+              {liveStats && todayRun && liveStats.percentile != null && (
+                <p className="mt-3 text-sm text-[var(--accent-emerald)]">
+                  Better than {liveStats.percentile}% of naturalists today
+                </p>
+              )}
               <div className="mt-4">
-                <p className="mb-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">TODAY&apos;S 5 SPECIES PERFORMANCE</p>
+                <p className="mb-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">TODAY&apos;S 5 ROUNDS</p>
                 <div className="grid grid-cols-5 gap-2">
                   {puzzle.rounds.map((round) => {
                     const guess = todayRun?.guesses[round.index];
-                    const averages = communityRoundAverages(today, puzzle.rounds, "daily");
-                    const community = averages[round.index] ?? 0;
                     return (
                       <div
                         key={round.speciesId}
                         className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-2 text-center"
                       >
-                        <p className="tnum text-lg text-[var(--accent-emerald)]">{community}</p>
-                        <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">AVG</p>
-                        {guess && (
-                          <p className="tnum mt-1 text-xs text-[var(--accent-brass)]">YOU {guess.percent}</p>
-                        )}
+                        <p className="tnum text-lg text-[var(--accent-emerald)]">{guess ? guess.percent : "—"}</p>
+                        <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">
+                          ROUND {round.index + 1}
+                        </p>
                       </div>
                     );
                   })}

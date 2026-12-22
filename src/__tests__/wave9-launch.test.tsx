@@ -1,0 +1,77 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { HomeHub } from "@/components/HomeHub";
+import { biotapManifest } from "@/lib/pwa";
+import { biotapShareMetadata, ogImagePath, parseOgSearchParams } from "@/lib/og";
+import { notifyPlayerStore } from "@/lib/player-store";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ replace: vi.fn(), prefetch: vi.fn(), push: vi.fn() }),
+}));
+
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    ...props
+  }: {
+    href: string;
+    children: React.ReactNode;
+    [key: string]: unknown;
+  }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
+vi.mock("@/components/art/LazyHeroGlobe", () => ({
+  LazyHeroGlobe: () => <div>hero globe</div>,
+}));
+
+describe("Wave 9 launch polish", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    notifyPlayerStore();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        json: async () => ({ live: false, avgScore: null, totalPlayers: 0, percentile: null }),
+      })),
+    );
+  });
+
+  it("hides synthetic GLOBAL AVG 657 until live Convex dailyStats exist", async () => {
+    render(<HomeHub />);
+    expect(screen.queryByText("GLOBAL AVG")).not.toBeInTheDocument();
+    expect(screen.queryByText("657")).not.toBeInTheDocument();
+    expect(screen.getByText("BEST DAILY")).toBeInTheDocument();
+    expect(screen.getByText("SPECIES FOUND")).toBeInTheDocument();
+    expect(screen.getByText("TODAY'S 5 ROUNDS")).toBeInTheDocument();
+    expect(screen.getAllByText("—").length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: /Groups/ })).toHaveAttribute("href", "/groups");
+  });
+
+  it("exposes a BioTap PWA manifest and OG preview helpers", () => {
+    const manifest = biotapManifest();
+    expect(manifest.name).toBe("BioTap");
+    expect(manifest.theme_color).toBe("#00000f");
+    expect(manifest.background_color).toBe("#00000f");
+    expect(manifest.shortcuts?.[0]?.url).toBe("/play");
+    expect(manifest.icons.some((icon) => icon.src === "/biotap-mark.svg")).toBe(true);
+
+    const preview = parseOgSearchParams(new URLSearchParams("kind=daily&n=356"));
+    expect(preview.title).toBe("BioTap Daily #356");
+    expect(ogImagePath({ kind: "versus", score: 812 })).toBe("/api/og?kind=versus&score=812");
+    const meta = biotapShareMetadata({
+      title: "BioTap Versus",
+      description: "Challenge a friend",
+      path: "/versus",
+      imagePath: "/api/og?kind=versus",
+    });
+    expect(meta.openGraph.images[0]?.url).toBe("/api/og?kind=versus");
+    expect(meta.twitter.card).toBe("summary_large_image");
+  });
+});

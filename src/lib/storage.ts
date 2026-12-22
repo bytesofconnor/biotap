@@ -5,6 +5,7 @@ const ATLAS_KEY = "biotap:v1:atlas";
 const STATS_KEY = "biotap:v1:stats";
 const SETTINGS_KEY = "biotap:v1:settings";
 const PLAYER_KEY = "biotap:v1:player";
+const RUN_RETRY_KEY = "biotap:v1:runRetry";
 
 export type PlayerSettings = {
   muted: boolean;
@@ -14,6 +15,7 @@ export type PlayerSettings = {
   dragGuardMs: 0 | 300 | 500 | 800;
   pinchGuardMs: 0 | 300 | 500 | 800;
   inertiaSensitivity: number;
+  startOnTodaysGlobe: boolean;
 };
 
 const DEFAULT_STREAK: StreakState = {
@@ -37,6 +39,7 @@ const DEFAULT_SETTINGS: PlayerSettings = {
   dragGuardMs: 500,
   pinchGuardMs: 500,
   inertiaSensitivity: 0.7,
+  startOnTodaysGlobe: false,
 };
 
 function canUseDom(): boolean {
@@ -125,6 +128,7 @@ export function loadSettings(): PlayerSettings {
     dragGuardMs: asGuardMs(stored.dragGuardMs),
     pinchGuardMs: asGuardMs(stored.pinchGuardMs),
     inertiaSensitivity: inertia,
+    startOnTodaysGlobe: stored.startOnTodaysGlobe === true,
   };
 }
 
@@ -140,17 +144,56 @@ export function findRunSafe(date: string, mode: RunResult["mode"]): RunResult | 
   return findRun(date, mode);
 }
 
+type RetryRun = { playerKey: string; run: RunResult };
+
+function loadRetryQueue(): RetryRun[] {
+  return readJson<RetryRun[]>(RUN_RETRY_KEY, []);
+}
+
+function saveRetryQueue(queue: RetryRun[]): void {
+  writeJson(RUN_RETRY_KEY, queue.slice(0, 20));
+}
+
+function enqueueRunRetry(payload: RetryRun): void {
+  const queue = loadRetryQueue().filter(
+    (entry) => !(entry.run.date === payload.run.date && entry.run.mode === payload.run.mode),
+  );
+  queue.push(payload);
+  saveRetryQueue(queue);
+}
+
+async function postRun(payload: RetryRun): Promise<boolean> {
+  const response = await fetch("/api/biotap/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return response.ok;
+}
+
 export async function persistRunRemote(run: RunResult): Promise<void> {
   if (!convexConfigured()) return;
+  const payload = { playerKey: getPlayerKey(), run };
   try {
-    await fetch("/api/biotap/run", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ playerKey: getPlayerKey(), run }),
-    });
+    const ok = await postRun(payload);
+    if (!ok) enqueueRunRetry(payload);
   } catch {
-    // Offline-first: local persistence already succeeded.
+    enqueueRunRetry(payload);
   }
+}
+
+export async function flushRunRetryQueue(): Promise<void> {
+  if (!convexConfigured()) return;
+  const remaining: RetryRun[] = [];
+  for (const payload of loadRetryQueue()) {
+    try {
+      const ok = await postRun(payload);
+      if (!ok) remaining.push(payload);
+    } catch {
+      remaining.push(payload);
+    }
+  }
+  saveRetryQueue(remaining);
 }
 
 export async function persistAtlasRemote(entry: AtlasEntry): Promise<void> {

@@ -12,6 +12,7 @@ import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
+import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { GlobeSettings } from "@/components/GlobeSettings";
 import { PackSummary } from "@/components/PackSummary";
 import { ScoreCard } from "@/components/ScoreCard";
@@ -63,6 +64,7 @@ import {
   loadStats,
   persistAtlasRemote,
   persistRunRemote,
+  flushRunRetryQueue,
   saveAtlas,
   saveSettings,
   saveStats,
@@ -277,6 +279,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
   const [toast, setToast] = useState<string | null>(null);
   const [playingSong, setPlayingSong] = useState(false);
   const [songCaption, setSongCaption] = useState<string | null>(null);
+  const [songAttributionUrl, setSongAttributionUrl] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => false);
   const earthForcesPref = useSyncExternalStore(subscribeEarthForces, readEarthForcesPreference, () => false);
@@ -290,6 +293,10 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
   const [hintVisible, setHintVisible] = useState(true);
   const nextRoundRef = useRef<() => void>(() => {});
   const playSongRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    void flushRunRetryQueue();
+  }, []);
   const cycleForcesRef = useRef<() => void>(() => {});
   const applySheet = (event: Parameters<typeof reduceSheet>[1]) => {
     setSheet((current) => {
@@ -514,6 +521,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setForcesFocus("all");
     setPlayingSong(false);
     setSongCaption(null);
+    setSongAttributionUrl(null);
     stopBirdsong();
   };
 
@@ -522,9 +530,11 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     window.clearTimeout(songTimerRef.current);
     setPlayingSong(true);
     setSongCaption(null);
+    setSongAttributionUrl(null);
     try {
       const playback = await playBirdsong(species.id, species.media.audioUrl, species.fieldNote.family);
       setSongCaption(playback.caption);
+      setSongAttributionUrl(playback.attributionUrl);
       songTimerRef.current = window.setTimeout(() => {
         setPlayingSong(false);
       }, playback.durationMs);
@@ -618,6 +628,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       </div>
       <main id="main-content" tabIndex={-1} className="absolute inset-0">
       <div className="absolute inset-0">
+        <GlobeErrorBoundary>
         <GlobeCanvas
           className="h-full w-full"
           framing="play"
@@ -638,6 +649,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           inertiaSensitivity={settings.inertiaSensitivity}
           onTap={onTap}
         />
+        </GlobeErrorBoundary>
       </div>
 
       <div className="hud-scrim" />
@@ -802,9 +814,18 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             </button>
           </div>
           <BirdWaveform playing={playingSong} />
-          {songCaption && (
+          {songCaption && songAttributionUrl ? (
+            <a
+              href={songAttributionUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"
+            >
+              {songCaption}
+            </a>
+          ) : songCaption ? (
             <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{songCaption}</p>
-          )}
+          ) : null}
         </div>
       )}
 

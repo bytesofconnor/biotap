@@ -1,3 +1,10 @@
+import {
+  SYNTH_FIELD_SKETCH_CAPTION,
+  isOggRecording,
+  isWavRecording,
+  playbackCandidates,
+  proxiedAudioUrl,
+} from "@/data/verifiedBirdAudio";
 import { isMuted, readyAudio } from "@/lib/audio";
 
 export type BirdCallType =
@@ -28,9 +35,10 @@ export type BirdCallProfile = {
   family?: string;
 };
 
-export const SYNTH_FALLBACK_CAPTION = "Synthesized field sketch · live recording unavailable";
-export const CLIP_READY_TIMEOUT_MS = 1500;
+export const SYNTH_FALLBACK_CAPTION = SYNTH_FIELD_SKETCH_CAPTION;
+export const CLIP_READY_TIMEOUT_MS = 3500;
 export const MAX_CALL_DURATION_MS = 5000;
+export const MAX_CLIP_DURATION_MS = 25000;
 
 const PROFILES: Record<string, BirdCallProfile> = {
   "northern-cardinal": profile("northern-cardinal", "whistle", 3200, [1, 0.92, 0.78, 0.7], 4, 280, [1, 0.35], 0.04, 6, 0.03, 0.42, "Cardinalidae"),
@@ -169,6 +177,7 @@ type PlaybackHandle = {
   source: "clip" | "synth";
   durationMs: number;
   caption: string | null;
+  attributionUrl: string | null;
 };
 
 let analyser: AnalyserNode | null = null;
@@ -280,9 +289,16 @@ function playSynth(audio: AudioContext, profileValue: BirdCallProfile): { stop: 
   };
 }
 
+export function canPlayOggVorbis(): boolean {
+  if (typeof Audio === "undefined") return false;
+  const probe = new Audio();
+  return probe.canPlayType('audio/ogg; codecs="vorbis"') !== "";
+}
+
 async function playClip(
   audio: AudioContext,
   audioUrl: string,
+  capMs: number,
 ): Promise<{ stop: () => void; durationMs: number } | null> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
 
@@ -317,10 +333,9 @@ async function playClip(
     media.connect(graph.analyser);
     await Promise.race([ready, failed, timeout]);
     await Promise.race([element.play(), failed, timeout]);
-    const durationMs = Math.min(
-      MAX_CALL_DURATION_MS - 1,
-      Number.isFinite(element.duration) && element.duration > 0 ? element.duration * 1000 : 4200,
-    );
+    const naturalMs =
+      Number.isFinite(element.duration) && element.duration > 0 ? element.duration * 1000 : Math.min(capMs, 8000);
+    const durationMs = Math.min(capMs, naturalMs);
     const stopAt = window.setTimeout(() => {
       element.pause();
     }, durationMs);
@@ -352,26 +367,56 @@ export async function playBirdsong(
   activeStop?.();
   const profileValue = getBirdCallProfile(speciesId, family);
   const audio = await readyAudio();
-  if (!audio) {
-    return { source: "synth", stop: () => undefined, durationMs: profileDurationMs(profileValue), caption: SYNTH_FALLBACK_CAPTION };
-  }
+  const synthHandle = (): PlaybackHandle => {
+    if (!audio) {
+      return {
+        source: "synth",
+        stop: () => undefined,
+        durationMs: profileDurationMs(profileValue),
+        caption: SYNTH_FALLBACK_CAPTION,
+        attributionUrl: null,
+      };
+    }
+    const synth = playSynth(audio, profileValue);
+    activeStop = synth.stop;
+    return {
+      ...synth,
+      source: "synth",
+      caption: SYNTH_FALLBACK_CAPTION,
+      attributionUrl: null,
+    };
+  };
+
+  if (!audio) return synthHandle();
   ensureGraph(audio);
 
-  if (audioUrl) {
-    const clip = await playClip(audio, audioUrl);
+  const candidates = playbackCandidates(speciesId);
+  const oggOk = canPlayOggVorbis();
+  for (const candidate of candidates) {
+    const media = { mimeType: candidate.mimeType, codec: candidate.codec, audioUrl: candidate.url };
+    if (isOggRecording(media) && !oggOk) continue;
+    const capMs = isWavRecording(media) ? MAX_CLIP_DURATION_MS : MAX_CLIP_DURATION_MS;
+    const clip = await playClip(audio, proxiedAudioUrl(speciesId, candidate.url), capMs);
     if (clip) {
       activeStop = clip.stop;
-      return { ...clip, source: "clip", caption: null };
+      return {
+        ...clip,
+        source: "clip",
+        caption: candidate.creditLine,
+        attributionUrl: candidate.attributionUrl,
+      };
     }
   }
 
-  const synth = playSynth(audio, profileValue);
-  activeStop = synth.stop;
-  return {
-    ...synth,
-    source: "synth",
-    caption: audioUrl ? SYNTH_FALLBACK_CAPTION : SYNTH_FALLBACK_CAPTION,
-  };
+  if (audioUrl && candidates.length === 0) {
+    const clip = await playClip(audio, audioUrl, MAX_CLIP_DURATION_MS);
+    if (clip) {
+      activeStop = clip.stop;
+      return { ...clip, source: "clip", caption: null, attributionUrl: null };
+    }
+  }
+
+  return synthHandle();
 }
 
 export function stopBirdsong(): void {

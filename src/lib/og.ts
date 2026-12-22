@@ -1,0 +1,80 @@
+export type OgPreviewKind = "daily" | "versus" | "home";
+
+export type OgPreview = {
+  kind: OgPreviewKind;
+  title: string;
+  subtitle: string;
+  badge: string;
+  scoreLabel: string | null;
+};
+
+export function parseOgSearchParams(searchParams: URLSearchParams): OgPreview {
+  const kindParam = searchParams.get("kind");
+  const kind: OgPreviewKind = kindParam === "versus" || kindParam === "daily" ? kindParam : "home";
+  const puzzle = searchParams.get("n") ?? searchParams.get("daily");
+  const score = searchParams.get("score");
+
+  if (kind === "versus") {
+    return {
+      kind,
+      title: "BioTap Versus",
+      subtitle: "Same five species. Whose field sense holds?",
+      badge: "VERSUS",
+      scoreLabel: score ? `${score}` : null,
+    };
+  }
+
+  if (kind === "daily" || puzzle) {
+    return {
+      kind: "daily",
+      title: puzzle ? `BioTap Daily #${puzzle}` : "BioTap Daily 5",
+      subtitle: "Five species. One living globe.",
+      badge: "DAILY 5",
+      scoreLabel: score ? `${score}` : null,
+    };
+  }
+
+  return {
+    kind: "home",
+    title: "BioTap",
+    subtitle: "Daily natural science on a living globe.",
+    badge: "FIELD ATLAS",
+    scoreLabel: null,
+  };
+}
+
+export function ogImagePath(preview: Partial<OgPreview> & { puzzleNumber?: number; score?: number } = {}): string {
+  const params = new URLSearchParams();
+  if (preview.kind) params.set("kind", preview.kind);
+  if (preview.puzzleNumber != null) params.set("n", String(preview.puzzleNumber));
+  if (preview.score != null) params.set("score", String(preview.score));
+  const query = params.toString();
+  return query ? `/api/og?${query}` : "/api/og";
+}
+
+export function biotapShareMetadata(options: {
+  title: string;
+  description: string;
+  path: string;
+  imagePath?: string;
+}) {
+  const image = options.imagePath ?? "/api/og";
+  return {
+    title: options.title,
+    description: options.description,
+    openGraph: {
+      title: options.title,
+      description: options.description,
+      url: options.path,
+      siteName: "BioTap",
+      type: "website" as const,
+      images: [{ url: image, width: 1200, height: 630, alt: options.title }],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title: options.title,
+      description: options.description,
+      images: [image],
+    },
+  };
+}

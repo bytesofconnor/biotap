@@ -58,6 +58,14 @@ export function GlobeSettings({ open, settings, onChange, onClose }: Props) {
         </button>
       </div>
       <label className="mt-3 flex min-h-11 items-center justify-between gap-3 text-sm text-[var(--ink-primary)]">
+        Start on Today&apos;s Globe
+        <input
+          type="checkbox"
+          checked={settings.startOnTodaysGlobe}
+          onChange={(event) => onChange({ ...settings, startOnTodaysGlobe: event.target.checked })}
+        />
+      </label>
+      <label className="mt-3 flex min-h-11 items-center justify-between gap-3 text-sm text-[var(--ink-primary)]">
         Confirm Pin
         <input
           type="checkbox"

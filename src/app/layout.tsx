@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, IBM_Plex_Sans } from "next/font/google";
+import { biotapShareMetadata } from "@/lib/og";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -16,12 +17,18 @@ const plex = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "BioTap · Daily Natural Science",
-  description:
-    "A daily 3D globe game that trains field-naturalist intuition: where life lives, and why.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  applicationName: "BioTap",
+  manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/favicon.svg",
+    icon: "/biotap-mark.svg",
+    apple: "/icon-192.png",
   },
+  ...biotapShareMetadata({
+    title: "BioTap · Daily Natural Science",
+    description: "A daily 3D globe game that trains field-naturalist intuition: where life lives, and why.",
+    path: "/",
+  }),
 };
 
 export const viewport: Viewport = {

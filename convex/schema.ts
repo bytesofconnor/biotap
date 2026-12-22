@@ -19,6 +19,13 @@ const taxon = v.union(
   v.literal("Marine & Plants"),
 );
 
+const runMode = v.union(
+  v.literal("daily"),
+  v.literal("birds"),
+  v.literal("endless"),
+  v.literal("archive"),
+);
+
 export default defineSchema({
   species: defineTable({
     speciesId: v.string(),
@@ -40,12 +47,7 @@ export default defineSchema({
   runs: defineTable({
     playerKey: v.string(),
     date: v.string(),
-    mode: v.union(
-      v.literal("daily"),
-      v.literal("birds"),
-      v.literal("endless"),
-      v.literal("archive"),
-    ),
+    mode: runMode,
     puzzleNumber: v.number(),
     totalScore: v.number(),
     maxScore: v.number(),
@@ -57,19 +59,64 @@ export default defineSchema({
     .index("by_player_date_mode", ["playerKey", "date", "mode"]),
 
   atlasEntries: defineTable({
-    playerKey: v.string(),
+    playerKey: v.optional(v.string()),
+    userId: v.optional(v.id("users")),
     speciesId: v.string(),
     discoveredAt: v.string(),
-    bestPercent: v.number(),
-    bestPoints: v.number(),
-    timesSeen: v.number(),
-    lastMode: v.union(
-      v.literal("daily"),
-      v.literal("birds"),
-      v.literal("endless"),
-      v.literal("archive"),
-    ),
+    bestPercent: v.optional(v.number()),
+    bestPct: v.optional(v.number()),
+    bestPoints: v.optional(v.number()),
+    timesSeen: v.optional(v.number()),
+    lastMode: v.optional(runMode),
   })
     .index("by_player", ["playerKey"])
-    .index("by_player_species", ["playerKey", "speciesId"]),
+    .index("by_player_species", ["playerKey", "speciesId"])
+    .index("by_user_species", ["userId", "speciesId"]),
+
+  users: defineTable({
+    googleId: v.string(),
+    displayName: v.string(),
+    plan: v.union(v.literal("free"), v.literal("plus")),
+    streak: v.number(),
+    bestDaily: v.number(),
+  }).index("by_googleId", ["googleId"]),
+
+  dailyRuns: defineTable({
+    userId: v.optional(v.id("users")),
+    guestId: v.optional(v.string()),
+    dateKey: v.string(),
+    mode: v.union(v.literal("daily"), v.literal("birds")),
+    totalScore: v.number(),
+    roundScores: v.array(v.number()),
+    completedAt: v.string(),
+  })
+    .index("by_user_date_mode", ["userId", "dateKey", "mode"])
+    .index("by_guest_date_mode", ["guestId", "dateKey", "mode"])
+    .index("by_date_mode", ["dateKey", "mode"]),
+
+  groups: defineTable({
+    name: v.string(),
+    inviteCode: v.string(),
+    ownerId: v.id("users"),
+    maxMembers: v.number(),
+    createdAt: v.string(),
+  }).index("by_invite", ["inviteCode"]),
+
+  groupMembers: defineTable({
+    groupId: v.id("groups"),
+    userId: v.id("users"),
+    role: v.union(v.literal("owner"), v.literal("member")),
+    joinedAt: v.string(),
+  })
+    .index("by_group", ["groupId"])
+    .index("by_user", ["userId"])
+    .index("by_group_user", ["groupId", "userId"]),
+
+  dailyStats: defineTable({
+    dateKey: v.string(),
+    mode: v.union(v.literal("daily"), v.literal("birds")),
+    histogramBuckets: v.array(v.number()),
+    totalPlayers: v.number(),
+    avgScore: v.number(),
+  }).index("by_date_mode", ["dateKey", "mode"]),
 });

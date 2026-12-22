@@ -29,6 +29,14 @@ if (!globalThis.IntersectionObserver) {
   globalThis.IntersectionObserver = IntersectionObserverStub as unknown as typeof IntersectionObserver;
 }
 
+const originalGetContext = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function getContext(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+  if (type === "webgl" || type === "webgl2" || type === "experimental-webgl") {
+    return { canvas: this } as unknown as RenderingContext;
+  }
+  return originalGetContext.call(this, type as "2d", ...(args as []));
+} as typeof HTMLCanvasElement.prototype.getContext;
+
 if (!window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
