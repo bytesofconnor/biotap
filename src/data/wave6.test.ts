@@ -15,7 +15,7 @@ describe("wave 6 catalog, packs, and driver sanity", () => {
     expect(godwit.commonName).toBe("Bar-tailed Godwit");
     expect(godwit.binomial).toBe("Limosa lapponica");
     expect(godwit.realm).toBe("Australasian");
-    expect(godwit.fieldHook).toBe("Non-stop Pacific endurance");
+    expect(godwit.fieldHook).toBe("Non-stop ocean endurance");
     expect(godwit.storyTitle).toBe("Eleven Days Without Landing");
     expect(godwit.fieldNote.body).toMatch(/13,560 km/);
     expect(godwit.media.photoUrl).toContain("Bar-tailed_Godwit");

@@ -34,7 +34,7 @@ import {
 } from "@/domain/daily";
 import { nearestPointOnRange } from "@/domain/geo";
 import { getRevealFeedback } from "@/domain/reveal-feedback";
-import { multiplierMathCopy, naturalistOneLiner } from "@/domain/reveal-copy";
+import { multiplierMathCopy, naturalistOneLiner, revealTakeaway } from "@/domain/reveal-copy";
 import { habitatElevationHint, MAX_DEDUCTION_HINTS } from "@/domain/hints";
 import {
   initialsForName,
@@ -736,7 +736,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       <div className="hud-scrim" />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-44 bg-gradient-to-b from-[#060b0f]/80 via-[#060b0f]/35 to-transparent md:hidden" />
       <header className="pointer-events-none safe-hud-top absolute inset-x-0 top-0 z-10 p-4 md:p-6">
-        <div className="pointer-events-auto max-w-md">
+        <div className="pointer-events-auto max-w-[min(100%,22.5rem)] md:max-w-none">
           <nav aria-label="Primary" className="mb-2 flex items-center justify-between gap-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]">
             <div className="flex items-center gap-2">
             <Link
@@ -815,13 +815,18 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           <p className="hud-float tnum mt-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">
             {roundIndex + 1}/5 · ×{round.multiplier} · TIER {round.difficulty}
           </p>
-          <div className="hud-panel mt-2 inline-flex flex-wrap items-center gap-2 rounded-full px-2 py-1 text-[length:var(--text-xs)] text-[var(--ink-primary)]">
-            <span className="tnum cursor-default px-1 text-[var(--ink-muted)]">SCORE {score}</span>
-            <span className="h-5 w-px bg-[var(--border-subtle)]" aria-hidden />
+          <div
+            data-testid="hud-pill-bar"
+            className="hud-pill-bar mt-2 flex w-full max-w-full flex-wrap items-center gap-1.5 text-[length:var(--text-xs)] text-[var(--ink-primary)] md:gap-1"
+          >
+            <span className="hud-panel hud-pill-item tnum inline-flex min-h-11 cursor-default items-center rounded-full px-2.5 text-[var(--ink-muted)] md:min-h-0 md:px-1">
+              SCORE {score}
+            </span>
+            <span className="hidden h-5 w-px bg-[var(--border-subtle)] md:block" aria-hidden />
             <button
               type="button"
               aria-pressed={muted}
-              className="btn-toggle touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
+              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 md:px-2"
               onClick={() => {
                 persistSettings({ muted: !muted });
               }}
@@ -832,10 +837,12 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               <button
                 type="button"
                 aria-expanded={settingsOpen}
-                className="btn-toggle touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
+                aria-label="Globe settings"
+                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 md:px-2"
                 onClick={() => setSettingsOpen((value) => !value)}
               >
-                GLOBE SETTINGS
+                <span className="md:hidden">SETTINGS</span>
+                <span className="hidden md:inline">GLOBE SETTINGS</span>
               </button>
               <GlobeSettings
                 open={settingsOpen}
@@ -848,17 +855,18 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               type="button"
               aria-pressed={latLines}
               aria-label="Latitude reference lines"
-              className="btn-toggle touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2"
+              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2.5 md:px-2"
               onClick={() => writeLatLinesPreference(!latLines)}
             >
-              LAT LINES
+              <span className="md:hidden">LAT</span>
+              <span className="hidden md:inline">LAT LINES</span>
             </button>
             {revealed && !finished && (
               <button
                 type="button"
                 aria-pressed={earthForcesPref}
                 aria-label="Earth forces overlay"
-                className="btn-toggle touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2"
+                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2.5 md:px-2"
                 onClick={cycleEarthForces}
               >
                 FORCES
@@ -868,7 +876,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               <button
                 type="button"
                 aria-expanded={hintsOpen}
-                className="btn-toggle touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2"
+                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2.5 md:px-2"
                 onClick={() => setHintsOpen((value) => !value)}
               >
                 Hint
@@ -1020,7 +1028,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             <div className="pointer-events-auto">
               <DriverBadge driver={speciesDriver} onLearnMore={() => setGuideOpen(true)} />
             </div>
-            <p className="mt-2 text-sm text-[#eef3ee] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.whyHere}</p>
+            <p className="mt-2 text-sm text-[#eef3ee] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{revealTakeaway(species.whyHere)}</p>
             <p className="mt-2 text-[length:var(--text-xs)] tracking-[0.04em] text-[var(--ink-secondary)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
               {reveal.distanceCopy}
             </p>

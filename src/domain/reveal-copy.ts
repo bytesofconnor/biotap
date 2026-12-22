@@ -17,6 +17,18 @@ export function multiplierMathCopy(
   return `${percent}% × ${multiplier} − ${hintLabel} = +${points} pts`;
 }
 
+export function revealTakeaway(whyHere: string): string {
+  const sentences = whyHere
+    .trim()
+    .split(/(?<=[.!?])\s+/)
+    .filter(Boolean);
+  const takeaway = sentences.slice(0, 2).join(" ");
+  if (takeaway.length <= 168) return takeaway;
+  const first = sentences[0] ?? takeaway;
+  if (first.length <= 168) return first;
+  return `${first.slice(0, 165).replace(/\s+\S*$/, "")}…`;
+}
+
 export function shareEmojiForPercent(percent: number): string {
   if (percent >= 100) return "🎯";
   if (percent >= 80) return "🌿";

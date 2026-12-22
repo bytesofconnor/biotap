@@ -88,8 +88,26 @@ export function selectDailySpecies(
   date: string,
   mode: "daily" | "birds",
 ): Species[] {
+  for (let attempt = 0; attempt < 48; attempt++) {
+    const chosen = selectDailySpeciesAttempt(catalog, date, mode, attempt);
+    if (realmCount(chosen) >= 3) return chosen;
+  }
+  throw new Error(`Could not build a ${mode} puzzle with 3 realms for ${date}`);
+}
+
+function realmCount(species: Species[]): number {
+  return new Set(species.map((entry) => entry.realm)).size;
+}
+
+function selectDailySpeciesAttempt(
+  catalog: Species[],
+  date: string,
+  mode: "daily" | "birds",
+  attempt: number,
+): Species[] {
+  const seed = attempt === 0 ? `${mode}:${date}:biotap-v1` : `${mode}:${date}:biotap-v1:realm${attempt}`;
   const pool = mode === "birds" ? catalog.filter((species) => species.taxon === "Birds") : catalog;
-  const rng = mulberry32(hashString(`${mode}:${date}:biotap-v1`));
+  const rng = mulberry32(hashString(seed));
   const chosen: Species[] = [];
   const used = new Set<string>();
 

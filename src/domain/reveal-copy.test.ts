@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { multiplierMathCopy, naturalistOneLiner, shareEmojiForPercent } from "./reveal-copy";
+import { multiplierMathCopy, naturalistOneLiner, revealTakeaway, shareEmojiForPercent } from "./reveal-copy";
 
 describe("reveal copy", () => {
   it("matches accuracy bands to naturalist one-liners", () => {
@@ -12,6 +12,17 @@ describe("reveal copy", () => {
 
   it("formats multiplier math", () => {
     expect(multiplierMathCopy(84, 2, 168)).toBe("84% × 2 = +168 pts");
+  });
+
+  it("keeps reveal takeaways to a punchy one or two sentences", () => {
+    expect(revealTakeaway("Cardinals thrive in eastern thickets. They also use suburbs.")).toBe(
+      "Cardinals thrive in eastern thickets. They also use suburbs.",
+    );
+    expect(
+      revealTakeaway(
+        "The olm is a pale salamander. It lives in flooded caves. Extra textbook detail stays in the Field Note.",
+      ),
+    ).toBe("The olm is a pale salamander. It lives in flooded caves.");
   });
 
   it("maps compact share emoji by accuracy", () => {

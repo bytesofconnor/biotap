@@ -918,7 +918,7 @@ const RAW_SPECIES: RawSpecies[] = [
     "realm": "Neotropical",
     "difficulty": 3,
     "microEndemic": false,
-    "fieldHook": "Cerrado edge, giant bill",
+    "fieldHook": "Woodland edge, giant bill",
     "whyHere": "Toco toucans favor semi-open woodland and forest edge across central and eastern South America.",
     "fieldNote": {
       "binomial": "Ramphastos toco",
@@ -1687,7 +1687,7 @@ const RAW_SPECIES: RawSpecies[] = [
     "realm": "Oceanic",
     "difficulty": 5,
     "microEndemic": false,
-    "fieldHook": "Southern Ocean, endless glide",
+    "fieldHook": "Open ocean, endless glide",
     "whyHere": "Wandering albatrosses breed on remote subantarctic islands and roam the Southern Ocean.",
     "fieldNote": {
       "binomial": "Diomedea exulans",
@@ -4547,7 +4547,7 @@ const RAW_SPECIES: RawSpecies[] = [
     "realm": "Afrotropical",
     "difficulty": 5,
     "microEndemic": true,
-    "fieldHook": "Namib fog, two leaves",
+    "fieldHook": "Fog desert, two leaves",
     "whyHere": "Welwitschia grows only in the Namib Desert of Namibia and southern Angola, drinking coastal fog.",
     "fieldNote": {
       "binomial": "Welwitschia mirabilis",

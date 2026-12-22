@@ -1,4 +1,5 @@
 import { SYNTH_FIELD_SKETCH_CAPTION } from "@/data/verifiedBirdAudio";
+import { sanitizeSpoilerText } from "@/domain/spoiler";
 
 export function maskedFieldRecordingCredit(options: {
   recordist?: string | null;
@@ -16,8 +17,9 @@ export function maskedFieldRecordingCredit(options: {
 export function maskCreditLine(caption: string): string {
   if (caption === SYNTH_FIELD_SKETCH_CAPTION) return caption;
   const match = caption.match(/^Field recording · (.+) · (.+) \((.+)\)(.*)$/);
-  if (!match) return caption;
-  return `Field recording · ${match[1]} (${match[3]})`;
+  if (!match) return sanitizeSpoilerText(caption) || "Field recording · location hidden until reveal";
+  const masked = sanitizeSpoilerText(`Field recording · ${match[1]} (${match[3]})`);
+  return masked || "Field recording · location hidden until reveal";
 }
 
 export function fieldRecordingCreditForReveal(

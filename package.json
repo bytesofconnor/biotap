@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "node scripts/verify-ui-invariants.mjs"
   },
   "dependencies": {
     "convex": "^1.52.0",
@@ -33,6 +34,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
+    "playwright": "^1.66.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^3.2.7"

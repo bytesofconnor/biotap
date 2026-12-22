@@ -164,6 +164,24 @@ body {
   border: 1px solid var(--border-control);
 }
 
+@media (min-width: 768px) {
+  .hud-pill-bar {
+    background: var(--surface-hud);
+    border: 1px solid var(--border-control);
+    border-radius: 999px;
+    padding: 0.25rem 0.375rem;
+    width: fit-content;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .hud-pill-bar .hud-pill-item {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
 .globe-root .maplibregl-map,
 .globe-root .maplibregl-canvas-container,
 .globe-root .maplibregl-canvas {
