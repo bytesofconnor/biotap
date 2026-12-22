@@ -548,6 +548,109 @@ async function inspectPlayPopovers(browser, viewport) {
   return errors;
 }
 
+async function inspectWave18(browser, viewport) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorCollectors(page, errors);
+  await seedStorage(page, { tutorialDone: true });
+
+  await page.goto(`${BASE}/atlas`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.getByRole("heading", { name: "Field Atlas" }).waitFor({ timeout: 15000 });
+  await page.getByText("No discoveries here yet.").waitFor({ timeout: 15000 });
+  const atlasTitle = await page.title();
+  if (atlasTitle !== "Field Atlas · BioTap") errors.push(`/atlas title ${atlasTitle}`);
+  const emptyCta = page.getByRole("link", { name: "Play Today's 5 →" });
+  if (!(await emptyCta.count())) errors.push("/atlas empty state missing Play Today's 5 CTA");
+  else if ((await emptyCta.first().getAttribute("href")) !== "/play") errors.push("/atlas empty CTA does not link to /play");
+  const undiscovered = page.getByText("Keep exploring to reveal this range").first();
+  await undiscovered.waitFor({ timeout: 10000 }).catch(() => {});
+  if (await undiscovered.count()) {
+    const contrast = await undiscovered.evaluate((el) => {
+      const row = el.closest("div.mb-2");
+      const opacity = row ? window.getComputedStyle(row).opacity : "1";
+      const color = window.getComputedStyle(el).color;
+      return { opacity, color };
+    });
+    if (Number(contrast.opacity) < 0.99) errors.push(`/atlas undiscovered row opacity ${contrast.opacity}`);
+    if (contrast.color !== "rgb(143, 166, 150)") errors.push(`/atlas helper color ${contrast.color}`);
+  } else {
+    errors.push("/atlas undiscovered helper text missing");
+  }
+  if (viewport.width <= 430) {
+    const chips = page.locator('[role="group"] button');
+    const count = await chips.count();
+    for (let i = 0; i < count; i += 1) {
+      const box = await chips.nth(i).boundingBox();
+      if (box && box.height < 44) errors.push(`/atlas chip ${i} height ${Math.round(box.height)} < 44`);
+    }
+  }
+  await page.getByRole("group", { name: "Filter by biogeographic realm" }).getByRole("button", { name: "Antarctic" }).click();
+  await page.getByRole("group", { name: "Filter by taxon" }).getByRole("button", { name: "Reptiles & Amphibians" }).click();
+  await page.getByText("No species match these filters.").waitFor({ timeout: 10000 });
+  const clear = page.getByRole("button", { name: "Clear filters" });
+  if (!(await clear.count())) errors.push("/atlas no-match state missing Clear filters");
+  else {
+    await clear.click();
+    if (await page.getByText("No species match these filters.").count()) errors.push("/atlas Clear filters did not restore the list");
+  }
+
+  await page.goto(`${BASE}/groups`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.getByRole("heading", { name: "Groups", exact: true }).waitFor({ timeout: 15000 });
+  const groupsTitle = await page.title();
+  if (groupsTitle !== "Groups · BioTap") errors.push(`/groups title ${groupsTitle}`);
+  if (!(await page.getByText("Groups are saved on this device for now.").count())) {
+    errors.push("/groups missing player-facing save copy");
+  }
+  if (await page.getByText(/NEXT_PUBLIC_CONVEX_URL|Local preview mode|Live Convex sync/).count()) {
+    errors.push("/groups still shows developer copy");
+  }
+  for (const label of ["Group name", "Invite code"]) {
+    const input = page.getByLabel(label);
+    const box = await input.boundingBox();
+    if (!box || box.height < 44) errors.push(`/groups ${label} height ${box ? Math.round(box.height) : "missing"} < 44`);
+    const border = await input.evaluate((el) => window.getComputedStyle(el).borderTopColor);
+    if (border !== "rgb(89, 112, 99)") errors.push(`/groups ${label} border ${border}`);
+  }
+
+  await page.goto(`${BASE}/stats`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.getByRole("heading", { name: "Field Stats" }).waitFor({ timeout: 15000 });
+  const statsTitle = await page.title();
+  if (statsTitle !== "Field Stats · BioTap") errors.push(`/stats title ${statsTitle}`);
+  if (!(await page.getByText("No plays yet").count())) errors.push("/stats missing No plays yet");
+  if (await page.getByText("avg —").count()) errors.push("/stats still shows avg —");
+  if (!(await page.getByRole("link", { name: "Play Today's 5" }).count())) errors.push("/stats missing Play Today's 5");
+
+  await page.goto(`${BASE}/archive`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const archiveTitle = await page.title();
+  if (archiveTitle !== "Archive · BioTap") errors.push(`/archive title ${archiveTitle}`);
+
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if (!(await page.getByRole("link", { name: /Play Today's 5/ }).count())) errors.push("home missing Play Today's 5");
+  const footerBirds = page.locator("footer").getByRole("link", { name: "Birds", exact: true });
+  const footerAtlas = page.locator("footer").getByRole("link", { name: "Atlas", exact: true });
+  const footerStats = page.locator("footer").getByRole("link", { name: "Stats", exact: true });
+  if (!(await footerBirds.count()) || !(await footerAtlas.count()) || !(await footerStats.count())) {
+    errors.push("footer destination labels do not match nav");
+  }
+  for (const link of await page.locator("footer a").all()) {
+    const box = await link.boundingBox();
+    if (box && box.height < 44) errors.push(`footer link height ${Math.round(box.height)} < 44`);
+  }
+
+  if (viewport.width < 768) {
+    await page.getByRole("button", { name: "Menu" }).click();
+    if (!(await page.locator("#mobile-primary-nav").count())) errors.push("mobile menu did not open");
+    await page.keyboard.press("Escape");
+    if (await page.locator("#mobile-primary-nav").count()) errors.push("Escape did not close the mobile menu");
+    const focused = await page.evaluate(() => document.activeElement?.textContent?.trim());
+    if (focused !== "Menu") errors.push(`Escape did not restore Menu focus (${focused})`);
+  }
+
+  await context.close();
+  return errors;
+}
+
 async function inspectFooter(browser, viewport) {
   const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
@@ -663,6 +766,20 @@ try {
   {
     const errors = await inspectSpecimenSheet(browser, { name: "phone-390", width: 390, height: 844 });
     const label = "phone-390 390x844 /play specimen-sheet";
+    if (errors.length > 0) failures.push({ label, errors });
+    else {
+      passed += 1;
+      console.log(`ok ${label}`);
+    }
+  }
+
+  for (const viewport of [
+    { name: "phone-390", width: 390, height: 844 },
+    { name: "desktop-1280", width: 1280, height: 800 },
+    { name: "desktop-1440", width: 1440, height: 900 },
+  ]) {
+    const errors = await inspectWave18(browser, viewport);
+    const label = `${viewport.name} ${viewport.width}x${viewport.height} wave18`;
     if (errors.length > 0) failures.push({ label, errors });
     else {
       passed += 1;

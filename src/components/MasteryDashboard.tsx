@@ -58,7 +58,7 @@ export function RealmMasteryCard({ atlas }: { atlas: AtlasEntry[] }) {
               </span>
               <span className="flex items-center justify-end gap-2">
                 <span className="tnum text-xs text-[var(--ink-muted)]">
-                  {row.avgAccuracy === null ? "avg —" : `avg ${row.avgAccuracy}%`}
+                  {row.avgAccuracy === null ? "No plays yet" : `avg ${row.avgAccuracy}%`}
                 </span>
                 {showPractice ? (
                   <Link href={row.practiceHref} className="inline-flex min-h-11 items-center text-xs text-[var(--accent-brass)]">

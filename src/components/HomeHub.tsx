@@ -151,7 +151,7 @@ export function HomeHub() {
                   onTouchStart={warmPlay}
                   className="btn-primary inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2.5 text-sm shadow-[0_8px_24px_rgba(230,168,76,0.28)] md:px-5"
                 >
-                  Play Today&apos;s Globe →
+                  Play Today&apos;s 5 →
                 </Link>
                 <button
                   type="button"

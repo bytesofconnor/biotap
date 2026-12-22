@@ -11,7 +11,6 @@ import {
   joinLocalGroup,
   loadLocalGroups,
 } from "@/lib/localGroups";
-import { convexConfigured } from "@/lib/storage";
 
 function subscribeGroups(listener: () => void): () => void {
   window.addEventListener("biotap-storage", listener);
@@ -44,10 +43,7 @@ export function GroupsView() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const origin = useSyncExternalStore(subscribeLocation, readOrigin, () => "");
-  const live = convexConfigured();
-  const previewNote = live
-    ? "Live Convex sync is configured. Groups still preview locally until Google sign-in is completed."
-    : "Local preview mode: create a group, copy the invite link, and join on this device. Live Convex sync starts when NEXT_PUBLIC_CONVEX_URL is set.";
+  const previewNote = "Groups are saved on this device for now.";
 
   const active = useMemo(() => groups[0] ?? null, [groups]);
 
@@ -87,7 +83,7 @@ export function GroupsView() {
               <input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/15 bg-black/20 px-3 py-2 text-[var(--ink-primary)]"
+                className="mt-2 min-h-[44px] w-full rounded-xl border border-[var(--border-control)] bg-black/20 px-3 py-2 text-[var(--ink-primary)]"
               />
             </label>
             <button type="submit" className="btn-primary mt-4 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-5 py-2 text-sm">
@@ -113,7 +109,7 @@ export function GroupsView() {
               <input
                 value={code}
                 onChange={(event) => setCodeOverride(event.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/15 bg-black/20 px-3 py-2 uppercase tracking-[0.16em] text-[var(--ink-primary)]"
+                className="mt-2 min-h-[44px] w-full rounded-xl border border-[var(--border-control)] bg-black/20 px-3 py-2 uppercase tracking-[0.16em] text-[var(--ink-primary)]"
               />
             </label>
             <button type="submit" className="btn-ghost mt-4 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-5 py-2 text-sm">

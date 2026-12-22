@@ -149,7 +149,7 @@ export function AtlasView() {
                   type="button"
                   aria-pressed={realm === item}
                   onClick={() => setRealm(item)}
-                  className={`inline-flex h-8 min-h-8 items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
+                  className={`inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
                     realm === item ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                   }`}
                 >
@@ -167,7 +167,7 @@ export function AtlasView() {
                   type="button"
                   aria-pressed={taxon === item}
                   onClick={() => setTaxon(item)}
-                  className={`inline-flex h-8 min-h-8 items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
+                  className={`inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
                     taxon === item ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                   }`}
                 >
@@ -183,7 +183,7 @@ export function AtlasView() {
                 type="button"
                 aria-pressed={driver === "all"}
                 onClick={() => chooseDriver("all")}
-                className={`inline-flex h-8 min-h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
+                className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
                   driver === "all" ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                 }`}
               >
@@ -201,7 +201,7 @@ export function AtlasView() {
                     type="button"
                     aria-pressed={driver === id}
                     onClick={() => chooseDriver(id)}
-                    className="inline-flex h-8 min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[length:var(--text-xs)]"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[length:var(--text-xs)]"
                     style={{
                       color: driver === id ? "var(--ink-on-emerald)" : meta.color,
                       background: driver === id ? "var(--accent-emerald)" : meta.tint,
@@ -224,6 +224,17 @@ export function AtlasView() {
                 <p className="mt-2 text-sm leading-relaxed text-[#c5d2cb]">
                   Try another realm, taxon, or Earth force, or clear the filters.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRealm("All");
+                    setTaxon("All");
+                    chooseDriver("all");
+                  }}
+                  className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+                >
+                  Clear filters
+                </button>
               </div>
             ) : (
               <>
@@ -231,13 +242,13 @@ export function AtlasView() {
                   <div className="mb-3 p-2">
                     <p className="font-serif text-xl text-white">No discoveries here yet.</p>
                     <p className="mt-2 text-sm leading-relaxed text-[#c5d2cb]">
-                      Play Earth Forces to find some →
+                      Play Today&apos;s 5 →
                     </p>
                     <Link
-                      href="/play?pack=earth-forces"
+                      href="/play"
                       className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
                     >
-                      Play Earth Forces
+                      Play Today&apos;s 5 →
                     </Link>
                   </div>
                 )}
@@ -267,14 +278,14 @@ export function AtlasView() {
                 {silhouettes.map((species) => (
                   <div
                     key={species.id}
-                    className="mb-2 flex min-h-11 w-full items-center gap-3 rounded-xl bg-black/10 p-2 text-left opacity-70"
+                    className="mb-2 flex min-h-11 w-full items-center gap-3 rounded-xl bg-black/10 p-2 text-left"
                   >
                     <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-black/40 text-lg text-white/30">
                       ?
                     </span>
                     <span>
-                      <span className="block font-serif text-[#9aaba3]">Undiscovered</span>
-                      <span className="text-xs text-[#6d7c76]">Keep exploring to reveal this range</span>
+                      <span className="block font-serif text-[var(--ink-muted)]">Undiscovered</span>
+                      <span className="text-xs text-[var(--ink-muted)]">Keep exploring to reveal this range</span>
                     </span>
                   </div>
                 ))}

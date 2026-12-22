@@ -31,6 +31,8 @@ const IUCN_LABEL: Record<IucnCode, ConservationStatus> = {
 const TAXONOMY_FIXES: Record<string, string> = {
   vicuna: "Vicugna vicugna",
   rafflesia: "Rafflesia arnoldi",
+  kakapo: "Strigops habroptila",
+  "galapagos-tortoise": "Chelonoidis niger complex",
 };
 
 export const WAVE7_RANGES = wave7Ranges as Record<string, RangeGeoJSON>;

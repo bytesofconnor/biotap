@@ -67,7 +67,7 @@ export async function GET(request: Request) {
           {preview.scoreLabel ? (
             <div style={{ fontSize: "56px", color: "#4ad691" }}>{preview.scoreLabel}</div>
           ) : (
-            <div style={{ fontSize: "24px", color: "#9aaba3" }}>Play Today&apos;s Globe</div>
+            <div style={{ fontSize: "24px", color: "#9aaba3" }}>Play Today&apos;s 5</div>
           )}
         </div>
       </div>

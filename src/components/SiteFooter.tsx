@@ -5,9 +5,9 @@ import { WWF_REALMS } from "@/domain/types";
 
 const MODE_LINKS = [
   { href: "/play", label: "Daily 5" },
-  { href: "/play?mode=birds", label: "Birds Mode" },
-  { href: "/atlas", label: "Field Atlas" },
-  { href: "/stats", label: "Field Stats" },
+  { href: "/play?mode=birds", label: "Birds" },
+  { href: "/atlas", label: "Atlas" },
+  { href: "/stats", label: "Stats" },
   { href: "/groups", label: "Groups" },
 ];
 
@@ -23,7 +23,7 @@ export function SiteFooter() {
     <footer className="border-t border-[#e8e3d5]/10 bg-[#070d0a]">
       <div className="mx-auto grid max-w-[var(--container-max)] gap-8 px-4 py-10 md:grid-cols-3 md:px-8">
         <div>
-          <Link href="/" className="inline-flex items-center gap-2 font-serif text-2xl tracking-tight text-[var(--ink-primary)]">
+          <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-serif text-2xl tracking-tight text-[var(--ink-primary)]">
             <BioTapMark size={32} title="BioTap" />
             <span>BioTap</span>
           </Link>
@@ -40,7 +40,7 @@ export function SiteFooter() {
           <ul className="mt-3 flex flex-col gap-2">
             {MODE_LINKS.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="text-sm text-[var(--ink-secondary)] hover:text-[#f3ead7]">
+                <Link href={link.href} className="inline-flex min-h-11 items-center text-sm text-[var(--ink-secondary)] hover:text-[#f3ead7]">
                   {link.label}
                 </Link>
               </li>
@@ -57,7 +57,7 @@ export function SiteFooter() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-[var(--ink-primary)] hover:text-[#f3ead7]"
+                  className="inline-flex min-h-11 items-center text-sm text-[var(--ink-primary)] hover:text-[#f3ead7]"
                 >
                   {link.label}
                 </a>

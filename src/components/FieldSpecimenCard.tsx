@@ -11,6 +11,7 @@ import {
 } from "@/domain/specimenCard";
 import type { Species } from "@/domain/types";
 import { detectDeviceTier, readDeviceSignals } from "@/lib/globeQuality";
+import { useInspectCopy } from "@/lib/inspectCopy";
 
 type Props = {
   species: Species;
@@ -48,7 +49,9 @@ export function FieldSpecimenCard({
     typeof navigator !== "undefined" &&
     Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
   const [prefer3d, setPrefer3d] = useState(!(lowTier || saveData));
+  const inspectCopy = useInspectCopy();
   const canShow3d = Boolean(showPhoto && modelUrl && specimens3d && prefer3d && stageActive);
+  const cardPhotoUrl = species.media.photoThumbUrl || species.media.photoUrl;
 
   return (
     <article
@@ -65,7 +68,7 @@ export function FieldSpecimenCard({
             <LazySpecimenViewer3D
               speciesId={species.id}
               modelUrl={modelUrl}
-              photoUrl={species.media.photoUrl}
+              photoUrl={cardPhotoUrl}
               commonName={species.commonName}
               enabled
               onInspect={onInspectPhoto}
@@ -80,13 +83,13 @@ export function FieldSpecimenCard({
               className={`group relative block w-full ${compact ? "h-full" : "aspect-[4/3]"}`}
             >
               <SpecimenImage
-                src={species.media.photoUrl}
+                src={cardPhotoUrl}
                 alt={species.commonName}
                 className={`h-full w-full object-cover ${compact ? "" : "aspect-[4/3]"}`}
               />
               {!hideInspectBadge && (
                 <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
-                  Click to inspect
+                  {inspectCopy}
                 </span>
               )}
             </button>

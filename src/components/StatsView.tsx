@@ -51,7 +51,7 @@ export function StatsView() {
                 href="/play"
                 className="btn-primary mt-4 inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
               >
-                Play Today&apos;s Globe
+                Play Today&apos;s 5
               </Link>
             </div>
           )}

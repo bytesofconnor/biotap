@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { createSpecimenViewer, type SpecimenViewer } from "@/components/specimen/specimenViewer";
 import { detectDeviceTier, readDeviceSignals } from "@/lib/globeQuality";
+import { useInspectCopy } from "@/lib/inspectCopy";
 
 type Props = {
   speciesId: string;
@@ -48,6 +49,7 @@ export function SpecimenViewer3D({
   const [live, setLive] = useState(false);
   const [failed, setFailed] = useState(false);
   const [hintVisible, setHintVisible] = useState(false);
+  const inspectCopy = useInspectCopy();
 
   useEffect(() => {
     if (sharedCanvas) sharedCanvas.style.opacity = live && enabled && !failed ? "1" : "0";
@@ -174,7 +176,7 @@ export function SpecimenViewer3D({
           aria-label={`Inspect ${commonName} photo`}
           className="absolute bottom-2 right-2 z-[2] rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]"
         >
-          Click to inspect
+          {inspectCopy}
         </button>
       )}
     </div>

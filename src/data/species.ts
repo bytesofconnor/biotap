@@ -1600,7 +1600,7 @@ const RAW_SPECIES: RawSpecies[] = [
   {
     "id": "kakapo",
     "commonName": "Kākāpō",
-    "binomial": "Strigops habroptilus",
+    "binomial": "Strigops habroptila",
     "taxon": "Birds",
     "realm": "Australasian",
     "difficulty": 5,
@@ -1608,7 +1608,7 @@ const RAW_SPECIES: RawSpecies[] = [
     "fieldHook": "Night parrot, island refuge",
     "whyHere": "Wild kākāpō survive only on predator-free New Zealand islands after mainland extinction.",
     "fieldNote": {
-      "binomial": "Strigops habroptilus",
+      "binomial": "Strigops habroptila",
       "realm": "Australasian",
       "habitat": "Island forest and scrub managed as sanctuaries",
       "elevation": "Coastal hills to low mountains",
@@ -3978,7 +3978,7 @@ const RAW_SPECIES: RawSpecies[] = [
   {
     "id": "galapagos-tortoise",
     "commonName": "Galápagos Tortoise",
-    "binomial": "Chelonoidis niger",
+    "binomial": "Chelonoidis niger complex",
     "taxon": "Reptiles & Amphibians",
     "realm": "Oceanic",
     "difficulty": 5,
@@ -3986,7 +3986,7 @@ const RAW_SPECIES: RawSpecies[] = [
     "fieldHook": "Volcanic isles, slow giants",
     "whyHere": "Galápagos tortoises live only on the Galápagos archipelago.",
     "fieldNote": {
-      "binomial": "Chelonoidis niger",
+      "binomial": "Chelonoidis niger complex",
       "realm": "Oceanic",
       "habitat": "Arid lowlands and humid highland grasslands",
       "elevation": "Coast to volcanic highlands",

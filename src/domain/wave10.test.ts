@@ -45,8 +45,8 @@ describe("Wave 10 birds spoiler, hints, and group pins", () => {
     expect(none.points).toBe(200);
     expect(one.points).toBe(190);
     expect(two.points).toBe(175);
-    expect(multiplierMathCopy(88, 2, 166, 10)).toBe("88% × 2 − 10 hint = +166 pts");
-    expect(multiplierMathCopy(88, 2, 151, 25)).toBe("88% × 2 − 25 hints = +151 pts");
+    expect(multiplierMathCopy(88, 2, 166, 10)).toBe("88% × 2 − 10 hint pts = +166 pts");
+    expect(multiplierMathCopy(88, 2, 151, 25)).toBe("88% × 2 − 25 hint pts = +151 pts");
 
     const floored = scoreGuess({
       tap: { lng: 0, lat: 0 },

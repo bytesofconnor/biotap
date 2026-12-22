@@ -11,6 +11,7 @@ import { WAVE5_NOTES, WAVE5_RANGES } from "./wave5";
 import { WAVE6_NOTES, WAVE6_RANGES } from "./wave6";
 import { WAVE13_NOTES, WAVE13_RANGES } from "./species-wave13";
 import { WAVE7_RANGES, applyWave7Science } from "./wave7";
+import { applyWave18Polish } from "./wave18";
 
 const NOTES = { ...NATURALIST_NOTES, ...WAVE4_NOTES, ...WAVE5_NOTES, ...WAVE6_NOTES, ...WAVE13_NOTES };
 const RANGES = {
@@ -88,7 +89,7 @@ export function enrichSpecies(raw: RawSpecies): Species {
     throw new Error(`Range for ${scientific.id} is not organic`);
   }
   const packMeta = packMetaFor(scientific.id, scientific.difficulty, scientific.taxon);
-  return {
+  return applyWave18Polish({
     ...scientific,
     range,
     centroid: resolveCentroid(range, scientific.centroid),
@@ -102,7 +103,7 @@ export function enrichSpecies(raw: RawSpecies): Species {
       climate: notes.climate,
       fieldCues: notes.fieldCues,
     },
-  };
+  });
 }
 
 export function enrichCatalog(raw: RawSpecies[]): Species[] {

@@ -30,17 +30,20 @@ describe("wave 7 scientific accuracy", () => {
 
   it("applies verified IUCN statuses and leaves unverified species as Status unverified", () => {
     expect(getSpecies("snowy-owl").conservation).toBe("Vulnerable");
-    expect(getSpecies("wandering-albatross").conservation).toBe("Status unverified");
+    expect(getSpecies("wandering-albatross").conservation).toBe("Vulnerable");
     expect(getSpecies("aldabra-giant-tortoise").conservation).toBe("Status unverified");
     expect(getSpecies("antarctic-hair-grass").conservation).toBe("Status unverified");
-    expect(getSpecies("olm").conservation).toBe("Status unverified");
+    expect(getSpecies("olm").conservation).toBe("Vulnerable");
     expect(getSpecies("welwitschia").conservation).toBe("Status unverified");
-    expect(WAVE7_AUDIT_BY_ID["wandering-albatross"]?.iucnStatus).toBeNull();
+    expect(WAVE7_AUDIT_BY_ID["wandering-albatross"]?.iucnStatus).toBe("VU");
+    expect(WAVE7_AUDIT_BY_ID["olm"]?.iucnStatus).toBe("VU");
   });
 
   it("applies the two taxonomy fixes and the wild Bactrian camel accuracy note", () => {
     expect(getSpecies("vicuna").binomial).toBe("Vicugna vicugna");
     expect(getSpecies("rafflesia").binomial).toBe("Rafflesia arnoldi");
+    expect(getSpecies("kakapo").binomial).toBe("Strigops habroptila");
+    expect(getSpecies("galapagos-tortoise").binomial).toBe("Chelonoidis niger complex");
     const camel = getSpecies("wild-bactrian-camel");
     expect(camel.conservation).toBe("Endangered");
     expect(camel.accuracyNote).toMatch(/IUCN Endangered/);

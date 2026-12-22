@@ -13,7 +13,7 @@ export function multiplierMathCopy(
   hintPenalty = 0,
 ): string {
   if (hintPenalty <= 0) return `${percent}% × ${multiplier} = +${points} pts`;
-  const hintLabel = hintPenalty >= 25 ? "25 hints" : "10 hint";
+  const hintLabel = hintPenalty >= 25 ? "25 hint pts" : "10 hint pts";
   return `${percent}% × ${multiplier} − ${hintLabel} = +${points} pts`;
 }
 

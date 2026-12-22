@@ -1,0 +1,2145 @@
+{
+  "species": {
+    "emperor-penguin": {
+      "biome": "Coastal polar fast ice",
+      "climate": "Polar desert, winter sea ice",
+      "habitat": "Stable fast ice and nearby polar waters",
+      "biomeCue": "Coastal polar sea ice",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Aptenodytes_forsteri_-Snow_Hill_Island%2C_Antarctica_-adults_and_juvenile-8.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Aptenodytes_forsteri_-Snow_Hill_Island%2C_Antarctica_-adults_and_juvenile-8.jpg/960px-Aptenodytes_forsteri_-Snow_Hill_Island%2C_Antarctica_-adults_and_juvenile-8.jpg",
+      "photoCredit": "Ian Duffy · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "snowy-owl": {
+      "biome": "Polar tundra",
+      "habitat": "Open polar tundra and coastal barrens",
+      "biomeCue": "Polar tundra",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f1/SnowyOwlAmericanBlackDuck.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/SnowyOwlAmericanBlackDuck.jpg/960px-SnowyOwlAmericanBlackDuck.jpg",
+      "photoCredit": "Chuck Homler · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "elevation": "Sea level to low polar hills"
+    },
+    "atlantic-puffin": {
+      "biome": "Cold northern seabird cliffs",
+      "biomeCue": "Cold northern seabird cliffs",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Puffin_%28Fratercula_arctica%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Puffin_%28Fratercula_arctica%29.jpg/960px-Puffin_%28Fratercula_arctica%29.jpg",
+      "photoCredit": "Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "climate": "Cool maritime, stormy coasts"
+    },
+    "bald-eagle": {
+      "biome": "Northern rivers, lakes, and coasts",
+      "biomeCue": "Northern rivers, lakes, and coasts",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Bald_eagle_about_to_fly_in_Alaska_%282016%29.jpg/3840px-Bald_eagle_about_to_fly_in_Alaska_%282016%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Bald_eagle_about_to_fly_in_Alaska_%282016%29.jpg/960px-Bald_eagle_about_to_fly_in_Alaska_%282016%29.jpg",
+      "photoCredit": "Andy Morffew · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "northern-cardinal": {
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Male_northern_cardinal_in_Central_Park_%2852612%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Male_northern_cardinal_in_Central_Park_%2852612%29.jpg/960px-Male_northern_cardinal_in_Central_Park_%2852612%29.jpg",
+      "photoCredit": "Rhododendrites · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "harpy-eagle": {
+      "biomeCue": "Lowland tropical rainforest canopy",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Harpia_harpyja_001_800.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Harpia_harpyja_001_800.jpg/960px-Harpia_harpyja_001_800.jpg",
+      "photoCredit": "BirdPhotos.com · CC BY 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "resplendent-quetzal": {
+      "biome": "Montane cloud forest",
+      "biomeCue": "Montane cloud forest",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/80/Resplendent_quetzal_san_gerardo_de_dota_3.31.24_DSC_3989-topaz-denoiseraw.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Resplendent_quetzal_san_gerardo_de_dota_3.31.24_DSC_3989-topaz-denoiseraw.jpg/960px-Resplendent_quetzal_san_gerardo_de_dota_3.31.24_DSC_3989-topaz-denoiseraw.jpg",
+      "photoCredit": "lwolfartist · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "scarlet-macaw": {
+      "biome": "Humid lowland forest",
+      "biomeCue": "Humid lowland forest",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Scarlet_macaw_%28Ara_macao_cyanopterus%29_Copan.jpg/3840px-Scarlet_macaw_%28Ara_macao_cyanopterus%29_Copan.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Scarlet_macaw_%28Ara_macao_cyanopterus%29_Copan.jpg/960px-Scarlet_macaw_%28Ara_macao_cyanopterus%29_Copan.jpg",
+      "photoCredit": "Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "toco-toucan": {
+      "biome": "Savanna woodland, gallery forest, forest edge",
+      "biomeCue": "Savanna woodland, gallery forest, and forest edge",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg/3840px-006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg/960px-006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg",
+      "photoCredit": "Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "andean-condor": {
+      "biome": "High alpine ridges and arid desert coast",
+      "climate": "Cold alpine to hyper-arid coastal",
+      "habitat": "Alpine grassland, cliffs, and open arid slopes",
+      "biomeCue": "High alpine ridges and arid desert coast",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b9/AndeanCondorMale.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/AndeanCondorMale.jpg/960px-AndeanCondorMale.jpg",
+      "photoCredit": "Greg Hume · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "secretarybird": {
+      "biome": "Open savanna and grassland",
+      "biomeCue": "Open savanna and grassland",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Secretary_bird_Mara_for_WC.jpg/3840px-Secretary_bird_Mara_for_WC.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Secretary_bird_Mara_for_WC.jpg/960px-Secretary_bird_Mara_for_WC.jpg",
+      "photoCredit": "Sumeet Moghe · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "shoebill": {
+      "biome": "Papyrus swamps and flooded grassland",
+      "biomeCue": "Papyrus swamps and flooded grassland",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/2/24/Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg/960px-Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg",
+      "photoCredit": "Bob Owen · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "indian-peafowl": {
+      "biome": "Dry forest and village edge",
+      "biomeCue": "Dry forest and village edge",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Peacock_on_tree_%2852077240794%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Peacock_on_tree_%2852077240794%29.jpg/960px-Peacock_on_tree_%2852077240794%29.jpg",
+      "photoCredit": "Kandukuru Nagarjun · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "rhinoceros-hornbill": {
+      "biome": "Lowland dipterocarp forest",
+      "biomeCue": "Lowland dipterocarp forest",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg/960px-Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg",
+      "photoCredit": "JP Bennett · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "superb-lyrebird": {
+      "biome": "Wet sclerophyll forest",
+      "biomeCue": "Wet sclerophyll forest",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Superb_lyrbird_in_scrub.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Superb_lyrbird_in_scrub.jpg/960px-Superb_lyrbird_in_scrub.jpg",
+      "photoCredit": "Fir0002 · GFDL 1.2 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "kea": {
+      "biome": "Southern beech forest and alpine zone",
+      "biomeCue": "Southern beech forest and alpine zone",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Nestor_notabilis_-Fiordland%2C_New_Zealand-8b.jpg/3840px-Nestor_notabilis_-Fiordland%2C_New_Zealand-8b.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Nestor_notabilis_-Fiordland%2C_New_Zealand-8b.jpg/960px-Nestor_notabilis_-Fiordland%2C_New_Zealand-8b.jpg",
+      "photoCredit": "Mark Whatmough · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "climate": "Cool maritime, snowy mountains"
+    },
+    "kakapo": {
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Sirocco_full_length_portrait.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Sirocco_full_length_portrait.jpg/960px-Sirocco_full_length_portrait.jpg",
+      "photoCredit": "Department of Conservation · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "binomial": "Strigops habroptila",
+      "climate": "Cool maritime, wet forest"
+    },
+    "wandering-albatross": {
+      "biome": "Remote subpolar islands and open ocean",
+      "climate": "Cold maritime, stormy westerly winds",
+      "habitat": "Remote islands for nesting; open ocean for foraging",
+      "biomeCue": "Remote subpolar islands and open ocean",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Diomedea_exulans_-_SE_Tasmania.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Diomedea_exulans_-_SE_Tasmania.jpg/960px-Diomedea_exulans_-_SE_Tasmania.jpg",
+      "photoCredit": "JJ Harrison · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "conservation": "Vulnerable"
+    },
+    "blue-footed-booby": {
+      "biome": "Arid tropical island colonies",
+      "biomeCue": "Arid tropical island colonies",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Blue-footed-booby.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Blue-footed-booby.jpg/960px-Blue-footed-booby.jpg",
+      "photoCredit": "Benjamint444 · GFDL 1.2 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "snow-leopard": {
+      "biome": "Alpine interior mountains",
+      "biomeCue": "Alpine interior mountains",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Irbis4.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Irbis4.JPG/960px-Irbis4.JPG",
+      "photoCredit": "Irbis1983 · Public domain · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "giant-panda": {
+      "biome": "Montane bamboo forest",
+      "biomeCue": "Montane bamboo forest",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Grosser_Panda.JPG/3840px-Grosser_Panda.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Grosser_Panda.JPG/960px-Grosser_Panda.JPG",
+      "photoCredit": "J. Patrick Fischer · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "polar-bear": {
+      "biome": "Circumpolar sea ice",
+      "habitat": "Sea ice, polar coasts, and polynyas",
+      "biomeCue": "Circumpolar sea ice",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/6/66/Polar_Bear_-_Alaska_%28cropped%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Polar_Bear_-_Alaska_%28cropped%29.jpg/960px-Polar_Bear_-_Alaska_%28cropped%29.jpg",
+      "photoCredit": "Alan Wilson · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "arctic-fox": {
+      "habitat": "Polar tundra, coastal cliffs, and sea ice edges",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Vulpes_lagopus_in_Iceland_%28cropped_3%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Vulpes_lagopus_in_Iceland_%28cropped_3%29.jpg/960px-Vulpes_lagopus_in_Iceland_%28cropped_3%29.jpg",
+      "photoCredit": "Jonatan Pie · CC0 · Wikimedia Commons",
+      "photoLicense": "",
+      "elevation": "Sea level to low polar uplands"
+    },
+    "grizzly-bear": {
+      "biome": "Western mountains and salmon rivers",
+      "biomeCue": "Western mountains and salmon rivers",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a9/GrizzlyBearJeanBeaufort.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/GrizzlyBearJeanBeaufort.jpg/960px-GrizzlyBearJeanBeaufort.jpg",
+      "photoCredit": "Jean Beaufort · CC0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "american-bison": {
+      "biome": "Open prairie grassland",
+      "biomeCue": "Open prairie grassland",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/American_bison_k5680-1.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/American_bison_k5680-1.jpg/960px-American_bison_k5680-1.jpg",
+      "photoCredit": "Jack Dykinga · Public domain · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "jaguar": {
+      "biome": "Tropical forest and wetland",
+      "biomeCue": "Tropical forest and wetland",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Standing_jaguar.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Standing_jaguar.jpg/960px-Standing_jaguar.jpg",
+      "photoCredit": "USFWS · Public domain · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "capybara": {
+      "biome": "Wetlands and river grass",
+      "biomeCue": "Wetlands and river grass",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Capybaracropped.jpg/3840px-Capybaracropped.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Capybaracropped.jpg/960px-Capybaracropped.jpg",
+      "photoCredit": "Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "giant-anteater": {
+      "biome": "Savanna, flooded grassland, and forest edge",
+      "biomeCue": "Savanna, flooded grassland, and forest edge",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Myresluger2.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Myresluger2.jpg/960px-Myresluger2.jpg",
+      "photoCredit": "Malene Thyssen · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "african-bush-elephant": {
+      "biome": "Savanna and woodland",
+      "biomeCue": "Savanna and woodland",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg/3840px-178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg/960px-178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg",
+      "photoCredit": "Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "mountain-gorilla": {
+      "biome": "Montane and bamboo forest",
+      "biomeCue": "Montane and bamboo forest",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Susa_group%2C_mountain_gorilla.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Susa_group%2C_mountain_gorilla.jpg/960px-Susa_group%2C_mountain_gorilla.jpg",
+      "photoCredit": "d_proffer · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "okapi": {
+      "fieldHook": "Deep shade, striped legs",
+      "biome": "Closed-canopy tropical rainforest",
+      "biomeCue": "Closed-canopy tropical rainforest",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Saint-Aignan_%28Loir-et-Cher%29._Okapi.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Saint-Aignan_%28Loir-et-Cher%29._Okapi.jpg/960px-Saint-Aignan_%28Loir-et-Cher%29._Okapi.jpg",
+      "photoCredit": "Daniel Jolivet · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "ring-tailed-lemur": {
+      "biome": "Spiny forest and gallery woods",
+      "biomeCue": "Spiny forest and gallery woods",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Ring-tailed_lemur_%28Lemur_catta%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Ring-tailed_lemur_%28Lemur_catta%29.jpg/960px-Ring-tailed_lemur_%28Lemur_catta%29.jpg",
+      "photoCredit": "Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "bengal-tiger": {
+      "biome": "Forest, tall grassland, and mangroves",
+      "biomeCue": "Forest, tall grassland, and mangroves",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_11.jpg/3840px-Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_11.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_11.jpg/960px-Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_11.jpg",
+      "photoCredit": "Tisha Mukherjee · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "elevation": "Lowlands to mountain foothills"
+    },
+    "bornean-orangutan": {
+      "biome": "Lowland and peat forest",
+      "biomeCue": "Lowland and peat forest",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Tanjung_Puting30477.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Tanjung_Puting30477.jpg/960px-Tanjung_Puting30477.jpg",
+      "photoCredit": "Nanosanchez · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "red-panda": {
+      "biome": "Eastern temperate montane forest",
+      "biomeCue": "Eastern temperate montane forest",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Red_Panda_%2824986761703%29.jpg/3840px-Red_Panda_%2824986761703%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Red_Panda_%2824986761703%29.jpg/960px-Red_Panda_%2824986761703%29.jpg",
+      "photoCredit": "Mathias Appel · CC0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "red-kangaroo": {
+      "biome": "Arid interior grassland and desert",
+      "biomeCue": "Arid interior grassland and desert",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Red_kangaroo_-_melbourne_zoo.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Red_kangaroo_-_melbourne_zoo.jpg/960px-Red_kangaroo_-_melbourne_zoo.jpg",
+      "photoCredit": "fir0002 · GFDL 1.2 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "platypus": {
+      "biome": "Eastern freshwater creeks",
+      "biomeCue": "Eastern freshwater creeks",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg/3840px-Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg/960px-Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg",
+      "photoCredit": "Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "tasmanian-devil": {
+      "biome": "Cool island forest, scrub, and coast",
+      "biomeCue": "Cool island forest, scrub, and coast",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/Sarcophilus_harrisii_taranna.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sarcophilus_harrisii_taranna.jpg/960px-Sarcophilus_harrisii_taranna.jpg",
+      "photoCredit": "JJ Harrison · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "climate": "Cool temperate maritime"
+    },
+    "koala": {
+      "biome": "Eucalypt woodland",
+      "biomeCue": "Eucalypt woodland",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/49/Koala_climbing_tree.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Koala_climbing_tree.jpg/960px-Koala_climbing_tree.jpg",
+      "photoCredit": "Diliff · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "komodo-dragon": {
+      "biome": "Dry monsoon island savanna",
+      "biomeCue": "Dry monsoon island savanna",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f5/202306_Varanus_komodoensis.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/202306_Varanus_komodoensis.jpg/960px-202306_Varanus_komodoensis.jpg",
+      "photoCredit": "James Jolokia · CC BY 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "galapagos-tortoise": {
+      "biome": "Volcanic islands",
+      "climate": "Equatorial, dry lowlands to misty highlands",
+      "biomeCue": "Volcanic islands",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Galapagos_giant_tortoise_Geochelone_elephantopus.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Galapagos_giant_tortoise_Geochelone_elephantopus.jpg/960px-Galapagos_giant_tortoise_Geochelone_elephantopus.jpg",
+      "photoCredit": "Matthew Field · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "binomial": "Chelonoidis niger complex"
+    },
+    "marine-iguana": {
+      "biome": "Lava shores and coastal scrub",
+      "biomeCue": "Lava shores and coastal scrub",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Amblyrhynchus_cristatus_%283838137696%29.jpg/3840px-Amblyrhynchus_cristatus_%283838137696%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Amblyrhynchus_cristatus_%283838137696%29.jpg/960px-Amblyrhynchus_cristatus_%283838137696%29.jpg",
+      "photoCredit": "RAF-YYC · CC BY-SA 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "tuatara": {
+      "biome": "Offshore island refuges",
+      "biomeCue": "Offshore island refuges",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/7/70/Tuatara_%285205719005%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tuatara_%285205719005%29.jpg/960px-Tuatara_%285205719005%29.jpg",
+      "photoCredit": "Sid Mosdell · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "climate": "Cool maritime island climate"
+    },
+    "axolotl": {
+      "biome": "High-elevation freshwater canals and lake beds",
+      "habitat": "High-altitude freshwater canals and remaining lake beds",
+      "biomeCue": "High-elevation freshwater canals and lake beds",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/0/00/Axolotl_ganz.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Axolotl_ganz.jpg/960px-Axolotl_ganz.jpg",
+      "photoCredit": "LoKiLeCh · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "saltwater-crocodile": {
+      "biome": "Tropical mangroves and estuaries",
+      "biomeCue": "Tropical mangroves and estuaries",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/SaltwaterCrocodile%28%27Maximo%27%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/SaltwaterCrocodile%28%27Maximo%27%29.jpg/960px-SaltwaterCrocodile%28%27Maximo%27%29.jpg",
+      "photoCredit": "St. Augustine Alligator Farm · Public domain · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "giant-sequoia": {
+      "fieldHook": "Snowy groves, fire cones",
+      "biome": "Mixed-conifer mountain groves",
+      "climate": "Dry-summer montane, snowy winters",
+      "biomeCue": "Mixed-conifer mountain groves",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Grizzly_Giant_Mariposa_Grove.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Grizzly_Giant_Mariposa_Grove.jpg/960px-Grizzly_Giant_Mariposa_Grove.jpg",
+      "photoCredit": "Mike Murphy · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "african-baobab": {
+      "biome": "Dry savanna and woodland",
+      "biomeCue": "Dry savanna and woodland",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/0/09/Baobab_and_elephant%2C_Tanzania.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Baobab_and_elephant%2C_Tanzania.jpg/960px-Baobab_and_elephant%2C_Tanzania.jpg",
+      "photoCredit": "Ferdinand Reus · CC BY-SA 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "welwitschia": {
+      "biome": "Coastal fog desert",
+      "biomeCue": "Coastal fog desert",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Welwitschia_mirabilis%282%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Welwitschia_mirabilis%282%29.jpg/960px-Welwitschia_mirabilis%282%29.jpg",
+      "photoCredit": "Thomas Schoch · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "rafflesia": {
+      "biome": "Humid rainforest floor",
+      "biomeCue": "Humid rainforest floor",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Rafflesia_arnoldii%2C_Sumatra.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Rafflesia_arnoldii%2C_Sumatra.jpg/960px-Rafflesia_arnoldii%2C_Sumatra.jpg",
+      "photoCredit": "LukeTriton · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "blue-whale": {
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Anim1754_-_Flickr_-_NOAA_Photo_Library.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Anim1754_-_Flickr_-_NOAA_Photo_Library.jpg/960px-Anim1754_-_Flickr_-_NOAA_Photo_Library.jpg",
+      "photoCredit": "NOAA Photo Library · Public domain · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "california-condor": {
+      "biome": "Rugged canyons, cliffs, and coast ranges",
+      "climate": "Dry-summer to montane, open sky",
+      "habitat": "Rugged canyons, cliffs, and coast ranges",
+      "biomeCue": "Rugged canyons, cliffs, and coast ranges",
+      "elevation": "Sea cliffs to about 2,700 m",
+      "evolutionaryStory": "California condors evolved as huge New World vultures that soar for kilometers on rising air while scanning open country for carcasses.",
+      "body": "Today it survives only in rugged pockets of canyons, cliffs, and dry mountains where releases and protection have rebuilt small wild populations.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/1/11/California-condor-gymnogyps-californianus-078_%2821196759264%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/California-condor-gymnogyps-californianus-078_%2821196759264%29.jpg/960px-California-condor-gymnogyps-californianus-078_%2821196759264%29.jpg",
+      "photoCredit": "Don Graham · CC BY-SA 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "hoatzin": {
+      "biome": "Flooded river-edge forest",
+      "habitat": "Flooded river-edge forest",
+      "biomeCue": "Flooded river-edge forest",
+      "elevation": "Lowland floodplains, mostly below 500 m",
+      "evolutionaryStory": "Hoatzins are the only birds that ferment leaves in a crop, a cow-like digestion that ties them to flooded tropical forests.",
+      "body": "Chicks hatch with claws on their wings and drop into the water to escape predators, tying the species to swampy river edges of the Amazon and Orinoco basins.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/5/54/Hoatzin_%28Opisthocomus_hoazin%29_Rio_Napo.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Hoatzin_%28Opisthocomus_hoazin%29_Rio_Napo.jpg/960px-Hoatzin_%28Opisthocomus_hoazin%29_Rio_Napo.jpg",
+      "photoCredit": "Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "keel-billed-toucan": {
+      "biome": "Humid lowland rainforest",
+      "climate": "Hot, wet slope forest",
+      "habitat": "Humid lowland rainforest",
+      "biomeCue": "Humid lowland rainforest",
+      "elevation": "Lowlands to about 1,200 m",
+      "evolutionaryStory": "Toucans evolved oversized bills that reach fruit on thin branches and dump heat in humid lowland forests.",
+      "body": "It ranges through the tropical forests of the Mesoamerican lowlands and neighboring humid Caribbean slopes, where year-round fruiting trees support it.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Keel-billed_toucan_%28Ramphastos_sulfuratus_sulfuratus%29_on_foxtail_palm_%28Wodyetia_bifurcata%29_Cayo.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Keel-billed_toucan_%28Ramphastos_sulfuratus_sulfuratus%29_on_foxtail_palm_%28Wodyetia_bifurcata%29_Cayo.jpg/960px-Keel-billed_toucan_%28Ramphastos_sulfuratus_sulfuratus%29_on_foxtail_palm_%28Wodyetia_bifurcata%29_Cayo.jpg",
+      "photoCredit": "Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "andean-cock-of-the-rock": {
+      "biome": "Cloud-forest ravines",
+      "habitat": "Cloud-forest ravines",
+      "biomeCue": "Cloud-forest ravines",
+      "elevation": "About 500–2,400 m",
+      "evolutionaryStory": "Cocks-of-the-rock evolved brilliant male plumage and lek displays in steep, misty montane ravines.",
+      "body": "Males gather at display sites called leks, often near rocky ravines and streams, and females nest on sheltered cliff faces and rock walls.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/7/72/Andean_cock-of-the-rock_%28Rupicola_peruvianus_sanguinolentus%29_male_Antioquia.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Andean_cock-of-the-rock_%28Rupicola_peruvianus_sanguinolentus%29_male_Antioquia.jpg/960px-Andean_cock-of-the-rock_%28Rupicola_peruvianus_sanguinolentus%29_male_Antioquia.jpg",
+      "photoCredit": "Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "greater-bird-of-paradise": {
+      "biome": "Lowland and hill rainforest",
+      "habitat": "Lowland and hill rainforest",
+      "biomeCue": "Lowland and hill rainforest",
+      "elevation": "Lowlands to about 1,000 m",
+      "evolutionaryStory": "Birds-of-paradise radiated ornate courtship plumage after isolation on rainforest islands east of the deep-water divide.",
+      "body": "It occurs in the Aru Islands and southern New Guinea, on the Australian side of the deep-water divide that kept marsupials and birds-of-paradise separate from Asian mammals.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Paradisaea_apoda_-Bali_Bird_Park-5.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Paradisaea_apoda_-Bali_Bird_Park-5.jpg/960px-Paradisaea_apoda_-Bali_Bird_Park-5.jpg",
+      "photoCredit": "Andrea Lawardi · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "philippine-eagle": {
+      "biome": "Tall island dipterocarp forest",
+      "habitat": "Tall island dipterocarp forest",
+      "biomeCue": "Tall island dipterocarp forest",
+      "elevation": "Lowlands to about 1,800 m",
+      "evolutionaryStory": "The Philippine eagle evolved as a forest raptor large enough to hunt monkeys and other canopy mammals on steep island slopes.",
+      "body": "It survives only on a few large islands with remaining extensive forest, and its huge territory needs make it extremely vulnerable to deforestation.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Pamarayeg_IIIx2_%28cropped%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Pamarayeg_IIIx2_%28cropped%29.jpg/960px-Pamarayeg_IIIx2_%28cropped%29.jpg",
+      "photoCredit": "Aimee Valencia · CC BY 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "himalayan-monal": {
+      "biome": "Oak-rhododendron mountain slopes",
+      "habitat": "Oak-rhododendron mountain slopes",
+      "biomeCue": "Oak-rhododendron mountain slopes",
+      "elevation": "About 2,100–4,500 m",
+      "evolutionaryStory": "Monals evolved iridescent plumage and high-elevation foraging on steep oak and rhododendron slopes.",
+      "body": "It digs for tubers and insects in soft soil and moves downslope in winter snow, tracking the seasonal boundary between forest and open alpine ground.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Himalayan_Monal_at_Sagarmatha_National_Park%2C_Nepal.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Himalayan_Monal_at_Sagarmatha_National_Park%2C_Nepal.jpg/960px-Himalayan_Monal_at_Sagarmatha_National_Park%2C_Nepal.jpg",
+      "photoCredit": "Pratap Gurung · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "kagu": {
+      "biome": "Humid island forest floor",
+      "habitat": "Humid island forest floor",
+      "biomeCue": "Humid island forest floor",
+      "elevation": "Lowland forest to about 1,000 m",
+      "evolutionaryStory": "The kagu is a nearly flightless forest bird whose lineage split early from other gruiform birds on an isolated island.",
+      "body": "Having evolved without native mammalian predators, it nests on the ground, which made it very vulnerable once dogs, cats, and pigs arrived.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/6/68/Kagu_0A2A2595.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Kagu_0A2A2595.jpg/960px-Kagu_0A2A2595.jpg",
+      "photoCredit": "JJ Harrison · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "new-caledonian-crow": {
+      "biome": "Humid island forest and edge",
+      "habitat": "Humid island forest and edge",
+      "biomeCue": "Humid island forest and edge",
+      "elevation": "Coastal lowlands to about 1,000 m",
+      "evolutionaryStory": "New Caledonian crows evolved habitual tool manufacture, shaping hooked sticks to extract hidden insect larvae.",
+      "body": "It is endemic to the forests of New Caledonia, an ancient fragment of continental crust in the southwest Pacific whose long isolation produced many unusual endemic species.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Corvus_moneduloides_718440887.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Corvus_moneduloides_718440887.jpg/960px-Corvus_moneduloides_718440887.jpg",
+      "photoCredit": "Donald Davesne · CC BY 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "snow-petrel": {
+      "biome": "Pack ice and rocky nunataks",
+      "habitat": "Pack ice and rocky nunataks",
+      "biomeCue": "Pack ice and rocky nunataks",
+      "elevation": "Sea level to inland nunataks above 2,000 m",
+      "evolutionaryStory": "Snow petrels specialized for life on pack ice and nunataks, nesting in rock crevices far from open ocean.",
+      "body": "Its pure white plumage blends with snow and ice, and it feeds on krill, fish, and squid at the edges of pack ice.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/P%C3%A9trel_des_neiges_-_Snow_Petrel.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/P%C3%A9trel_des_neiges_-_Snow_Petrel.jpg/960px-P%C3%A9trel_des_neiges_-_Snow_Petrel.jpg",
+      "photoCredit": "Samuel Blanc · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "pronghorn": {
+      "biome": "Open grassland and sagebrush steppe",
+      "habitat": "Open grassland and sagebrush steppe",
+      "biomeCue": "Open grassland and sagebrush steppe",
+      "elevation": "Plains and basins, mostly below 2,500 m",
+      "evolutionaryStory": "Pronghorn evolved extreme speed on open plains and are the last living members of a once-diverse North American family.",
+      "body": "Its speed is often explained as an evolutionary legacy of pursuit by the now-extinct American cheetah, and it thrives on open prairies, sagebrush steppe, and desert grasslands of western North America.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Antilocapra_americana.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Antilocapra_americana.jpg/960px-Antilocapra_americana.jpg",
+      "photoCredit": "NaturesPicsOnline · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "fennec-fox": {
+      "biome": "Sand seas and stony desert",
+      "habitat": "Sand seas and stony desert",
+      "biomeCue": "Sand seas and stony desert",
+      "elevation": "Desert lowlands, mostly below 1,000 m",
+      "evolutionaryStory": "Fennec foxes evolved huge ears that shed heat and locate prey beneath desert sand.",
+      "body": "Its enormous ears radiate heat and help it hear prey moving under the sand, and it is mostly nocturnal, avoiding the scorching daytime heat of the dunes.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Fennec_Fox_Vulpes_zerda.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Fennec_Fox_Vulpes_zerda.jpg/960px-Fennec_Fox_Vulpes_zerda.jpg",
+      "photoCredit": "Drew Avery · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "addax": {
+      "biome": "Hyper-arid dunes and desert fringe",
+      "habitat": "Hyper-arid dunes and desert fringe",
+      "biomeCue": "Hyper-arid dunes and desert fringe",
+      "elevation": "Desert dunes and gravel plains, mostly below 600 m",
+      "evolutionaryStory": "Addax evolved pale coats, wide hooves, and the ability to live on sparse desert plants with almost no free water.",
+      "body": "It can go long periods without drinking, getting moisture from plants, and wanders nomadically to find the scant vegetation that follows rare rains.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/A_big_male_Addax_showing_as_the_power_of_his_horns.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/A_big_male_Addax_showing_as_the_power_of_his_horns.jpg/960px-A_big_male_Addax_showing_as_the_power_of_his_horns.jpg",
+      "photoCredit": "HaytemBouchri93 · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "wild-bactrian-camel": {
+      "biome": "Cold desert and gravel plains",
+      "habitat": "Cold desert and gravel plains",
+      "biomeCue": "Cold desert and gravel plains",
+      "elevation": "About 800–2,000 m desert basins",
+      "evolutionaryStory": "Wild Bactrian camels split from domestic Bactrian camels and kept the ability to drink salty desert water.",
+      "body": "It can drink salty water that other animals refuse, and its two humps store fat for journeys across barren gravel plains and dunes with extreme temperature swings. Accuracy note: IUCN Endangered. GBIF has no species-level occurrence count for Camelus ferus, so this range is not GBIF-verified.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Wild_Bactrian_camel_on_road_east_of_Yarkand.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Wild_Bactrian_camel_on_road_east_of_Yarkand.jpg/960px-Wild_Bactrian_camel_on_road_east_of_Yarkand.jpg",
+      "photoCredit": "John Hill · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "alpine-ibex": {
+      "biome": "High rock above treeline",
+      "habitat": "High rock above treeline",
+      "biomeCue": "High rock above treeline",
+      "elevation": "About 1,600–3,200 m",
+      "evolutionaryStory": "Alpine ibex evolved rubbery hoof pads and compact bodies for climbing near-vertical rock above treeline.",
+      "body": "It was once reduced to a single surviving population and has since been reintroduced across the Alps, moving to lower elevations in winter to find forage.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9b/003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg/960px-003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg",
+      "photoCredit": "Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "giant-river-otter": {
+      "biome": "Lowland rainforest rivers",
+      "habitat": "Lowland rainforest rivers",
+      "biomeCue": "Lowland rainforest rivers",
+      "elevation": "Lowland rivers, mostly below 500 m",
+      "evolutionaryStory": "Giant otters evolved into large, social river hunters with flattened tails and loud family calls.",
+      "body": "It depends on clear, fish-rich waters and forested banks for dens, so its fate follows the health of the great river basins.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/2/21/Giant_otters_%28Pteronura_brasiliensis%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Giant_otters_%28Pteronura_brasiliensis%29.jpg/960px-Giant_otters_%28Pteronura_brasiliensis%29.jpg",
+      "photoCredit": "Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "vicuna": {
+      "biome": "High puna grassland",
+      "habitat": "High puna grassland",
+      "biomeCue": "High puna grassland",
+      "elevation": "About 3,200–4,800 m",
+      "evolutionaryStory": "Vicuñas evolved the finest camelid fleece and efficient lungs for thin air on high Andean grassland.",
+      "body": "Its extremely fine fleece traps warmth, and special hemoglobin helps it use oxygen efficiently at high altitude.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/7/78/Vicuna_%2889163948%29_%28cropped%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Vicuna_%2889163948%29_%28cropped%29.jpg/960px-Vicuna_%2889163948%29_%28cropped%29.jpg",
+      "photoCredit": "Thomas Quine · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "spectacled-bear": {
+      "biome": "Tropical cloud forest",
+      "habitat": "Tropical cloud forest",
+      "biomeCue": "Tropical cloud forest",
+      "elevation": "About 1,000–4,000 m",
+      "evolutionaryStory": "The spectacled bear is the last living short-faced bear, adapted to climb and feed in montane cloud forest.",
+      "body": "It lives mainly in Andean cloud forest and páramo grassland, climbing trees to feed on bromeliads and fruit, and its range follows the humid mountain slopes from Venezuela to Bolivia.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/5/56/Tremarctos_ornatus_in_Jardim_Zool%C3%B3gico_de_Curitiba.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Tremarctos_ornatus_in_Jardim_Zool%C3%B3gico_de_Curitiba.jpg/960px-Tremarctos_ornatus_in_Jardim_Zool%C3%B3gico_de_Curitiba.jpg",
+      "photoCredit": "Wilfredo Rodríguez · CC0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "fossa": {
+      "biome": "Island forest from wet east to dry west",
+      "habitat": "Island forest from wet east to dry west",
+      "biomeCue": "Island forest from wet east to dry west",
+      "elevation": "Sea level to about 2,000 m",
+      "evolutionaryStory": "The fossa evolved as Madagascar's top mammalian predator, with cat-like teeth on a mongoose-like body.",
+      "body": "Madagascar split from other landmasses tens of millions of years ago, and its carnivores evolved in isolation from a single mongoose-like ancestor.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Cryptoprocta_Ferox.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Cryptoprocta_Ferox.JPG/960px-Cryptoprocta_Ferox.JPG",
+      "photoCredit": "Ran Kirlian · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "aye-aye": {
+      "biome": "Island rainforest and dry forest",
+      "habitat": "Island rainforest and dry forest",
+      "biomeCue": "Island rainforest and dry forest",
+      "elevation": "Sea level to about 1,600 m",
+      "evolutionaryStory": "Aye-ayes evolved a thin middle finger and rodent-like incisors to tap wood and extract hidden grubs.",
+      "body": "It lives in Madagascar's forests, where the island's long isolation let lemurs diversify into many specialized forms.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Wild_aye_aye.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Wild_aye_aye.jpg/960px-Wild_aye_aye.jpg",
+      "photoCredit": "nomis-simon · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "gelada": {
+      "biome": "High Afroalpine grassland",
+      "habitat": "High Afroalpine grassland",
+      "biomeCue": "High Afroalpine grassland",
+      "elevation": "About 1,800–4,400 m",
+      "evolutionaryStory": "Geladas evolved as grass-grazing monkeys, using nimble fingers to pluck blades on high Afroalpine meadows.",
+      "body": "It depends on cool, high-elevation grasslands, sleeping on cliff ledges at night and foraging on the plateau by day.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Gelada_%28Theropithecus_gelada_gelada%29_male_2.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Gelada_%28Theropithecus_gelada_gelada%29_male_2.jpg/960px-Gelada_%28Theropithecus_gelada_gelada%29_male_2.jpg",
+      "photoCredit": "Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "proboscis-monkey": {
+      "biome": "Mangrove and river forest",
+      "climate": "Hot, wet island tropics",
+      "habitat": "Mangrove and river forest",
+      "biomeCue": "Mangrove and river forest",
+      "elevation": "Coastal lowlands, mostly below 350 m",
+      "evolutionaryStory": "Proboscis monkeys evolved enlarged noses, webbed feet, and a chambered stomach for mangrove leaves.",
+      "body": "It is an excellent swimmer with partly webbed feet, and males have an enormous nose that amplifies their honking calls.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Proboscis_Monkey_in_Borneo.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Proboscis_Monkey_in_Borneo.jpg/960px-Proboscis_Monkey_in_Borneo.jpg",
+      "photoCredit": "David Dennis · CC BY-SA 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "sunda-pangolin": {
+      "biome": "Lowland forest and edge",
+      "climate": "Hot, wet tropical forest",
+      "habitat": "Lowland forest and edge",
+      "biomeCue": "Lowland forest and edge",
+      "elevation": "Lowlands to about 1,700 m",
+      "evolutionaryStory": "Pangolins evolved overlapping keratin scales and a sticky tongue for raiding ant and termite nests.",
+      "body": "It lives in tropical forests, plantations, and gardens across mainland and island Southeast Asia, and is among the most heavily trafficked mammals in the world.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Pangolin_borneo.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Pangolin_borneo.jpg/960px-Pangolin_borneo.jpg",
+      "photoCredit": "Piekfrosch · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "clouded-leopard": {
+      "biome": "Dense tropical and subtropical forest",
+      "habitat": "Dense tropical and subtropical forest",
+      "biomeCue": "Dense tropical and subtropical forest",
+      "elevation": "Lowlands to about 2,500 m",
+      "evolutionaryStory": "Clouded leopards evolved the longest canine teeth relative to skull size of any living cat, plus superb climbing ankles.",
+      "body": "Its short legs, long tail, and flexible ankles make it an exceptional climber, and it lives mainly in the dense tropical and subtropical forests of the Himalayan foothills, southern China, and Southeast Asia.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/39/Neofelis_nebulosa%2C_Clouded_leopard.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Neofelis_nebulosa%2C_Clouded_leopard.jpg/960px-Neofelis_nebulosa%2C_Clouded_leopard.jpg",
+      "photoCredit": "Rushenb · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "babirusa": {
+      "biome": "Humid island rainforest",
+      "habitat": "Humid island rainforest",
+      "biomeCue": "Humid island rainforest",
+      "elevation": "Lowland forest, mostly below 800 m",
+      "evolutionaryStory": "Babirusa males evolved upper canines that grow upward through the snout and curve back toward the forehead.",
+      "body": "It lives in rainforests near rivers and wallows on Sulawesi and nearby islands, east of Wallace's Line, the deep-water boundary that kept most Asian hoofed mammals from reaching Australasia.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hirscheber1a.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Hirscheber1a.jpg/960px-Hirscheber1a.jpg",
+      "photoCredit": "Masteraah · CC BY-SA 2.0 de · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "spectral-tarsier": {
+      "biome": "Humid island forest",
+      "habitat": "Humid island forest",
+      "biomeCue": "Humid island forest",
+      "elevation": "Lowlands to about 1,300 m",
+      "evolutionaryStory": "Tarsiers evolved enormous eyes and elongated ankle bones for nocturnal leaps in island forest.",
+      "body": "It lives in the forests of Sulawesi, an island in Wallacea whose deep surrounding seas produced a distinctive mix of Asian and Australasian lineages.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Tarsius_tarsier_Tandurusa_zoo.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Tarsius_tarsier_Tandurusa_zoo.JPG/960px-Tarsius_tarsier_Tandurusa_zoo.JPG",
+      "photoCredit": "Sakurai Midori · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "hawaiian-monk-seal": {
+      "biome": "Remote tropical atolls and reefs",
+      "habitat": "Remote tropical atolls and reefs",
+      "biomeCue": "Remote tropical atolls and reefs",
+      "elevation": "Sea level; dives commonly to 50–100 m, sometimes deeper",
+      "evolutionaryStory": "Hawaiian monk seals are one of the oldest living seal lineages, isolated on remote tropical atolls.",
+      "body": "It lives almost entirely in the Hawaiian archipelago, where isolation across the Pacific made it one of the most endangered marine mammals.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/83/Monachus_schauinslandi.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Monachus_schauinslandi.jpg/960px-Monachus_schauinslandi.jpg",
+      "photoCredit": "N3kt0n · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "climate": "Warm maritime island chain"
+    },
+    "weddell-seal": {
+      "biome": "Coastal fast ice",
+      "habitat": "Coastal fast ice",
+      "biomeCue": "Coastal fast ice",
+      "elevation": "Sea ice surface; dives commonly 100–400 m",
+      "evolutionaryStory": "Weddell seals evolved the ability to keep breathing holes open in fast ice and dive for hundreds of meters.",
+      "body": "It keeps breathing holes open by gnawing ice with its teeth, and dives deep beneath the ice to hunt fish and squid, communicating with eerie underwater calls.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/5/53/Mikkelsen_Harbour-2016-Trinity_Island_%28D%27Hainaut_Island%29%E2%80%93Weddell_seal_%28Leptonychotes_weddellii%29_03.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Mikkelsen_Harbour-2016-Trinity_Island_%28D%27Hainaut_Island%29%E2%80%93Weddell_seal_%28Leptonychotes_weddellii%29_03.jpg/960px-Mikkelsen_Harbour-2016-Trinity_Island_%28D%27Hainaut_Island%29%E2%80%93Weddell_seal_%28Leptonychotes_weddellii%29_03.jpg",
+      "photoCredit": "Godot13 · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "leopard-seal": {
+      "biome": "Pack ice and cold subpolar waters",
+      "habitat": "Pack ice and cold subpolar waters",
+      "biomeCue": "Pack ice and cold subpolar waters",
+      "elevation": "Sea ice and surface waters; dives usually under 300 m",
+      "evolutionaryStory": "Leopard seals evolved a reptilian head and interlocking teeth for hunting penguins, krill, and other seals.",
+      "body": "It lives around the Antarctic pack ice and nearby subantarctic islands, patrolling ice edges where penguins enter the water.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Antarctic_Sound-2016-Brown_Bluff%E2%80%93Leopard_seal_%28Hydrurga_leptonyx%29_04.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Antarctic_Sound-2016-Brown_Bluff%E2%80%93Leopard_seal_%28Hydrurga_leptonyx%29_04.jpg/960px-Antarctic_Sound-2016-Brown_Bluff%E2%80%93Leopard_seal_%28Hydrurga_leptonyx%29_04.jpg",
+      "photoCredit": "Godot13 · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "gila-monster": {
+      "biome": "Hot desert and desert grassland",
+      "habitat": "Hot desert and desert grassland",
+      "biomeCue": "Hot desert and desert grassland",
+      "elevation": "Desert basins to about 1,500 m",
+      "evolutionaryStory": "Gila monsters are one of only two venomous lizards, storing fat in a thick tail for long desert fasts.",
+      "body": "It spends most of its life underground in burrows, emerging mainly in spring, and stores fat in its tail to survive long dry periods in the Sonoran, Mojave, and Chihuahuan deserts.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Gila_monster2.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Gila_monster2.JPG/960px-Gila_monster2.JPG",
+      "photoCredit": "Blueag9 · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "thorny-devil": {
+      "biome": "Arid interior desert and spinifex",
+      "habitat": "Arid interior desert and spinifex",
+      "biomeCue": "Arid interior desert and spinifex",
+      "elevation": "Arid plains, mostly below 800 m",
+      "evolutionaryStory": "Thorny devils evolved channels between scales that wick dew and rain toward the mouth.",
+      "body": "Tiny grooves between its scales draw water by capillary action from dew, rain, or damp sand toward its mouth, letting it drink in deserts where standing water is rare.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/7/72/Thornydevil.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Thornydevil.jpg/960px-Thornydevil.jpg",
+      "photoCredit": "Bäras · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "aldabra-giant-tortoise": {
+      "biome": "Coral atoll scrub and coastal grassland",
+      "habitat": "Coral atoll scrub and coastal grassland",
+      "biomeCue": "Coral atoll scrub and coastal grassland",
+      "elevation": "Sea level to low atoll ridges",
+      "evolutionaryStory": "Aldabra tortoises evolved island gigantism on a coral atoll after related Indian Ocean tortoises vanished.",
+      "body": "It lives wild on Aldabra, a remote coral atoll in the Seychelles, where tortoises shape the vegetation by grazing; giant tortoises elsewhere in the region were wiped out by people.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/1/16/Giant_Tortoise.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Giant_Tortoise.JPG/960px-Giant_Tortoise.JPG",
+      "photoCredit": "Yotcmdr · Public domain · Wikimedia Commons",
+      "photoLicense": "",
+      "climate": "Warm coral-atoll maritime climate"
+    },
+    "narwhal": {
+      "biome": "Pack ice and polar fjords",
+      "habitat": "Pack ice and polar fjords",
+      "biomeCue": "Pack ice and polar fjords",
+      "elevation": "Surface to dives of 1,000 m or more under pack ice",
+      "evolutionaryStory": "Narwhals evolved a spiraled tusk, usually in males, from a single elongated tooth used in sensing and display.",
+      "body": "It spends the year in cold, ice-covered waters of the Atlantic Arctic, diving deep in winter under pack ice to feed on Greenland halibut and other prey.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg/960px-%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg",
+      "photoCredit": "пресс-служба ПАО \"Газпром нефть\" · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "coconut-crab": {
+      "biome": "Warm coral islands",
+      "habitat": "Warm coral islands",
+      "biomeCue": "Warm coral islands",
+      "elevation": "Coastal strand to inland island forest, mostly below 100 m",
+      "evolutionaryStory": "Coconut crabs evolved into the largest land arthropods, climbing palms and cracking hard fruit with massive claws.",
+      "body": "It lives on oceanic islands across the Indian and Pacific Oceans, climbing palms and using powerful claws to open coconuts; its larvae still develop in the sea.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Coconut_Crab_Birgus_latro.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Coconut_Crab_Birgus_latro.jpg/960px-Coconut_Crab_Birgus_latro.jpg",
+      "photoCredit": "Drew Avery · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "climate": "Warm maritime islands"
+    },
+    "socotra-dragon-blood-tree": {
+      "biome": "Arid limestone plateaus with monsoon mist",
+      "habitat": "Arid limestone plateaus with monsoon mist",
+      "biomeCue": "Arid limestone plateaus with monsoon mist",
+      "elevation": "About 300–1,500 m limestone plateaus",
+      "evolutionaryStory": "Dragon's blood trees evolved an umbrella crown that harvests monsoon mist on arid limestone plateaus.",
+      "body": "It grows only on Socotra, an island off the Horn of Africa whose long isolation produced many endemic plants found nowhere else.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/2/24/Dragonblood_tree_in_Socotra_2.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Dragonblood_tree_in_Socotra_2.jpg/960px-Dragonblood_tree_in_Socotra_2.jpg",
+      "photoCredit": "Alex38 · CC BY 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "antarctic-hair-grass": {
+      "biome": "Polar maritime shores and island arcs",
+      "habitat": "Polar maritime shores and island arcs",
+      "biomeCue": "Polar maritime shores and island arcs",
+      "elevation": "Sea level to about 300 m on ice-free ground",
+      "evolutionaryStory": "Antarctic hair grass is one of only two native flowering plants that survive polar maritime summers.",
+      "body": "It survives freezing, high UV, and a very short growing season, and has become more abundant in some places as the peninsula warms.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/Deschampsia_antarctica.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Deschampsia_antarctica.jpg/960px-Deschampsia_antarctica.jpg",
+      "photoCredit": "Lomvi2 · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "lord-howe-island-stick-insect": {
+      "biome": "Humid subtropical island forest",
+      "habitat": "Humid subtropical island forest",
+      "biomeCue": "Humid subtropical island forest",
+      "elevation": "Island forest, mostly below 200 m",
+      "evolutionaryStory": "The Lord Howe Island stick insect survived as a giant flightless phasmid after disappearing from the main island.",
+      "body": "It is a flightless, nocturnal insect endemic to this remote corner of the Tasman Sea.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Lord_Howe_Island_stick_insect_Dryococelus_australis_10June2011_PalmNursery.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Lord_Howe_Island_stick_insect_Dryococelus_australis_10June2011_PalmNursery.jpg/960px-Lord_Howe_Island_stick_insect_Dryococelus_australis_10June2011_PalmNursery.jpg",
+      "photoCredit": "Granitethighs · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "galapagos-penguin": {
+      "biome": "Western island coasts and cold upwelling",
+      "habitat": "Western island coasts and cold upwelling",
+      "biomeCue": "Western island coasts and cold upwelling",
+      "elevation": "Sea level; foraging dives usually under 50 m",
+      "evolutionaryStory": "Galápagos penguins evolved the smallest living penguin body and a tropical range cooled by upwelling currents.",
+      "body": "It survives there because the cold Humboldt Current and the upwelling Cromwell Current bring chilly, fish-rich water to the western islands, a reminder that ocean currents can override latitude.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/87/Spheniscus_mendiculus_450655596.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Spheniscus_mendiculus_450655596.jpg/960px-Spheniscus_mendiculus_450655596.jpg",
+      "photoCredit": "Ingvild Riska · CC BY 4.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "realm": "Oceanic"
+    },
+    "maleo": {
+      "biome": "Island forest and communal nesting beaches",
+      "climate": "Hot, wet island tropics",
+      "habitat": "Island forest and communal nesting beaches",
+      "biomeCue": "Island forest and communal nesting beaches",
+      "elevation": "Coastal nesting beaches to hill forest, mostly below 1,000 m",
+      "evolutionaryStory": "Maleos bury eggs in warm sand or volcanic soil, leaving chicks to dig out and fend for themselves.",
+      "body": "It lives only on Sulawesi, east of Wallace's Line, where deep ocean trenches kept Asian and Australasian animals apart for millions of years.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/9/98/Macrocephalon_maleo_-_Muara_Pusian_%282%29.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Macrocephalon_maleo_-_Muara_Pusian_%282%29.JPG/960px-Macrocephalon_maleo_-_Muara_Pusian_%282%29.JPG",
+      "photoCredit": "Ariefrahman · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "andean-flamingo": {
+      "biome": "High salt lakes",
+      "habitat": "High salt lakes",
+      "biomeCue": "High salt lakes",
+      "elevation": "About 2,300–4,500 m salt lakes",
+      "evolutionaryStory": "Andean flamingos specialized on high salt lakes, filtering diatoms with a uniquely shaped bill.",
+      "body": "These cold, dry plateaus sit in the rain shadow behind the Andes, and their scattered wetlands act like islands of habitat high in the sky.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Andean_Flamingo%2C_Salta%2C_AR_imported_from_iNaturalist_photo_171995487.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Andean_Flamingo%2C_Salta%2C_AR_imported_from_iNaturalist_photo_171995487.jpg/960px-Andean_Flamingo%2C_Salta%2C_AR_imported_from_iNaturalist_photo_171995487.jpg",
+      "photoCredit": "Luciano Massa · CC BY 4.0 · iNaturalist",
+      "photoLicense": ""
+    },
+    "oilbird": {
+      "biome": "Caves in humid forest and mountains",
+      "habitat": "Caves in humid forest and mountains",
+      "biomeCue": "Caves in humid forest and mountains",
+      "elevation": "Cave mouths from lowlands to about 2,000 m",
+      "evolutionaryStory": "Oilbirds evolved echolocation and nocturnal fruit-eating, roosting in dark caves by day.",
+      "body": "Like a bat, it finds its way in total darkness by making sharp clicking sounds and listening for the echoes.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/37/Oilbirds.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Oilbirds.jpg/960px-Oilbirds.jpg",
+      "photoCredit": "The Lilac Breasted Roller · CC BY 2.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "wrybill": {
+      "biome": "Braided river gravel",
+      "habitat": "Braided river gravel",
+      "biomeCue": "Braided river gravel",
+      "elevation": "Braided riverbeds, mostly below 800 m",
+      "evolutionaryStory": "The wrybill is the only bird whose bill curves sideways, adapted to sweep insect larvae from river stones.",
+      "body": "New Zealand split from the ancient southern supercontinent Gondwana long ago, and its long isolation produced many birds found nowhere else.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Side_view_of_wrybill_standing_on_the_sand%2C_looking%2C_showing_its_curved_beak.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Side_view_of_wrybill_standing_on_the_sand%2C_looking%2C_showing_its_curved_beak.jpg/960px-Side_view_of_wrybill_standing_on_the_sand%2C_looking%2C_showing_its_curved_beak.jpg",
+      "photoCredit": "Pseudopanax · Public domain · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "namaqua-sandgrouse": {
+      "biome": "Arid dunes, gravel plains, and dry savanna",
+      "climate": "Arid to semi-arid, long dry season",
+      "habitat": "Arid dunes, gravel plains, and dry savanna",
+      "biomeCue": "Arid dunes, gravel plains, and dry savanna",
+      "elevation": "Arid lowlands, mostly below 1,200 m",
+      "evolutionaryStory": "Male sandgrouse evolved belly feathers that soak up water and carry it back to chicks.",
+      "body": "Males wade into waterholes and soak the specially absorbent feathers on their bellies, then fly many kilometers back to their chicks, who drink the water straight from the feathers.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1d/2012-namaqua-sandgrouse-male.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/2012-namaqua-sandgrouse-male.jpg/960px-2012-namaqua-sandgrouse-male.jpg",
+      "photoCredit": "Yathin sk · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "gemsbok": {
+      "biome": "Dry savanna, dunes, and semi-desert",
+      "climate": "Arid to semi-arid, scarce water",
+      "habitat": "Dry savanna, dunes, and semi-desert",
+      "biomeCue": "Dry savanna, dunes, and semi-desert",
+      "elevation": "Arid plains, mostly below 1,500 m",
+      "evolutionaryStory": "Gemsbok evolved pale coats, long straight horns, and the ability to let body temperature rise in desert heat.",
+      "body": "It can let its body temperature rise on hot days and cools blood heading to its brain through a network of fine vessels in its nose, so it can go long stretches without drinking.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Gemsbok_%28Oryx_gazella%29_male.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Gemsbok_%28Oryx_gazella%29_male.jpg/960px-Gemsbok_%28Oryx_gazella%29_male.jpg",
+      "photoCredit": "Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "lowland-anoa": {
+      "biome": "Humid island lowland forest",
+      "climate": "Hot, wet island forest",
+      "habitat": "Humid island lowland forest",
+      "biomeCue": "Humid island lowland forest",
+      "elevation": "Lowland forest, mostly below 1,000 m",
+      "evolutionaryStory": "Anoas are dwarf buffaloes that evolved on island forests after crossing deep-water trenches.",
+      "body": "Sulawesi lies east of Wallace's Line, where deep-water trenches separate Asian and Australasian animals, and the anoa is one of the few large grazing mammals that reached the island.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Anoa_Bubalus_depressicornis_Surabaya_Zoo.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Anoa_Bubalus_depressicornis_Surabaya_Zoo.jpg/960px-Anoa_Bubalus_depressicornis_Surabaya_Zoo.jpg",
+      "photoCredit": "Sakurai Midori · CC BY 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "quokka": {
+      "biome": "Island thickets and mainland coastal scrub",
+      "climate": "Dry-summer temperate coast",
+      "habitat": "Island thickets and mainland coastal scrub",
+      "biomeCue": "Island thickets and mainland coastal scrub",
+      "elevation": "Coastal islands and thickets, mostly below 300 m",
+      "evolutionaryStory": "Quokkas evolved as small island wallabies able to live in dense thickets with little fresh water.",
+      "body": "Australia's marsupials trace back to the breakup of Gondwana, and rising seas after the last ice age cut the quokka's island populations off from the mainland.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Setonix_brachyurus_on_Rottnest_Island_1.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Setonix_brachyurus_on_Rottnest_Island_1.jpg/960px-Setonix_brachyurus_on_Rottnest_Island_1.jpg",
+      "photoCredit": "Christophe95 · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "saiga-antelope": {
+      "biome": "Open steppe and semi-desert",
+      "habitat": "Open steppe and semi-desert",
+      "biomeCue": "Open steppe and semi-desert",
+      "elevation": "Open steppe, mostly below 1,000 m",
+      "evolutionaryStory": "Saigas evolved a bulbous nose that filters dust in summer and warms icy air in winter.",
+      "body": "Its distinctive bulbous nose filters dust in summer and warms frigid air in winter, and herds migrate long distances with the seasons.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/5/57/Saiga_antelope_at_the_Stepnoi_Sanctuary.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Saiga_antelope_at_the_Stepnoi_Sanctuary.jpg/960px-Saiga_antelope_at_the_Stepnoi_Sanctuary.jpg",
+      "photoCredit": "Andrey Giljov · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "olm": {
+      "biome": "Flooded limestone caves",
+      "habitat": "Flooded limestone caves",
+      "biomeCue": "Flooded limestone caves",
+      "elevation": "Karst groundwater from near sea level to about 1,000 m",
+      "evolutionaryStory": "Olms evolved blindness, pale skin, and extreme longevity in dark, food-poor limestone groundwater.",
+      "body": "Each cave system is an isolated underground world, and the olm can live for decades and go years without food.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/84/Covecija_ribica.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Covecija_ribica.jpg/960px-Covecija_ribica.jpg",
+      "photoCredit": "Ranko · CC BY 3.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "conservation": "Vulnerable"
+    },
+    "puya-raimondii": {
+      "biome": "High puna grassland",
+      "habitat": "High puna grassland",
+      "biomeCue": "High puna grassland",
+      "elevation": "About 3,200–4,800 m",
+      "evolutionaryStory": "Queen of the Andes is a giant bromeliad that grows for decades, flowers once, and then dies.",
+      "body": "It grows in scattered high-Andean grasslands of Peru and Bolivia, mostly between about 3,200 and 4,800 meters, where cold nights and intense sun shape life on isolated mountain slopes.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/32/Puya_raimondii_h%C3%A1bito.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Puya_raimondii_h%C3%A1bito.jpg/960px-Puya_raimondii_h%C3%A1bito.jpg",
+      "photoCredit": "Pepe Roque · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "bar-tailed-godwit": {
+      "biome": "Polar tundra and tidal mudflats",
+      "habitat": "Polar tundra breeding grounds and temperate tidal mudflats",
+      "biomeCue": "Polar tundra and tidal mudflats",
+      "evolutionaryStory": "Bar-tailed godwits evolved the longest nonstop migratory flights of any bird, crossing entire oceans without landing.",
+      "body": "The subspecies baueri breeds on Alaskan tundra and rides favorable tailwinds 13,560 km non-stop across the open Pacific to New Zealand tidal mudflats—the longest non-stop bird migration recorded on Earth. Siberian breeders use a parallel flyway, then the birds spend the austral summer probing rich estuary mud.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/44/Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg/960px-Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg",
+      "photoCredit": "PotMart186 · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoLicense": "",
+      "elevation": "Sea-level coasts to low polar tundra"
+    },
+    "pallas-cat": {
+      "evolutionaryStory": "Pallas's cats evolved a stocky body, dense fur, and low-set ears for cold, open mountain steppe.",
+      "body": "Thick fur, flattened ears, and a short face help it hunt pikas and rodents among rocks without being seen against the skyline.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/593190035/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/593190035/medium.jpg",
+      "photoCredit": "Sara Navarro · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "przewalskis-horse": {
+      "evolutionaryStory": "Przewalski's horses are the last truly wild horses, never domesticated, with a stiff upright mane.",
+      "body": "Herds graze dry steppe grasses and drink at scarce waterholes, remaining distinct from domestic horses in both genes and behavior.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346154747/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346154747/medium.jpg",
+      "photoCredit": "Manuel Raab · CC BY-NC · iNaturalist",
+      "photoLicense": ""
+    },
+    "corsac-fox": {
+      "evolutionaryStory": "Corsac foxes evolved as small, pale canids of open dry grassland that can go long periods without water.",
+      "body": "It dens in burrows, hunts small mammals and insects at dusk, and can survive long stretches with little free water.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/58325186/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/58325186/medium.jpeg",
+      "photoCredit": "Safina Rezeda · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "goitered-gazelle": {
+      "evolutionaryStory": "Goitered gazelles evolved a swollen throat in males and a slender build for gravel plains and semi-desert.",
+      "body": "Males develop a swollen throat in the rut, and both sexes can sprint across gravel plains when wolves or cars approach.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/587350048/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/587350048/medium.jpg",
+      "photoCredit": "Tim · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "argali": {
+      "evolutionaryStory": "Argali evolved the largest horns of any wild sheep, used in clashes on high mountain steppe.",
+      "body": "Rams clash with massive horns on open slopes, while ewes and lambs stay near escape terrain above the valleys.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/124168515/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/124168515/medium.jpeg",
+      "photoCredit": "Fábio Olmos · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "markhor": {
+      "evolutionaryStory": "Markhors evolved tightly spiraled horns and sure footing on steep, dry mountain cliffs.",
+      "body": "The corkscrew horns of adult males are used in contests, and the goats browse shrubs on near-vertical rock.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/31316394/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/31316394/medium.jpeg",
+      "photoCredit": "Dennis White · CC0 · iNaturalist",
+      "photoLicense": ""
+    },
+    "siberian-musk-deer": {
+      "evolutionaryStory": "Musk deer lost antlers and evolved elongated upper canines, plus a musk gland used in scent marking.",
+      "body": "Males use musk to mark territories, and both sexes rely on fangs rather than antlers in fights.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/437210795/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/437210795/medium.jpg",
+      "photoCredit": "Dmitry Ivanov · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "baikal-seal": {
+      "evolutionaryStory": "Baikal seals are the only seals that live entirely in freshwater, isolated in a deep inland lake.",
+      "body": "Pups are born on winter ice, and adults dive deep after fish in the world's oldest large lake.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/71657019/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/71657019/medium.jpg",
+      "photoCredit": "Sergey Gabdurakhmanov · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "stellers-sea-eagle": {
+      "evolutionaryStory": "Steller's sea eagles evolved a massive yellow bill for catching salmon and scavenging sea ice edges.",
+      "body": "Pairs nest in tall coastal trees and gather where salmon run or winter ice concentrates waterbirds.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/102482589/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/102482589/medium.jpeg",
+      "photoCredit": "Christoph Moning · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "wolverine": {
+      "evolutionaryStory": "Wolverines evolved huge paws, crushing jaws, and a fierce temperament for scavenging in snow country.",
+      "body": "A wolverine can travel huge distances over snow, caching carrion and defending it against larger carnivores.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/94772809/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/94772809/medium.jpg",
+      "photoCredit": "Susanne Nilsson · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "beluga": {
+      "evolutionaryStory": "Belugas evolved a flexible neck, white adult skin, and a melon used for echolocation among ice.",
+      "body": "Pods follow ice edges and estuaries, using clicks and whistles to hunt fish in dark or turbid water.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/66927700/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/66927700/medium.jpg",
+      "photoCredit": "Hafiz Issadeen · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "walrus": {
+      "evolutionaryStory": "Walruses evolved tusks and a bristled muzzle for hauling out on ice and rooting clams from the seabed.",
+      "body": "Herds haul out on ice or remote beaches, and adults use tusks to pull themselves from the water and to display.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/53721113/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/53721113/medium.jpg",
+      "photoCredit": "Sheelagh Halsey · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "muskox": {
+      "climate": "Polar tundra, long cold winters",
+      "evolutionaryStory": "Muskoxen kept Ice Age traits: a dense underwool, curved horns, and a defensive circle against wolves.",
+      "body": "When threatened, adults form a ring with horns outward and calves sheltered in the center.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/230366462/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/230366462/medium.jpeg",
+      "photoCredit": "iNaturalist observer · CC0 · iNaturalist",
+      "photoLicense": ""
+    },
+    "red-crowned-crane": {
+      "evolutionaryStory": "Red-crowned cranes evolved elaborate dances and a crimson crown, nesting in cold northern marshes.",
+      "body": "Pairs dance, call in unison, and raise chicks in wet meadows that freeze hard in winter.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/267664057/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/267664057/medium.jpg",
+      "photoCredit": "Nesnad · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "guanaco": {
+      "evolutionaryStory": "Guanacos are the wild ancestors of llamas, adapted to windy steppe and high grassland.",
+      "body": "Family groups graze windy plains and flee uphill, watching for pumas from open vantage points.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/348151632/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/348151632/medium.jpg",
+      "photoCredit": "Nicolás Villaseca Merino · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "patagonian-mara": {
+      "evolutionaryStory": "Maras evolved long legs and hare-like running, living as monogamous pairs on arid steppe.",
+      "body": "Pairs share a burrow or scrape, and the long legs let them bound away from foxes across open scrub.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/101590044/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/101590044/medium.jpeg",
+      "photoCredit": "Biray Pinar · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "magellanic-penguin": {
+      "evolutionaryStory": "Magellanic penguins nest in burrows and carry two dark chest bands, foraging in cold shelf seas.",
+      "body": "Adults dig burrows or nest under bushes, then commute to cold shelf waters to catch fish and squid.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4115244/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4115244/medium.jpg",
+      "photoCredit": "John Barkla · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "huemul": {
+      "evolutionaryStory": "Huemuls evolved as stocky mountain deer of cold southern forests, now reduced to fragmented herds.",
+      "body": "Small groups browse mountain shrubs and forest edges, avoiding deep snow and disturbed valleys.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/27595081/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/27595081/medium.jpeg",
+      "photoCredit": "Philipp Pavelka · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "kodkod": {
+      "evolutionaryStory": "The kodkod is one of the smallest wild cats, specialized for dense, wet temperate forest.",
+      "body": "This tiny cat hunts birds and rodents in dense cover and rarely crosses open ground.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/15441517/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/15441517/medium.jpeg",
+      "photoCredit": "Jim Sanderson · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "southern-right-whale": {
+      "evolutionaryStory": "Southern right whales evolved callosities on the head that carry unique patterns of whale lice.",
+      "body": "Mothers calve in sheltered bays, and the callosity pattern on each head is unique enough to identify individuals.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/399482023/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/399482023/medium.jpg",
+      "photoCredit": "Oregon State University · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "darwins-rhea": {
+      "evolutionaryStory": "Darwin's rheas are flightless runners of cold open plains, smaller than the greater rhea farther north.",
+      "body": "Small flocks graze and browse on cold steppe, relying on speed rather than flight when predators appear.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/365102653/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/365102653/medium.jpeg",
+      "photoCredit": "Christoph Moning · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "king-penguin": {
+      "evolutionaryStory": "King penguins evolved orange ear patches and a long breeding cycle on subantarctic beaches.",
+      "body": "Colonies stand on bare beaches, and parents take turns incubating a single egg on their feet.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/102542/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/102542/medium.jpg",
+      "photoCredit": "Brian Gratwicke · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "magellanic-woodpecker": {
+      "evolutionaryStory": "Magellanic woodpeckers are among the largest woodpeckers, excavating nest holes in mature southern beech.",
+      "body": "Pairs drum on dead trunks and excavate nest cavities that later shelter other forest animals.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/48405/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/48405/medium.jpg",
+      "photoCredit": "Liam Quinn · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "pygmy-hippopotamus": {
+      "evolutionaryStory": "Pygmy hippos evolved a smaller, more solitary forest life than the river hippopotamus.",
+      "body": "It spends days in forest streams and swamps, emerging at night to browse leaves and fallen fruit.",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/46/%22Hexaprotodon_liberiensis%22_adult_male.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/%22Hexaprotodon_liberiensis%22_adult_male.jpg/960px-%22Hexaprotodon_liberiensis%22_adult_male.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "photoCredit": "A. C. Tatarinov · Public domain · Wikimedia Commons",
+      "photoLicense": ""
+    },
+    "white-bellied-pangolin": {
+      "evolutionaryStory": "White-bellied pangolins evolved a prehensile tail for climbing while hunting ants in rainforest trees.",
+      "body": "At night it climbs with a grasping tail and tears into ant nests with long claws.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/56799656/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/56799656/medium.jpg",
+      "photoCredit": "Ehoarn Bidault · CC BY-NC · iNaturalist",
+      "photoLicense": ""
+    },
+    "african-grey-parrot": {
+      "evolutionaryStory": "African grey parrots evolved exceptional vocal learning, copying sounds from forest flocks and neighbors.",
+      "body": "Flocks roost together, feed on fruit and seeds, and learn calls that keep the group coordinated.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/319398053/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/319398053/medium.jpg",
+      "photoCredit": "Lmbuga · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "mandrill": {
+      "evolutionaryStory": "Mandrills evolved the brightest facial colors of any mammal, signaling rank in large rainforest troops.",
+      "body": "Troops travel the forest floor, and the brightest male faces mark the highest-ranking animals.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/339428130/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/339428130/medium.jpeg",
+      "photoCredit": "Julien Renoult · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "bongo": {
+      "evolutionaryStory": "Bongos evolved a chestnut coat with thin white stripes for camouflage in dense forest shade.",
+      "body": "The striped coat breaks up the outline in dappled forest light, and herds visit mineral licks.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/247973056/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/247973056/medium.jpg",
+      "photoCredit": "Maksym Kozlenko · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "african-manatee": {
+      "evolutionaryStory": "African manatees graze aquatic plants in warm rivers and lagoons, using a prehensile upper lip.",
+      "body": "Manatees graze quietly in lagoons and slow rivers, surfacing to breathe and resting in deeper pools.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/18847632/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/18847632/medium.jpg",
+      "photoCredit": "Mehdi Sadak 2ème compte · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "iberian-lynx": {
+      "climate": "Hot, dry summer",
+      "evolutionaryStory": "Iberian lynx specialized on rabbits, with tufted ears and a short tail, after splitting from the Eurasian lynx.",
+      "body": "The cat stalks rabbits in mosaic scrub, and recovery depends on both prey and connected habitat.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/139803127/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/139803127/medium.jpg",
+      "photoCredit": "Frank Vassen · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "european-bison": {
+      "evolutionaryStory": "European bison are woodland grazers restored from a few zoo herds after extinction in the wild.",
+      "body": "Herds browse and graze in mixed forest, opening glades that other woodland species use.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/393095275/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/393095275/medium.jpg",
+      "photoCredit": "Kristof Zyskowski · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "barbary-macaque": {
+      "climate": "Dry-summer montane",
+      "evolutionaryStory": "Barbary macaques are the only wild monkeys of northwestern Africa, living in cedar and oak mountain forest.",
+      "body": "Troops forage in mountain forest and scrub, eating leaves, fruit, and insects through dry summers.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/128913652/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/128913652/medium.jpg",
+      "photoCredit": "boaski · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "mediterranean-monk-seal": {
+      "climate": "Warm temperate and subtropical coasts",
+      "evolutionaryStory": "Mediterranean monk seals evolved to rest in sea caves, one of the rarest seal species.",
+      "body": "Females pup in sea caves, and adults hunt fish along rocky coasts with little tolerance for disturbance.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/90338114/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/90338114/medium.jpeg",
+      "photoCredit": "Fábio Olmos · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "east-caucasian-tur": {
+      "evolutionaryStory": "East Caucasian turs evolved as sure-footed goats of steep alpine ridges and cliffs.",
+      "body": "Herds climb alpine meadows and cliffs, using ridges as both feeding ground and escape terrain.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/157082205/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/157082205/medium.jpg",
+      "photoCredit": "Лариса Артемьева · CC0 · iNaturalist",
+      "photoLicense": ""
+    },
+    "gran-canaria-giant-lizard": {
+      "evolutionaryStory": "The Gran Canaria giant lizard evolved island gigantism and a fruit-heavy diet on dry volcanic slopes.",
+      "body": "The lizard basks on rocky slopes and eats fruit, leaves, and some invertebrates in dry ravines.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/183449/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/183449/medium.jpg",
+      "photoCredit": "Juan Emilio · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "spanish-imperial-eagle": {
+      "climate": "Hot, dry summer",
+      "evolutionaryStory": "Spanish imperial eagles specialized on rabbits in open oak woodland and do not migrate across the sea.",
+      "body": "Pairs nest in tall trees of open oak woodland and hunt rabbits across nearby scrub.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/342031312/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/342031312/medium.jpg",
+      "photoCredit": "Ricardo Rodero Henández · CC BY-NC · iNaturalist",
+      "photoLicense": ""
+    },
+    "hawaiian-goose": {
+      "evolutionaryStory": "The nēnē lost most of its webbing and evolved padded feet for walking on lava.",
+      "body": "Families walk lava and grassland, grazing plants and nesting on the ground away from standing water.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/59268546/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/59268546/medium.jpeg",
+      "photoCredit": "Daval Davis · CC BY · iNaturalist",
+      "photoLicense": "",
+      "climate": "Tropical maritime, varies with elevation"
+    },
+    "satin-bowerbird": {
+      "evolutionaryStory": "Male satin bowerbirds build and decorate bowers, preferring blue objects, to attract mates.",
+      "body": "Males keep a bower clear and decorate it, while females choose mates by the display and the structure.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/350135160/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/350135160/medium.jpeg",
+      "photoCredit": "Sockrosma · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "dugong": {
+      "evolutionaryStory": "Dugongs are fully marine grazers whose downturned snouts crop seagrass meadows.",
+      "body": "Herds crop seagrass in shallow coastal water, leaving feeding trails across the meadow.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/50639803/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/50639803/medium.jpeg",
+      "photoCredit": "Lord Mountbatten · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "fiji-crested-iguana": {
+      "evolutionaryStory": "Fiji crested iguanas evolved pale bands and crests on remote dry-forest islands.",
+      "body": "The iguana browses leaves in dry forest and relies on small islands that still lack invasive mammals.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/63631495/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/63631495/medium.jpg",
+      "photoCredit": "Matthias Liffers · CC BY · iNaturalist",
+      "photoLicense": "",
+      "climate": "Tropical maritime, seasonally dry forest"
+    },
+    "southern-cassowary": {
+      "evolutionaryStory": "Cassowaries evolved a helmet-like casque and powerful legs, dispersing large rainforest seeds.",
+      "body": "The bird swallows large fruits whole and disperses seeds that few other animals can carry.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/641786376/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/641786376/medium.jpg",
+      "photoCredit": "David White · CC BY-NC · iNaturalist",
+      "photoLicense": ""
+    },
+    "ocean-sunfish": {
+      "evolutionaryStory": "Ocean sunfish lost a true tail and evolved a disc-shaped body that basks sideways at the surface.",
+      "body": "It drifts and swims slowly, feeding on jellyfish, and often basks at the surface after deep dives.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/114458708/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/114458708/medium.jpg",
+      "photoCredit": "Sidonio Paes · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "whale-shark": {
+      "evolutionaryStory": "Whale sharks evolved into the largest living fish, filter-feeding plankton with a wide terminal mouth.",
+      "body": "The shark cruises warm seas with mouth open, filtering plankton and small fish from the water.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/229381770/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/229381770/medium.jpg",
+      "photoCredit": "Daniel Benák · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "leatherback-sea-turtle": {
+      "evolutionaryStory": "Leatherbacks replaced a hard shell with leathery skin and can hunt jellyfish in cold seas.",
+      "body": "Females nest on tropical beaches, then range into cold seas where jellyfish are abundant.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/32807091/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/32807091/medium.jpg",
+      "photoCredit": "Bill Levine · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "vaquita": {
+      "evolutionaryStory": "Vaquitas evolved as the smallest porpoise, confined to shallow, murky gulf waters.",
+      "body": "The porpoise hunts small fish in turbid shallows and is extremely sensitive to gillnet entanglement.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/13154798/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/13154798/medium.jpg",
+      "photoCredit": "Paula Olson · Public domain · iNaturalist",
+      "photoLicense": ""
+    },
+    "coelacanth": {
+      "evolutionaryStory": "Coelacanths keep lobed fins and a hollow spine, a lineage once thought extinct for tens of millions of years.",
+      "body": "It rests in deep rocky caves by day and hunts fish and squid on steep submarine slopes.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/246166503/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/246166503/medium.jpeg",
+      "photoCredit": "BrokenSphere · CC BY-SA · iNaturalist",
+      "photoLicense": ""
+    },
+    "maned-wolf": {
+      "evolutionaryStory": "Maned wolves evolved long legs and a fox-like face for hunting in tall savanna grass.",
+      "body": "The long legs lift its eyes above tall grass, and fruit such as wolf apples is a major part of the diet.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/205682420/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/205682420/medium.jpg",
+      "photoCredit": "iNaturalist observer · CC0 · iNaturalist",
+      "photoLicense": ""
+    },
+    "greater-roadrunner": {
+      "evolutionaryStory": "Roadrunners are ground-running cuckoos that chase lizards and insects across dry country.",
+      "body": "It runs down lizards and insects, using the tail as a rudder, and can fly only short bursts.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/243403713/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/243403713/medium.jpg",
+      "photoCredit": "MarvalPhotography19 · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "hyacinth-macaw": {
+      "evolutionaryStory": "Hyacinth macaws evolved the largest parrot body and a bill strong enough to crack hard palm nuts.",
+      "body": "Pairs nest in large tree cavities and crack palm nuts that smaller parrots cannot open.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/69256/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/69256/medium.jpg",
+      "photoCredit": "Ana_Cotta · CC BY · iNaturalist",
+      "photoLicense": ""
+    },
+    "humboldt-penguin": {
+      "evolutionaryStory": "Humboldt penguins nest in guano burrows and forage in cold, fish-rich coastal currents.",
+      "body": "Birds dig burrows in guano or soil and forage in the cold current that runs along the desert coast.",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/16309093/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/16309093/medium.jpeg",
+      "photoCredit": "Annika Lindqvist · CC BY · iNaturalist",
+      "photoLicense": ""
+    }
+  },
+  "ranges": {
+    "coconut-crab": {
+      "range": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                105.75,
+                -10.49
+              ],
+              [
+                105.7271,
+                -10.4312
+              ],
+              [
+                105.6671,
+                -10.3949
+              ],
+              [
+                105.5929,
+                -10.3949
+              ],
+              [
+                105.5329,
+                -10.4312
+              ],
+              [
+                105.51,
+                -10.49
+              ],
+              [
+                105.5329,
+                -10.5488
+              ],
+              [
+                105.5929,
+                -10.5851
+              ],
+              [
+                105.6671,
+                -10.5851
+              ],
+              [
+                105.7271,
+                -10.5488
+              ],
+              [
+                105.75,
+                -10.49
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                96.99,
+                -12.17
+              ],
+              [
+                96.9594,
+                -12.0995
+              ],
+              [
+                96.8794,
+                -12.0559
+              ],
+              [
+                96.7806,
+                -12.0559
+              ],
+              [
+                96.7006,
+                -12.0995
+              ],
+              [
+                96.67,
+                -12.17
+              ],
+              [
+                96.7006,
+                -12.2405
+              ],
+              [
+                96.7806,
+                -12.2841
+              ],
+              [
+                96.8794,
+                -12.2841
+              ],
+              [
+                96.9594,
+                -12.2405
+              ],
+              [
+                96.99,
+                -12.17
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                46.53,
+                -9.42
+              ],
+              [
+                46.4956,
+                -9.3495
+              ],
+              [
+                46.4056,
+                -9.3059
+              ],
+              [
+                46.2944,
+                -9.3059
+              ],
+              [
+                46.2044,
+                -9.3495
+              ],
+              [
+                46.17,
+                -9.42
+              ],
+              [
+                46.2044,
+                -9.4905
+              ],
+              [
+                46.2944,
+                -9.5341
+              ],
+              [
+                46.4056,
+                -9.5341
+              ],
+              [
+                46.4956,
+                -9.4905
+              ],
+              [
+                46.53,
+                -9.42
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                72.62,
+                -7.3
+              ],
+              [
+                72.578,
+                -7.206
+              ],
+              [
+                72.468,
+                -7.1478
+              ],
+              [
+                72.332,
+                -7.1478
+              ],
+              [
+                72.222,
+                -7.206
+              ],
+              [
+                72.18,
+                -7.3
+              ],
+              [
+                72.222,
+                -7.394
+              ],
+              [
+                72.332,
+                -7.4522
+              ],
+              [
+                72.468,
+                -7.4522
+              ],
+              [
+                72.578,
+                -7.394
+              ],
+              [
+                72.62,
+                -7.3
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                134.78,
+                7.5
+              ],
+              [
+                134.7265,
+                7.6293
+              ],
+              [
+                134.5865,
+                7.7092
+              ],
+              [
+                134.4135,
+                7.7092
+              ],
+              [
+                134.2735,
+                7.6293
+              ],
+              [
+                134.22,
+                7.5
+              ],
+              [
+                134.2735,
+                7.3707
+              ],
+              [
+                134.4135,
+                7.2908
+              ],
+              [
+                134.5865,
+                7.2908
+              ],
+              [
+                134.7265,
+                7.3707
+              ],
+              [
+                134.78,
+                7.5
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                145.91,
+                15.18
+              ],
+              [
+                145.8794,
+                15.2623
+              ],
+              [
+                145.7994,
+                15.3131
+              ],
+              [
+                145.7006,
+                15.3131
+              ],
+              [
+                145.6206,
+                15.2623
+              ],
+              [
+                145.59,
+                15.18
+              ],
+              [
+                145.6206,
+                15.0977
+              ],
+              [
+                145.7006,
+                15.0469
+              ],
+              [
+                145.7994,
+                15.0469
+              ],
+              [
+                145.8794,
+                15.0977
+              ],
+              [
+                145.91,
+                15.18
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                167.12,
+                -15.4
+              ],
+              [
+                167.078,
+                -15.2942
+              ],
+              [
+                166.968,
+                -15.2288
+              ],
+              [
+                166.832,
+                -15.2288
+              ],
+              [
+                166.722,
+                -15.2942
+              ],
+              [
+                166.68,
+                -15.4
+              ],
+              [
+                166.722,
+                -15.5058
+              ],
+              [
+                166.832,
+                -15.5712
+              ],
+              [
+                166.968,
+                -15.5712
+              ],
+              [
+                167.078,
+                -15.5058
+              ],
+              [
+                167.12,
+                -15.4
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                178.28,
+                -17.8
+              ],
+              [
+                178.2265,
+                -17.6824
+              ],
+              [
+                178.0865,
+                -17.6098
+              ],
+              [
+                177.9135,
+                -17.6098
+              ],
+              [
+                177.7735,
+                -17.6824
+              ],
+              [
+                177.72,
+                -17.8
+              ],
+              [
+                177.7735,
+                -17.9176
+              ],
+              [
+                177.9135,
+                -17.9902
+              ],
+              [
+                178.0865,
+                -17.9902
+              ],
+              [
+                178.2265,
+                -17.9176
+              ],
+              [
+                178.28,
+                -17.8
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -159.62,
+                -21.23
+              ],
+              [
+                -159.6506,
+                -21.1595
+              ],
+              [
+                -159.7306,
+                -21.1159
+              ],
+              [
+                -159.8294,
+                -21.1159
+              ],
+              [
+                -159.9094,
+                -21.1595
+              ],
+              [
+                -159.94,
+                -21.23
+              ],
+              [
+                -159.9094,
+                -21.3005
+              ],
+              [
+                -159.8294,
+                -21.3441
+              ],
+              [
+                -159.7306,
+                -21.3441
+              ],
+              [
+                -159.6506,
+                -21.3005
+              ],
+              [
+                -159.62,
+                -21.23
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -144.7,
+                -16.0
+              ],
+              [
+                -144.7573,
+                -15.8824
+              ],
+              [
+                -144.9073,
+                -15.8098
+              ],
+              [
+                -145.0927,
+                -15.8098
+              ],
+              [
+                -145.2427,
+                -15.8824
+              ],
+              [
+                -145.3,
+                -16.0
+              ],
+              [
+                -145.2427,
+                -16.1176
+              ],
+              [
+                -145.0927,
+                -16.1902
+              ],
+              [
+                -144.9073,
+                -16.1902
+              ],
+              [
+                -144.7573,
+                -16.1176
+              ],
+              [
+                -144.7,
+                -16.0
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                121.12,
+                1.5
+              ],
+              [
+                121.078,
+                1.6058
+              ],
+              [
+                120.968,
+                1.6712
+              ],
+              [
+                120.832,
+                1.6712
+              ],
+              [
+                120.722,
+                1.6058
+              ],
+              [
+                120.68,
+                1.5
+              ],
+              [
+                120.722,
+                1.3942
+              ],
+              [
+                120.832,
+                1.3288
+              ],
+              [
+                120.968,
+                1.3288
+              ],
+              [
+                121.078,
+                1.3942
+              ],
+              [
+                121.12,
+                1.5
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                131.02,
+                -0.9
+              ],
+              [
+                130.978,
+                -0.806
+              ],
+              [
+                130.868,
+                -0.7478
+              ],
+              [
+                130.732,
+                -0.7478
+              ],
+              [
+                130.622,
+                -0.806
+              ],
+              [
+                130.58,
+                -0.9
+              ],
+              [
+                130.622,
+                -0.994
+              ],
+              [
+                130.732,
+                -1.0522
+              ],
+              [
+                130.868,
+                -1.0522
+              ],
+              [
+                130.978,
+                -0.994
+              ],
+              [
+                131.02,
+                -0.9
+              ]
+            ]
+          ]
+        ]
+      },
+      "centroid": {
+        "lng": 105.63,
+        "lat": -10.49
+      }
+    },
+    "spanish-imperial-eagle": {
+      "range": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -9.3,
+              37.0
+            ],
+            [
+              -8.9,
+              37.2
+            ],
+            [
+              -8.2,
+              37.1
+            ],
+            [
+              -7.4,
+              37.2
+            ],
+            [
+              -6.9,
+              37.4
+            ],
+            [
+              -6.2,
+              37.8
+            ],
+            [
+              -5.6,
+              38.2
+            ],
+            [
+              -5.1,
+              38.7
+            ],
+            [
+              -4.4,
+              39.1
+            ],
+            [
+              -3.8,
+              39.4
+            ],
+            [
+              -3.2,
+              39.2
+            ],
+            [
+              -2.8,
+              38.8
+            ],
+            [
+              -3.1,
+              38.2
+            ],
+            [
+              -3.8,
+              37.8
+            ],
+            [
+              -4.6,
+              37.5
+            ],
+            [
+              -5.4,
+              36.9
+            ],
+            [
+              -5.9,
+              36.4
+            ],
+            [
+              -6.4,
+              36.2
+            ],
+            [
+              -7.2,
+              36.95
+            ],
+            [
+              -7.9,
+              37.05
+            ],
+            [
+              -8.7,
+              37.0
+            ],
+            [
+              -9.3,
+              37.0
+            ]
+          ]
+        ]
+      },
+      "centroid": {
+        "lng": -4.6,
+        "lat": 38.4
+      }
+    },
+    "secretarybird": {
+      "congoHole": true,
+      "centroid": {
+        "lng": 34.8,
+        "lat": -2.3
+      }
+    },
+    "african-baobab": {
+      "congoHole": true,
+      "centroid": {
+        "lng": 31.0,
+        "lat": -22.0
+      }
+    }
+  }
+}

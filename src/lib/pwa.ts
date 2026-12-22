@@ -16,7 +16,7 @@ export function biotapManifest() {
     ],
     shortcuts: [
       {
-        name: "Play Today's Globe",
+        name: "Play Today's 5",
         short_name: "Play",
         url: "/play",
       },

@@ -381,7 +381,7 @@
       "family": "Diomedeidae"
     },
     "inatTaxonId": 1528569,
-    "iucnStatus": null,
+    "iucnStatus": "VU",
     "gbifObservations": 161045,
     "inatObservations": 3208,
     "rangeFitPct": 98.3,
@@ -1331,7 +1331,7 @@
     "commonName": "Galápagos Penguin",
     "scientificName": "Spheniscus mendiculus",
     "source": "wave5",
-    "realm": "Neotropic",
+    "realm": "Oceanic",
     "gbifTaxonKey": 5229383,
     "gbifMatchType": "EXACT",
     "gbifStatus": "ACCEPTED",
@@ -1607,7 +1607,7 @@
       "family": "Proteidae"
     },
     "inatTaxonId": 1701164,
-    "iucnStatus": null,
+    "iucnStatus": "VU",
     "gbifObservations": 347,
     "inatObservations": 1,
     "rangeFitPct": 98.3,
@@ -1801,7 +1801,7 @@
   {
     "id": "kakapo",
     "commonName": "Kākāpō",
-    "scientificName": "Strigops habroptilus",
+    "scientificName": "Strigops habroptila",
     "source": "wave3",
     "realm": "Australasia",
     "gbifTaxonKey": 2479236,

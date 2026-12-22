@@ -12,7 +12,8 @@ import {
 import { addDays, buildDailyPuzzle } from "@/domain/daily";
 import { habitatElevationHint } from "@/domain/hints";
 import { isCleanRangeGeometry, rangeGeometryIssues } from "@/domain/range-geometry";
-import { findSpoilerTokens } from "@/domain/spoiler";
+import { findSpoilerTokens, SPOILER_PLACE_TOKENS } from "@/domain/spoiler";
+import { pointInPolygon } from "@/domain/geo";
 import {
   LATIN_GEOGRAPHIC_EPITHETS,
   preGuessSpecimenCardText,
@@ -33,8 +34,25 @@ describe("shift-left data and gameplay invariants", () => {
   it("keeps every pre-reveal clue, habitat hint, and Birds Mode credit free of place spoilers", () => {
     expect(SPECIES_CATALOG).toHaveLength(150);
     for (const species of SPECIES_CATALOG) {
+      const promptSpoilers = new Set(findSpoilerTokens(species.commonName));
+      const preGuessFields = [
+        species.fieldHook,
+        species.biomeCue,
+        species.fieldNote.biome,
+        species.fieldNote.climate,
+        species.fieldNote.habitat,
+        species.fieldNote.elevation,
+        specimenEcologicalTrait(species),
+        habitatElevationHint(species),
+      ];
       expect(findSpoilerTokens(species.fieldHook), `${species.id} clue`).toEqual([]);
       expect(findSpoilerTokens(habitatElevationHint(species)), `${species.id} habitat hint`).toEqual([]);
+      for (const text of preGuessFields) {
+        expect(
+          findSpoilerTokens(text).filter((token) => !promptSpoilers.has(token)),
+          `${species.id} pre-guess field ${text}`,
+        ).toEqual([]);
+      }
       expect(isDriverId(driverForSpecies(species).driverId), `${species.id} driver`).toBe(true);
     }
 
@@ -140,6 +158,99 @@ describe("shift-left data and gameplay invariants", () => {
     for (const species of SPECIES_CATALOG) {
       expect(species.provenanceLabel?.trim(), `${species.id} provenance`).toBeTruthy();
     }
+  });
+
+  it("covers leaked place names and adjective forms in the spoiler token list", () => {
+    for (const token of [
+      "Chinese",
+      "Tasmanian",
+      "Philippine",
+      "Ethiopian",
+      "Ituri",
+      "Sierra",
+      "Komodo",
+      "Flores",
+      "Xochimilco",
+      "Orinoco",
+      "Taklamakan",
+      "Sahel",
+      "Sonoran",
+      "Mojave",
+      "Dinaric",
+      "Virunga",
+      "Bwindi",
+      "Aldabra",
+      "Socotra",
+      "New Caledonia",
+      "Caledonian",
+      "Great Plains",
+    ]) {
+      expect(SPOILER_PLACE_TOKENS, token).toContain(token);
+    }
+  });
+
+  it("keeps pre-reveal traits, hints, and habitat copy free of broken spoiler fragments", () => {
+    const fragmentIssues = (text: string): string[] => {
+      const value = text.trim();
+      const issues: string[] = [];
+      if (/^(and|to|of|in)\b/i.test(value)) issues.push("starts with dangling word");
+      if (/\b(and|to|of|in)$/i.test(value)) issues.push("ends with dangling word");
+      if (/\band\s*·/.test(value)) issues.push("contains and ·");
+      if (value.length < 12) issues.push("shorter than 12 characters");
+      return issues;
+    };
+
+    for (const species of SPECIES_CATALOG) {
+      const fields = [
+        ["trait", specimenEcologicalTrait(species)],
+        ["hint", habitatElevationHint(species)],
+        ["biome", species.fieldNote.biome],
+        ["climate", species.fieldNote.climate],
+        ["habitat", species.fieldNote.habitat],
+        ["hook", species.fieldHook],
+      ] as const;
+      for (const [label, text] of fields) {
+        expect(fragmentIssues(text), `${species.id} ${label}: ${text}`).toEqual([]);
+      }
+    }
+  });
+
+  it("replaces placeholder elevations, duplicated stories, and repeated Why Here openings", () => {
+    for (const species of SPECIES_CATALOG) {
+      expect(species.fieldNote.elevation, species.id).not.toMatch(/Lowland to regional strongholds|Montane to polar elevations/);
+      expect(species.fieldNote.evolutionaryStory, species.id).not.toBe(species.storyTitle);
+      expect(species.fieldNote.evolutionaryStory.trim().length, species.id).toBeGreaterThan(24);
+      expect(species.fieldNote.body, species.id).not.toBe(species.whyHere);
+      expect(species.fieldNote.body.startsWith(species.whyHere), species.id).toBe(false);
+    }
+  });
+
+  it("standardizes photo credits and serves right-sized card thumbnails", () => {
+    for (const species of SPECIES_CATALOG) {
+      expect(species.media.photoCredit, species.id).toMatch(/^[^·]+ · [^·]+ · (Wikimedia Commons|iNaturalist)$/);
+      expect(species.media.photoCredit, species.id).not.toMatch(/\(c\)|some rights reserved|uploaded by|\.(jpe?g|png|webp)/i);
+      expect(species.media.photoLicense, species.id).toBe("");
+      expect(species.media.photoThumbUrl, species.id).not.toMatch(/\/330px-|small\.(jpe?g|png)/i);
+      if (/inaturalist/.test(species.media.photoUrl)) {
+        expect(species.media.photoThumbUrl, species.id).toMatch(/medium\.(jpe?g|png)/i);
+        expect(species.media.photoUrl, species.id).toMatch(/large\.(jpe?g|png)/i);
+      } else {
+        expect(species.media.photoThumbUrl, species.id).toMatch(/\/960px-/);
+        expect(species.media.photoUrl, species.id).not.toMatch(/\/960px-/);
+      }
+    }
+  });
+
+  it("keeps audited ranges, realms, and taxonomy from leaking the wrong place", () => {
+    expect(pointInPolygon({ lng: 23, lat: 0 }, SPECIES_CATALOG.find((species) => species.id === "secretarybird")!.range)).toBe(false);
+    expect(pointInPolygon({ lng: 23, lat: 0 }, SPECIES_CATALOG.find((species) => species.id === "african-baobab")!.range)).toBe(false);
+    expect(pointInPolygon({ lng: 123, lat: 23 }, SPECIES_CATALOG.find((species) => species.id === "coconut-crab")!.range)).toBe(false);
+    expect(pointInPolygon({ lng: -6, lat: 33 }, SPECIES_CATALOG.find((species) => species.id === "spanish-imperial-eagle")!.range)).toBe(false);
+    expect(SPECIES_CATALOG.find((species) => species.id === "galapagos-penguin")!.realm).toBe("Oceanic");
+    expect(SPECIES_CATALOG.find((species) => species.id === "wandering-albatross")!.conservation).toBe("Vulnerable");
+    expect(SPECIES_CATALOG.find((species) => species.id === "olm")!.conservation).toBe("Vulnerable");
+    expect(SPECIES_CATALOG.find((species) => species.id === "kakapo")!.binomial).toBe("Strigops habroptila");
+    expect(SPECIES_CATALOG.find((species) => species.id === "galapagos-tortoise")!.binomial).toBe("Chelonoidis niger complex");
   });
 
   it("builds fair Daily 5 puzzles across 30 consecutive dates", () => {

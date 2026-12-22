@@ -12,6 +12,8 @@ describe("reveal copy", () => {
 
   it("formats multiplier math", () => {
     expect(multiplierMathCopy(84, 2, 168)).toBe("84% × 2 = +168 pts");
+    expect(multiplierMathCopy(88, 2, 166, 10)).toBe("88% × 2 − 10 hint pts = +166 pts");
+    expect(multiplierMathCopy(88, 2, 151, 25)).toBe("88% × 2 − 25 hint pts = +151 pts");
   });
 
   it("keeps reveal takeaways to a punchy one or two sentences", () => {

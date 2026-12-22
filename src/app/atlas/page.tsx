@@ -1,5 +1,12 @@
 import { Suspense } from "react";
 import { AtlasView } from "@/components/AtlasView";
+import { biotapShareMetadata } from "@/lib/og";
+
+export const metadata = biotapShareMetadata({
+  title: "Field Atlas · BioTap",
+  description: "Browse discovered species, ranges, and biogeographic realms.",
+  path: "/atlas",
+});
 
 export default function AtlasPage() {
   return (

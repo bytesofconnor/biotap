@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BioTapMark } from "@/components/art/BioTapIcons";
 
 const LINKS = [
@@ -25,7 +25,20 @@ export function TopNav() {
   const searchParams = useSearchParams();
   const birdsMode = pathname === "/play" && searchParams.get("mode") === "birds";
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const onPlay = pathname === "/play";
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#e8e3d5]/10 bg-[#09120e]/85 backdrop-blur-md">
@@ -76,6 +89,7 @@ export function TopNav() {
             <span className="hidden md:inline">{onPlay ? "Playing" : "Play Today's 5"}</span>
           </Link>
           <button
+            ref={menuButtonRef}
             type="button"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#e8e3d5]/15 text-sm text-[var(--ink-primary)] md:hidden"
             aria-expanded={menuOpen}

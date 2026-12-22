@@ -6,8 +6,10 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShell } from "@/components/AppShell";
 import { AtlasView } from "@/components/AtlasView";
+import { GroupsView } from "@/components/GroupsView";
 import { PlayGame } from "@/components/PlayGame";
 import { RealmMasteryCard } from "@/components/MasteryDashboard";
+import { TopNav } from "@/components/TopNav";
 import { VersusScoreCard } from "@/components/VersusScoreCard";
 import { SPECIES_CATALOG } from "@/data";
 import type { RunResult } from "@/domain/types";
@@ -288,6 +290,47 @@ describe("UI craft and accessibility", () => {
     expect(roundBar).toHaveAttribute("aria-valuenow");
     expect(roundBar).toHaveAttribute("aria-valuemax", "5");
     expect(roundBar.getAttribute("aria-label")).toBeTruthy();
+  });
+
+  it("sends empty Atlas players to Today's 5 and clears unmatched filters", async () => {
+    const user = userEvent.setup();
+    nav.pathname = "/atlas";
+    render(<AtlasView />);
+    expect(screen.getByRole("link", { name: "Play Today's 5 →" })).toHaveAttribute("href", "/play");
+    expect(screen.queryByText(/Play Earth Forces to find some/)).not.toBeInTheDocument();
+
+    await user.click(within(screen.getByRole("group", { name: "Filter by biogeographic realm" })).getByRole("button", { name: "Antarctic" }));
+    await user.click(within(screen.getByRole("group", { name: "Filter by taxon" })).getByRole("button", { name: "Reptiles & Amphibians" }));
+    expect(screen.getByText("No species match these filters.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.queryByText("No species match these filters.")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: "Filter by biogeographic realm" })).getByRole("button", { name: "All" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("closes the mobile menu with Escape and restores focus to Menu", async () => {
+    const user = userEvent.setup();
+    render(<TopNav />);
+    const menu = screen.getByRole("button", { name: "Menu" });
+    await user.click(menu);
+    expect(document.getElementById("mobile-primary-nav")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(document.getElementById("mobile-primary-nav")).toBeNull();
+    expect(menu).toHaveFocus();
+  });
+
+  it("shows player-facing Groups copy and empty mastery text", () => {
+    nav.pathname = "/groups";
+    const { unmount } = render(<GroupsView />);
+    expect(screen.getByText("Groups are saved on this device for now.")).toBeInTheDocument();
+    expect(screen.queryByText(/NEXT_PUBLIC_CONVEX_URL/)).not.toBeInTheDocument();
+    unmount();
+
+    render(<RealmMasteryCard atlas={[]} />);
+    expect(screen.getAllByText("No plays yet").length).toBeGreaterThan(0);
+    expect(screen.queryByText("avg —")).not.toBeInTheDocument();
   });
 
   it("defines a visible focus-visible outline and a reduced-motion override", () => {

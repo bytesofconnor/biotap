@@ -17,7 +17,7 @@ export function ChallengeError({ message }: Props) {
           href="/play"
           className="btn-primary mt-5 inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
         >
-          Play Today&apos;s Globe
+          Play Today&apos;s 5
         </Link>
       </main>
     </div>
