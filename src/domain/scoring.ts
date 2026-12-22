@@ -1,4 +1,5 @@
 import { distanceToRangeKm, locateRealm, pointInPolygon } from "./geo";
+import { deductionHintPenalty } from "./hints";
 import type {
   BiogeographicRealm,
   LngLat,
@@ -23,6 +24,7 @@ export type ScoreInput = {
   species: Species;
   multiplier: number;
   usedPhotoHint?: boolean;
+  usedDeductionHints?: number;
   realms: RealmLookup;
 };
 
@@ -35,6 +37,7 @@ export type ScoreBreakdown = {
   ecologyFloor: "realm-biome" | "realm" | null;
   ecologyFloorNote: string | null;
   photoHintPenalty: number;
+  deductionHintPenalty: number;
   baseScore: number;
   multiplier: number;
   points: number;
@@ -90,8 +93,9 @@ export function scoreGuess(input: ScoreInput): ScoreBreakdown {
   }
 
   const photoHintPenalty = usedPhotoHint ? PHOTO_HINT_PENALTY : 0;
+  const hintPenalty = deductionHintPenalty(input.usedDeductionHints ?? 0);
   const baseScore = Math.max(0, rawBase - photoHintPenalty);
-  const points = Math.round(baseScore * multiplier);
+  const points = Math.max(0, Math.round(baseScore * multiplier) - hintPenalty);
   const percent = Math.round((baseScore / BASE_MAX) * 100);
 
   return {
@@ -103,6 +107,7 @@ export function scoreGuess(input: ScoreInput): ScoreBreakdown {
     ecologyFloor,
     ecologyFloorNote,
     photoHintPenalty,
+    deductionHintPenalty: hintPenalty,
     baseScore,
     multiplier,
     points,
@@ -110,11 +115,18 @@ export function scoreGuess(input: ScoreInput): ScoreBreakdown {
   };
 }
 
-export function toRoundGuess(speciesId: string, tap: LngLat, usedPhotoHint: boolean, breakdown: ScoreBreakdown): RoundGuess {
+export function toRoundGuess(
+  speciesId: string,
+  tap: LngLat,
+  usedPhotoHint: boolean,
+  breakdown: ScoreBreakdown,
+  usedDeductionHints = 0,
+): RoundGuess {
   return {
     speciesId,
     tap,
     usedPhotoHint,
+    usedDeductionHints,
     distanceKm: breakdown.distanceKm,
     insideRange: breakdown.insideRange,
     tappedRealm: breakdown.tappedRealm,

@@ -6,8 +6,15 @@ export function naturalistOneLiner(percent: number): string {
   return "Wrong continent, great expedition — read the clues below.";
 }
 
-export function multiplierMathCopy(percent: number, multiplier: number, points: number): string {
-  return `${percent}% × ${multiplier} = +${points} pts`;
+export function multiplierMathCopy(
+  percent: number,
+  multiplier: number,
+  points: number,
+  hintPenalty = 0,
+): string {
+  if (hintPenalty <= 0) return `${percent}% × ${multiplier} = +${points} pts`;
+  const hintLabel = hintPenalty >= 25 ? "25 hints" : "10 hint";
+  return `${percent}% × ${multiplier} − ${hintLabel} = +${points} pts`;
 }
 
 export function shareEmojiForPercent(percent: number): string {

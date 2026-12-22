@@ -31,17 +31,17 @@ function canUseDom(): boolean {
 }
 
 let cachedGroups: LocalGroup[] | null = null;
-const EMPTY_GROUPS: LocalGroup[] = [];
+export const EMPTY_LOCAL_GROUPS: LocalGroup[] = [];
 
 export function loadLocalGroups(): LocalGroup[] {
-  if (!canUseDom()) return EMPTY_GROUPS;
+  if (!canUseDom()) return EMPTY_LOCAL_GROUPS;
   if (cachedGroups) return cachedGroups;
   try {
     const raw = window.localStorage.getItem(GROUPS_KEY);
-    cachedGroups = raw ? (JSON.parse(raw) as LocalGroup[]) : EMPTY_GROUPS;
+    cachedGroups = raw ? (JSON.parse(raw) as LocalGroup[]) : EMPTY_LOCAL_GROUPS;
     return cachedGroups;
   } catch {
-    cachedGroups = EMPTY_GROUPS;
+    cachedGroups = EMPTY_LOCAL_GROUPS;
     return cachedGroups;
   }
 }

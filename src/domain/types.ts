@@ -119,6 +119,7 @@ export type RoundGuess = {
   speciesId: string;
   tap: LngLat;
   usedPhotoHint: boolean;
+  usedDeductionHints?: number;
   distanceKm: number;
   insideRange: boolean;
   tappedRealm: BiogeographicRealm | null;

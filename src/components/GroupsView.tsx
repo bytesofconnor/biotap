@@ -6,10 +6,10 @@ import { GoogleSignInCard } from "@/components/GoogleSignInCard";
 import { GROUP_MAX_MEMBERS, GROUP_MIN_MEMBERS, groupCapacityLabel } from "@/domain/groups";
 import {
   createLocalGroup,
+  EMPTY_LOCAL_GROUPS,
   inviteLinkFor,
   joinLocalGroup,
   loadLocalGroups,
-  type LocalGroup,
 } from "@/lib/localGroups";
 import { convexConfigured } from "@/lib/storage";
 
@@ -22,17 +22,29 @@ function subscribeGroups(listener: () => void): () => void {
   };
 }
 
+function subscribeLocation(listener: () => void): () => void {
+  window.addEventListener("popstate", listener);
+  return () => window.removeEventListener("popstate", listener);
+}
+
+function readOrigin(): string {
+  return window.location.origin;
+}
+
+function readJoinCode(): string {
+  return new URLSearchParams(window.location.search).get("join") ?? "";
+}
+
 export function GroupsView() {
-  const groups = useSyncExternalStore(subscribeGroups, loadLocalGroups, () => [] as LocalGroup[]);
+  const groups = useSyncExternalStore(subscribeGroups, loadLocalGroups, () => EMPTY_LOCAL_GROUPS);
   const [name, setName] = useState("Dawn Chorus");
-  const [code, setCode] = useState(() =>
-    typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("join") ?? ""),
-  );
+  const joinFromUrl = useSyncExternalStore(subscribeLocation, readJoinCode, () => "");
+  const [codeOverride, setCodeOverride] = useState<string | null>(null);
+  const code = codeOverride ?? joinFromUrl;
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const origin = useSyncExternalStore(subscribeLocation, readOrigin, () => "");
   const live = convexConfigured();
-
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
   const previewNote = live
     ? "Live Convex sync is configured. Groups still preview locally until Google sign-in is completed."
     : "Local preview mode: create a group, copy the invite link, and join on this device. Live Convex sync starts when NEXT_PUBLIC_CONVEX_URL is set.";
@@ -100,7 +112,7 @@ export function GroupsView() {
               Invite code
               <input
                 value={code}
-                onChange={(event) => setCode(event.target.value)}
+                onChange={(event) => setCodeOverride(event.target.value)}
                 className="mt-2 w-full rounded-xl border border-white/15 bg-black/20 px-3 py-2 uppercase tracking-[0.16em] text-[var(--ink-primary)]"
               />
             </label>

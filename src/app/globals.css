@@ -171,6 +171,21 @@ body {
   height: 100% !important;
 }
 
+.group-peer-pin {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid #e6a84c;
+  background: rgba(8, 14, 22, 0.86);
+  color: #f8d08b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 0 4px rgba(230, 168, 76, 0.16);
+}
+
 .globe-pin {
   width: 16px;
   height: 16px;

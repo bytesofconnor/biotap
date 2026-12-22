@@ -56,6 +56,16 @@ export type AtlasOverlay = {
   centroid: LngLat;
 };
 
+export type GroupPeerPinMarker = {
+  id: string;
+  initials: string;
+  displayName: string;
+  tap: LngLat;
+  distanceKm: number;
+};
+
+const EMPTY_PEER_PINS: GroupPeerPinMarker[] = [];
+
 export type GlobeCanvasProps = {
   className?: string;
   interactive?: boolean;
@@ -64,6 +74,7 @@ export type GlobeCanvasProps = {
   framing?: GlobeFraming;
   pin?: LngLat | null;
   pinPending?: boolean;
+  peerPins?: GroupPeerPinMarker[];
   range?: RangeGeoJSON | null;
   arcTo?: LngLat | null;
   kmLabel?: string | null;
@@ -168,6 +179,7 @@ export function GlobeCanvas({
   framing = "play",
   pin = null,
   pinPending = false,
+  peerPins = EMPTY_PEER_PINS,
   range = null,
   arcTo = null,
   kmLabel = null,
@@ -193,6 +205,10 @@ export function GlobeCanvas({
   const latLinesRef = useRef(latLines);
   const earthForcesLoadedRef = useRef(false);
   const pinMarkerRef = useRef<Marker | null>(null);
+  const peerMarkersRef = useRef<Marker[]>([]);
+  const peerPinsKey = peerPins
+    .map((peer) => `${peer.id}:${peer.tap.lng.toFixed(4)}:${peer.tap.lat.toFixed(4)}:${peer.initials}`)
+    .join("|");
   const arcEndMarkerRef = useRef<Marker | null>(null);
   const kmBadgeRef = useRef<HTMLDivElement | null>(null);
   const atlasMarkersRef = useRef<Marker[]>([]);
@@ -699,6 +715,8 @@ export function GlobeCanvas({
       window.removeEventListener("resize", resize);
       observer.disconnect();
       pinMarkerRef.current?.remove();
+      peerMarkersRef.current.forEach((marker) => marker.remove());
+      peerMarkersRef.current = [];
       arcEndMarkerRef.current?.remove();
       atlasMarkersRef.current.forEach((marker) => marker.remove());
       map.remove();
@@ -822,6 +840,27 @@ export function GlobeCanvas({
     el.className = pinPending ? "globe-pin globe-pin-pending" : "globe-pin";
     pinMarkerRef.current = new Marker({ element: el }).setLngLat([pin.lng, pin.lat]).addTo(map);
   }, [pin, pinPending]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    peerMarkersRef.current.forEach((marker) => marker.remove());
+    peerMarkersRef.current = peerPins.map((peer) => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "group-peer-pin";
+      el.textContent = peer.initials;
+      el.title = `${peer.displayName} · ${Math.round(peer.distanceKm).toLocaleString("en-US")} km`;
+      el.setAttribute("aria-label", `${peer.displayName} guessed ${Math.round(peer.distanceKm)} kilometers from the native range`);
+      return new Marker({ element: el }).setLngLat([peer.tap.lng, peer.tap.lat]).addTo(map);
+    });
+    return () => {
+      peerMarkersRef.current.forEach((marker) => marker.remove());
+      peerMarkersRef.current = [];
+    };
+    // peerPinsKey captures marker identity; peerPins is read from the latest render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peerPinsKey]);
 
   useEffect(() => {
     const map = mapRef.current;

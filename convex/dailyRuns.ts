@@ -33,6 +33,15 @@ export const submitDailyRun = mutation({
     mode,
     totalScore: v.number(),
     roundScores: v.array(v.number()),
+    roundGuesses: v.optional(
+      v.array(
+        v.object({
+          lng: v.number(),
+          lat: v.number(),
+          distanceKm: v.number(),
+        }),
+      ),
+    ),
     completedAt: v.string(),
   },
   returns: v.id("dailyRuns"),
@@ -62,6 +71,7 @@ export const submitDailyRun = mutation({
         await ctx.db.patch("dailyRuns", existing._id, {
           totalScore: args.totalScore,
           roundScores: args.roundScores,
+          roundGuesses: args.roundGuesses,
           completedAt: args.completedAt,
         });
       }

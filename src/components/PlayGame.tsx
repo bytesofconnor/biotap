@@ -35,11 +35,20 @@ import {
 import { nearestPointOnRange } from "@/domain/geo";
 import { getRevealFeedback } from "@/domain/reveal-feedback";
 import { multiplierMathCopy, naturalistOneLiner } from "@/domain/reveal-copy";
+import { habitatElevationHint, MAX_DEDUCTION_HINTS } from "@/domain/hints";
+import {
+  initialsForName,
+  sampleGroupPeerRuns,
+  spreadOverlappingPins,
+  visibleGroupPins,
+} from "@/domain/groupPins";
 import { DAILY_MULTIPLIERS, formatKm, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
 import { resolveTapToConfirm } from "@/domain/tap-mode";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
 import { setMuted } from "@/lib/audio";
 import { playBirdsong, stopBirdsong, syncBirdMute } from "@/lib/birdAudio";
+import { fieldRecordingCreditForReveal } from "@/lib/birdCredit";
+import { EMPTY_LOCAL_GROUPS, loadLocalGroups } from "@/lib/localGroups";
 import {
   buildRematchToken,
   catalogHasChallengeSpecies,
@@ -65,6 +74,7 @@ import {
   persistAtlasRemote,
   persistRunRemote,
   flushRunRetryQueue,
+  convexConfigured,
   saveAtlas,
   saveSettings,
   saveStats,
@@ -103,6 +113,15 @@ function readChallenge(challengeParam?: string): { payload: ChallengePayload | n
     return { payload: null, error: "This challenge link is invalid or corrupted." };
   }
   return { payload: decoded.payload, error: null };
+}
+
+function subscribeLocalGroups(listener: () => void): () => void {
+  window.addEventListener("biotap-storage", listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener("biotap-storage", listener);
+    window.removeEventListener("storage", listener);
+  };
 }
 
 function endlessPuzzle(date: string): DailyPuzzle {
@@ -266,6 +285,13 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
   const [pending, setPending] = useState<LngLat | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [photoHint, setPhotoHint] = useState(false);
+  const [deductionHints, setDeductionHints] = useState(0);
+  const [hintsOpen, setHintsOpen] = useState(false);
+  const [showSampleGroupPins, setShowSampleGroupPins] = useState(false);
+  const [livePeerState, setLivePeerState] = useState<{
+    key: string;
+    pins: Array<{ id: string; displayName: string; initials: string; tap: LngLat; distanceKm: number }>;
+  } | null>(null);
   const [lightbox, setLightbox] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const { settings } = usePlayerStore();
@@ -297,6 +323,39 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
   useEffect(() => {
     void flushRunRetryQueue();
   }, []);
+
+  const livePeerKey = `${date}:${mode}:${roundIndex}`;
+  const livePeerPins =
+    revealed && livePeerState?.key === livePeerKey ? livePeerState.pins : [];
+  const localGroups = useSyncExternalStore(subscribeLocalGroups, loadLocalGroups, () => EMPTY_LOCAL_GROUPS);
+
+  useEffect(() => {
+    if (!revealed || !convexConfigured()) return;
+    let cancelled = false;
+    void fetch(
+      `/api/biotap/group-runs?dateKey=${date}&mode=${mode === "birds" ? "birds" : "daily"}&roundIndex=${roundIndex}&revealed=1`,
+    )
+      .then((response) => response.json())
+      .then((payload: { pins?: Array<{ id: string; displayName: string; lng: number; lat: number; distanceKm: number }> }) => {
+        if (cancelled) return;
+        setLivePeerState({
+          key: livePeerKey,
+          pins: (payload.pins ?? []).map((pin) => ({
+            id: pin.id,
+            displayName: pin.displayName,
+            initials: initialsForName(pin.displayName),
+            tap: { lng: pin.lng, lat: pin.lat },
+            distanceKm: pin.distanceKm,
+          })),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setLivePeerState({ key: livePeerKey, pins: [] });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [date, livePeerKey, mode, revealed, roundIndex]);
   const cycleForcesRef = useRef<() => void>(() => {});
   const applySheet = (event: Parameters<typeof reduceSheet>[1]) => {
     setSheet((current) => {
@@ -418,9 +477,10 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       species,
       multiplier: round.multiplier,
       usedPhotoHint: photoHint,
+      usedDeductionHints: deductionHints,
       realms: REALM_LOOKUP,
     });
-    const guess = toRoundGuess(species.id, tap, photoHint, breakdown);
+    const guess = toRoundGuess(species.id, tap, photoHint, breakdown, deductionHints);
     const nextGuesses = [...guesses, guess];
     setGuesses(nextGuesses);
     setPending(tap);
@@ -496,6 +556,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setPending(null);
     setRevealed(false);
     setPhotoHint(false);
+    setDeductionHints(0);
+    setHintsOpen(false);
     setNoteOpen(false);
     setRunStarted(false);
     setHintVisible(true);
@@ -516,6 +578,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setPending(null);
     setRevealed(false);
     setPhotoHint(false);
+    setDeductionHints(0);
+    setHintsOpen(false);
     setNoteOpen(false);
     setSheet(reduceSheet(sheet, { type: "NEXT_ROUND" }));
     setForcesFocus("all");
@@ -605,6 +669,22 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
 
   const kmLabel = currentGuess ? formatKm(currentGuess.distanceKm) : null;
   const speciesDriver = driverForSpecies(species);
+  const displaySongCredit = fieldRecordingCreditForReveal(species.id, revealed, songCaption);
+  const samplePeers =
+    revealed && (showSampleGroupPins || localGroups.length > 0)
+      ? sampleGroupPeerRuns(species.centroid, puzzle.rounds.length)
+      : [];
+  const revealPeerPins = !revealed
+    ? []
+    : livePeerPins.length > 0
+      ? livePeerPins
+      : spreadOverlappingPins(
+          visibleGroupPins({
+            revealed,
+            roundIndex,
+            peers: samplePeers,
+          }),
+        );
   const forcesOnReveal = Boolean(revealed && !finished && earthForcesPref);
   const celebrationClass =
     reveal?.celebration === "emerald-pulse"
@@ -647,6 +727,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           pinchGuardMs={settings.pinchGuardMs}
           holdToPlace={settings.holdToPlace}
           inertiaSensitivity={settings.inertiaSensitivity}
+          peerPins={revealPeerPins}
           onTap={onTap}
         />
         </GlobeErrorBoundary>
@@ -783,7 +864,47 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 FORCES
               </button>
             )}
+            {!revealed && !finished && (
+              <button
+                type="button"
+                aria-expanded={hintsOpen}
+                className="btn-toggle touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2"
+                onClick={() => setHintsOpen((value) => !value)}
+              >
+                Hint
+              </button>
+            )}
           </div>
+          {hintsOpen && !revealed && !finished && (
+            <div className="hud-panel mt-2 w-[min(92vw,320px)] rounded-2xl p-3 text-left">
+              <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">DEDUCTION HINTS</p>
+              {deductionHints >= 1 && (
+                <p className="mt-2 text-sm text-[var(--ink-primary)]">{habitatElevationHint(species)}</p>
+              )}
+              {deductionHints >= 2 && (
+                <p className="mt-2 text-sm text-[var(--accent-brass)]">Earth Force · {speciesDriver.label}</p>
+              )}
+              {deductionHints < MAX_DEDUCTION_HINTS && (
+                <button
+                  type="button"
+                  className="btn-ghost mt-3 inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm"
+                  onClick={() => setDeductionHints((value) => Math.min(MAX_DEDUCTION_HINTS, value + 1))}
+                >
+                  {deductionHints === 0 ? "Reveal habitat & elevation (−10 pts)" : "Reveal Earth Force (−15 pts)"}
+                </button>
+              )}
+            </div>
+          )}
+          {revealed && livePeerPins.length === 0 && (
+            <label className="hud-panel mt-2 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-[var(--ink-secondary)]">
+              <input
+                type="checkbox"
+                checked={showSampleGroupPins}
+                onChange={(event) => setShowSampleGroupPins(event.target.checked)}
+              />
+              Show sample group pins
+            </label>
+          )}
           <p
             className={`hud-panel mt-3 w-fit rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 ${
               hintVisible && !runStarted && !revealed ? "opacity-100" : "pointer-events-none opacity-0"
@@ -814,17 +935,19 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             </button>
           </div>
           <BirdWaveform playing={playingSong} />
-          {songCaption && songAttributionUrl ? (
+          {displaySongCredit && songAttributionUrl ? (
             <a
               href={songAttributionUrl}
               target="_blank"
               rel="noreferrer"
+              title={displaySongCredit}
+              aria-label={displaySongCredit}
               className="mt-2 block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"
             >
-              {songCaption}
+              {displaySongCredit}
             </a>
-          ) : songCaption ? (
-            <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{songCaption}</p>
+          ) : displaySongCredit ? (
+            <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{displaySongCredit}</p>
           ) : null}
         </div>
       )}
@@ -855,8 +978,25 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               </span>
             </p>
             <p className="mt-1 text-sm text-[#eef3ee] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-              {multiplierMathCopy(currentGuess.percent, currentGuess.multiplier, currentGuess.points)}
+              {multiplierMathCopy(
+                currentGuess.percent,
+                currentGuess.multiplier,
+                currentGuess.points,
+                currentGuess.usedDeductionHints === 2 ? 25 : currentGuess.usedDeductionHints === 1 ? 10 : 0,
+              )}
             </p>
+            {audioFirst && displaySongCredit && songAttributionUrl ? (
+              <a
+                href={songAttributionUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"
+              >
+                {displaySongCredit}
+              </a>
+            ) : audioFirst && displaySongCredit ? (
+              <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{displaySongCredit}</p>
+            ) : null}
             <p className="mt-1 text-sm italic text-[var(--accent-brass)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
               {naturalistOneLiner(currentGuess.percent)}
             </p>

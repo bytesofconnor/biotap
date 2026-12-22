@@ -88,6 +88,15 @@ export default defineSchema({
     mode: v.union(v.literal("daily"), v.literal("birds")),
     totalScore: v.number(),
     roundScores: v.array(v.number()),
+    roundGuesses: v.optional(
+      v.array(
+        v.object({
+          lng: v.number(),
+          lat: v.number(),
+          distanceKm: v.number(),
+        }),
+      ),
+    ),
     completedAt: v.string(),
   })
     .index("by_user_date_mode", ["userId", "dateKey", "mode"])
