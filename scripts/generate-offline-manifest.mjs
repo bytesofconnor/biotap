@@ -1,0 +1,97 @@
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const ROOT = process.cwd();
+const PUBLIC = join(ROOT, "public");
+const NEXT_STATIC = join(ROOT, ".next", "static");
+
+function walk(dir, files = []) {
+  if (!existsSync(dir)) return files;
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    const stat = statSync(full);
+    if (stat.isDirectory()) walk(full, files);
+    else files.push(full);
+  }
+  return files;
+}
+
+function toPublicUrl(file) {
+  return `/${relative(PUBLIC, file).split("\\").join("/")}`;
+}
+
+function toNextUrl(file) {
+  return `/_next/static/${relative(NEXT_STATIC, file).split("\\").join("/")}`;
+}
+
+function collectPhotoUrls() {
+  const urls = new Set();
+  const polishPath = join(ROOT, "src/data/wave18-polish.json");
+  if (existsSync(polishPath)) {
+    const polish = JSON.parse(readFileSync(polishPath, "utf8"));
+    for (const patch of Object.values(polish.species ?? {})) {
+      if (patch.photoThumbUrl) urls.add(patch.photoThumbUrl);
+    }
+  }
+  for (const file of walk(join(ROOT, "src/data"))) {
+    if (!file.endsWith(".json") && !file.endsWith(".ts")) continue;
+    const text = readFileSync(file, "utf8");
+    for (const match of text.matchAll(/"photoThumbUrl":\s*"([^"]+)"/g)) {
+      urls.add(match[1]);
+    }
+  }
+  return [...urls];
+}
+
+const publicFiles = walk(PUBLIC).filter((file) => !file.endsWith(".map"));
+const tiles = publicFiles.filter((file) => file.includes(`${join("offline-tiles")}`)).map(toPublicUrl);
+const models = publicFiles.filter((file) => file.includes(`${join("models")}`) && file.endsWith(".glb")).map(toPublicUrl);
+const audio = publicFiles.filter((file) => file.includes(`${join("audio")}`) && file.endsWith(".mp3")).map(toPublicUrl);
+const icons = publicFiles
+  .filter((file) => /(?:^|\/)(?:icons\/|icon-|apple-touch-icon|biotap-mark|favicon)/.test(toPublicUrl(file)))
+  .map(toPublicUrl);
+const nextStatic = walk(NEXT_STATIC).map(toNextUrl);
+const photos = collectPhotoUrls();
+
+const shell = [
+  "/",
+  "/play",
+  "/atlas",
+  "/stats",
+  "/archive",
+  "/groups",
+  "/birds",
+  "/manifest.webmanifest",
+  "/offline-manifest.json",
+  "/maplibre-gl-worker.mjs",
+];
+
+const assets = [...new Set([...shell, ...nextStatic, ...models, ...audio, ...icons, "/data/earth-forces.geojson"])];
+
+const manifest = {
+  generatedAt: new Date().toISOString(),
+  version: "v1",
+  shell,
+  assets,
+  tiles,
+  models,
+  audio,
+  photos,
+  nextStatic,
+  counts: {
+    shell: shell.length,
+    assets: assets.length,
+    tiles: tiles.length,
+    models: models.length,
+    audio: audio.length,
+    photos: photos.length,
+    nextStatic: nextStatic.length,
+    total: new Set([...assets, ...tiles, ...photos]).size,
+  },
+};
+
+mkdirSync(PUBLIC, { recursive: true });
+writeFileSync(join(PUBLIC, "offline-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+console.log(
+  `offline-manifest: ${manifest.counts.total} urls (${manifest.counts.tiles} tiles, ${manifest.counts.models} models, ${manifest.counts.photos} photos, ${manifest.counts.nextStatic} chunks)`,
+);

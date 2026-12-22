@@ -343,8 +343,8 @@ async function inspectSpecimenSheet(browser, viewport) {
     if (box.x + box.width > viewport.width + 1) {
       errors.push(`specimen stage right ${Math.round(box.x + box.width)} > ${viewport.width}`);
     }
-    if (box.height < viewport.height * 0.28 || box.height > viewport.height * 0.4) {
-      errors.push(`specimen stage height ${Math.round(box.height)} is outside the 32-36% band`);
+    if (box.height < viewport.height * 0.42 || box.height > viewport.height * 0.54) {
+      errors.push(`specimen stage height ${Math.round(box.height)} is outside the 42-54% band`);
     }
     if (globe && box.y + box.height > globe.y + 2) errors.push("specimen stage overlaps the globe");
   }
@@ -353,7 +353,7 @@ async function inspectSpecimenSheet(browser, viewport) {
   if (await stage.getByText("Click to inspect").count()) errors.push("mobile specimen stage still shows Click to inspect");
   const media = await page.locator('[data-testid="specimen-media-slot"]').boundingBox();
   const host = await page.locator('[data-testid="specimen-3d-host"]').boundingBox();
-  if (media && media.height < 140) errors.push(`mobile specimen media height ${Math.round(media.height)} is too short for live 3D`);
+  if (media && media.height < 220) errors.push(`mobile specimen media height ${Math.round(media.height)} is too short for live 3D`);
   if (media && host && host.y + host.height > media.y + media.height + 1) {
     errors.push("mobile 3D host overflows the specimen media slot");
   }

@@ -554,6 +554,10 @@ export function GlobeCanvas({
 
     map.on("load", installGlobeLayers);
     map.on("style.load", installGlobeLayers);
+    map.on("error", (event) => {
+      const message = String((event as { error?: { message?: string } }).error?.message ?? "");
+      if (/tile|ajax|fetch|network|failed|offline|abort/i.test(message)) return;
+    });
 
     const canvas = map.getCanvas();
     const onContextLost = (event: Event) => {
@@ -1142,7 +1146,7 @@ export function GlobeCanvas({
         {kmLabel}
       </div>
       {!hideAttribution && framing !== "home" && (
-        <p className={`globe-attrib ${framing === "play" ? "globe-attrib-play" : ""}`}>Esri · Maxar · EOX</p>
+        <p className={`globe-attrib ${framing === "play" ? "globe-attrib-play" : ""}`}>NASA · Esri · Maxar · EOX</p>
       )}
       {contextLost && (
         <div className="globe-recover" role="status">

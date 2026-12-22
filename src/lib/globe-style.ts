@@ -23,6 +23,14 @@ export const GLOBE_STYLE: StyleSpecification = {
   version: 8,
   projection: { type: "globe" },
   sources: {
+    "offline-earth": {
+      type: "raster",
+      tiles: ["/offline-tiles/{z}/{x}/{y}.webp"],
+      tileSize: 256,
+      minzoom: 0,
+      maxzoom: 4,
+      attribution: "NASA Blue Marble",
+    },
     satellite: {
       type: "raster",
       tiles: [
@@ -47,6 +55,12 @@ export const GLOBE_STYLE: StyleSpecification = {
       id: "background",
       type: "background",
       paint: { "background-color": SPACE_COLOR, "background-opacity": 0 },
+    },
+    {
+      id: "offline-earth",
+      type: "raster",
+      source: "offline-earth",
+      paint: { "raster-opacity": 1, "raster-fade-duration": 0 },
     },
     {
       id: "satellite-fallback",

@@ -23,6 +23,7 @@ import {
 import { flushRunRetryQueue } from "@/lib/storage";
 import { usePlayerStore } from "@/lib/player-store";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
+import { FlightDownload } from "@/components/FlightDownload";
 
 export function HomeHub() {
   const { runs, atlas, stats, settings } = usePlayerStore();
@@ -171,6 +172,8 @@ export function HomeHub() {
             </div>
           </div>
         </section>
+
+        <FlightDownload />
 
         <section className="topo-card rounded-[28px] p-[var(--pad-card)]">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

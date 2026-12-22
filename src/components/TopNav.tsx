@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BioTapMark } from "@/components/art/BioTapIcons";
+import { FlightDownload } from "@/components/FlightDownload";
 
 const LINKS = [
   { href: "/play", label: "Daily 5" },
@@ -126,6 +127,9 @@ export function TopNav() {
               );
             })}
           </ul>
+          <div className="mt-2 border-t border-[#e8e3d5]/10 pt-2">
+            <FlightDownload variant="compact" />
+          </div>
         </nav>
       ) : null}
     </header>

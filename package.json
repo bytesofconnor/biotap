@@ -4,12 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/generate-offline-manifest.mjs",
     "build": "next build",
+    "postbuild": "node scripts/generate-offline-manifest.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
-    "test:e2e": "node scripts/verify-ui-invariants.mjs"
+    "test:e2e": "node scripts/verify-ui-invariants.mjs",
+    "test:offline": "playwright test tests/offline.spec.ts"
   },
   "dependencies": {
     "convex": "^1.52.0",
@@ -20,6 +23,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",

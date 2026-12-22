@@ -231,8 +231,29 @@ function FieldNoteBody({
   );
 }
 
-export function PlayGame({ modeParam, dateParam, packParam, replayParam, challengeParam, specimenParam }: Props) {
+function subscribeSearch(listener: () => void) {
+  window.addEventListener("popstate", listener);
+  return () => window.removeEventListener("popstate", listener);
+}
+
+function readSearchSnapshot() {
+  return window.location.search;
+}
+
+function readSearchServerSnapshot() {
+  return "";
+}
+
+export function PlayGame(props: Props) {
   const router = useRouter();
+  const search = useSyncExternalStore(subscribeSearch, readSearchSnapshot, readSearchServerSnapshot);
+  const query = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
+  const modeParam = query.get("mode") ?? props.modeParam;
+  const dateParam = query.get("date") ?? props.dateParam;
+  const packParam = query.get("pack") ?? props.packParam;
+  const replayParam = query.get("replay") ?? props.replayParam;
+  const challengeParam = query.get("challenge") ?? props.challengeParam;
+  const specimenParam = query.get("specimen") ?? props.specimenParam;
   const today = todayIso();
   const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : today;
   const challengeState = readChallenge(challengeParam);
@@ -828,7 +849,9 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           {mobileSpecimenOpen ? (
             <section
               data-testid="mobile-specimen-stage"
-              className="mx-3 mb-2 flex h-[34dvh] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#0a130f]/94 p-3"
+              className={`mx-3 mb-2 flex shrink-0 flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#0a130f]/94 p-3 ${
+                audioFirst && !photoHint && !revealed ? "h-[24dvh]" : "h-[46dvh]"
+              }`}
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h1 className="play-species-name min-w-0 font-serif text-[var(--ink-primary)]">{promptName}</h1>

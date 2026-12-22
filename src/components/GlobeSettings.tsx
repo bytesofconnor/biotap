@@ -1,5 +1,6 @@
 "use client";
 
+import { FlightDownload } from "@/components/FlightDownload";
 import { GUARD_TIMING_OPTIONS, type GuardTimingMs } from "@/domain/tap-mode";
 import type { PlayerSettings } from "@/lib/storage";
 
@@ -142,6 +143,9 @@ export function GlobeSettings({ open, settings, onChange, onClose, placement = "
           className="box-border h-10 w-full max-w-full accent-[var(--accent-brass)]"
         />
       </label>
+      <div className="mt-4 border-t border-white/10 pt-3">
+        <FlightDownload variant="compact" />
+      </div>
     </div>
   );
 }

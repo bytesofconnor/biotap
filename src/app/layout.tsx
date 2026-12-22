@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Fraunces, IBM_Plex_Sans } from "next/font/google";
+import { OfflineProvider } from "@/components/OfflineProvider";
 import { biotapShareMetadata } from "@/lib/og";
 import "./globals.css";
 
@@ -8,6 +9,7 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
   display: "swap",
+  fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
 const plex = IBM_Plex_Sans({
@@ -15,15 +17,17 @@ const plex = IBM_Plex_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  fallback: ["system-ui", "Segoe UI", "sans-serif"],
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   applicationName: "BioTap",
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "BioTap" },
   icons: {
     icon: "/biotap-mark.svg",
-    apple: "/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
   },
   ...biotapShareMetadata({
     title: "BioTap · Daily Natural Science",
@@ -36,7 +40,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#00000f",
+  themeColor: "#09120e",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -54,7 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        {children}
+        <OfflineProvider>{children}</OfflineProvider>
       </body>
     </html>
   );

@@ -1,0 +1,12 @@
+export const SHELL_CACHE = "biotap-shell-v1";
+export const ASSETS_CACHE = "biotap-assets-v1";
+export const MEDIA_CACHE = "biotap-media-v1";
+export const TILES_CACHE = "biotap-tiles-v1";
+
+export const FLIGHT_PACK_READY_KEY = "biotap.flightPackReadyAt";
+export const FLIGHT_PACK_COUNT_KEY = "biotap.flightPackCount";
+
+export const CACHE_NAMES = [SHELL_CACHE, ASSETS_CACHE, MEDIA_CACHE, TILES_CACHE] as const;
+
+export const APP_ROUTES = ["/", "/play", "/atlas", "/stats", "/archive", "/groups", "/birds"] as const;
+export const PLAY_QUERY_ROUTES = ["/play?specimen=snow-leopard"] as const;

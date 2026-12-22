@@ -59,10 +59,12 @@ describe("Wave 9 launch polish", () => {
   it("exposes a BioTap PWA manifest and OG preview helpers", () => {
     const manifest = biotapManifest();
     expect(manifest.name).toBe("BioTap");
-    expect(manifest.theme_color).toBe("#00000f");
-    expect(manifest.background_color).toBe("#00000f");
+    expect(manifest.theme_color).toBe("#09120e");
+    expect(manifest.background_color).toBe("#09120e");
+    expect(manifest.start_url).toBe("/play");
     expect(manifest.shortcuts?.[0]?.url).toBe("/play");
-    expect(manifest.icons.some((icon) => icon.src === "/biotap-mark.svg")).toBe(true);
+    expect(manifest.icons.some((icon) => icon.src === "/icons/icon-192.png")).toBe(true);
+    expect(manifest.icons.some((icon) => icon.src === "/icons/icon-512.png")).toBe(true);
 
     const preview = parseOgSearchParams(new URLSearchParams("kind=daily&n=356"));
     expect(preview.title).toBe("BioTap Daily #356");
