@@ -1,11 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { SPECIES_CATALOG, getSpecies } from "@/data";
-import { overallMasteryPercent, rankProgress } from "@/domain/atlas";
-import { scoreTone } from "@/domain/scoring";
+import { useEffect, useMemo, useState } from "react";
+import { getSpecies } from "@/data";
+import { nextScoreRank, rankForScore } from "@/domain/ranks";
+import { DAILY_MULTIPLIERS, scoreTone } from "@/domain/scoring";
 import type { RunResult } from "@/domain/types";
-import { loadAtlas, loadStats } from "@/lib/storage";
+import {
+  defaultShareFormat,
+  downloadShareCard,
+  renderShareCardPng,
+  type ShareCardFormat,
+} from "@/lib/shareCard";
+import { loadStats } from "@/lib/storage";
 
 type Props = {
   result: RunResult;
@@ -15,10 +22,83 @@ type Props = {
 };
 
 export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
-  const atlas = loadAtlas();
   const stats = loadStats();
-  const mastery = overallMasteryPercent(SPECIES_CATALOG, atlas);
-  const rank = rankProgress(atlas.length, mastery);
+  const streak = stats.streak.current;
+  const rank = rankForScore(result.totalScore);
+  const upcoming = nextScoreRank(result.totalScore);
+  const [viewportWidth, setViewportWidth] = useState(1024);
+  const [pngBlob, setPngBlob] = useState<Blob | null>(null);
+  const format: ShareCardFormat = defaultShareFormat(viewportWidth);
+  const isMobile = viewportWidth < 768;
+
+  const summary = useMemo(
+    () => ({
+      puzzleNumber: result.puzzleNumber,
+      score: result.totalScore,
+      maxScore: result.maxScore,
+      streak,
+      rankTitle: rank.title,
+      roundPercents: result.guesses.map((guess) => guess.percent),
+    }),
+    [rank.title, result, streak],
+  );
+
+  useEffect(() => {
+    const sync = () => setViewportWidth(window.innerWidth);
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void renderShareCardPng(summary, format)
+      .then((blob) => {
+        if (!cancelled) setPngBlob(blob);
+      })
+      .catch(() => {
+        if (!cancelled) setPngBlob(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [format, summary]);
+
+  const toast = (message: string) => {
+    onToast(message);
+    window.setTimeout(() => onToast(""), 1800);
+  };
+
+  const shareResult = async () => {
+    const file = pngBlob ? new File([pngBlob], "biotap-score-card.png", { type: "image/png" }) : null;
+    const canShareFiles =
+      Boolean(file) &&
+      typeof navigator.share === "function" &&
+      typeof navigator.canShare === "function" &&
+      navigator.canShare({ files: file ? [file] : [] });
+
+    if (isMobile && canShareFiles && file) {
+      try {
+        await navigator.share({ files: [file], text: shareText, title: "BioTap Daily Score" });
+        toast("Shared");
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+
+    await navigator.clipboard.writeText(shareText);
+    toast("Copied to clipboard");
+  };
+
+  const savePng = () => {
+    if (!pngBlob) {
+      toast("Score card still rendering");
+      return;
+    }
+    downloadShareCard(pngBlob);
+    toast("Saved score card PNG");
+  };
 
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-[rgba(8,16,20,0.88)] p-4 safe-pad-bottom">
@@ -28,33 +108,47 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
           {result.totalScore}
           <span className="text-2xl text-[#9aaba3]"> / {result.maxScore}</span>
         </h2>
-        <p className="mt-1 text-sm text-[#c5d2cb]">
-          Streak {stats.streak.current} · {rank.current.title}
-        </p>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/8">
-          <div className="h-full bg-[#4ad691]" style={{ width: `${rank.percent}%` }} />
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="inline-flex min-h-9 items-center rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#1a1408]">
+            {rank.title}
+          </span>
+          <span className="text-sm text-[#c5d2cb]">Streak {streak}</span>
         </div>
-        <div className="mt-4 grid grid-cols-5 gap-2">
+        <p className="mt-2 text-sm leading-relaxed text-[#d5e0da]">{rank.tip}</p>
+        {upcoming && (
+          <p className="mt-1 text-xs tracking-[0.08em] text-[#9aaba3]">
+            Next rank: {upcoming.title} at {upcoming.minScore}
+          </p>
+        )}
+        <div className="mt-4 space-y-2">
           {result.guesses.map((guess, index) => {
             const species = getSpecies(guess.speciesId);
             const tone = scoreTone(guess.percent);
             const color =
               tone === "perfect"
-                ? "bg-[#4ad691] text-[#082016]"
+                ? "bg-[#4ad691]"
                 : tone === "strong"
-                  ? "bg-[#e6a84c] text-[#1a1408]"
+                  ? "bg-[#e6a84c]"
                   : tone === "fair"
-                    ? "bg-[#c47a3a] text-white"
-                    : "bg-white/10 text-[#eef3ee]";
+                    ? "bg-[#c47a3a]"
+                    : "bg-white/20";
             return (
               <button
                 key={guess.speciesId}
                 type="button"
                 onClick={() => onInspect(index)}
-                className={`min-h-11 rounded-xl px-1 py-3 text-center ${color}`}
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-black/20 px-3 py-2 text-left"
               >
-                <p className="tabular text-lg font-semibold">{guess.percent}</p>
-                <p className="truncate text-[10px]">{species.commonName}</p>
+                <span className="w-16 shrink-0 text-[11px] tracking-[0.08em] text-[#c5d2cb]">
+                  R{index + 1} · ×{DAILY_MULTIPLIERS[index] ?? 1}
+                </span>
+                <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/8">
+                  <span className={`block h-full ${color}`} style={{ width: `${guess.percent}%` }} />
+                </span>
+                <span className="tabular w-10 text-right text-sm text-white">{guess.percent}</span>
+                <span className="hidden truncate text-[11px] text-[#9aaba3] sm:inline sm:max-w-[9rem]">
+                  {species.commonName}
+                </span>
               </button>
             );
           })}
@@ -63,14 +157,19 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
           <button
             type="button"
             className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
-            onClick={async () => {
-              await navigator.clipboard.writeText(shareText);
-              onToast("Copied to clipboard");
-              window.setTimeout(() => onToast(""), 1800);
-            }}
+            onClick={() => void shareResult()}
           >
             Share Result
           </button>
+          {!isMobile && (
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm"
+              onClick={savePng}
+            >
+              Save Card PNG
+            </button>
+          )}
           <Link href="/play?mode=birds" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
             Play Birds Mode
           </Link>

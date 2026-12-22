@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { TopNav } from "@/components/TopNav";
 import { SPECIES_CATALOG } from "@/data";
 import { overallMasteryPercent, rankForProgress } from "@/domain/atlas";
 import { todayIso, visibleStreak } from "@/domain/daily";
+import { rankForScore } from "@/domain/ranks";
 import { usePlayerStore } from "@/lib/player-store";
 
 export function StatsView() {
@@ -12,6 +14,8 @@ export function StatsView() {
   const today = todayIso();
   const mastery = overallMasteryPercent(SPECIES_CATALOG, atlas);
   const rank = rankForProgress(atlas.length, mastery);
+  const latestDaily = runs.find((run) => run.mode === "daily");
+  const scoreRank = latestDaily ? rankForScore(latestDaily.totalScore) : null;
 
   return (
     <div className="min-h-[100dvh] overflow-x-hidden pb-12">
@@ -22,12 +26,26 @@ export function StatsView() {
           <Tile label="STREAK" value={String(visibleStreak(stats.streak, today))} />
           <Tile label="BEST DAILY" value={String(stats.bestDailyScore)} />
           <Tile label="PERFECTS" value={String(stats.totalPerfects)} />
-          <Tile label="RANK" value={rank.title} />
+          <Tile label="RANK" value={scoreRank?.title ?? rank.title} />
         </div>
         <section className="topo-card mt-5 rounded-[24px] p-4">
           <h2 className="font-serif text-2xl">Recent runs</h2>
           <div className="mt-3 space-y-2">
-            {runs.length === 0 && <p className="text-sm text-[#9aaba3]">No runs yet. Play today&apos;s globe.</p>}
+            {runs.length === 0 && (
+              <div className="rounded-2xl border border-white/8 bg-black/20 p-4">
+                <p className="font-serif text-xl text-white">The notebook is still blank.</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#c5d2cb]">
+                  Finish today&apos;s Daily 5 and your first field scores will land here — streak, perfects, and the
+                  naturalist rank that matches how well you read the bare planet.
+                </p>
+                <Link
+                  href="/play"
+                  className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+                >
+                  Play Today&apos;s Globe
+                </Link>
+              </div>
+            )}
             {runs.slice(0, 12).map((run) => (
               <div key={run.id} className="flex items-center justify-between rounded-xl bg-black/20 px-3 py-2 text-sm">
                 <span>

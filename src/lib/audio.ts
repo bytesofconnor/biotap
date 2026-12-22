@@ -19,13 +19,21 @@ export function isMuted(): boolean {
   return muted;
 }
 
-async function ready(): Promise<AudioContext | null> {
+export function getAudioContext(): AudioContext | null {
+  return ctx();
+}
+
+export async function readyAudio(): Promise<AudioContext | null> {
   const audio = ctx();
   if (!audio) return null;
   if (audio.state === "suspended") {
     await audio.resume();
   }
   return audio;
+}
+
+async function ready(): Promise<AudioContext | null> {
+  return readyAudio();
 }
 
 function tone(
@@ -72,78 +80,7 @@ export async function playMiss(): Promise<void> {
   tone(audio, 140, 0.18, "sine", 0.07);
 }
 
-function motifFor(speciesId: string): number[] {
-  let hash = 0;
-  for (let i = 0; i < speciesId.length; i++) {
-    hash = (hash * 33 + speciesId.charCodeAt(i)) >>> 0;
-  }
-  const base = 620 + (hash % 480);
-  return [base, base * 1.18, base * 0.92, base * 1.32, base * 1.08];
-}
-
 export async function playBirdCall(speciesId: string): Promise<void> {
-  if (muted) return;
-  const audio = await ready();
-  if (!audio) return;
-  const notes = motifFor(speciesId);
-  notes.forEach((freq, index) => {
-    tone(audio, freq, 0.16, index % 2 === 0 ? "sine" : "triangle", 0.045, index * 0.18);
-    tone(audio, freq * 2.01, 0.08, "sine", 0.015, index * 0.18 + 0.04);
-  });
-}
-
-async function playClip(audioUrl: string): Promise<{ stop: () => void } | null> {
-  const element = new Audio();
-  element.crossOrigin = "anonymous";
-  element.preload = "auto";
-  element.src = audioUrl;
-
-  let timer = 0;
-  const failed = new Promise<never>((_, reject) => {
-    element.addEventListener("error", () => reject(new Error("audio clip failed")), { once: true });
-  });
-  const timeout = new Promise<never>((_, reject) => {
-    timer = window.setTimeout(() => reject(new Error("audio clip timed out")), 2500);
-  });
-  failed.catch(() => undefined);
-  timeout.catch(() => undefined);
-
-  try {
-    await Promise.race([element.play(), failed, timeout]);
-    return {
-      stop: () => {
-        element.pause();
-        element.currentTime = 0;
-      },
-    };
-  } catch {
-    element.pause();
-    element.removeAttribute("src");
-    element.load();
-    return null;
-  } finally {
-    window.clearTimeout(timer);
-  }
-}
-
-export async function playBirdsong(
-  speciesId: string,
-  audioUrl?: string,
-): Promise<{ stop: () => void; source: "clip" | "synth" }> {
-  try {
-    if (muted) return { source: "synth", stop: () => undefined };
-    if (audioUrl) {
-      const clip = await playClip(audioUrl);
-      if (clip) return { source: "clip", stop: clip.stop };
-    }
-    await playBirdCall(speciesId);
-    return { source: "synth", stop: () => undefined };
-  } catch {
-    try {
-      await playBirdCall(speciesId);
-    } catch {
-      // Keep Birds Mode playable even if Web Audio is unavailable.
-    }
-    return { source: "synth", stop: () => undefined };
-  }
+  const { playBirdsong } = await import("@/lib/birdAudio");
+  await playBirdsong(speciesId);
 }

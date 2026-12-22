@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePlayerStore } from "@/lib/player-store";
 import { AcousticBadge } from "@/components/AcousticBadge";
+import { BirdWaveform } from "@/components/BirdWaveform";
+import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { ScoreCard } from "@/components/ScoreCard";
 import { ScoreCountUp } from "@/components/ScoreCountUp";
@@ -24,7 +26,8 @@ import { getRevealFeedback } from "@/domain/reveal-feedback";
 import { DAILY_MULTIPLIERS, formatKm, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
 import { resolveTapToConfirm } from "@/domain/tap-mode";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
-import { playBirdsong, setMuted } from "@/lib/audio";
+import { setMuted } from "@/lib/audio";
+import { playBirdsong, stopBirdsong, syncBirdMute } from "@/lib/birdAudio";
 import { playPinDrop, playRevealCue, playRoundAdvance } from "@/lib/sfx";
 import {
   loadAtlas,
@@ -130,8 +133,10 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   const isMobile = viewportWidth < 768;
   const [finished, setFinished] = useState<RunResult | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [wave, setWave] = useState(0);
   const [playingSong, setPlayingSong] = useState(false);
+  const [songCaption, setSongCaption] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const songTimerRef = useRef<number>(0);
   const [runStarted, setRunStarted] = useState(false);
   const [hintVisible, setHintVisible] = useState(true);
   const nextRoundRef = useRef<() => void>(() => {});
@@ -152,6 +157,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
 
   useEffect(() => {
     setMuted(muted);
+    syncBirdMute();
   }, [muted]);
 
   useEffect(() => {
@@ -166,6 +172,11 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        if (guideOpen) {
+          event.preventDefault();
+          setGuideOpen(false);
+          return;
+        }
         if (lightbox) {
           event.preventDefault();
           setLightbox(false);
@@ -197,21 +208,14 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, finished, mode, lightbox, noteOpen]);
+  }, [revealed, finished, mode, lightbox, noteOpen, guideOpen]);
 
   useEffect(() => {
-    if (!playingSong) return;
-    const started = performance.now();
-    let frame = 0;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - started) / 5000);
-      setWave(t);
-      if (t < 1) frame = requestAnimationFrame(tick);
-      else setPlayingSong(false);
+    return () => {
+      window.clearTimeout(songTimerRef.current);
+      stopBirdsong();
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [playingSong]);
+  }, []);
 
   const persistSettings = (nextMuted: boolean, nextConfirm: boolean) => {
     saveSettings({ muted: nextMuted, tapToConfirm: nextConfirm });
@@ -294,17 +298,24 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     setRevealed(false);
     setPhotoHint(false);
     setNoteOpen(false);
-    setWave(0);
+    setPlayingSong(false);
+    setSongCaption(null);
+    stopBirdsong();
   };
 
   const playSong = async () => {
     if (!species) return;
+    window.clearTimeout(songTimerRef.current);
     setPlayingSong(true);
-    setWave(0);
+    setSongCaption(null);
     try {
-      await playBirdsong(species.id, species.media.audioUrl);
+      const playback = await playBirdsong(species.id, species.media.audioUrl, species.fieldNote.family);
+      setSongCaption(playback.caption);
+      songTimerRef.current = window.setTimeout(() => {
+        setPlayingSong(false);
+      }, playback.durationMs);
     } catch {
-      // Playback always resolves to a clip or a synthesized chirp.
+      setPlayingSong(false);
     }
   };
 
@@ -358,6 +369,13 @@ export function PlayGame({ modeParam, dateParam }: Props) {
             >
               MENU
             </Link>
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 px-3 py-2 hover:bg-white/5"
+            >
+              FIELD GUIDE
+            </button>
             <span>
               BIOTAP #{puzzle.puzzleNumber} · {date}
             </span>
@@ -453,22 +471,10 @@ export function PlayGame({ modeParam, dateParam }: Props) {
               Photo Hint (−15 pts)
             </button>
           </div>
-          <div className="mt-3 h-10 overflow-hidden rounded-lg bg-black/30 px-2">
-            <div className="flex h-full items-end gap-1">
-              {Array.from({ length: 28 }).map((_, index) => {
-                const active = playingSong && wave > index / 28;
-                const pulse = playingSong ? Math.sin((wave * 18 + index) * 0.9) * 6 : 0;
-                const height = Math.max(6, 10 + ((index * 17) % 18) + pulse);
-                return (
-                  <span
-                    key={index}
-                    className={`w-full rounded-full ${active ? "bg-[#e6a84c]" : "bg-white/15"}`}
-                    style={{ height }}
-                  />
-                );
-              })}
-            </div>
-          </div>
+          <BirdWaveform playing={playingSong} />
+          {songCaption && (
+            <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{songCaption}</p>
+          )}
         </div>
       )}
 
@@ -625,6 +631,8 @@ export function PlayGame({ modeParam, dateParam }: Props) {
           {toast}
         </div>
       )}
+
+      <FieldGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
     </div>
   );
 }

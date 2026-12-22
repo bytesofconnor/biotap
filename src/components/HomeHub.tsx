@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { PriorDaysModal } from "@/components/PriorDaysModal";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { TopNav } from "@/components/TopNav";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { overallMasteryPercent, rankForProgress, realmMastery } from "@/domain/atlas";
+import { rankForScore } from "@/domain/ranks";
 import { communityRoundAverages } from "@/domain/community";
 import { storiesUnlocked, storyCardForRound } from "@/domain/stories";
 import {
@@ -26,6 +28,7 @@ export function HomeHub() {
   const ready = true;
   const today = todayIso();
   const [priorOpen, setPriorOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const router = useRouter();
   const warmPlay = () => {
     router.prefetch("/play");
@@ -36,6 +39,7 @@ export function HomeHub() {
   const streak = visibleStreak(stats.streak, today);
   const mastery = overallMasteryPercent(SPECIES_CATALOG, atlas);
   const rank = rankForProgress(atlas.length, mastery);
+  const scoreRank = todayRun ? rankForScore(todayRun.totalScore) : null;
   const realms = realmMastery(SPECIES_CATALOG, atlas);
   const avgMastery = Math.round(realms.reduce((sum, row) => sum + row.percent, 0) / realms.length);
 
@@ -61,7 +65,7 @@ export function HomeHub() {
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <StatTile label="STREAK" value={ready ? String(streak) : "—"} tone="brass" />
                 <StatTile
-                  label="SCORE"
+                  label={scoreRank ? scoreRank.title.toUpperCase() : "SCORE"}
                   value={todayRun ? String(todayRun.totalScore) : "—"}
                   tone="sage"
                 />
@@ -109,6 +113,13 @@ export function HomeHub() {
                   className="inline-flex min-h-11 items-center rounded-full border border-white/10 px-4 py-2 text-sm text-[#d5e0da] hover:bg-white/5"
                 >
                   Prior Days
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGuideOpen(true)}
+                  className="inline-flex min-h-11 items-center rounded-full border border-white/10 px-4 py-2 text-sm text-[#d5e0da] hover:bg-white/5"
+                >
+                  Field Guide
                 </button>
               </div>
             </div>
@@ -217,6 +228,7 @@ export function HomeHub() {
         </section>
       </main>
       <PriorDaysModal open={priorOpen} onClose={() => setPriorOpen(false)} />
+      <FieldGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
     </div>
   );
 }

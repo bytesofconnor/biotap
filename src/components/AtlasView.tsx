@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { SpecimenImage } from "@/components/SpecimenImage";
@@ -126,9 +127,24 @@ export function AtlasView() {
           </div>
           <div className="topo-card max-h-[40dvh] overflow-auto rounded-[24px] p-3">
             {visible.length === 0 ? (
-              <p className="p-2 text-sm text-[#9aaba3]">
-                Finish a round to pin a species here. The globe stays empty until the first discovery.
-              </p>
+              <div className="p-2">
+                <p className="font-serif text-xl text-white">
+                  {atlas.length === 0 ? "No specimens pinned yet." : "No species match these filters."}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[#c5d2cb]">
+                  {atlas.length === 0
+                    ? "Each finished round pins a species to this atlas. Read the bare planet, lock a guess, and the first range will appear on the globe."
+                    : "Try another realm or taxon, or clear the filters to see every discovery you have already made."}
+                </p>
+                {atlas.length === 0 && (
+                  <Link
+                    href="/play"
+                    className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+                  >
+                    Play Today&apos;s Globe
+                  </Link>
+                )}
+              </div>
             ) : (
               visible.map((species) => (
                 <button
