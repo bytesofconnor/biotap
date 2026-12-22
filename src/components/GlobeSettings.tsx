@@ -48,7 +48,8 @@ export function GlobeSettings({ open, settings, onChange, onClose, placement = "
   if (!open) return null;
   return (
     <div
-      className={`hud-panel absolute z-30 w-[min(92vw,320px)] rounded-2xl p-4 text-left shadow-[0_16px_40px_rgba(0,0,0,0.45)] ${
+      data-testid="globe-settings-panel"
+      className={`hud-panel absolute z-50 w-[min(92vw,320px)] rounded-2xl p-4 text-left shadow-[0_16px_40px_rgba(0,0,0,0.45)] ${
         placement === "above" ? "bottom-12 right-0" : "right-0 top-12"
       }`}
     >
@@ -76,6 +77,14 @@ export function GlobeSettings({ open, settings, onChange, onClose, placement = "
           type="checkbox"
           checked={settings.tapToConfirm === true}
           onChange={(event) => onChange({ ...settings, tapToConfirm: event.target.checked })}
+        />
+      </label>
+      <label className="mt-1 flex min-h-11 items-center justify-between gap-3 text-sm text-[var(--ink-primary)]">
+        3D specimens
+        <input
+          type="checkbox"
+          checked={settings.specimens3d !== false}
+          onChange={(event) => onChange({ ...settings, specimens3d: event.target.checked })}
         />
       </label>
       <label className="mt-1 flex min-h-11 items-center justify-between gap-3 text-sm text-[var(--ink-primary)]">

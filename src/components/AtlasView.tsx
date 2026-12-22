@@ -256,6 +256,11 @@ export function AtlasView() {
                     <span>
                       <span className="block font-serif">{species.commonName}</span>
                       <span className="text-xs italic text-[#9aaba3]">{species.binomial}</span>
+                      {species.media.model3dUrl && (
+                        <span className="mt-0.5 inline-flex rounded-full border border-[#e6a84c]/35 px-1.5 text-[11px] tracking-[0.04em] text-[#e6a84c]">
+                          3D Preview
+                        </span>
+                      )}
                     </span>
                   </button>
                 ))}

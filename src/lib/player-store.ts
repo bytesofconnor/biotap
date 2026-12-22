@@ -29,6 +29,7 @@ const SERVER_SNAPSHOT: Snapshot = {
     pinchGuardMs: 500,
     inertiaSensitivity: 0.7,
     startOnTodaysGlobe: false,
+    specimens3d: true,
   },
 };
 

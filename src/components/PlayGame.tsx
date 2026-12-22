@@ -12,6 +12,8 @@ import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { FieldSpecimenCard } from "@/components/FieldSpecimenCard";
+import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
+import { specimenPreviewQueue } from "@/data/specimenModels";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { GlobeSettings } from "@/components/GlobeSettings";
@@ -90,6 +92,7 @@ type Props = {
   packParam?: string;
   replayParam?: string;
   challengeParam?: string;
+  specimenParam?: string;
 };
 
 function resolveMode(
@@ -245,7 +248,7 @@ function FieldNoteBody({
   );
 }
 
-export function PlayGame({ modeParam, dateParam, packParam, replayParam, challengeParam }: Props) {
+export function PlayGame({ modeParam, dateParam, packParam, replayParam, challengeParam, specimenParam }: Props) {
   const router = useRouter();
   const today = todayIso();
   const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : today;
@@ -263,7 +266,22 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     window.sessionStorage.setItem(key, String(nonce));
     return nonce;
   });
+  const specimenPreview = Boolean(specimenParam && specimenPreviewQueue(specimenParam).includes(specimenParam));
   const puzzle = useMemo(() => {
+    if (specimenPreview && specimenParam) {
+      const ids = specimenPreviewQueue(specimenParam);
+      return {
+        date,
+        puzzleNumber: puzzleNumberForDate(date),
+        mode: "daily" as const,
+        rounds: ids.map((speciesId, index) => ({
+          index,
+          speciesId,
+          difficulty: getSpecies(speciesId).difficulty,
+          multiplier: DAILY_MULTIPLIERS[index] ?? 1,
+        })),
+      };
+    }
     if (mode === "challenge" && challenge) {
       return {
         date,
@@ -302,7 +320,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     }
     if (mode === "endless") return endlessPuzzle(date);
     return buildDailyPuzzle(SPECIES_CATALOG, date, mode === "birds" ? "birds" : "daily");
-  }, [challenge, date, mode, pack, replayParam, replayNonce]);
+  }, [challenge, date, mode, pack, replayParam, replayNonce, specimenParam, specimenPreview]);
 
   const [roundIndex, setRoundIndex] = useState(0);
   const [guesses, setGuesses] = useState<RoundGuess[]>([]);
@@ -405,15 +423,33 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
   }, []);
 
   useEffect(() => {
-    if (mode !== "daily" || isTutorialDone()) return;
+    if (mode !== "daily" || isTutorialDone() || specimenPreview) return;
     const frame = window.requestAnimationFrame(() => setTutorialPhase("offer"));
     return () => window.cancelAnimationFrame(frame);
-  }, [mode]);
+  }, [mode, specimenPreview]);
 
   useEffect(() => {
     setMuted(muted);
     syncBirdMute();
   }, [muted]);
+
+  useEffect(() => {
+    if (!settingsOpen && !hintsOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          "[data-testid='globe-settings-panel'], [data-testid='hint-panel'], [aria-label='Globe settings'], [aria-expanded='true']",
+        )
+      ) {
+        return;
+      }
+      setSettingsOpen(false);
+      setHintsOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointer);
+    return () => window.removeEventListener("pointerdown", onPointer);
+  }, [settingsOpen, hintsOpen]);
 
   useEffect(() => {
     if (packParam && !isPackSlug(packParam)) router.replace("/?packs=open");
@@ -451,6 +487,16 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           setNoteOpen(false);
           return;
         }
+        if (settingsOpen) {
+          event.preventDefault();
+          setSettingsOpen(false);
+          return;
+        }
+        if (hintsOpen) {
+          event.preventDefault();
+          setHintsOpen(false);
+          return;
+        }
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
@@ -484,7 +530,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, finished, mode, lightbox, specimenSheet, noteOpen, guideOpen, audioFirst, isMobile, latLines, earthForcesPref, forcesFocus, species]);
+  }, [revealed, finished, mode, lightbox, specimenSheet, noteOpen, guideOpen, settingsOpen, hintsOpen, audioFirst, isMobile, latLines, earthForcesPref, forcesFocus, species]);
 
   useEffect(() => {
     return () => {
@@ -564,7 +610,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     const stats = loadStats();
     const streak =
       mode === "daily" || mode === "birds" ? applyStreak(stats.streak, date) : stats.streak;
-    if (mode !== "pack" && mode !== "challenge") {
+    if (mode !== "pack" && mode !== "challenge" && !specimenPreview) {
       saveStats({
         streak: mode === "daily" ? streak : stats.streak,
         totalRuns: stats.totalRuns + 1,
@@ -601,7 +647,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       finishTutorial();
       return;
     }
-    if (roundIndex >= 4) {
+    if (roundIndex >= puzzle.rounds.length - 1) {
       finishRun(guesses);
       return;
     }
@@ -771,13 +817,15 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#060b0f]/80 via-[#060b0f]/35 to-transparent md:hidden" />
       <header
         data-testid="play-top-hud"
-        className="pointer-events-none safe-hud-top absolute inset-x-0 top-0 z-10 px-3 pb-1.5 md:p-6"
+        className={`pointer-events-none safe-hud-top absolute inset-x-0 top-0 px-3 pb-1.5 md:p-6 lg:px-5 lg:pb-2 lg:pt-4 ${
+          settingsOpen || hintsOpen ? "z-50" : "z-10"
+        }`}
       >
-        <div className="pointer-events-auto w-full md:max-w-none">
+        <div className="pointer-events-auto w-full md:max-w-none lg:flex lg:flex-nowrap lg:items-center lg:gap-x-3">
           <nav
             aria-label="Primary"
             data-testid="play-top-nav"
-            className="mb-1.5 flex flex-nowrap items-center justify-between gap-1.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]"
+            className="mb-1.5 flex flex-nowrap items-center justify-between gap-1.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)] lg:mb-0 lg:shrink-0"
           >
             <div className="flex shrink-0 items-center gap-1.5">
             <Link
@@ -795,7 +843,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               <span className="hidden md:inline">FIELD GUIDE</span>
             </button>
             </div>
-            <div className="flex min-w-0 items-center justify-end gap-1.5">
+            <div className="flex min-w-0 items-center justify-end gap-1.5 lg:hidden">
               <span className="tnum inline-flex min-h-11 items-center whitespace-nowrap">
                 {mode === "pack" && pack
                   ? isMobile
@@ -813,22 +861,27 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               VERSUS · BEAT {challenge.handle.toUpperCase()}&apos;S {challenge.totalScore}
             </p>
           )}
-          <div className="flex items-start gap-2.5 md:gap-3">
+          <div className={`flex items-start gap-2.5 md:gap-3 ${!revealed && !finished ? "" : "lg:w-full"}`}>
             {!audioFirst || photoHint || revealed ? (
               <button
                 type="button"
                 data-testid="specimen-open"
                 onClick={() => setSpecimenSheet(true)}
-                className="relative h-10 w-10 min-h-10 min-w-10 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black/30 md:h-16 md:w-16 md:min-h-11 md:min-w-11 lg:hidden"
+                className="flex shrink-0 cursor-pointer items-center gap-1.5 lg:hidden"
                 aria-label={`Open ${species.commonName} field specimen`}
               >
-                <SpecimenImage
-                  src={species.media.photoThumbUrl}
-                  alt={species.commonName}
-                  className="h-full w-full object-cover"
-                />
-                <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
-                  ⌕
+                <span className="relative h-10 w-10 min-h-10 min-w-10 overflow-hidden rounded-xl border border-white/15 bg-black/30 md:h-16 md:w-16 md:min-h-11 md:min-w-11">
+                  <SpecimenImage
+                    src={species.media.photoThumbUrl}
+                    alt={species.commonName}
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
+                    ⌕
+                  </span>
+                </span>
+                <span className="inline-flex min-h-11 items-center rounded-full border border-[#e8e3d5]/20 bg-black/35 px-2 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
+                  Inspect
                 </span>
               </button>
             ) : (
@@ -836,16 +889,21 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 type="button"
                 data-testid="specimen-open"
                 onClick={() => setSpecimenSheet(true)}
-                className="relative shrink-0 lg:hidden"
+                className="flex shrink-0 cursor-pointer items-center gap-1.5 lg:hidden"
                 aria-label={`Open ${species.commonName} field specimen`}
               >
-                <AcousticBadge playing={playingSong} compact={isMobile} />
-                <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
-                  ⌕
+                <span className="relative">
+                  <AcousticBadge playing={playingSong} compact={isMobile} />
+                  <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
+                    ⌕
+                  </span>
+                </span>
+                <span className="inline-flex min-h-11 items-center rounded-full border border-[#e8e3d5]/20 bg-black/35 px-2 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
+                  Inspect
                 </span>
               </button>
             )}
-            <div className="min-w-0 flex-1">
+            <div className={`min-w-0 flex-1 ${!revealed && !finished ? "lg:sr-only" : ""}`}>
               {tutorialActive && (
                 <p className="mb-0.5 text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
                   WARM-UP · 1/1
@@ -858,12 +916,12 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             </div>
           </div>
           <div
-            className="mt-1.5 flex items-center gap-1.5 md:mt-3 md:gap-2"
+            className="mt-1.5 flex items-center gap-1.5 md:mt-3 md:gap-2 lg:hidden"
             role="progressbar"
             aria-valuemin={0}
-            aria-valuemax={5}
+            aria-valuemax={puzzle.rounds.length}
             aria-valuenow={roundIndex + (revealed ? 1 : 0)}
-            aria-label={`Round ${roundIndex + 1} of 5`}
+            aria-label={`Round ${roundIndex + 1} of ${puzzle.rounds.length}`}
           >
             {puzzle.rounds.map((item, index) => (
               <span
@@ -878,13 +936,23 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               />
             ))}
           </div>
-          <p className="hud-float tnum mt-1 hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] md:block">
-            {roundIndex + 1}/5 · ×{round.multiplier} · TIER {round.difficulty}
+          <p className="hud-float tnum mt-1 hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] md:block lg:hidden">
+            {roundIndex + 1}/{puzzle.rounds.length} · ×{round.multiplier} · TIER {round.difficulty}
           </p>
+          <p className="tnum hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] lg:block">
+            {roundIndex + 1}/{puzzle.rounds.length} · TIER {round.difficulty}
+          </p>
+          <span className="tnum hidden whitespace-nowrap text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)] lg:ml-auto lg:inline">
+            {mode === "pack" && pack
+              ? `PACK · ${pack.title.toUpperCase()} · ROUND ${roundIndex + 1}/5`
+              : mode === "challenge"
+                ? `CHALLENGE · ${roundIndex + 1}/5`
+                : compactDailyBadge(puzzle.puzzleNumber, date)}
+          </span>
           {!isMobile && (
           <div
             data-testid="hud-pill-bar"
-            className="hud-pill-bar mt-2 flex w-fit max-w-full flex-nowrap items-center gap-1 whitespace-nowrap text-[length:var(--text-xs)] text-[var(--ink-primary)]"
+            className="hud-pill-bar mt-2 flex w-fit max-w-full flex-nowrap items-center gap-1 whitespace-nowrap text-[length:var(--text-xs)] text-[var(--ink-primary)] lg:mt-0"
           >
             <span className="hud-panel hud-pill-item tnum inline-flex min-h-11 cursor-default items-center whitespace-nowrap rounded-full px-2.5 text-[var(--ink-muted)] md:px-1">
               SCORE {score}
@@ -950,7 +1018,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           </div>
           )}
           {!isMobile && hintsOpen && !revealed && !finished && (
-            <div className="hud-panel mt-2 w-[min(92vw,320px)] rounded-2xl p-3 text-left">
+            <div data-testid="hint-panel" className="hud-panel relative z-50 mt-2 w-[min(92vw,320px)] rounded-2xl p-3 text-left lg:absolute lg:right-5 lg:top-16 lg:mt-0">
               <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">DEDUCTION HINTS</p>
               {deductionHints >= 1 && (
                 <p className="mt-2 text-sm text-[var(--ink-primary)]">{habitatElevationHint(species)}</p>
@@ -981,7 +1049,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           )}
           {!isMobile && (
           <p
-            className={`hud-panel mt-3 w-fit whitespace-nowrap rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 ${
+            className={`hud-panel mt-3 w-fit whitespace-nowrap rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 lg:fixed lg:bottom-8 lg:left-1/2 lg:z-10 lg:mt-0 lg:-translate-x-1/2 ${
               hintVisible && !runStarted && !revealed ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
@@ -994,7 +1062,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       {!revealed && !finished && (
         <aside
           data-testid="field-specimen-dock"
-          className="pointer-events-auto absolute left-4 top-[14.75rem] z-20 hidden w-[272px] rounded-2xl border border-[#e8e3d5]/12 bg-[#0a130f]/88 p-3 shadow-[0_18px_40px_rgba(0,0,0,0.35)] backdrop-blur-md lg:block xl:left-6 xl:w-[296px]"
+          className="pointer-events-auto absolute left-5 top-24 z-20 hidden w-[264px] rounded-2xl border border-[#e8e3d5]/12 bg-[#0a130f]/88 p-3 shadow-[0_18px_40px_rgba(0,0,0,0.35)] backdrop-blur-md lg:block xl:w-[280px]"
         >
           <FieldSpecimenCard
             species={species}
@@ -1002,6 +1070,10 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             playingSong={playingSong}
             onInspectPhoto={() => setLightbox(true)}
             variant="dock"
+            specimens3d={settings.specimens3d !== false}
+            stageActive={viewportWidth >= 1024 && !lightbox && !specimenSheet}
+            eyebrow={tutorialActive ? "WARM-UP · 1/1" : undefined}
+            title={promptName}
           />
         </aside>
       )}
@@ -1228,7 +1300,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 onClick={nextRound}
                 className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-sm"
               >
-                {tutorialActive ? "Start Daily 5 →" : roundIndex >= 4 ? "See Score →" : "Next Round →"}
+                {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next Round →"}
               </button>
             </div>
           </div>
@@ -1301,7 +1373,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 onClick={nextRound}
                 className="btn-primary inline-flex min-h-11 min-w-[132px] items-center justify-center rounded-full px-3 text-sm"
               >
-                {tutorialActive ? "Start Daily 5 →" : roundIndex >= 4 ? "See Score →" : "Next Round →"}
+                {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next Round →"}
               </button>
             </div>
           ) : (
@@ -1338,7 +1410,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                   onClick={nextRound}
                   className="btn-primary inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-4 py-2 text-sm"
                 >
-                  {tutorialActive ? "Start Daily 5 →" : roundIndex >= 4 ? "See Score →" : "Next Round →"}
+                  {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next Round →"}
                 </button>
               </div>
             </>
@@ -1368,6 +1440,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               setLightbox(true);
             }}
             variant="sheet"
+            specimens3d={settings.specimens3d !== false}
+            stageActive={!lightbox}
           />
           <button
             type="button"
@@ -1387,11 +1461,25 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       >
           <figure className="flex max-h-[100dvh] w-full max-w-5xl flex-col items-center">
             <h2 id="photo-lightbox-title" className="sr-only">{species.commonName} photo</h2>
+            {species.media.model3dUrl && settings.specimens3d !== false && (!audioFirst || photoHint || revealed) ? (
+              <div className="w-full max-w-3xl overflow-hidden rounded-2xl">
+                <LazySpecimenViewer3D
+                  speciesId={species.id}
+                  modelUrl={species.media.model3dUrl}
+                  photoUrl={species.media.photoUrl}
+                  commonName={species.commonName}
+                  inspect
+                  enabled
+                  onInspect={() => setLightbox(false)}
+                />
+              </div>
+            ) : (
             <SpecimenImage
               src={species.media.photoUrl}
               alt={species.commonName}
               className="max-h-[82dvh] w-full rounded-2xl object-contain"
             />
+            )}
             <figcaption className="mt-3 max-w-2xl text-center text-xs tracking-[0.04em] text-[var(--ink-secondary)]">
               {species.commonName} · {species.media.photoCredit}
               {species.media.photoLicense ? ` · ${species.media.photoLicense}` : ""}

@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { BirdWaveform } from "@/components/BirdWaveform";
+import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import {
   conservationTone,
@@ -8,6 +10,7 @@ import {
   taxonBadgeLabel,
 } from "@/domain/specimenCard";
 import type { Species } from "@/domain/types";
+import { detectDeviceTier, readDeviceSignals } from "@/lib/globeQuality";
 
 type Props = {
   species: Species;
@@ -15,11 +18,31 @@ type Props = {
   playingSong: boolean;
   onInspectPhoto: () => void;
   variant: "dock" | "sheet";
+  specimens3d?: boolean;
+  stageActive?: boolean;
+  eyebrow?: string;
+  title?: string;
 };
 
-export function FieldSpecimenCard({ species, showPhoto, playingSong, onInspectPhoto, variant }: Props) {
+export function FieldSpecimenCard({
+  species,
+  showPhoto,
+  playingSong,
+  onInspectPhoto,
+  variant,
+  specimens3d = true,
+  stageActive = true,
+  eyebrow,
+  title,
+}: Props) {
   const trait = specimenEcologicalTrait(species);
-  const modelSlot = species.media.model3dUrl;
+  const modelUrl = species.media.model3dUrl;
+  const lowTier = typeof window !== "undefined" && detectDeviceTier(readDeviceSignals()) === "low";
+  const saveData =
+    typeof navigator !== "undefined" &&
+    Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+  const [prefer3d, setPrefer3d] = useState(!(lowTier || saveData));
+  const canShow3d = Boolean(showPhoto && modelUrl && specimens3d && prefer3d && stageActive);
 
   return (
     <article
@@ -28,25 +51,36 @@ export function FieldSpecimenCard({ species, showPhoto, playingSong, onInspectPh
     >
       <div
         data-testid="specimen-media-slot"
-        data-model-slot={modelSlot ? "ready" : "photo"}
+        data-model-slot={modelUrl ? "ready" : "photo"}
         className="relative overflow-hidden rounded-xl border border-[#e8e3d5]/12 bg-black/30"
       >
         {showPhoto ? (
-          <button
-            type="button"
-            onClick={onInspectPhoto}
-            aria-label={`Inspect ${species.commonName} photo`}
-            className="group relative block aspect-[4/3] w-full"
-          >
-            <SpecimenImage
-              src={species.media.photoUrl}
-              alt={species.commonName}
-              className="aspect-[4/3] h-full w-full object-cover"
+          canShow3d && modelUrl ? (
+            <LazySpecimenViewer3D
+              speciesId={species.id}
+              modelUrl={modelUrl}
+              photoUrl={species.media.photoUrl}
+              commonName={species.commonName}
+              enabled
+              onInspect={onInspectPhoto}
             />
-            <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
-              Click to inspect
-            </span>
-          </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onInspectPhoto}
+              aria-label={`Inspect ${species.commonName} photo`}
+              className="group relative block aspect-[4/3] w-full"
+            >
+              <SpecimenImage
+                src={species.media.photoUrl}
+                alt={species.commonName}
+                className="aspect-[4/3] h-full w-full object-cover"
+              />
+              <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
+                Click to inspect
+              </span>
+            </button>
+          )
         ) : (
           <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 px-4">
             <BirdWaveform playing={playingSong} className="h-24 w-full rounded-lg bg-black/30" />
@@ -55,7 +89,37 @@ export function FieldSpecimenCard({ species, showPhoto, playingSong, onInspectPh
         )}
       </div>
 
-      <h2 className="font-serif mt-3 text-xl leading-tight text-[var(--ink-primary)]">{species.commonName}</h2>
+      {showPhoto && modelUrl && specimens3d && (
+        <div className="mt-2 flex gap-1.5" data-testid="specimen-view-toggle">
+          <button
+            type="button"
+            aria-pressed={prefer3d}
+            onClick={() => setPrefer3d(true)}
+            className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs ${
+              prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "border border-white/15 text-[var(--ink-secondary)]"
+            }`}
+          >
+            3D
+          </button>
+          <button
+            type="button"
+            aria-pressed={!prefer3d}
+            onClick={() => setPrefer3d(false)}
+            className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs ${
+              !prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "border border-white/15 text-[var(--ink-secondary)]"
+            }`}
+          >
+            Photo
+          </button>
+        </div>
+      )}
+
+      {eyebrow && (
+        <p className="mt-3 text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">{eyebrow}</p>
+      )}
+      <h2 className={`font-serif text-xl leading-tight text-[var(--ink-primary)] ${eyebrow ? "mt-1" : "mt-3"}`}>
+        {title ?? species.commonName}
+      </h2>
       <div className="mt-2 flex flex-wrap gap-1.5">
         <span className="rounded-full border border-[#e8e3d5]/15 px-2 py-0.5 text-[11px] tracking-[0.04em] text-[var(--ink-secondary)]">
           {taxonBadgeLabel(species.taxon)}

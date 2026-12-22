@@ -22,6 +22,7 @@ import {
 import { fieldRecordingCreditForReveal } from "@/lib/birdCredit";
 import { driverForSpecies } from "@/lib/earthForces/drivers";
 import { isDriverId } from "@/lib/earthForces/drivers";
+import { SPECIMEN_MODELS } from "@/data/specimenModels";
 
 function mp3HeaderOk(bytes: Buffer): boolean {
   if (bytes.length >= 3 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) return true;
@@ -76,6 +77,24 @@ describe("shift-left data and gameplay invariants", () => {
     expect(driverForSpecies(SPECIES_CATALOG.find((species) => species.id === "baikal-seal")!).driverId).toBe("temperate-forest");
     expect(driverForSpecies(SPECIES_CATALOG.find((species) => species.id === "coelacanth")!).driverId).toBe("gondwana-relic");
     expect(driverForSpecies(SPECIES_CATALOG.find((species) => species.id === "fiji-crested-iguana")!).driverId).toBe("rain-shadow");
+  });
+
+  it("points every model3dUrl at an existing sub-800KB GLB under public/models", () => {
+    const wired = SPECIES_CATALOG.filter((species) => species.media.model3dUrl);
+    expect(wired.length).toBeGreaterThan(0);
+    for (const species of wired) {
+      const url = species.media.model3dUrl!;
+      expect(url.startsWith("/models/"), `${species.id} model path`).toBe(true);
+      const file = url.slice("/models/".length);
+      const diskPath = join(process.cwd(), "public", "models", file);
+      const stat = statSync(diskPath);
+      expect(stat.size, `${species.id} glb size`).toBeLessThan(800 * 1024);
+      expect(stat.size, `${species.id} glb empty`).toBeGreaterThan(10 * 1024);
+      expect(SPECIMEN_MODELS[species.id]?.file, `${species.id} manifest`).toBe(file);
+    }
+    expect(SPECIES_CATALOG.find((species) => species.id === "leatherback-sea-turtle")?.media.model3dUrl).toBeUndefined();
+    expect(SPECIES_CATALOG.find((species) => species.id === "saltwater-crocodile")?.media.model3dUrl).toBeUndefined();
+    expect(SPECIES_CATALOG.find((species) => species.id === "stellers-sea-eagle")?.media.model3dUrl).toBeUndefined();
   });
 
   it("keeps every species range a closed, bounded, simple, non-zero GeoJSON polygon", () => {

@@ -16,6 +16,7 @@ export type PlayerSettings = {
   pinchGuardMs: 0 | 300 | 500 | 800;
   inertiaSensitivity: number;
   startOnTodaysGlobe: boolean;
+  specimens3d: boolean;
 };
 
 const DEFAULT_STREAK: StreakState = {
@@ -40,6 +41,7 @@ const DEFAULT_SETTINGS: PlayerSettings = {
   pinchGuardMs: 500,
   inertiaSensitivity: 0.7,
   startOnTodaysGlobe: false,
+  specimens3d: true,
 };
 
 function canUseDom(): boolean {
@@ -129,6 +131,7 @@ export function loadSettings(): PlayerSettings {
     pinchGuardMs: asGuardMs(stored.pinchGuardMs),
     inertiaSensitivity: inertia,
     startOnTodaysGlobe: stored.startOnTodaysGlobe === true,
+    specimens3d: stored.specimens3d !== false,
   };
 }
 

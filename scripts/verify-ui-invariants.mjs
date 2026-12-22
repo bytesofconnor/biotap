@@ -174,7 +174,11 @@ async function inspectScenario(browser, viewport, route, state) {
 
   if (state === "warmup") {
     await page.getByRole("button", { name: "Start warm-up" }).click();
-    await page.getByRole("heading", { name: "Galápagos Marine Iguana" }).waitFor({ timeout: 10000 });
+    if (viewport.width >= 1024) {
+      await page.getByTestId("field-specimen-card").getByRole("heading", { name: "Galápagos Marine Iguana" }).waitFor({ timeout: 10000 });
+    } else {
+      await page.getByRole("heading", { level: 1, name: "Galápagos Marine Iguana" }).waitFor({ timeout: 10000 });
+    }
   }
 
   if (route === "/play" || route === "/birds") {
@@ -291,8 +295,8 @@ async function inspectSpecimenCard(browser, viewport) {
     }
     if (box.x > viewport.width * 0.28) errors.push("specimen card is not docked on the left");
     const pills = await page.locator('[data-testid="hud-pill-bar"]').boundingBox();
-    if (pills && box.y < pills.y + pills.height - 1) {
-      errors.push(`specimen card overlaps HUD pills (card top ${Math.round(box.y)} < pills bottom ${Math.round(pills.y + pills.height)})`);
+    if (pills && box.y < pills.y + pills.height + 8) {
+      errors.push(`specimen card overlaps HUD pills (card top ${Math.round(box.y)} < pills bottom ${Math.round(pills.y + pills.height)} + 8)`);
     }
   }
   const image = card.locator("img").first();
@@ -343,6 +347,81 @@ async function inspectSpecimenSheet(browser, viewport) {
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   if (overflow) errors.push("mobile specimen sheet horizontal overflow");
+  await context.close();
+  return errors;
+}
+
+function rectsIntersect(a, b) {
+  return !(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
+}
+
+async function inspectPlayPopovers(browser, viewport) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorCollectors(page, errors);
+  await seedStorage(page, { tutorialDone: true });
+  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const card = page.locator('[data-testid="field-specimen-dock"]');
+  await card.waitFor({ timeout: 20000 });
+  const cardBox = await card.boundingBox();
+  const pills = await page.locator('[data-testid="hud-pill-bar"]').boundingBox();
+  if (!cardBox) errors.push("specimen card missing");
+  if (!pills) errors.push("HUD pill bar missing");
+  if (cardBox && pills && cardBox.y < pills.y + pills.height + 8) {
+    errors.push(`card top ${Math.round(cardBox.y)} < pill bottom ${Math.round(pills.y + pills.height)} + 8`);
+  }
+
+  await page.getByRole("button", { name: "Globe settings" }).click();
+  const settings = page.locator('[data-testid="globe-settings-panel"]');
+  await settings.waitFor({ timeout: 10000 });
+  const settingsBox = await settings.boundingBox();
+  if (!settingsBox) errors.push("globe settings panel missing");
+  else {
+    if (settingsBox.x < 0 || settingsBox.y < 0 || settingsBox.x + settingsBox.width > viewport.width + 1 || settingsBox.y + settingsBox.height > viewport.height + 1) {
+      errors.push("globe settings panel outside viewport");
+    }
+    if (cardBox && rectsIntersect(settingsBox, cardBox)) errors.push("globe settings panel intersects Field Specimen Card");
+    const occluded = await page.evaluate(() => {
+      const panel = document.querySelector('[data-testid="globe-settings-panel"]');
+      const dock = document.querySelector('[data-testid="field-specimen-dock"]');
+      if (!panel || !dock) return true;
+      const rect = panel.getBoundingClientRect();
+      const sample = document.elementFromPoint(rect.left + rect.width / 2, rect.top + Math.min(24, rect.height / 2));
+      return !sample || (!panel.contains(sample) && dock.contains(sample));
+    });
+    if (occluded) errors.push("globe settings panel is occluded by the Field Specimen Card");
+    const settingsZ = await settings.evaluate((el) => Number(window.getComputedStyle(el).zIndex) || 0);
+    const headerZ = await page.locator('[data-testid="play-top-hud"]').evaluate((el) => Number(window.getComputedStyle(el).zIndex) || 0);
+    const cardZ = await card.evaluate((el) => Number(window.getComputedStyle(el).zIndex) || 0);
+    if (Math.max(settingsZ, headerZ) <= cardZ) {
+      errors.push(`globe settings stacking ${Math.max(settingsZ, headerZ)} is not above card z-index ${cardZ}`);
+    }
+  }
+  await page.keyboard.press("Escape");
+  await settings.waitFor({ state: "hidden", timeout: 5000 }).catch(() => errors.push("Escape did not close globe settings"));
+
+  await page.getByRole("button", { name: "Hint" }).click();
+  const hint = page.locator('[data-testid="hint-panel"]');
+  await hint.waitFor({ timeout: 10000 });
+  const hintBox = await hint.boundingBox();
+  const cardBoxAfter = await card.boundingBox();
+  if (!hintBox) errors.push("hint panel missing");
+  else {
+    if (hintBox.x < 0 || hintBox.y < 0 || hintBox.x + hintBox.width > viewport.width + 1 || hintBox.y + hintBox.height > viewport.height + 1) {
+      errors.push("hint panel outside viewport");
+    }
+    if (cardBoxAfter && rectsIntersect(hintBox, cardBoxAfter)) errors.push("hint panel intersects Field Specimen Card");
+    const hintOccluded = await page.evaluate(() => {
+      const panel = document.querySelector('[data-testid="hint-panel"]');
+      const dock = document.querySelector('[data-testid="field-specimen-dock"]');
+      if (!panel || !dock) return true;
+      const rect = panel.getBoundingClientRect();
+      const sample = document.elementFromPoint(rect.left + Math.min(24, rect.width / 2), rect.top + Math.min(24, rect.height / 2));
+      return !sample || (!panel.contains(sample) && dock.contains(sample));
+    });
+    if (hintOccluded) errors.push("hint panel is occluded by the Field Specimen Card");
+  }
   await context.close();
   return errors;
 }
@@ -425,6 +504,18 @@ try {
   {
     const errors = await inspectSpecimenCard(browser, { name: "desktop-1280", width: 1280, height: 800 });
     const label = "desktop-1280 1280x800 /play specimen-card";
+    if (errors.length > 0) failures.push({ label, errors });
+    else {
+      passed += 1;
+      console.log(`ok ${label}`);
+    }
+  }
+  for (const viewport of [
+    { name: "desktop-1280", width: 1280, height: 800 },
+    { name: "desktop-1024", width: 1024, height: 768 },
+  ]) {
+    const errors = await inspectPlayPopovers(browser, viewport);
+    const label = `${viewport.name} ${viewport.width}x${viewport.height} /play popover-overlap`;
     if (errors.length > 0) failures.push({ label, errors });
     else {
       passed += 1;

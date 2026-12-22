@@ -28,7 +28,14 @@ export async function generateMetadata({
 }
 
 type Props = {
-  searchParams: Promise<{ mode?: string; date?: string; pack?: string; replay?: string; challenge?: string }>;
+  searchParams: Promise<{
+    mode?: string;
+    date?: string;
+    pack?: string;
+    replay?: string;
+    challenge?: string;
+    specimen?: string;
+  }>;
 };
 
 async function PlayInner({ searchParams }: Props) {
@@ -40,6 +47,7 @@ async function PlayInner({ searchParams }: Props) {
       packParam={params.pack}
       replayParam={params.replay}
       challengeParam={params.challenge}
+      specimenParam={params.specimen}
     />
   );
 }
