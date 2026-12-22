@@ -13,6 +13,8 @@ type Props = {
   inspect?: boolean;
   enabled: boolean;
   onInspect: () => void;
+  hideInspectBadge?: boolean;
+  fill?: boolean;
 };
 
 let sharedViewer: SpecimenViewer | null = null;
@@ -39,6 +41,8 @@ export function SpecimenViewer3D({
   inspect = false,
   enabled,
   onInspect,
+  hideInspectBadge = false,
+  fill = false,
 }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [live, setLive] = useState(false);
@@ -100,7 +104,7 @@ export function SpecimenViewer3D({
 
     sharedViewer.setMode(inspect ? "inspect" : "card");
     sharedViewer.resize();
-    setHintVisible(!hintSeen && !inspect);
+    setHintVisible(hideInspectBadge || (!hintSeen && !inspect));
 
     const load = async () => {
       try {
@@ -134,7 +138,7 @@ export function SpecimenViewer3D({
       if (sharedCanvas?.parentElement === host) host.removeChild(sharedCanvas);
       if (mounts === 0) disposeSpecimenSession();
     };
-  }, [commonName, enabled, failed, inspect, modelUrl, speciesId]);
+  }, [commonName, enabled, failed, hideInspectBadge, inspect, modelUrl, speciesId]);
 
   const showCanvas = enabled && !failed && contextLosses < 2;
 
@@ -142,7 +146,7 @@ export function SpecimenViewer3D({
     <div
       ref={hostRef}
       data-testid="specimen-3d-host"
-      className="relative aspect-[4/3] w-full overflow-hidden"
+      className={`relative w-full overflow-hidden ${fill ? "h-full min-h-0" : "aspect-[4/3]"}`}
       style={{
         background: "radial-gradient(circle at 50% 35%, #1a241c 0%, #0c1611 70%)",
       }}
@@ -154,19 +158,25 @@ export function SpecimenViewer3D({
           live && showCanvas ? "opacity-0" : "opacity-100"
         }`}
       />
-      {hintVisible && live && (
-        <span className="pointer-events-none absolute left-1/2 top-2 z-[2] -translate-x-1/2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
+      {live && (
+        <span
+          className={`pointer-events-none absolute left-1/2 top-2 z-[2] -translate-x-1/2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7] transition-opacity duration-500 ${
+            hintVisible ? "opacity-100" : "opacity-0"
+          }`}
+        >
           Drag to rotate 360°
         </span>
       )}
-      <button
-        type="button"
-        onClick={onInspect}
-        aria-label={`Inspect ${commonName} photo`}
-        className="absolute bottom-2 right-2 z-[2] rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]"
-      >
-        Click to inspect
-      </button>
+      {!hideInspectBadge && (
+        <button
+          type="button"
+          onClick={onInspect}
+          aria-label={`Inspect ${commonName} photo`}
+          className="absolute bottom-2 right-2 z-[2] rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]"
+        >
+          Click to inspect
+        </button>
+      )}
     </div>
   );
 }

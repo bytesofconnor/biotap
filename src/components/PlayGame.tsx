@@ -8,7 +8,7 @@ import { AcousticBadge } from "@/components/AcousticBadge";
 import { BirdWaveform } from "@/components/BirdWaveform";
 import { ChallengeError } from "@/components/ChallengeError";
 import { DriverBadge } from "@/components/DriverBadge";
-import { EarthForcesLegend } from "@/components/EarthForcesLegend";
+import { EarthForceCallout } from "@/components/EarthForceCallout";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { FieldSpecimenCard } from "@/components/FieldSpecimenCard";
@@ -37,7 +37,7 @@ import {
 } from "@/domain/daily";
 import { nearestPointOnRange } from "@/domain/geo";
 import { getRevealFeedback } from "@/domain/reveal-feedback";
-import { multiplierMathCopy, naturalistOneLiner, revealTakeaway } from "@/domain/reveal-copy";
+import { naturalistOneLiner, revealTakeaway } from "@/domain/reveal-copy";
 import { habitatElevationHint, MAX_DEDUCTION_HINTS } from "@/domain/hints";
 import {
   initialsForName,
@@ -60,6 +60,7 @@ import {
 } from "@/lib/challenge";
 import { CHALLENGE_COPIED_TOAST, shareChallengeLink } from "@/lib/shareChallenge";
 import { driverForSpecies, forceCategoryForDriver } from "@/lib/earthForces/drivers";
+import { primaryForceForSpecies } from "@/lib/earthForces/speciesForce";
 import type { ForcesFocus } from "@/lib/earthForces/earthForcesLayers";
 import {
   readEarthForcesPreference,
@@ -148,24 +149,6 @@ function endlessPuzzle(date: string): DailyPuzzle {
 function playSpeciesName(species: Species, tutorialActive: boolean): string {
   if (tutorialActive && species.id === TUTORIAL_SPECIES_ID) return "Galápagos Marine Iguana";
   return species.commonName;
-}
-
-function MuteGlyph({ muted }: { muted: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-      <path d="M4 10v4h3l4 3V7L7 10H4z" />
-      {muted ? <path d="M16 9l5 6M21 9l-5 6" /> : <path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />}
-    </svg>
-  );
-}
-
-function SettingsGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 3.5v2.2M12 18.3v2.2M4.8 7.2l1.9 1.1M17.3 15.7l1.9 1.1M4.8 16.8l1.9-1.1M17.3 8.3l1.9-1.1" />
-    </svg>
-  );
 }
 
 function compactDailyBadge(puzzleNumber: number, date: string): string {
@@ -342,6 +325,11 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
   const [viewportWidth, setViewportWidth] = useState(1024);
   const tapToConfirm = resolveTapToConfirm(settings.tapToConfirm);
   const isMobile = viewportWidth < 768;
+  const isWideDesktop = viewportWidth >= 1180;
+  const isMedium = viewportWidth >= 768 && viewportWidth < 1180;
+  const [specimenPanelOpen, setSpecimenPanelOpen] = useState(true);
+  const [specimenDrawerOpen, setSpecimenDrawerOpen] = useState(false);
+  const [mobileSpecimenOpen, setMobileSpecimenOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tutorialPhase, setTutorialPhase] = useState<"idle" | "offer" | "active">("idle");
   const [finished, setFinished] = useState<RunResult | null>(null);
@@ -353,6 +341,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
   const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => false);
   const earthForcesPref = useSyncExternalStore(subscribeEarthForces, readEarthForcesPreference, () => false);
   const [forcesFocus, setForcesFocus] = useState<ForcesFocus>("all");
+  const [forcesScope, setForcesScope] = useState<"species" | "all">("species");
   const [sheet, setSheet] = useState<SheetMachine>(INITIAL_SHEET);
   const lastSheetRef = useRef<"expanded" | "peek">("expanded");
   const dragStartY = useRef(0);
@@ -561,6 +550,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setGuesses(nextGuesses);
     setPending(tap);
     setRevealed(true);
+    setMobileSpecimenOpen(false);
     const preferPeek =
       viewportWidth < 768 && !(roundIndex > 0 && lastSheetRef.current === "expanded");
     const nextSheet = reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek });
@@ -569,6 +559,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setNoteOpen(isMobile && nextSheet.state === "expanded");
     if (earthForcesPref) {
       const category = forceCategoryForDriver(driverForSpecies(species).driverId);
+      setForcesScope("species");
       setForcesFocus(category ?? "all");
     }
     const feedback = getRevealFeedback(guess.percent, guess.distanceKm);
@@ -636,6 +627,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setHintsOpen(false);
     setNoteOpen(false);
     setSpecimenSheet(false);
+    setMobileSpecimenOpen(true);
     setRunStarted(false);
     setHintVisible(true);
     setSheet(INITIAL_SHEET);
@@ -659,6 +651,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setHintsOpen(false);
     setNoteOpen(false);
     setSpecimenSheet(false);
+    setMobileSpecimenOpen(true);
     setSheet(reduceSheet(sheet, { type: "NEXT_ROUND" }));
     setForcesFocus("all");
     setPlayingSong(false);
@@ -690,14 +683,17 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     const category = forceCategoryForDriver(driverForSpecies(species).driverId);
     if (!earthForcesPref) {
       writeEarthForcesPreference(true);
+      setForcesScope("species");
       setForcesFocus(category ?? "all");
       return;
     }
-    if (forcesFocus !== "all" && category) {
+    if (forcesScope !== "all") {
+      setForcesScope("all");
       setForcesFocus("all");
       return;
     }
     writeEarthForcesPreference(false);
+    setForcesScope("species");
     setForcesFocus("all");
   };
 
@@ -779,14 +775,134 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
         : tutorialActive
           ? `Warm-up round: Find ${promptName}. Clues: ${species.fieldHook}.`
           : `Round ${roundIndex + 1} of 5: Find ${species.commonName}. Clues: ${species.fieldHook}.`;
-  const showMobileDock = isMobile && !finished && !(revealed && sheetExpanded);
+  const showFieldDock = !finished && !(isMobile && revealed && (sheetExpanded || sheetPeek));
+  const speciesForce = species ? primaryForceForSpecies(species) : null;
+  const showWideSpecimenPanel = isWideDesktop && specimenPanelOpen && !revealed && !finished;
+  const showInspectChip = !showWideSpecimenPanel && !isMobile;
+  const dockBtn =
+    "btn-toggle inline-flex h-10 min-h-10 items-center justify-center whitespace-nowrap rounded-xl border border-white/12 px-3 text-xs text-[var(--ink-primary)]";
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden overscroll-none bg-[#00000f]">
+    <div className={`flex h-[100dvh] w-full overflow-hidden overscroll-none bg-[#00000f] ${isMobile ? "flex-col" : ""}`}>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {announce}
       </div>
-      <main id="main-content" tabIndex={-1} className="absolute inset-0">
+      {isMobile && !finished && (
+        <>
+          <header
+            data-testid="play-top-hud"
+            className="relative z-20 shrink-0 px-3 pb-1 pt-[max(8px,env(safe-area-inset-top))]"
+          >
+            <nav
+              aria-label="Primary"
+              data-testid="play-top-nav"
+              className="flex flex-nowrap items-center justify-between gap-1.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]"
+            >
+              <div className="flex shrink-0 items-center gap-1.5">
+                <Link
+                  href="/"
+                  className="btn-ghost touch-target inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2"
+                >
+                  MENU
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setGuideOpen(true)}
+                  className="btn-ghost touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2"
+                >
+                  GUIDE
+                </button>
+              </div>
+              <div className="flex min-w-0 items-center justify-end gap-1.5">
+                <span className="tnum inline-flex min-h-11 items-center whitespace-nowrap">
+                  {mode === "pack" && pack
+                    ? `PACK · ${roundIndex + 1}/5`
+                    : mode === "challenge"
+                      ? `CHALLENGE · ${roundIndex + 1}/5`
+                      : compactDailyBadge(puzzle.puzzleNumber, date)}
+                </span>
+                <span className="tnum inline-flex min-h-11 items-center whitespace-nowrap text-[var(--ink-muted)]">SCORE {score}</span>
+              </div>
+            </nav>
+          </header>
+          {mobileSpecimenOpen ? (
+            <section
+              data-testid="mobile-specimen-stage"
+              className="mx-3 mb-2 flex h-[34dvh] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#0a130f]/94 p-3"
+            >
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h1 className="play-species-name min-w-0 font-serif text-[var(--ink-primary)]">{promptName}</h1>
+                <button
+                  type="button"
+                  data-testid="mobile-specimen-toggle"
+                  onClick={() => setMobileSpecimenOpen(false)}
+                  className="inline-flex h-10 shrink-0 items-center rounded-xl border border-white/12 px-3 text-xs text-[var(--ink-primary)]"
+                >
+                  Hide
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-hidden">
+                <FieldSpecimenCard
+                  species={species}
+                  showPhoto={!audioFirst || photoHint || revealed}
+                  playingSong={playingSong}
+                  onInspectPhoto={() => setLightbox(true)}
+                  variant="dock"
+                  specimens3d={settings.specimens3d !== false}
+                  stageActive={!lightbox}
+                  eyebrow={tutorialActive ? "WARM-UP · 1/1" : undefined}
+                  title={promptName}
+                  hideInspectBadge
+                  compact
+                  hideTitle
+                />
+              </div>
+            </section>
+          ) : (
+            <button
+              type="button"
+              data-testid="mobile-specimen-toggle"
+              onClick={() => setMobileSpecimenOpen(true)}
+              className="mx-3 mb-2 flex h-11 shrink-0 items-center justify-between rounded-xl border border-white/12 bg-[#0a130f]/92 px-3 text-left"
+            >
+              <span className="truncate font-serif text-sm text-[var(--ink-primary)]">{promptName}</span>
+              <span className="text-xs text-[var(--accent-brass)]">Show Specimen</span>
+            </button>
+          )}
+        </>
+      )}
+      {showWideSpecimenPanel && species && (
+        <aside
+          data-testid="field-specimen-dock"
+          className="flex h-full w-[340px] shrink-0 flex-col border-r border-white/12 bg-[#0a130f]/94 p-4"
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">FIELD SPECIMEN</p>
+            <button
+              type="button"
+              data-testid="specimen-panel-toggle"
+              onClick={() => setSpecimenPanelOpen(false)}
+              className="inline-flex h-10 items-center rounded-xl border border-white/12 px-3 text-xs text-[var(--ink-primary)]"
+            >
+              Focus Globe
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-auto">
+            <FieldSpecimenCard
+              species={species}
+              showPhoto={!audioFirst || photoHint || revealed}
+              playingSong={playingSong}
+              onInspectPhoto={() => setLightbox(true)}
+              variant="dock"
+              specimens3d={settings.specimens3d !== false}
+              stageActive={!lightbox}
+              eyebrow={tutorialActive ? "WARM-UP · 1/1" : undefined}
+              title={promptName}
+            />
+          </div>
+        </aside>
+      )}
+      <main id="main-content" tabIndex={-1} data-testid="play-globe-stage" className="relative min-h-0 min-w-0 flex-1">
       <div className="absolute inset-0">
         <GlobeErrorBoundary>
         <GlobeCanvas
@@ -794,7 +910,9 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           framing="play"
           latLines={latLines}
           earthForces={forcesOnReveal}
-          earthForcesFocus={forcesFocus}
+          earthForcesFocus={forcesScope === "all" ? "all" : forcesFocus}
+          earthForcesFeatureId={forcesScope === "species" ? speciesForce?.id ?? null : null}
+          earthForcesFeatureType={forcesScope === "species" ? speciesForce?.forceType ?? null : null}
           pin={pending}
           pinPending={Boolean(pending && tapToConfirm && !revealed)}
           range={revealed ? species.range : null}
@@ -814,6 +932,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       </div>
 
       <div className="hud-scrim" />
+      {!isMobile && (
+      <>
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#060b0f]/80 via-[#060b0f]/35 to-transparent md:hidden" />
       <header
         data-testid="play-top-hud"
@@ -866,8 +986,11 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               <button
                 type="button"
                 data-testid="specimen-open"
-                onClick={() => setSpecimenSheet(true)}
-                className="flex shrink-0 cursor-pointer items-center gap-1.5 lg:hidden"
+                onClick={() => {
+                  if (isMedium) setSpecimenDrawerOpen(true);
+                  else setSpecimenSheet(true);
+                }}
+                className={`flex shrink-0 cursor-pointer items-center gap-1.5 ${showInspectChip ? "" : "hidden"}`}
                 aria-label={`Open ${species.commonName} field specimen`}
               >
                 <span className="relative h-10 w-10 min-h-10 min-w-10 overflow-hidden rounded-xl border border-white/15 bg-black/30 md:h-16 md:w-16 md:min-h-11 md:min-w-11">
@@ -888,8 +1011,11 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               <button
                 type="button"
                 data-testid="specimen-open"
-                onClick={() => setSpecimenSheet(true)}
-                className="flex shrink-0 cursor-pointer items-center gap-1.5 lg:hidden"
+                onClick={() => {
+                  if (isMedium) setSpecimenDrawerOpen(true);
+                  else setSpecimenSheet(true);
+                }}
+                className={`flex shrink-0 cursor-pointer items-center gap-1.5 ${showInspectChip ? "" : "hidden"}`}
                 aria-label={`Open ${species.commonName} field specimen`}
               >
                 <span className="relative">
@@ -903,7 +1029,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 </span>
               </button>
             )}
-            <div className={`min-w-0 flex-1 ${!revealed && !finished ? "lg:sr-only" : ""}`}>
+            <div className={`min-w-0 flex-1 ${!revealed && !finished && showWideSpecimenPanel ? "sr-only" : ""}`}>
               {tutorialActive && (
                 <p className="mb-0.5 text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
                   WARM-UP · 1/1
@@ -916,7 +1042,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             </div>
           </div>
           <div
-            className="mt-1.5 flex items-center gap-1.5 md:mt-3 md:gap-2 lg:hidden"
+            className={`mt-1.5 flex items-center gap-1.5 md:mt-3 md:gap-2 ${isWideDesktop ? "hidden" : ""}`}
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={puzzle.rounds.length}
@@ -936,13 +1062,13 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               />
             ))}
           </div>
-          <p className="hud-float tnum mt-1 hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] md:block lg:hidden">
+          <p className={`hud-float tnum mt-1 hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] md:block ${isWideDesktop ? "md:hidden" : ""}`}>
             {roundIndex + 1}/{puzzle.rounds.length} · ×{round.multiplier} · TIER {round.difficulty}
           </p>
-          <p className="tnum hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] lg:block">
+          <p className={`tnum text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] ${isWideDesktop ? "block" : "hidden"}`}>
             {roundIndex + 1}/{puzzle.rounds.length} · TIER {round.difficulty}
           </p>
-          <span className="tnum hidden whitespace-nowrap text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)] lg:ml-auto lg:inline">
+          <span className={`tnum whitespace-nowrap text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)] ${isWideDesktop ? "ml-auto inline" : "hidden"}`}>
             {mode === "pack" && pack
               ? `PACK · ${pack.title.toUpperCase()} · ROUND ${roundIndex + 1}/5`
               : mode === "challenge"
@@ -950,92 +1076,9 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 : compactDailyBadge(puzzle.puzzleNumber, date)}
           </span>
           {!isMobile && (
-          <div
-            data-testid="hud-pill-bar"
-            className="hud-pill-bar mt-2 flex w-fit max-w-full flex-nowrap items-center gap-1 whitespace-nowrap text-[length:var(--text-xs)] text-[var(--ink-primary)] lg:mt-0"
-          >
-            <span className="hud-panel hud-pill-item tnum inline-flex min-h-11 cursor-default items-center whitespace-nowrap rounded-full px-2.5 text-[var(--ink-muted)] md:px-1">
+            <span className="tnum ml-auto hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] md:inline">
               SCORE {score}
             </span>
-            <span className="hidden h-5 w-px bg-[var(--border-subtle)] md:block" aria-hidden />
-            <button
-              type="button"
-              aria-pressed={muted}
-              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 md:px-2"
-              onClick={() => {
-                persistSettings({ muted: !muted });
-              }}
-            >
-              {muted ? "UNMUTE" : "MUTE"}
-            </button>
-            <div className="relative">
-              <button
-                type="button"
-                aria-expanded={settingsOpen}
-                aria-label="Globe settings"
-                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 md:px-2"
-                onClick={() => setSettingsOpen((value) => !value)}
-              >
-                GLOBE SETTINGS
-              </button>
-              <GlobeSettings
-                open={settingsOpen}
-                settings={settings}
-                onChange={(next) => persistSettings(next)}
-                onClose={() => setSettingsOpen(false)}
-              />
-            </div>
-            <button
-              type="button"
-              aria-pressed={latLines}
-              aria-label="Latitude reference lines"
-              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 md:px-2"
-              onClick={() => writeLatLinesPreference(!latLines)}
-            >
-              LAT LINES
-            </button>
-            {revealed && !finished && (
-              <button
-                type="button"
-                aria-pressed={earthForcesPref}
-                aria-label="Earth forces overlay"
-                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 md:px-2"
-                onClick={cycleEarthForces}
-              >
-                FORCES
-              </button>
-            )}
-            {!revealed && !finished && (
-              <button
-                type="button"
-                aria-expanded={hintsOpen}
-                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 md:px-2"
-                onClick={() => setHintsOpen((value) => !value)}
-              >
-                Hint
-              </button>
-            )}
-          </div>
-          )}
-          {!isMobile && hintsOpen && !revealed && !finished && (
-            <div data-testid="hint-panel" className="hud-panel relative z-50 mt-2 w-[min(92vw,320px)] rounded-2xl p-3 text-left lg:absolute lg:right-5 lg:top-16 lg:mt-0">
-              <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">DEDUCTION HINTS</p>
-              {deductionHints >= 1 && (
-                <p className="mt-2 text-sm text-[var(--ink-primary)]">{habitatElevationHint(species)}</p>
-              )}
-              {deductionHints >= 2 && (
-                <p className="mt-2 text-sm text-[var(--accent-brass)]">Earth Force · {speciesDriver.label}</p>
-              )}
-              {deductionHints < MAX_DEDUCTION_HINTS && (
-                <button
-                  type="button"
-                  className="btn-ghost mt-3 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm"
-                  onClick={() => setDeductionHints((value) => Math.min(MAX_DEDUCTION_HINTS, value + 1))}
-                >
-                  {deductionHints === 0 ? "Habitat hint (−10 pts)" : "Earth Force hint (−15 pts)"}
-                </button>
-              )}
-            </div>
           )}
           {!isMobile && revealed && livePeerPins.length === 0 && (
             <label className="hud-panel mt-2 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-3 text-xs text-[var(--ink-secondary)]">
@@ -1047,101 +1090,228 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               Show sample group pins
             </label>
           )}
-          {!isMobile && (
-          <p
-            className={`hud-panel mt-3 w-fit whitespace-nowrap rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 lg:fixed lg:bottom-8 lg:left-1/2 lg:z-10 lg:mt-0 lg:-translate-x-1/2 ${
-              hintVisible && !runStarted && !revealed ? "opacity-100" : "pointer-events-none opacity-0"
-            }`}
-          >
-            {tapToConfirm ? "Drop a pin, then lock in your guess" : "Tap where you think it lives"}
-          </p>
-          )}
         </div>
       </header>
-
-      {!revealed && !finished && (
-        <aside
-          data-testid="field-specimen-dock"
-          className="pointer-events-auto absolute left-5 top-24 z-20 hidden w-[264px] rounded-2xl border border-[#e8e3d5]/12 bg-[#0a130f]/88 p-3 shadow-[0_18px_40px_rgba(0,0,0,0.35)] backdrop-blur-md lg:block xl:w-[280px]"
-        >
-          <FieldSpecimenCard
-            species={species}
-            showPhoto={!audioFirst || photoHint || revealed}
-            playingSong={playingSong}
-            onInspectPhoto={() => setLightbox(true)}
-            variant="dock"
-            specimens3d={settings.specimens3d !== false}
-            stageActive={viewportWidth >= 1024 && !lightbox && !specimenSheet}
-            eyebrow={tutorialActive ? "WARM-UP · 1/1" : undefined}
-            title={promptName}
-          />
-        </aside>
+      </>
       )}
 
-      {showMobileDock && (
-        <div
-          data-testid="hud-pill-bar"
-          className="play-bottom-dock hud-pill-bar pointer-events-auto text-[length:var(--text-xs)] text-[var(--ink-primary)]"
+      {!isMobile && (
+        <p
+          className={`hud-panel play-dock-offset pointer-events-none absolute left-1/2 z-10 w-fit -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 ${
+            hintVisible && !runStarted && !revealed ? "opacity-100" : "opacity-0"
+          }`}
         >
+          {tapToConfirm ? "Drop a pin, then lock in your guess" : "Tap where you think it lives"}
+        </p>
+      )}
+
+      {isWideDesktop && !specimenPanelOpen && !revealed && !finished && (
+        <button
+          type="button"
+          data-testid="specimen-panel-toggle"
+          onClick={() => setSpecimenPanelOpen(true)}
+          className="absolute left-4 top-24 z-20 inline-flex h-10 items-center rounded-xl border border-white/12 bg-[#0a130f]/92 px-3 text-xs text-[var(--ink-primary)]"
+        >
+          Split View
+        </button>
+      )}
+
+      {isMedium && specimenDrawerOpen && !revealed && !finished && (
+        <div className="absolute inset-0 z-40">
           <button
             type="button"
-            aria-pressed={muted}
-            aria-label={muted ? "UNMUTE" : "MUTE"}
-            className="btn-toggle hud-panel hud-pill-item touch-target inline-flex h-11 min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5"
-            onClick={() => {
-              persistSettings({ muted: !muted });
-            }}
+            aria-label="Close specimen drawer"
+            className="absolute inset-0 bg-black/45"
+            onClick={() => setSpecimenDrawerOpen(false)}
+          />
+          <aside
+            data-testid="field-specimen-dock"
+            className="absolute inset-y-0 left-0 flex w-[min(92vw,340px)] flex-col border-r border-white/12 bg-[#0a130f]/96 p-4 shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
           >
-            <MuteGlyph muted={muted} />
-          </button>
-          <button
-            type="button"
-            aria-pressed={latLines}
-            aria-label="Latitude reference lines"
-            className="btn-toggle hud-panel hud-pill-item touch-target inline-flex h-11 min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3"
-            onClick={() => writeLatLinesPreference(!latLines)}
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">FIELD SPECIMEN</p>
+              <button
+                type="button"
+                data-testid="specimen-drawer-toggle"
+                onClick={() => setSpecimenDrawerOpen(false)}
+                className="inline-flex h-10 items-center rounded-xl border border-white/12 px-3 text-xs"
+              >
+                Close
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto">
+              <FieldSpecimenCard
+                species={species}
+                showPhoto={!audioFirst || photoHint || revealed}
+                playingSong={playingSong}
+                onInspectPhoto={() => {
+                  setSpecimenDrawerOpen(false);
+                  setLightbox(true);
+                }}
+                variant="dock"
+                specimens3d={settings.specimens3d !== false}
+                stageActive={!lightbox}
+                eyebrow={tutorialActive ? "WARM-UP · 1/1" : undefined}
+                title={promptName}
+              />
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {showFieldDock && (
+        <div
+          data-testid="field-dock"
+          className="play-bottom-dock pointer-events-auto text-[length:var(--text-xs)] text-[var(--ink-primary)]"
+        >
+          {revealed && currentGuess && reveal && !isMobile && (
+            <div className="text-left">
+              <p className={`tnum font-serif text-4xl text-white ${celebrationClass}`}>
+                <ScoreCountUp value={currentGuess.percent} />
+                <span className="ml-2 text-xl text-[var(--accent-emerald)]">
+                  +<ScoreCountUp value={currentGuess.points} suffix="" /> pts
+                </span>
+              </p>
+              <p className="mt-1 text-sm italic text-[var(--accent-brass)]">{naturalistOneLiner(currentGuess.percent)}</p>
+              {audioFirst && displaySongCredit && songAttributionUrl ? (
+                <a
+                  href={songAttributionUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"
+                >
+                  {displaySongCredit}
+                </a>
+              ) : audioFirst && displaySongCredit ? (
+                <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{displaySongCredit}</p>
+              ) : null}
+              <p className="mt-1 text-sm text-[#eef3ee]">{revealTakeaway(species.whyHere)}</p>
+              {forcesOnReveal && (
+                <div className="mt-3">
+                  <EarthForceCallout
+                    species={species}
+                    scope={forcesScope}
+                    onScopeChange={(scope) => {
+                      setForcesScope(scope);
+                      setForcesFocus(scope === "all" ? "all" : forceCategoryForDriver(speciesDriver.driverId) ?? "all");
+                      writeEarthForcesPreference(true);
+                    }}
+                  />
+                </div>
+              )}
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  aria-expanded={noteOpen}
+                  aria-controls="field-note-panel"
+                  onClick={() => setNoteOpen((value) => !value)}
+                  className="btn-ghost inline-flex h-10 items-center rounded-xl px-3 text-sm"
+                >
+                  Field Note {noteOpen ? "↑" : "↓"}
+                </button>
+                <button
+                  type="button"
+                  onClick={nextRound}
+                  className="btn-primary inline-flex h-10 items-center rounded-xl px-4 text-sm"
+                >
+                  {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next Round →"}
+                </button>
+              </div>
+              <div
+                id="field-note-panel"
+                hidden={!noteOpen}
+                className="field-note-drawer mt-3 max-h-40 overflow-auto rounded-xl border border-white/10 p-3 text-sm text-[var(--ink-secondary)]"
+              >
+                <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} compactHeader />
+              </div>
+            </div>
+          )}
+          <div
+            data-testid="hud-pill-bar"
+            className="hud-pill-bar flex w-full flex-nowrap items-center justify-center gap-2"
           >
-            LAT
-          </button>
-          {revealed && !finished && (
             <button
               type="button"
-              aria-pressed={earthForcesPref}
-              aria-label="Earth forces overlay"
-              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex h-11 min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3"
-              onClick={cycleEarthForces}
+              aria-pressed={muted}
+              aria-label={muted ? "UNMUTE" : "MUTE"}
+              className={dockBtn}
+              onClick={() => {
+                persistSettings({ muted: !muted });
+              }}
             >
-              FORCES
+              Sound
             </button>
-          )}
-          {!revealed && !finished && (
             <button
               type="button"
-              aria-expanded={hintsOpen}
-              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex h-11 min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3"
-              onClick={() => setHintsOpen((value) => !value)}
+              aria-pressed={latLines}
+              aria-label="Latitude reference lines"
+              className={dockBtn}
+              onClick={() => writeLatLinesPreference(!latLines)}
             >
-              HINT
+              Lat
             </button>
-          )}
-          <div className="relative">
-            <button
-              type="button"
-              aria-expanded={settingsOpen}
-              aria-label="Globe settings"
-              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex h-11 min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5"
-              onClick={() => setSettingsOpen((value) => !value)}
-            >
-              <SettingsGlyph />
-            </button>
-            <GlobeSettings
-              open={settingsOpen}
-              settings={settings}
-              onChange={(next) => persistSettings(next)}
-              onClose={() => setSettingsOpen(false)}
-              placement="above"
-            />
+            {revealed && !finished && (
+              <button
+                type="button"
+                aria-pressed={earthForcesPref}
+                aria-label="Earth forces overlay"
+                className={dockBtn}
+                onClick={cycleEarthForces}
+              >
+                Forces
+              </button>
+            )}
+            {!revealed && !finished && (
+              <button
+                type="button"
+                aria-expanded={hintsOpen}
+                aria-label={isMobile ? "HINT" : "Hint"}
+                className={dockBtn}
+                onClick={() => setHintsOpen((value) => !value)}
+              >
+                {isMobile ? "HINT" : "Hint"}
+              </button>
+            )}
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={settingsOpen}
+                aria-label="Globe settings"
+                className={dockBtn}
+                onClick={() => setSettingsOpen((value) => !value)}
+              >
+                Settings
+              </button>
+            </div>
           </div>
+          <GlobeSettings
+            open={settingsOpen}
+            settings={settings}
+            onChange={(next) => persistSettings(next)}
+            onClose={() => setSettingsOpen(false)}
+            placement="above"
+          />
+        </div>
+      )}
+
+      {!isMobile && hintsOpen && !revealed && !finished && (
+        <div data-testid="hint-panel" className="hud-panel play-dock-offset absolute right-4 z-50 w-[min(92vw,320px)] rounded-2xl p-3 text-left">
+          <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">DEDUCTION HINTS</p>
+          {deductionHints >= 1 && (
+            <p className="mt-2 text-sm text-[var(--ink-primary)]">{habitatElevationHint(species)}</p>
+          )}
+          {deductionHints >= 2 && (
+            <p className="mt-2 text-sm text-[var(--accent-brass)]">Earth Force · {speciesDriver.label}</p>
+          )}
+          {deductionHints < MAX_DEDUCTION_HINTS && (
+            <button
+              type="button"
+              className="btn-ghost mt-3 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm"
+              onClick={() => setDeductionHints((value) => Math.min(MAX_DEDUCTION_HINTS, value + 1))}
+            >
+              {deductionHints === 0 ? "Habitat hint (−10 pts)" : "Earth Force hint (−15 pts)"}
+            </button>
+          )}
         </div>
       )}
 
@@ -1177,7 +1347,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       )}
 
       {audioFirst && !revealed && !(tapToConfirm && pending) && (
-        <div className={`hud-panel absolute left-1/2 z-20 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl p-3 md:p-4 ${isMobile ? "play-dock-offset" : "safe-hud-bottom"}`}>
+        <div className="hud-panel play-dock-offset absolute left-1/2 z-20 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl p-3 md:p-4">
           <div className="flex flex-nowrap items-center justify-between gap-2">
             <button
               type="button"
@@ -1217,110 +1387,22 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
         <button
           type="button"
           onClick={() => commitGuess(pending, true)}
-          className={`absolute left-1/2 z-10 inline-flex min-h-11 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-[#e6a84c] px-6 py-3 text-sm font-semibold text-[#1a1408] shadow-[0_10px_28px_rgba(230,168,76,0.35)] ${isMobile ? "play-dock-offset" : "safe-hud-bottom"}`}
+          className="play-dock-offset absolute left-1/2 z-10 inline-flex min-h-11 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-[#e6a84c] px-6 py-3 text-sm font-semibold text-[#1a1408] shadow-[0_10px_28px_rgba(230,168,76,0.35)]"
         >
           Lock In Guess
         </button>
       )}
 
-      {revealed && !finished && currentGuess && reveal && !(isMobile && sheetPeek) && (
-        <div className={isMobile ? "pointer-events-none absolute inset-0 z-10" : "reveal-column"}>
-          <div
-            className={`reveal-summary hud-panel rounded-2xl p-3 text-left shadow-[0_12px_40px_rgba(0,0,0,0.45)] ${
-              isMobile
-                ? "absolute inset-x-3 bottom-[calc(68dvh+0.5rem)] w-auto"
-                : "hud-panel"
-            } ${isMobile && sheetExpanded ? "hidden" : ""}`}
-          >
-            <p className={`tnum font-serif text-5xl text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] md:text-6xl ${celebrationClass}`}>
-              <ScoreCountUp value={currentGuess.percent} />
-              <span className="ml-2 text-2xl text-[var(--accent-emerald)]">
-                +<ScoreCountUp value={currentGuess.points} suffix="" /> pts
-              </span>
-            </p>
-            <p className="mt-1 text-sm text-[#eef3ee] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-              {multiplierMathCopy(
-                currentGuess.percent,
-                currentGuess.multiplier,
-                currentGuess.points,
-                currentGuess.usedDeductionHints === 2 ? 25 : currentGuess.usedDeductionHints === 1 ? 10 : 0,
-              )}
-            </p>
-            {audioFirst && displaySongCredit && songAttributionUrl ? (
-              <a
-                href={songAttributionUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2 block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"
-              >
-                {displaySongCredit}
-              </a>
-            ) : audioFirst && displaySongCredit ? (
-              <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{displaySongCredit}</p>
-            ) : null}
-            <p className="mt-1 text-sm italic text-[var(--accent-brass)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-              {naturalistOneLiner(currentGuess.percent)}
-            </p>
-            {(() => {
-              const floorNote = scoreGuess({
-                tap: currentGuess.tap,
-                species,
-                multiplier: currentGuess.multiplier,
-                usedPhotoHint: currentGuess.usedPhotoHint,
-                realms: REALM_LOOKUP,
-              }).ecologyFloorNote;
-              return floorNote ? (
-                <p className="mt-1 text-sm text-[var(--accent-emerald)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{floorNote}</p>
-              ) : null;
-            })()}
-            <p className="hud-panel mt-2 inline-flex rounded-full px-2.5 py-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">
-              {reveal.badge.toUpperCase()}
-            </p>
-            <p className="mt-1 text-sm italic text-[#f3f7f4] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.binomial}</p>
-            <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.realm.toUpperCase()} REALM</p>
-            <div className="pointer-events-auto">
-              <DriverBadge driver={speciesDriver} onLearnMore={() => setGuideOpen(true)} />
-            </div>
-            <p className="mt-2 text-sm text-[#eef3ee] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{revealTakeaway(species.whyHere)}</p>
-            <p className="mt-2 text-[length:var(--text-xs)] tracking-[0.04em] text-[var(--ink-secondary)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-              {reveal.distanceCopy}
-            </p>
-            <div className={`pointer-events-auto mt-4 flex flex-wrap gap-2 ${isMobile ? "hidden" : ""}`}>
-              <button
-                type="button"
-                aria-expanded={noteOpen}
-                aria-controls="field-note-panel"
-                onClick={() => setNoteOpen((value) => !value)}
-                className="btn-ghost hud-panel inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm"
-              >
-                Field Note {noteOpen ? "↑" : "↓"}
-              </button>
-              <button
-                type="button"
-                onClick={nextRound}
-                className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-sm"
-              >
-                {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next Round →"}
-              </button>
-            </div>
-          </div>
-            {!isMobile && (
-              <div
-                id="field-note-panel"
-                hidden={!noteOpen}
-                className="field-note-drawer hud-panel rounded-2xl p-3 text-left text-sm text-[var(--ink-secondary)]"
-              >
-                <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} compactHeader />
-              </div>
-            )}
-        </div>
-      )}
 
       {isMobile && revealed && !finished && currentGuess && reveal && (
         <div
           id="field-note-panel"
-          className={`field-note-sheet hud-panel fixed inset-x-0 z-40 flex flex-col rounded-t-[20px] bg-[var(--surface-hud-mobile)] pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
-            sheetPeek ? "is-peek play-dock-offset pointer-events-auto" : sheetExpanded || sheet.state === "dragging" ? "is-open bottom-0 pointer-events-auto max-h-[68dvh]" : "pointer-events-none bottom-0"
+          className={`field-note-sheet hud-panel fixed z-40 flex flex-col bg-[var(--surface-hud-mobile)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
+            sheetPeek
+              ? "is-peek pointer-events-auto inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-2xl border border-white/12 p-4"
+              : sheetExpanded || sheet.state === "dragging"
+                ? "is-open inset-x-0 bottom-0 rounded-t-[20px] pb-[max(8px,env(safe-area-inset-bottom))] pointer-events-auto max-h-[68dvh]"
+                : "pointer-events-none inset-x-0 bottom-0"
           }`}
           role={sheetExpanded ? "dialog" : undefined}
           aria-modal={sheetExpanded ? true : undefined}
@@ -1348,33 +1430,99 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
 
           {sheetPeek ? (
             <div
-              className="peek-bar"
+              className="flex flex-col gap-3"
               onPointerDown={(event) => onSheetPointerDown("peek", event)}
               onPointerMove={onSheetPointerMove}
               onPointerUp={onSheetPointerUp}
             >
-              <div className="min-w-0 flex-1">
-                <p className="tnum font-serif text-[22px] leading-none text-white">
-                  {currentGuess.percent}%
-                  <span className="ml-2 text-[13px] tabular text-[var(--accent-emerald)]">+{currentGuess.points} pts</span>
-                </p>
+              {forcesOnReveal && (
+                <EarthForceCallout
+                  species={species}
+                  scope={forcesScope}
+                  onScopeChange={(scope) => {
+                    setForcesScope(scope);
+                    setForcesFocus(scope === "all" ? "all" : forceCategoryForDriver(speciesDriver.driverId) ?? "all");
+                    writeEarthForcesPreference(true);
+                  }}
+                />
+              )}
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="tnum font-serif text-[22px] leading-none text-white">
+                    {currentGuess.percent}%
+                    <span className="ml-2 text-[13px] tabular text-[var(--accent-emerald)]">+{currentGuess.points} pts</span>
+                  </p>
+                  {audioFirst && displaySongCredit ? (
+                    <p className="mt-1 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{displaySongCredit}</p>
+                  ) : null}
+                  <button
+                    type="button"
+                    aria-expanded={false}
+                    aria-controls="field-note-panel"
+                    className="inline-flex min-h-11 items-center text-[13px] text-[var(--accent-brass)]"
+                    onClick={() => applySheet({ type: "TAP_EXPAND" })}
+                  >
+                    Expand Note ↑
+                  </button>
+                </div>
                 <button
                   type="button"
-                  aria-expanded={false}
-                  aria-controls="field-note-panel"
-                  className="inline-flex min-h-11 items-center text-[13px] text-[var(--accent-brass)]"
-                  onClick={() => applySheet({ type: "TAP_EXPAND" })}
+                  onClick={nextRound}
+                  className="btn-primary inline-flex h-10 min-w-[132px] items-center justify-center rounded-xl px-3 text-sm"
                 >
-                  Expand Note ↑
+                  {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next Round →"}
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={nextRound}
-                className="btn-primary inline-flex min-h-11 min-w-[132px] items-center justify-center rounded-full px-3 text-sm"
+              <div
+                data-testid="hud-pill-bar"
+                className="hud-pill-bar flex w-full flex-nowrap items-center justify-center gap-2"
               >
-                {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next Round →"}
-              </button>
+                <button
+                  type="button"
+                  aria-pressed={muted}
+                  aria-label={muted ? "UNMUTE" : "MUTE"}
+                  className={dockBtn}
+                  onClick={() => persistSettings({ muted: !muted })}
+                >
+                  Sound
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={latLines}
+                  aria-label="Latitude reference lines"
+                  className={dockBtn}
+                  onClick={() => writeLatLinesPreference(!latLines)}
+                >
+                  Lat
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={earthForcesPref}
+                  aria-label="Earth forces overlay"
+                  className={dockBtn}
+                  onClick={cycleEarthForces}
+                >
+                  Forces
+                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    aria-expanded={settingsOpen}
+                    aria-label="Globe settings"
+                    className={dockBtn}
+                    onClick={() => setSettingsOpen((value) => !value)}
+                  >
+                    Settings
+                  </button>
+                </div>
+              </div>
+              <GlobeSettings
+                open={settingsOpen}
+                settings={settings}
+                onChange={(next) => persistSettings(next)}
+                onClose={() => setSettingsOpen(false)}
+                placement="above"
+              />
             </div>
           ) : (
             <>
@@ -1442,6 +1590,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             variant="sheet"
             specimens3d={settings.specimens3d !== false}
             stageActive={!lightbox}
+            hideInspectBadge
           />
           <button
             type="button"
@@ -1494,14 +1643,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           </figure>
       </AccessibleDialog>
 
-      {forcesOnReveal && (
-        <div className={`absolute left-3 z-10 md:left-16 ${isMobile ? (sheetPeek ? "bottom-[calc(148px+env(safe-area-inset-bottom))]" : "play-dock-offset") : latLines ? "bottom-16" : "bottom-6"}`}>
-          <EarthForcesLegend focus={forcesFocus} onShowAll={() => setForcesFocus("all")} />
-        </div>
-      )}
-
       {latLines && (
-        <div className={`pointer-events-none absolute left-3 z-10 max-w-[min(92vw,28rem)] truncate rounded-full bg-[rgba(11,22,27,0.82)] px-3 py-1 text-[11px] text-[#eef3ee] md:left-16 ${isMobile ? "play-dock-offset" : "bottom-6"}`}>
+        <div className="pointer-events-none absolute left-3 z-10 max-w-[min(92vw,28rem)] truncate rounded-full bg-[rgba(11,22,27,0.82)] px-3 py-1 text-[11px] text-[#eef3ee] play-dock-offset">
           0° Equator · ±23.5° Tropics · ±66.5° Polar
         </div>
       )}

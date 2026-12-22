@@ -26,14 +26,28 @@ const LAYER_FORCE_TYPES: Record<EarthForcesLayerId, ForceType[]> = {
 export type ForcesFocus = ForceCategory | "all";
 
 /** Pure: which layers are visible. Apply with map.setLayoutProperty(id, "visibility", state). */
-export function earthForcesLayerStates(opts: { enabled: boolean; focus: ForcesFocus }): Record<EarthForcesLayerId, "visible" | "none"> {
-  const shown = new Set(opts.focus === "all" ? [] : forceTypesOf(opts.focus));
+export function earthForcesLayerStates(opts: {
+  enabled: boolean;
+  focus: ForcesFocus;
+  featureForceType?: ForceType | null;
+}): Record<EarthForcesLayerId, "visible" | "none"> {
+  const shown = new Set(
+    opts.featureForceType ? [opts.featureForceType] : opts.focus === "all" ? [] : forceTypesOf(opts.focus),
+  );
   const out = {} as Record<EarthForcesLayerId, "visible" | "none">;
   for (const id of EARTH_FORCES_LAYER_IDS) {
-    const inFocus = opts.focus === "all" || LAYER_FORCE_TYPES[id].some((t) => shown.has(t));
+    const inFocus =
+      opts.featureForceType || opts.focus !== "all"
+        ? LAYER_FORCE_TYPES[id].some((t) => shown.has(t))
+        : true;
     out[id] = opts.enabled && inFocus ? "visible" : "none";
   }
   return out;
+}
+
+export function earthForcesLayerFilter(forceType: ForceType, featureId?: string | null): unknown[] {
+  if (!featureId) return ["==", ["get", "forceType"], forceType];
+  return ["all", ["==", ["get", "forceType"], forceType], ["==", ["get", "id"], featureId]];
 }
 
 function forceTypesOf(cat: ForceCategory): ForceType[] {

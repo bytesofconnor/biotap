@@ -22,6 +22,9 @@ type Props = {
   stageActive?: boolean;
   eyebrow?: string;
   title?: string;
+  hideInspectBadge?: boolean;
+  compact?: boolean;
+  hideTitle?: boolean;
 };
 
 export function FieldSpecimenCard({
@@ -34,6 +37,9 @@ export function FieldSpecimenCard({
   stageActive = true,
   eyebrow,
   title,
+  hideInspectBadge = false,
+  compact = false,
+  hideTitle = false,
 }: Props) {
   const trait = specimenEcologicalTrait(species);
   const modelUrl = species.media.model3dUrl;
@@ -47,12 +53,12 @@ export function FieldSpecimenCard({
   return (
     <article
       data-testid={variant === "dock" ? "field-specimen-card" : "field-specimen-sheet-card"}
-      className="w-full"
+      className={compact ? "flex h-full min-h-0 w-full flex-col" : "w-full"}
     >
       <div
         data-testid="specimen-media-slot"
         data-model-slot={modelUrl ? "ready" : "photo"}
-        className="relative overflow-hidden rounded-xl border border-[#e8e3d5]/12 bg-black/30"
+        className={`relative overflow-hidden rounded-xl border border-[#e8e3d5]/12 bg-black/30 ${compact ? "min-h-0 flex-1" : ""}`}
       >
         {showPhoto ? (
           canShow3d && modelUrl ? (
@@ -63,40 +69,78 @@ export function FieldSpecimenCard({
               commonName={species.commonName}
               enabled
               onInspect={onInspectPhoto}
+              hideInspectBadge={hideInspectBadge}
+              fill={compact}
             />
           ) : (
             <button
               type="button"
               onClick={onInspectPhoto}
               aria-label={`Inspect ${species.commonName} photo`}
-              className="group relative block aspect-[4/3] w-full"
+              className={`group relative block w-full ${compact ? "h-full" : "aspect-[4/3]"}`}
             >
               <SpecimenImage
                 src={species.media.photoUrl}
                 alt={species.commonName}
-                className="aspect-[4/3] h-full w-full object-cover"
+                className={`h-full w-full object-cover ${compact ? "" : "aspect-[4/3]"}`}
               />
-              <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
-                Click to inspect
-              </span>
+              {!hideInspectBadge && (
+                <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
+                  Click to inspect
+                </span>
+              )}
             </button>
           )
         ) : (
-          <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 px-4">
+          <div className={`flex w-full flex-col items-center justify-center gap-2 px-4 ${compact ? "h-full" : "aspect-[4/3]"}`}>
             <BirdWaveform playing={playingSong} className="h-24 w-full rounded-lg bg-black/30" />
             <p className="text-xs tracking-[0.08em] text-[var(--ink-secondary)]">Listen, then place the singer</p>
           </div>
         )}
+        {compact && showPhoto && modelUrl && specimens3d && (
+          <div
+            className="absolute bottom-2 left-2 z-[3] inline-flex rounded-full border border-white/10 bg-black/55 p-1"
+            data-testid="specimen-view-toggle"
+            role="group"
+            aria-label="Specimen view"
+          >
+            <button
+              type="button"
+              aria-pressed={prefer3d}
+              onClick={() => setPrefer3d(true)}
+              className={`inline-flex h-10 items-center rounded-full px-3 text-xs ${
+                prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
+              }`}
+            >
+              3D
+            </button>
+            <button
+              type="button"
+              aria-pressed={!prefer3d}
+              onClick={() => setPrefer3d(false)}
+              className={`inline-flex h-10 items-center rounded-full px-3 text-xs ${
+                !prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
+              }`}
+            >
+              Photo
+            </button>
+          </div>
+        )}
       </div>
 
-      {showPhoto && modelUrl && specimens3d && (
-        <div className="mt-2 flex gap-1.5" data-testid="specimen-view-toggle">
+      {showPhoto && modelUrl && specimens3d && !compact && (
+        <div
+          className="mt-2 inline-flex rounded-full border border-white/10 bg-white/5 p-1"
+          data-testid="specimen-view-toggle"
+          role="group"
+          aria-label="Specimen view"
+        >
           <button
             type="button"
             aria-pressed={prefer3d}
             onClick={() => setPrefer3d(true)}
-            className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs ${
-              prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "border border-white/15 text-[var(--ink-secondary)]"
+            className={`inline-flex h-10 items-center rounded-full px-3 text-xs ${
+              prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
             }`}
           >
             3D
@@ -105,8 +149,8 @@ export function FieldSpecimenCard({
             type="button"
             aria-pressed={!prefer3d}
             onClick={() => setPrefer3d(false)}
-            className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs ${
-              !prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "border border-white/15 text-[var(--ink-secondary)]"
+            className={`inline-flex h-10 items-center rounded-full px-3 text-xs ${
+              !prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
             }`}
           >
             Photo
@@ -117,19 +161,24 @@ export function FieldSpecimenCard({
       {eyebrow && (
         <p className="mt-3 text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">{eyebrow}</p>
       )}
-      <h2 className={`font-serif text-xl leading-tight text-[var(--ink-primary)] ${eyebrow ? "mt-1" : "mt-3"}`}>
-        {title ?? species.commonName}
-      </h2>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      {!hideTitle && (
+        <h2 className={`font-serif leading-tight text-[var(--ink-primary)] ${compact ? "mt-2 text-lg" : `text-xl ${eyebrow ? "mt-1" : "mt-3"}`}`}>
+          {title ?? species.commonName}
+        </h2>
+      )}
+      <div className={`flex flex-wrap items-center gap-1.5 ${compact ? "mt-2" : "mt-2"}`}>
         <span className="rounded-full border border-[#e8e3d5]/15 px-2 py-0.5 text-[11px] tracking-[0.04em] text-[var(--ink-secondary)]">
           {taxonBadgeLabel(species.taxon)}
         </span>
         <span className={`rounded-full border px-2 py-0.5 text-[11px] tracking-[0.04em] ${conservationTone(species.conservation)}`}>
           {species.conservation}
         </span>
+        {compact && (
+          <p className="min-w-0 flex-1 truncate text-sm leading-relaxed text-[var(--ink-primary)]">{species.fieldHook}</p>
+        )}
       </div>
-      <p className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">{species.fieldHook}</p>
-      <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">{trait}</p>
+      {!compact && <p className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">{species.fieldHook}</p>}
+      {!compact && <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">{trait}</p>}
     </article>
   );
 }

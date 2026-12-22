@@ -126,8 +126,8 @@ export function createSpecimenViewer(canvas: HTMLCanvasElement, options: Specime
   let introActive = false;
   let lost = false;
   let disposed = false;
-  const defaultAzimuth = Math.PI / 5;
-  const defaultPolar = THREE.MathUtils.degToRad(78);
+  const defaultAzimuth = Math.PI * 0.72;
+  const defaultPolar = THREE.MathUtils.degToRad(74);
 
   const invalidate = () => {
     if (disposed || lost || raf !== null || document.hidden) return;
@@ -229,14 +229,19 @@ export function createSpecimenViewer(canvas: HTMLCanvasElement, options: Specime
       const framed = new THREE.Box3().setFromObject(root);
       const framedSize = framed.getSize(new THREE.Vector3());
       const framedCenter = framed.getCenter(new THREE.Vector3());
+      const sphere = framed.getBoundingSphere(new THREE.Sphere());
       controls.target.copy(framedCenter);
       const vFov = THREE.MathUtils.degToRad(camera.fov);
       const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(camera.aspect, 0.6));
+      const paddedRadius = Math.max(sphere.radius, 0.6) * 1.2;
+      const pad = 1.2;
+      const rotationSafeWidth = Math.hypot(framedSize.x, framedSize.z);
       const distance = Math.max(
-        (framedSize.y * 0.58) / Math.tan(vFov / 2),
-        (framedSize.x * 0.58) / Math.tan(hFov / 2),
-        framedSize.z + 0.9,
-        1.8,
+        ((framedSize.y * pad) / 2) / Math.tan(vFov / 2),
+        ((rotationSafeWidth * pad) / 2) / Math.tan(hFov / 2),
+        paddedRadius / Math.sin(Math.min(vFov, hFov) / 2) * 0.72,
+        framedSize.z + paddedRadius * 0.35,
+        2.2,
       );
       controls.minDistance = distance * 0.55;
       controls.maxDistance = distance * 1.8;

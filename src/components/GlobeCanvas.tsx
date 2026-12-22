@@ -44,9 +44,11 @@ import { buildLatitudeGuidesGeoJSON } from "@/lib/geo/latitudeGuides";
 import {
   EARTH_FORCES_LAYER_IDS,
   EARTH_FORCES_SOURCE_ID,
+  earthForcesLayerFilter,
   earthForcesLayerStates,
   type ForcesFocus,
 } from "@/lib/earthForces/earthForcesLayers";
+import type { ForceType } from "@/lib/earthForces/drivers";
 import { getStarfieldDataUrl } from "@/lib/starfield";
 import { shouldIgnoreGuessTap } from "@/domain/tap-mode";
 
@@ -85,6 +87,8 @@ export type GlobeCanvasProps = {
   latLines?: boolean;
   earthForces?: boolean;
   earthForcesFocus?: ForcesFocus;
+  earthForcesFeatureId?: string | null;
+  earthForcesFeatureType?: ForceType | null;
   hideAttribution?: boolean;
   dragGuardMs?: number;
   pinchGuardMs?: number;
@@ -190,6 +194,8 @@ export function GlobeCanvas({
   latLines = false,
   earthForces = false,
   earthForcesFocus = "all",
+  earthForcesFeatureId = null,
+  earthForcesFeatureType = null,
   hideAttribution = false,
   dragGuardMs = 500,
   pinchGuardMs = 500,
@@ -1080,13 +1086,46 @@ export function GlobeCanvas({
             earthForcesLoadedRef.current = false;
           });
       }
-      const states = earthForcesLayerStates({ enabled: earthForces, focus: earthForcesFocus });
+      const featureId = earthForcesFocus === "all" ? null : earthForcesFeatureId;
+      const states = earthForcesLayerStates({
+        enabled: earthForces,
+        focus: earthForcesFocus,
+        featureForceType: featureId ? earthForcesFeatureType : null,
+      });
+      const layerTypes: Record<(typeof EARTH_FORCES_LAYER_IDS)[number], ForceType> = {
+        "earth-forces-uplift-casing": "uplift",
+        "earth-forces-uplift": "uplift",
+        "earth-forces-cold": "cold_current",
+        "earth-forces-warm": "warm_current",
+        "earth-forces-trench-casing": "trench",
+        "earth-forces-trench": "trench",
+      };
       for (const id of EARTH_FORCES_LAYER_IDS) {
         map.setLayoutProperty(id, "visibility", states[id]);
+        map.setFilter(id, earthForcesLayerFilter(layerTypes[id], featureId) as never);
       }
+      const focused = Boolean(featureId);
+      map.setPaintProperty("earth-forces-cold", "line-opacity", focused ? 0.98 : 0.65);
+      map.setPaintProperty("earth-forces-warm", "line-opacity", focused ? 0.98 : 0.6);
+      map.setPaintProperty(
+        "earth-forces-cold",
+        "line-width",
+        focused ? ["interpolate", ["linear"], ["zoom"], 0, 3.2, 4, 4.2, 8, 5] : ["interpolate", ["linear"], ["zoom"], 0, 1.6, 4, 2.2, 8, 2.8],
+      );
+      map.setPaintProperty(
+        "earth-forces-warm",
+        "line-width",
+        focused ? ["interpolate", ["linear"], ["zoom"], 0, 3.2, 4, 4.2, 8, 5] : ["interpolate", ["linear"], ["zoom"], 0, 1.6, 4, 2.2, 8, 2.8],
+      );
+      map.setPaintProperty("earth-forces-uplift", "line-opacity", focused ? 0.98 : 0.7);
+      map.setPaintProperty(
+        "earth-forces-uplift",
+        "line-width",
+        focused ? ["interpolate", ["linear"], ["zoom"], 0, 3.4, 4, 4.4, 8, 5.2] : ["interpolate", ["linear"], ["zoom"], 0, 2.2, 4, 3.2, 8, 4.2],
+      );
     };
     apply();
-  }, [earthForces, earthForcesFocus]);
+  }, [earthForces, earthForcesFocus, earthForcesFeatureId, earthForcesFeatureType]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -1102,7 +1141,9 @@ export function GlobeCanvas({
       <div ref={kmBadgeRef} className="km-badge km-badge-float" style={{ visibility: "hidden" }}>
         {kmLabel}
       </div>
-      {!hideAttribution && framing !== "home" && <p className="globe-attrib">Esri · Maxar · EOX</p>}
+      {!hideAttribution && framing !== "home" && (
+        <p className={`globe-attrib ${framing === "play" ? "globe-attrib-play" : ""}`}>Esri · Maxar · EOX</p>
+      )}
       {contextLost && (
         <div className="globe-recover" role="status">
           Restoring globe…

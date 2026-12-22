@@ -13,7 +13,9 @@ const VIEWPORTS = [
   { name: "phone-390", width: 390, height: 844 },
   { name: "phone-430", width: 430, height: 932 },
   { name: "tablet-768", width: 768, height: 1024 },
+  { name: "tablet-1024", width: 1024, height: 768 },
   { name: "desktop-1280", width: 1280, height: 800 },
+  { name: "desktop-1440", width: 1440, height: 900 },
 ];
 
 function startServer() {
@@ -104,10 +106,10 @@ async function collectLayoutErrors(page, viewport, route, state) {
       return el.classList.contains("rounded-full") || window.getComputedStyle(el).borderRadius.includes("999");
     };
 
-    for (const el of document.querySelectorAll("a, button, [role='button'], .hud-pill-item")) {
+    for (const el of document.querySelectorAll("a, button, [role='button'], .hud-pill-item, input, [data-testid='globe-settings-panel']")) {
       if (!visible(el)) continue;
       if (el.scrollWidth > el.clientWidth + 2) {
-        const label = (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 48);
+        const label = (el.getAttribute("aria-label") || el.getAttribute("data-testid") || el.textContent || el.tagName).trim().slice(0, 48);
         issues.push(`clipped control: ${label}`);
       }
       if (isPill(el) && el.getBoundingClientRect().height > 52) {
@@ -152,7 +154,7 @@ async function collectLayoutErrors(page, viewport, route, state) {
 }
 
 async function revealRound(page) {
-  const canvas = page.locator("canvas").first();
+  const canvas = page.locator('[data-testid="play-globe-stage"] canvas').first();
   await canvas.waitFor({ timeout: 30000 });
   await page.waitForTimeout(800);
   const box = await canvas.boundingBox();
@@ -174,7 +176,7 @@ async function inspectScenario(browser, viewport, route, state) {
 
   if (state === "warmup") {
     await page.getByRole("button", { name: "Start warm-up" }).click();
-    if (viewport.width >= 1024) {
+    if (viewport.width >= 1180) {
       await page.getByTestId("field-specimen-card").getByRole("heading", { name: "Galápagos Marine Iguana" }).waitFor({ timeout: 10000 });
     } else {
       await page.getByRole("heading", { level: 1, name: "Galápagos Marine Iguana" }).waitFor({ timeout: 10000 });
@@ -182,7 +184,7 @@ async function inspectScenario(browser, viewport, route, state) {
   }
 
   if (route === "/play" || route === "/birds") {
-    await page.locator("canvas").first().waitFor({ timeout: 30000 });
+    await page.locator('[data-testid="play-globe-stage"] canvas, canvas').first().waitFor({ timeout: 30000 });
     await page.waitForTimeout(600);
   }
 
@@ -226,7 +228,7 @@ async function inspectCursor(browser, viewport, route) {
   await seedStorage(page, { tutorialDone: true });
   await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.waitForTimeout(800);
-  if (route === "/play") await page.locator("canvas").first().waitFor({ timeout: 30000 });
+  if (route === "/play") await page.locator('[data-testid="play-globe-stage"] canvas, canvas').first().waitFor({ timeout: 30000 });
   errors.push(...(await collectCursorErrors(page)));
   if (documentHasOverflow(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1))) {
     errors.push("horizontal overflow");
@@ -293,10 +295,11 @@ async function inspectSpecimenCard(browser, viewport) {
     if (box.y + box.height > viewport.height + 1) {
       errors.push(`specimen card bottom ${Math.round(box.y + box.height)} > ${viewport.height}`);
     }
-    if (box.x > viewport.width * 0.28) errors.push("specimen card is not docked on the left");
-    const pills = await page.locator('[data-testid="hud-pill-bar"]').boundingBox();
-    if (pills && box.y < pills.y + pills.height + 8) {
-      errors.push(`specimen card overlaps HUD pills (card top ${Math.round(box.y)} < pills bottom ${Math.round(pills.y + pills.height)} + 8)`);
+    if (box.x > 8) errors.push("specimen panel is not docked on the left");
+    if (Math.abs(box.width - 340) > 8) errors.push(`specimen panel width ${Math.round(box.width)} is not 340`);
+    const stage = await page.locator('[data-testid="play-globe-stage"]').boundingBox();
+    if (stage && box.x + box.width > stage.x + 2) {
+      errors.push("specimen panel overlaps the globe stage");
     }
   }
   const image = card.locator("img").first();
@@ -326,27 +329,138 @@ async function inspectSpecimenSheet(browser, viewport) {
   const errors = [];
   attachErrorCollectors(page, errors);
   await seedStorage(page, { tutorialDone: true });
-  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  const open = page.locator('[data-testid="specimen-open"]');
-  await open.waitFor({ timeout: 20000 });
-  await open.click();
-  const sheet = page.locator('[data-testid="field-specimen-sheet"]');
-  await sheet.waitFor({ timeout: 10000 });
-  if (!(await sheet.isVisible())) errors.push("mobile specimen sheet not visible");
-  const box = await sheet.boundingBox();
-  if (!box) errors.push("mobile specimen sheet missing");
+  await page.goto(`${BASE}/play?specimen=snow-leopard`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const stage = page.locator('[data-testid="mobile-specimen-stage"]');
+  await stage.waitFor({ timeout: 20000 });
+  if (!(await stage.isVisible())) errors.push("mobile specimen stage not visible by default");
+  if (await page.getByText("Inspect", { exact: true }).count()) errors.push("mobile still requires Inspect to see the specimen");
+  const box = await stage.boundingBox();
+  const globe = await page.locator('[data-testid="play-globe-stage"]').boundingBox();
+  if (!box) errors.push("mobile specimen stage missing");
   else {
-    if (box.x < 0) errors.push(`specimen sheet left ${Math.round(box.x)} < 0`);
-    if (box.y < 0) errors.push(`specimen sheet top ${Math.round(box.y)} < 0`);
+    if (box.x < 0) errors.push(`specimen stage left ${Math.round(box.x)} < 0`);
+    if (box.y < 0) errors.push(`specimen stage top ${Math.round(box.y)} < 0`);
     if (box.x + box.width > viewport.width + 1) {
-      errors.push(`specimen sheet right ${Math.round(box.x + box.width)} > ${viewport.width}`);
+      errors.push(`specimen stage right ${Math.round(box.x + box.width)} > ${viewport.width}`);
     }
-    if (box.y + box.height > viewport.height + 1) {
-      errors.push(`specimen sheet bottom ${Math.round(box.y + box.height)} > ${viewport.height}`);
+    if (box.height < viewport.height * 0.28 || box.height > viewport.height * 0.4) {
+      errors.push(`specimen stage height ${Math.round(box.height)} is outside the 32-36% band`);
     }
+    if (globe && box.y + box.height > globe.y + 2) errors.push("specimen stage overlaps the globe");
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-  if (overflow) errors.push("mobile specimen sheet horizontal overflow");
+  if (overflow) errors.push("mobile specimen stage horizontal overflow");
+  if (await stage.getByText("Click to inspect").count()) errors.push("mobile specimen stage still shows Click to inspect");
+  const media = await page.locator('[data-testid="specimen-media-slot"]').boundingBox();
+  const host = await page.locator('[data-testid="specimen-3d-host"]').boundingBox();
+  if (media && media.height < 140) errors.push(`mobile specimen media height ${Math.round(media.height)} is too short for live 3D`);
+  if (media && host && host.y + host.height > media.y + media.height + 1) {
+    errors.push("mobile 3D host overflows the specimen media slot");
+  }
+  const dock = await page.locator('[data-testid="field-dock"]').boundingBox();
+  const attrib = await page.locator(".globe-attrib").boundingBox();
+  if (dock && attrib && attrib.y + attrib.height > dock.y + 1) {
+    errors.push("globe attribution overlaps the field dock");
+  }
+  await page.getByTestId("mobile-specimen-toggle").click();
+  await stage.waitFor({ state: "hidden", timeout: 5000 }).catch(() => errors.push("Hide did not collapse the specimen stage"));
+  await page.getByTestId("mobile-specimen-toggle").click();
+  await stage.waitFor({ timeout: 5000 }).catch(() => errors.push("Show Specimen did not restore the specimen stage"));
+  await context.close();
+  return errors;
+}
+
+async function inspectWave17(browser, viewport) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorCollectors(page, errors);
+  await seedStorage(page, { tutorialDone: true });
+  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.locator('[data-testid="play-globe-stage"] canvas, canvas').first().waitFor({ timeout: 30000 });
+  await page.waitForTimeout(600);
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  if (overflow) errors.push("horizontal overflow");
+
+  if (viewport.width < 768) {
+    const stage = page.locator('[data-testid="mobile-specimen-stage"]');
+    if (!(await stage.isVisible())) errors.push("mobile specimen stage missing before guess");
+    const stageBox = await stage.boundingBox();
+    const globeBox = await page.locator('[data-testid="play-globe-stage"]').boundingBox();
+    if (stageBox && globeBox && stageBox.y + stageBox.height > globeBox.y + 2) {
+      errors.push("mobile specimen stage overlaps globe");
+    }
+  }
+
+  if (viewport.width >= 1180) {
+    const panel = page.locator('[data-testid="field-specimen-dock"]');
+    await panel.waitFor({ timeout: 15000 });
+    await page.getByTestId("specimen-panel-toggle").click();
+    await panel.waitFor({ state: "hidden", timeout: 5000 }).catch(() => errors.push("Focus Globe did not collapse specimen panel"));
+    const stage = await page.locator('[data-testid="play-globe-stage"]').boundingBox();
+    if (!stage || stage.width < viewport.width - 4) errors.push("globe stage did not expand after Focus Globe");
+    await page.getByTestId("specimen-panel-toggle").click();
+    await panel.waitFor({ timeout: 5000 }).catch(() => errors.push("Split View did not restore specimen panel"));
+  }
+
+  await page.getByRole("button", { name: "Globe settings" }).click();
+  const settings = page.locator('[data-testid="globe-settings-panel"]');
+  await settings.waitFor({ timeout: 10000 });
+  const settingsBox = await settings.boundingBox();
+  if (!settingsBox) errors.push("globe settings panel missing");
+  else if (settingsBox.x < 0 || settingsBox.y < 0 || settingsBox.x + settingsBox.width > viewport.width + 1 || settingsBox.y + settingsBox.height > viewport.height + 1) {
+    errors.push("globe settings panel outside viewport");
+  }
+  const settingsOverflow = await page.evaluate(() => {
+    const panel = document.querySelector('[data-testid="globe-settings-panel"]');
+    if (!panel) return ["settings panel missing"];
+    const issues = [];
+    if (panel.scrollWidth > panel.clientWidth + 1) issues.push("settings panel overflow");
+    for (const el of panel.querySelectorAll("input, button, label")) {
+      if (el.scrollWidth > el.clientWidth + 2) issues.push(`settings control overflow: ${(el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 40)}`);
+    }
+    return issues;
+  });
+  errors.push(...settingsOverflow);
+  await page.keyboard.press("Escape");
+
+  await revealRound(page);
+  const forces = page.getByRole("button", { name: "Earth forces overlay" });
+  if ((await forces.getAttribute("aria-pressed")) !== "true") await forces.click();
+  const callout = page.locator('[data-testid="earth-force-callout"]');
+  await callout.waitFor({ timeout: 10000 }).catch(() => errors.push("earth force callout missing on reveal"));
+
+  const boxes = await page.evaluate(() => {
+    const pick = (selector) => {
+      const el = document.querySelector(selector);
+      if (!el) return null;
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") return null;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return null;
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    };
+    return {
+      hud: pick('[data-testid="play-top-hud"]'),
+      panel: pick('[data-testid="field-specimen-dock"]'),
+      dock: pick('[data-testid="field-dock"], .field-note-sheet.is-peek'),
+      callout: pick('[data-testid="earth-force-callout"]'),
+      settings: pick('[data-testid="globe-settings-panel"]'),
+    };
+  });
+  const pairs = [
+    ["hud", "panel"],
+    ["hud", "dock"],
+    ["hud", "callout"],
+    ["panel", "dock"],
+    ["panel", "callout"],
+  ];
+  for (const [a, b] of pairs) {
+    if (boxes[a] && boxes[b] && rectsIntersect(boxes[a], boxes[b])) {
+      errors.push(`${a} overlaps ${b}`);
+    }
+  }
   await context.close();
   return errors;
 }
@@ -363,13 +477,14 @@ async function inspectPlayPopovers(browser, viewport) {
   await seedStorage(page, { tutorialDone: true });
   await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
   const card = page.locator('[data-testid="field-specimen-dock"]');
-  await card.waitFor({ timeout: 20000 });
-  const cardBox = await card.boundingBox();
+  const cardVisible = viewport.width >= 1180;
+  if (cardVisible) await card.waitFor({ timeout: 20000 });
+  const cardBox = cardVisible ? await card.boundingBox() : null;
   const pills = await page.locator('[data-testid="hud-pill-bar"]').boundingBox();
-  if (!cardBox) errors.push("specimen card missing");
+  if (cardVisible && !cardBox) errors.push("specimen card missing");
   if (!pills) errors.push("HUD pill bar missing");
-  if (cardBox && pills && cardBox.y < pills.y + pills.height + 8) {
-    errors.push(`card top ${Math.round(cardBox.y)} < pill bottom ${Math.round(pills.y + pills.height)} + 8`);
+  if (cardBox && pills && rectsIntersect(cardBox, pills)) {
+    errors.push("specimen panel overlaps HUD pills");
   }
 
   await page.getByRole("button", { name: "Globe settings" }).click();
@@ -382,20 +497,25 @@ async function inspectPlayPopovers(browser, viewport) {
       errors.push("globe settings panel outside viewport");
     }
     if (cardBox && rectsIntersect(settingsBox, cardBox)) errors.push("globe settings panel intersects Field Specimen Card");
-    const occluded = await page.evaluate(() => {
-      const panel = document.querySelector('[data-testid="globe-settings-panel"]');
-      const dock = document.querySelector('[data-testid="field-specimen-dock"]');
-      if (!panel || !dock) return true;
-      const rect = panel.getBoundingClientRect();
-      const sample = document.elementFromPoint(rect.left + rect.width / 2, rect.top + Math.min(24, rect.height / 2));
-      return !sample || (!panel.contains(sample) && dock.contains(sample));
+    const overflow = await settings.evaluate((panel) => {
+      const slider = panel.querySelector('input[type="range"]');
+      return {
+        panel: panel.scrollWidth > panel.clientWidth + 1,
+        slider: slider ? slider.scrollWidth > slider.clientWidth + 1 : true,
+      };
     });
-    if (occluded) errors.push("globe settings panel is occluded by the Field Specimen Card");
-    const settingsZ = await settings.evaluate((el) => Number(window.getComputedStyle(el).zIndex) || 0);
-    const headerZ = await page.locator('[data-testid="play-top-hud"]').evaluate((el) => Number(window.getComputedStyle(el).zIndex) || 0);
-    const cardZ = await card.evaluate((el) => Number(window.getComputedStyle(el).zIndex) || 0);
-    if (Math.max(settingsZ, headerZ) <= cardZ) {
-      errors.push(`globe settings stacking ${Math.max(settingsZ, headerZ)} is not above card z-index ${cardZ}`);
+    if (overflow.panel) errors.push("globe settings panel horizontal overflow");
+    if (overflow.slider) errors.push("globe settings slider overflow");
+    if (cardVisible) {
+      const occluded = await page.evaluate(() => {
+        const panel = document.querySelector('[data-testid="globe-settings-panel"]');
+        const dock = document.querySelector('[data-testid="field-specimen-dock"]');
+        if (!panel || !dock) return true;
+        const rect = panel.getBoundingClientRect();
+        const sample = document.elementFromPoint(rect.left + rect.width / 2, rect.top + Math.min(24, rect.height / 2));
+        return !sample || (!panel.contains(sample) && dock.contains(sample));
+      });
+      if (occluded) errors.push("globe settings panel is occluded by the Field Specimen Card");
     }
   }
   await page.keyboard.press("Escape");
@@ -405,22 +525,24 @@ async function inspectPlayPopovers(browser, viewport) {
   const hint = page.locator('[data-testid="hint-panel"]');
   await hint.waitFor({ timeout: 10000 });
   const hintBox = await hint.boundingBox();
-  const cardBoxAfter = await card.boundingBox();
+  const cardBoxAfter = cardVisible ? await card.boundingBox() : null;
   if (!hintBox) errors.push("hint panel missing");
   else {
     if (hintBox.x < 0 || hintBox.y < 0 || hintBox.x + hintBox.width > viewport.width + 1 || hintBox.y + hintBox.height > viewport.height + 1) {
       errors.push("hint panel outside viewport");
     }
     if (cardBoxAfter && rectsIntersect(hintBox, cardBoxAfter)) errors.push("hint panel intersects Field Specimen Card");
-    const hintOccluded = await page.evaluate(() => {
-      const panel = document.querySelector('[data-testid="hint-panel"]');
-      const dock = document.querySelector('[data-testid="field-specimen-dock"]');
-      if (!panel || !dock) return true;
-      const rect = panel.getBoundingClientRect();
-      const sample = document.elementFromPoint(rect.left + Math.min(24, rect.width / 2), rect.top + Math.min(24, rect.height / 2));
-      return !sample || (!panel.contains(sample) && dock.contains(sample));
-    });
-    if (hintOccluded) errors.push("hint panel is occluded by the Field Specimen Card");
+    if (cardVisible) {
+      const hintOccluded = await page.evaluate(() => {
+        const panel = document.querySelector('[data-testid="hint-panel"]');
+        const dock = document.querySelector('[data-testid="field-specimen-dock"]');
+        if (!panel || !dock) return true;
+        const rect = panel.getBoundingClientRect();
+        const sample = document.elementFromPoint(rect.left + Math.min(24, rect.width / 2), rect.top + Math.min(24, rect.height / 2));
+        return !sample || (!panel.contains(sample) && dock.contains(sample));
+      });
+      if (hintOccluded) errors.push("hint panel is occluded by the Field Specimen Card");
+    }
   }
   await context.close();
   return errors;
@@ -511,8 +633,24 @@ try {
     }
   }
   for (const viewport of [
+    { name: "phone-390", width: 390, height: 844 },
+    { name: "tablet-768", width: 768, height: 1024 },
+    { name: "tablet-1024", width: 1024, height: 768 },
+    { name: "desktop-1280", width: 1280, height: 800 },
+    { name: "desktop-1440", width: 1440, height: 900 },
+  ]) {
+    const errors = await inspectWave17(browser, viewport);
+    const waveLabel = `${viewport.name} ${viewport.width}x${viewport.height} /play wave17`;
+    if (errors.length > 0) failures.push({ label: waveLabel, errors });
+    else {
+      passed += 1;
+      console.log(`ok ${waveLabel}`);
+    }
+  }
+  for (const viewport of [
     { name: "desktop-1280", width: 1280, height: 800 },
     { name: "desktop-1024", width: 1024, height: 768 },
+    { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
     const errors = await inspectPlayPopovers(browser, viewport);
     const label = `${viewport.name} ${viewport.width}x${viewport.height} /play popover-overlap`;
