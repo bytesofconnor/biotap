@@ -9,6 +9,13 @@ import {
   type MapMouseEvent,
 } from "maplibre-gl";
 import { chooseArcLabelIndex } from "@/domain/arc-label";
+import {
+  HOME_SPIN_DEG_PER_MS,
+  IDLE_DRIFT_DEG_PER_MS,
+  cappedFrameDelta,
+  idleDriftLongitude,
+  shouldIdleDrift,
+} from "@/domain/idle-drift";
 
 if (typeof window !== "undefined") {
   setWorkerUrl("/maplibre-gl-worker.mjs");
@@ -36,8 +43,10 @@ type Props = {
   className?: string;
   interactive?: boolean;
   autoRotate?: boolean;
+  idleDrift?: boolean;
   framing?: GlobeFraming;
   pin?: LngLat | null;
+  pinPending?: boolean;
   range?: RangeGeoJSON | null;
   arcTo?: LngLat | null;
   kmLabel?: string | null;
@@ -130,8 +139,10 @@ export function GlobeCanvas({
   className,
   interactive = true,
   autoRotate = false,
+  idleDrift = false,
   framing = "play",
   pin = null,
+  pinPending = false,
   range = null,
   arcTo = null,
   kmLabel = null,
@@ -150,6 +161,9 @@ export function GlobeCanvas({
   const onTapRef = useRef(onTap);
   const interactiveRef = useRef(interactive);
   const autoRotateRef = useRef(autoRotate);
+  const idleDriftRef = useRef(idleDrift);
+  const driftPausedRef = useRef(false);
+  const revealedRef = useRef(false);
   const framingRef = useRef(framing);
   const playZoomRef = useRef(2.1);
 
@@ -162,6 +176,13 @@ export function GlobeCanvas({
   useEffect(() => {
     autoRotateRef.current = autoRotate;
   }, [autoRotate]);
+  useEffect(() => {
+    idleDriftRef.current = idleDrift;
+    if (idleDrift) driftPausedRef.current = false;
+  }, [idleDrift]);
+  useEffect(() => {
+    revealedRef.current = Boolean(flyTarget);
+  }, [flyTarget]);
   useEffect(() => {
     framingRef.current = framing;
   }, [framing]);
@@ -304,14 +325,31 @@ export function GlobeCanvas({
     let frame = 0;
     let last = performance.now();
     const spin = (now: number) => {
-      if (!autoRotateRef.current || !mapRef.current) return;
-      const dt = now - last;
+      if (!mapRef.current) return;
+      const dt = cappedFrameDelta(now, last);
       last = now;
-      const current = map.getCenter();
-      map.setCenter([current.lng + dt * 0.008, current.lat]);
+      const spinning = shouldIdleDrift({
+        idleDrift: idleDriftRef.current,
+        autoRotate: autoRotateRef.current,
+        paused: driftPausedRef.current,
+        revealed: revealedRef.current,
+      });
+      if (spinning) {
+        const current = map.getCenter();
+        const speed = autoRotateRef.current ? HOME_SPIN_DEG_PER_MS : IDLE_DRIFT_DEG_PER_MS;
+        map.setCenter([idleDriftLongitude(current.lng, dt, speed), current.lat]);
+      }
       frame = requestAnimationFrame(spin);
     };
-    if (autoRotateRef.current) frame = requestAnimationFrame(spin);
+    frame = requestAnimationFrame(spin);
+
+    const pauseDrift = () => {
+      driftPausedRef.current = true;
+    };
+    const driftTarget = containerRef.current;
+    driftTarget?.addEventListener("pointerdown", pauseDrift);
+    driftTarget?.addEventListener("touchstart", pauseDrift, { passive: true });
+    driftTarget?.addEventListener("wheel", pauseDrift, { passive: true });
 
     const resize = () => {
       map.resize();
@@ -332,6 +370,9 @@ export function GlobeCanvas({
 
     return () => {
       cancelAnimationFrame(frame);
+      driftTarget?.removeEventListener("pointerdown", pauseDrift);
+      driftTarget?.removeEventListener("touchstart", pauseDrift);
+      driftTarget?.removeEventListener("wheel", pauseDrift);
       window.removeEventListener("resize", resize);
       observer.disconnect();
       pinMarkerRef.current?.remove();
@@ -398,9 +439,9 @@ export function GlobeCanvas({
     pinMarkerRef.current = null;
     if (!pin) return;
     const el = document.createElement("div");
-    el.className = "globe-pin";
+    el.className = pinPending ? "globe-pin globe-pin-pending" : "globe-pin";
     pinMarkerRef.current = new Marker({ element: el }).setLngLat([pin.lng, pin.lat]).addTo(map);
-  }, [pin]);
+  }, [pin, pinPending]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -573,10 +614,11 @@ export function GlobeCanvas({
     const map = mapRef.current;
     if (!map || !resetView || flyTarget) return;
     const center = playCameraCenter();
+    driftPausedRef.current = false;
     map.easeTo({
       center: [center.lng, center.lat],
       zoom: playZoomRef.current,
-      duration: 900,
+      duration: 1100,
       essential: true,
     });
   }, [resetView, flyTarget]);

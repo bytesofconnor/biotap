@@ -10,7 +10,7 @@ export function ArchiveView() {
   const dates = priorDates(today, 14);
 
   return (
-    <div className="min-h-screen pb-12">
+    <div className="min-h-[100dvh] overflow-x-hidden pb-12">
       <TopNav />
       <main className="mx-auto w-full max-w-3xl px-4 md:px-6">
         <h1 className="font-serif text-4xl">Prior Days</h1>

@@ -34,11 +34,11 @@ export function AtlasView() {
   const mastery = realmMastery(SPECIES_CATALOG, atlas);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-[100dvh] overflow-x-hidden">
       <TopNav />
       <main className="mx-auto grid w-full max-w-6xl gap-4 px-4 pb-10 md:grid-cols-[1.4fr_0.8fr] md:px-6 lg:items-start">
-        <section className="topo-card relative overflow-hidden rounded-[28px] lg:sticky lg:top-20 lg:h-[calc(100vh-6.5rem)]">
-          <div className="relative h-[52vh] min-h-[360px] md:h-[70vh] lg:h-full">
+        <section className="topo-card relative overflow-hidden rounded-[28px] lg:sticky lg:top-20 lg:h-[calc(100dvh-6.5rem)]">
+          <div className="relative h-[52dvh] min-h-[360px] md:h-[70dvh] lg:h-full">
             <GlobeCanvas
               className="absolute inset-0 h-full w-full"
               framing="atlas"
@@ -53,7 +53,7 @@ export function AtlasView() {
               <button
                 type="button"
                 onClick={() => setShowRealms((value) => !value)}
-                className={`w-fit rounded-full px-3 py-1.5 text-xs ${
+                className={`inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
                   showRealms ? "bg-[#4ad691] text-[#082016]" : "border border-white/15 bg-black/45 text-[#eef3ee]"
                 }`}
               >
@@ -83,7 +83,7 @@ export function AtlasView() {
                   key={item}
                   type="button"
                   onClick={() => setRealm(item)}
-                  className={`rounded-full px-2.5 py-1 text-[11px] ${
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 py-2 text-[11px] ${
                     realm === item ? "bg-[#4ad691] text-[#082016]" : "bg-white/6 text-[#d5e0da]"
                   }`}
                 >
@@ -97,7 +97,7 @@ export function AtlasView() {
                   key={item}
                   type="button"
                   onClick={() => setTaxon(item)}
-                  className={`rounded-full px-2.5 py-1 text-[11px] ${
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 py-2 text-[11px] ${
                     taxon === item ? "bg-[#e6a84c] text-[#1a1408]" : "bg-white/6 text-[#d5e0da]"
                   }`}
                 >
@@ -124,7 +124,7 @@ export function AtlasView() {
               ))}
             </div>
           </div>
-          <div className="topo-card max-h-[40vh] overflow-auto rounded-[24px] p-3">
+          <div className="topo-card max-h-[40dvh] overflow-auto rounded-[24px] p-3">
             {visible.length === 0 ? (
               <p className="p-2 text-sm text-[#9aaba3]">
                 Finish a round to pin a species here. The globe stays empty until the first discovery.
@@ -135,7 +135,7 @@ export function AtlasView() {
                   key={species.id}
                   type="button"
                   onClick={() => setSelected(species)}
-                  className="mb-2 flex w-full items-center gap-3 rounded-xl bg-black/20 p-2 text-left hover:bg-black/30"
+                  className="mb-2 flex min-h-11 w-full items-center gap-3 rounded-xl bg-black/20 p-2 text-left hover:bg-black/30"
                 >
                   <SpecimenImage
                     src={species.media.photoThumbUrl}
@@ -153,7 +153,7 @@ export function AtlasView() {
         </aside>
       </main>
       {selected && (
-        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-3xl p-4">
+        <div className="safe-pad-bottom fixed inset-x-0 bottom-0 z-30 mx-auto max-w-3xl p-4">
           <div className="topo-card rounded-[24px] p-4">
             <div className="flex gap-3">
               <SpecimenImage
@@ -168,7 +168,11 @@ export function AtlasView() {
                   {selected.realm} · {selected.fieldNote.family} · {selected.biomeCue}
                 </p>
               </div>
-              <button type="button" onClick={() => setSelected(null)} className="text-sm text-[#9aaba3]">
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm text-[#9aaba3]"
+              >
                 Close
               </button>
             </div>

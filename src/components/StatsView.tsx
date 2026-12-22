@@ -14,7 +14,7 @@ export function StatsView() {
   const rank = rankForProgress(atlas.length, mastery);
 
   return (
-    <div className="min-h-screen pb-12">
+    <div className="min-h-[100dvh] overflow-x-hidden pb-12">
       <TopNav />
       <main className="mx-auto w-full max-w-4xl px-4 md:px-6">
         <h1 className="font-serif text-4xl">Field Stats</h1>

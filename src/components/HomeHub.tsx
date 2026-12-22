@@ -35,7 +35,7 @@ export function HomeHub() {
   const avgMastery = Math.round(realms.reduce((sum, row) => sum + row.percent, 0) / realms.length);
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-[100dvh] overflow-x-hidden pb-16">
       <TopNav />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 md:px-6">
         <section className="topo-card overflow-hidden rounded-[28px] p-4 md:p-6">
@@ -92,14 +92,14 @@ export function HomeHub() {
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Link
                   href="/play"
-                  className="rounded-full bg-[#e6a84c] px-5 py-2.5 text-sm font-semibold text-[#1a1408] shadow-[0_8px_24px_rgba(230,168,76,0.28)]"
+                  className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-5 py-2.5 text-sm font-semibold text-[#1a1408] shadow-[0_8px_24px_rgba(230,168,76,0.28)]"
                 >
                   Play Today&apos;s Globe →
                 </Link>
                 <button
                   type="button"
                   onClick={() => setPriorOpen(true)}
-                  className="rounded-full border border-white/10 px-4 py-2 text-sm text-[#d5e0da] hover:bg-white/5"
+                  className="inline-flex min-h-11 items-center rounded-full border border-white/10 px-4 py-2 text-sm text-[#d5e0da] hover:bg-white/5"
                 >
                   Prior Days
                 </button>
@@ -163,7 +163,7 @@ export function HomeHub() {
             <div className="mt-4 flex justify-center">
               <Link
                 href="/play"
-                className="rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+                className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
               >
                 Play Today&apos;s Globe
               </Link>

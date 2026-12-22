@@ -20,9 +20,12 @@ import {
   todayIso,
 } from "@/domain/daily";
 import { nearestPointOnRange } from "@/domain/geo";
-import { DAILY_MULTIPLIERS, formatKm, formatRangeDistance, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
+import { getRevealFeedback } from "@/domain/reveal-feedback";
+import { DAILY_MULTIPLIERS, formatKm, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
+import { resolveTapToConfirm } from "@/domain/tap-mode";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
-import { playBirdsong, playHit, playMiss, playPin, setMuted } from "@/lib/audio";
+import { playBirdsong, setMuted } from "@/lib/audio";
+import { playPinDrop, playRevealCue, playRoundAdvance } from "@/lib/sfx";
 import {
   loadAtlas,
   loadStats,
@@ -63,6 +66,47 @@ function endlessPuzzle(date: string): DailyPuzzle {
   return { date, puzzleNumber: puzzleNumberForDate(date), mode: "daily", rounds };
 }
 
+function FieldNoteBody({ species }: { species: Species }) {
+  return (
+    <>
+      <p className="font-serif text-base italic text-white">{species.fieldNote.binomial}</p>
+      <p className="mt-1 text-xs tracking-[0.12em] text-[#9aaba3]">
+        {species.fieldNote.family} · {species.fieldNote.order}
+      </p>
+      <p className="mt-2 text-xs tracking-[0.14em] text-[#4ad691]">{species.realm.toUpperCase()} REALM</p>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {[species.fieldNote.biome, species.fieldNote.elevation, species.fieldNote.climate].map((tag) => (
+          <span key={tag} className="rounded-full bg-white/8 px-2 py-0.5 text-[11px] text-[#eef3ee]">
+            {tag}
+          </span>
+        ))}
+      </div>
+      <p className="mt-3">
+        <span className="text-[#e6a84c]">Field Cues.</span> {species.fieldNote.fieldCues}
+      </p>
+      <p className="mt-2">
+        <span className="text-[#e6a84c]">Why Here?</span> {species.whyHere}
+      </p>
+      <p className="mt-2">
+        <span className="text-[#e6a84c]">Habitat.</span> {species.fieldNote.habitat}
+      </p>
+      <p className="mt-1">
+        <span className="text-[#e6a84c]">Story.</span> {species.fieldNote.evolutionaryStory}
+      </p>
+      <p className="mt-1">{species.fieldNote.body}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="rounded-full bg-[#4ad691]/15 px-2 py-0.5 text-[11px] tracking-[0.08em] text-[#4ad691]">
+          IUCN {species.conservation}
+        </span>
+        <span className="text-[11px] text-[#9aaba3]">
+          Photo: {species.media.photoCredit}
+          {species.media.audioCredit ? ` · Audio: ${species.media.audioCredit}` : ""}
+        </span>
+      </div>
+    </>
+  );
+}
+
 export function PlayGame({ modeParam, dateParam }: Props) {
   const today = todayIso();
   const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : today;
@@ -81,7 +125,9 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   const [noteOpen, setNoteOpen] = useState(false);
   const { settings } = usePlayerStore();
   const muted = settings.muted;
-  const tapToConfirm = settings.tapToConfirm;
+  const [viewportWidth, setViewportWidth] = useState(1024);
+  const tapToConfirm = resolveTapToConfirm(settings.tapToConfirm, viewportWidth);
+  const isMobile = viewportWidth < 768;
   const [finished, setFinished] = useState<RunResult | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [wave, setWave] = useState(0);
@@ -95,6 +141,14 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   const species = round ? getSpecies(round.speciesId) : null;
   const currentGuess = guesses[roundIndex] ?? null;
   const score = totalScore(guesses);
+  const reveal = currentGuess ? getRevealFeedback(currentGuess.percent, currentGuess.distanceKm) : null;
+
+  useEffect(() => {
+    const sync = () => setViewportWidth(window.innerWidth);
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
 
   useEffect(() => {
     setMuted(muted);
@@ -102,6 +156,18 @@ export function PlayGame({ modeParam, dateParam }: Props) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (lightbox) {
+          event.preventDefault();
+          setLightbox(false);
+          return;
+        }
+        if (noteOpen) {
+          event.preventDefault();
+          setNoteOpen(false);
+          return;
+        }
+      }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
@@ -122,7 +188,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, finished, mode]);
+  }, [revealed, finished, mode, lightbox, noteOpen]);
 
   useEffect(() => {
     if (!playingSong) return;
@@ -142,11 +208,11 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     saveSettings({ muted: nextMuted, tapToConfirm: nextConfirm });
   };
 
-  const commitGuess = (tap: LngLat) => {
+  const commitGuess = (tap: LngLat, alreadyPinned: boolean) => {
     if (revealed || !round || !species) return;
     setRunStarted(true);
     setHintVisible(false);
-    void playPin();
+    if (!alreadyPinned) void playPinDrop();
     const breakdown = scoreGuess({
       tap,
       species,
@@ -160,8 +226,8 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     setPending(tap);
     setRevealed(true);
     setNoteOpen(false);
-    if (breakdown.insideRange) void playHit();
-    else void playMiss();
+    const feedback = getRevealFeedback(guess.percent, guess.distanceKm);
+    void playRevealCue(feedback.sfxCue);
 
     const atlas = discoverSpecies(loadAtlas(), guess, mode, new Date().toISOString());
     saveAtlas(atlas);
@@ -175,9 +241,10 @@ export function PlayGame({ modeParam, dateParam }: Props) {
       setPending(tap);
       setRunStarted(true);
       setHintVisible(false);
+      void playPinDrop();
       return;
     }
-    commitGuess(tap);
+    commitGuess(tap, false);
   };
 
   const finishRun = (finalGuesses: RoundGuess[]) => {
@@ -208,6 +275,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   };
 
   const nextRound = () => {
+    void playRoundAdvance();
     if (roundIndex >= 4) {
       finishRun(guesses);
       return;
@@ -246,28 +314,39 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   if (!round || !species) return null;
 
   const kmLabel = currentGuess ? formatKm(currentGuess.distanceKm) : null;
+  const celebrationClass =
+    reveal?.celebration === "emerald-pulse"
+      ? "reveal-emerald-pulse"
+      : reveal?.celebration === "gold-shimmer"
+        ? "reveal-gold-shimmer"
+        : "";
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#081018]">
+    <div className="relative h-[100dvh] w-full overflow-hidden overscroll-none bg-[#081018]">
       <div className="absolute inset-0">
         <GlobeCanvas
           className="h-full w-full"
           framing="play"
           pin={pending}
+          pinPending={Boolean(pending && tapToConfirm && !revealed)}
           range={revealed ? species.range : null}
           arcTo={revealed ? arcTarget : null}
           kmLabel={revealed && currentGuess && currentGuess.distanceKm > 0 ? kmLabel : null}
           flyTarget={revealed && pending ? { pin: pending, range: species.range } : null}
           resetView={!revealed && roundIndex > 0}
+          idleDrift={!revealed && !finished}
           onTap={onTap}
         />
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-44 bg-gradient-to-b from-[#060b0f]/80 via-[#060b0f]/35 to-transparent md:hidden" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 p-4 md:p-6">
+      <div className="pointer-events-none safe-hud-top absolute inset-x-0 top-0 z-10 p-4 md:p-6">
         <div className="pointer-events-auto max-w-md">
           <div className="mb-2 flex items-center gap-3 text-[11px] tracking-[0.16em] text-[#c5d2cb]">
-            <Link href="/" className="rounded-full border border-white/10 px-2 py-1 hover:bg-white/5">
+            <Link
+              href="/"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/10 px-3 py-2 hover:bg-white/5"
+            >
               MENU
             </Link>
             <span>
@@ -279,7 +358,8 @@ export function PlayGame({ modeParam, dateParam }: Props) {
               <button
                 type="button"
                 onClick={() => setLightbox(true)}
-                className="h-16 w-16 overflow-hidden rounded-xl border border-white/15 bg-black/30"
+                className="h-16 w-16 min-h-11 min-w-11 overflow-hidden rounded-xl border border-white/15 bg-black/30"
+                aria-label={`Inspect ${species.commonName} photo`}
               >
                 <SpecimenImage
                   src={species.media.photoThumbUrl}
@@ -314,10 +394,11 @@ export function PlayGame({ modeParam, dateParam }: Props) {
           <p className="mt-1 text-[11px] tracking-[0.14em] text-[#9aaba3]">
             {roundIndex + 1}/5 · ×{round.multiplier} · TIER {round.difficulty}
           </p>
-          <div className="mt-2 inline-flex items-center gap-3 rounded-full border border-white/10 bg-black/35 px-3 py-1 text-xs text-[#eef3ee]">
-            <span className="tabular">SCORE {score}</span>
+          <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/35 px-2 py-1 text-xs text-[#eef3ee]">
+            <span className="tabular px-1">SCORE {score}</span>
             <button
               type="button"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
               onClick={() => {
                 persistSettings(!muted, tapToConfirm);
               }}
@@ -326,11 +407,12 @@ export function PlayGame({ modeParam, dateParam }: Props) {
             </button>
             <button
               type="button"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
               onClick={() => {
                 persistSettings(muted, !tapToConfirm);
               }}
             >
-              {tapToConfirm ? "TAP TO CONFIRM" : "INSTANT TAP"}
+              {tapToConfirm ? "CONFIRM PIN" : "INSTANT TAP"}
             </button>
           </div>
           <p
@@ -338,18 +420,18 @@ export function PlayGame({ modeParam, dateParam }: Props) {
               hintVisible && !runStarted && !revealed ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
-            Tap where you think it lives
+            {tapToConfirm ? "Drop a pin, then lock in your guess" : "Tap where you think it lives"}
           </p>
         </div>
       </div>
 
-      {mode === "birds" && !revealed && (
-        <div className="absolute bottom-6 left-1/2 z-10 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#111917]/80 p-4 backdrop-blur-sm">
+      {mode === "birds" && !revealed && !(tapToConfirm && pending) && (
+        <div className="safe-hud-bottom absolute left-1/2 z-10 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#111917]/80 p-4 backdrop-blur-sm">
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => void playSong()}
-              className="rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+              className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
             >
               {playingSong ? "Playing…" : "Play / Replay"}
             </button>
@@ -357,7 +439,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
               type="button"
               disabled={photoHint}
               onClick={() => setPhotoHint(true)}
-              className="rounded-full border border-white/15 px-3 py-2 text-xs text-[#eef3ee] disabled:opacity-50"
+              className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-3 py-2 text-xs text-[#eef3ee] disabled:opacity-50"
             >
               Photo Hint (−15 pts)
             </button>
@@ -384,98 +466,131 @@ export function PlayGame({ modeParam, dateParam }: Props) {
       {tapToConfirm && pending && !revealed && (
         <button
           type="button"
-          onClick={() => commitGuess(pending)}
-          className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#e6a84c] px-5 py-2.5 text-sm font-semibold text-[#1a1408]"
+          onClick={() => commitGuess(pending, true)}
+          className="safe-hud-bottom absolute left-1/2 z-10 inline-flex min-h-11 -translate-x-1/2 items-center rounded-full bg-[#e6a84c] px-6 py-3 text-sm font-semibold text-[#1a1408] shadow-[0_10px_28px_rgba(230,168,76,0.35)]"
         >
-          Confirm pin
+          Lock In Guess
         </button>
       )}
 
-      {revealed && currentGuess && (
+      {revealed && currentGuess && reveal && (
         <div className="pointer-events-none absolute inset-0 z-10">
-          <div className="absolute inset-x-3 bottom-4 w-auto rounded-2xl bg-[#081018]/72 p-3 text-left shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-[2px] md:inset-x-auto md:bottom-auto md:right-8 md:top-24 md:w-[min(92vw,380px)] md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
-            <p className="font-serif text-5xl text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] md:text-6xl">
+          <div
+            className={`absolute inset-x-3 w-auto rounded-2xl bg-[#081018]/72 p-3 text-left shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-[2px] md:inset-x-auto md:bottom-auto md:right-8 md:top-24 md:w-[min(92vw,380px)] md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none ${
+              isMobile ? "bottom-[calc(5.75rem+env(safe-area-inset-bottom))]" : "bottom-4"
+            }`}
+          >
+            <p className={`font-serif text-5xl text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] md:text-6xl ${celebrationClass}`}>
               <ScoreCountUp value={currentGuess.percent} />
               <span className="ml-2 text-2xl text-[#4ad691]">+{currentGuess.points} pts</span>
+            </p>
+            <p className="mt-2 inline-flex rounded-full border border-white/12 bg-black/35 px-2.5 py-1 text-[11px] tracking-[0.14em] text-[#e6a84c]">
+              {reveal.badge.toUpperCase()}
             </p>
             <p className="mt-1 text-sm italic text-[#f3f7f4] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.binomial}</p>
             <p className="text-xs tracking-[0.16em] text-[#4ad691] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.realm.toUpperCase()} REALM</p>
             <p className="mt-2 text-sm text-[#eef3ee] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.whyHere}</p>
             <p className="mt-2 text-xs tracking-[0.04em] text-[#c5d2cb] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-              {formatRangeDistance(currentGuess.distanceKm)}
+              {reveal.distanceCopy}
             </p>
-            <div className="pointer-events-auto mt-4 flex flex-wrap gap-2">
+            <div className={`pointer-events-auto mt-4 flex flex-wrap gap-2 ${isMobile ? "hidden" : ""}`}>
               <button
                 type="button"
                 onClick={() => setNoteOpen((value) => !value)}
-                className="rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-sm"
+                className="inline-flex min-h-11 items-center rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-sm"
               >
                 Field Note {noteOpen ? "↓" : "↑"}
               </button>
               <button
                 type="button"
                 onClick={nextRound}
-                className="rounded-full bg-[#e6a84c] px-4 py-1.5 text-sm font-semibold text-[#1a1408]"
+                className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-1.5 text-sm font-semibold text-[#1a1408]"
               >
                 {roundIndex >= 4 ? "See Score →" : "Next Round →"}
               </button>
             </div>
-            {noteOpen && (
-              <div className="pointer-events-auto mt-3 max-h-[42vh] overflow-auto rounded-2xl border border-white/10 bg-[#111917]/88 p-3 text-left text-sm text-[#d5e0da] md:max-h-[52vh]">
-                <p className="font-serif text-base italic text-white">{species.fieldNote.binomial}</p>
-                <p className="mt-1 text-xs tracking-[0.12em] text-[#9aaba3]">
-                  {species.fieldNote.family} · {species.fieldNote.order}
-                </p>
-                <p className="mt-2 text-xs tracking-[0.14em] text-[#4ad691]">
-                  {species.realm.toUpperCase()} REALM
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {[species.fieldNote.biome, species.fieldNote.elevation, species.fieldNote.climate].map((tag) => (
-                    <span key={tag} className="rounded-full bg-white/8 px-2 py-0.5 text-[11px] text-[#eef3ee]">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-3">
-                  <span className="text-[#e6a84c]">Field Cues.</span> {species.fieldNote.fieldCues}
-                </p>
-                <p className="mt-2">
-                  <span className="text-[#e6a84c]">Why Here?</span> {species.whyHere}
-                </p>
-                <p className="mt-2">
-                  <span className="text-[#e6a84c]">Habitat.</span> {species.fieldNote.habitat}
-                </p>
-                <p className="mt-1">
-                  <span className="text-[#e6a84c]">Story.</span> {species.fieldNote.evolutionaryStory}
-                </p>
-                <p className="mt-1">{species.fieldNote.body}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#4ad691]/15 px-2 py-0.5 text-[11px] tracking-[0.08em] text-[#4ad691]">
-                    IUCN {species.conservation}
-                  </span>
-                  <span className="text-[11px] text-[#9aaba3]">
-                    Photo: {species.media.photoCredit}
-                    {species.media.audioCredit ? ` · Audio: ${species.media.audioCredit}` : ""}
-                  </span>
-                </div>
+            {noteOpen && !isMobile && (
+              <div className="pointer-events-auto mt-3 max-h-[52vh] overflow-auto rounded-2xl border border-white/10 bg-[#111917]/88 p-3 text-left text-sm text-[#d5e0da]">
+                <FieldNoteBody species={species} />
               </div>
             )}
           </div>
         </div>
       )}
 
-      {lightbox && (
-        <button
-          type="button"
-          className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-6"
-          onClick={() => setLightbox(false)}
+      {revealed && isMobile && (
+        <div className="safe-pad-bottom absolute inset-x-0 bottom-0 z-40 flex gap-2 bg-gradient-to-t from-[#081018] via-[#081018]/92 to-transparent px-3 pt-3">
+          <button
+            type="button"
+            onClick={() => setNoteOpen((value) => !value)}
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-white/15 bg-black/55 px-3 py-2 text-sm"
+          >
+            Field Note {noteOpen ? "↓" : "↑"}
+          </button>
+          <button
+            type="button"
+            onClick={nextRound}
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+          >
+            {roundIndex >= 4 ? "See Score →" : "Next Round →"}
+          </button>
+        </div>
+      )}
+
+      {isMobile && (
+        <div
+          className={`field-note-sheet fixed inset-x-0 bottom-0 z-30 flex max-h-[68dvh] flex-col rounded-t-[28px] border border-white/10 bg-[#111917] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
+            noteOpen && revealed ? "is-open pointer-events-auto" : "pointer-events-none"
+          }`}
+          style={{ paddingBottom: "calc(4.75rem + env(safe-area-inset-bottom))" }}
+          aria-hidden={!(noteOpen && revealed)}
         >
-          <SpecimenImage
-            src={species.media.photoUrl}
-            alt={species.commonName}
-            className="max-h-[80vh] max-w-[90vw] rounded-2xl object-contain"
+          <div className="sticky top-0 z-10 rounded-t-[28px] bg-[#111917] px-4 pb-2 pt-3">
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/20" />
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-serif text-xl text-white">Field Note</p>
+              <button
+                type="button"
+                onClick={() => setNoteOpen(false)}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/12 px-3 text-sm text-[#d5e0da]"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+          <div className="overflow-auto px-4 pb-4 text-left text-sm text-[#d5e0da]">
+            <FieldNoteBody species={species} />
+          </div>
+        </div>
+      )}
+
+      {lightbox && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/82 p-4 md:p-8">
+          <button
+            type="button"
+            className="absolute inset-0 cursor-default"
+            aria-label="Close species photo"
+            onClick={() => setLightbox(false)}
           />
-        </button>
+          <figure className="relative z-10 flex max-h-[100dvh] w-full max-w-5xl flex-col items-center">
+            <SpecimenImage
+              src={species.media.photoUrl}
+              alt={species.commonName}
+              className="max-h-[82dvh] w-full rounded-2xl object-contain"
+            />
+            <figcaption className="mt-3 max-w-2xl text-center text-xs tracking-[0.04em] text-[#d5e0da]">
+              {species.commonName} · {species.media.photoCredit}
+              {species.media.photoLicense ? ` · ${species.media.photoLicense}` : ""}
+            </figcaption>
+            <button
+              type="button"
+              onClick={() => setLightbox(false)}
+              className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 px-4 text-sm text-[#eef3ee]"
+            >
+              Close
+            </button>
+          </figure>
+        </div>
       )}
 
       {finished && (
@@ -497,7 +612,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
       )}
 
       {toast && (
-        <div className="absolute bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#4ad691] px-4 py-2 text-sm font-semibold text-[#082016]">
+        <div className="safe-hud-bottom absolute left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#4ad691] px-4 py-2 text-sm font-semibold text-[#082016]">
           {toast}
         </div>
       )}

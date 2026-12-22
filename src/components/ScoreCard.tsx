@@ -21,7 +21,7 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
   const rank = rankProgress(atlas.length, mastery);
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#081018]/78 p-4 backdrop-blur-sm">
+    <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#081018]/78 p-4 backdrop-blur-sm safe-pad-bottom">
       <div className="topo-card w-full max-w-xl rounded-[28px] p-5">
         <p className="text-xs tracking-[0.18em] text-[#e6a84c]">DAILY SCORE CARD</p>
         <h2 className="font-serif mt-1 text-5xl text-white">
@@ -51,7 +51,7 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
                 key={guess.speciesId}
                 type="button"
                 onClick={() => onInspect(index)}
-                className={`rounded-xl px-1 py-3 text-center ${color}`}
+                className={`min-h-11 rounded-xl px-1 py-3 text-center ${color}`}
               >
                 <p className="tabular text-lg font-semibold">{guess.percent}</p>
                 <p className="truncate text-[10px]">{species.commonName}</p>
@@ -62,7 +62,7 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
         <div className="mt-5 flex flex-wrap gap-2">
           <button
             type="button"
-            className="rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+            className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
             onClick={async () => {
               await navigator.clipboard.writeText(shareText);
               onToast("Copied to clipboard");
@@ -71,10 +71,10 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
           >
             Share Result
           </button>
-          <Link href="/play?mode=birds" className="rounded-full border border-white/15 px-4 py-2 text-sm">
+          <Link href="/play?mode=birds" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
             Play Birds Mode
           </Link>
-          <Link href="/atlas" className="rounded-full border border-white/15 px-4 py-2 text-sm">
+          <Link href="/atlas" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
             Explore Field Atlas
           </Link>
         </div>

@@ -8,7 +8,8 @@ const PLAYER_KEY = "biotap:v1:player";
 
 export type PlayerSettings = {
   muted: boolean;
-  tapToConfirm: boolean;
+  /** `null` means follow the viewport default: Confirm Pin below 768px, Instant Tap otherwise. */
+  tapToConfirm: boolean | null;
 };
 
 const DEFAULT_STREAK: StreakState = {
@@ -27,7 +28,7 @@ const DEFAULT_STATS: PlayerStats = {
 
 const DEFAULT_SETTINGS: PlayerSettings = {
   muted: false,
-  tapToConfirm: false,
+  tapToConfirm: null,
 };
 
 function canUseDom(): boolean {
@@ -100,7 +101,11 @@ export function saveStats(stats: PlayerStats): void {
 }
 
 export function loadSettings(): PlayerSettings {
-  return { ...DEFAULT_SETTINGS, ...readJson<Partial<PlayerSettings>>(SETTINGS_KEY, {}) };
+  const stored = readJson<Partial<PlayerSettings>>(SETTINGS_KEY, {});
+  return {
+    muted: stored.muted ?? DEFAULT_SETTINGS.muted,
+    tapToConfirm: typeof stored.tapToConfirm === "boolean" ? stored.tapToConfirm : null,
+  };
 }
 
 export function saveSettings(settings: PlayerSettings): void {

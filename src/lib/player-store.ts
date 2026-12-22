@@ -21,7 +21,7 @@ const SERVER_SNAPSHOT: Snapshot = {
     bestDailyScore: 0,
     birdsRuns: 0,
   },
-  settings: { muted: false, tapToConfirm: false },
+  settings: { muted: false, tapToConfirm: null },
 };
 
 let cached: Snapshot | null = null;

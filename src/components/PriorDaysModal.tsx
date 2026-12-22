@@ -18,7 +18,7 @@ export function PriorDaysModal({ open, onClose }: Props) {
   const days = archiveDays(todayIso(), runs, 7);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-[#060b0f]/72 p-4 sm:items-center">
+    <div className="safe-pad-bottom fixed inset-0 z-40 flex items-end justify-center bg-[#060b0f]/72 p-4 sm:items-center">
       <button type="button" className="absolute inset-0 cursor-default" aria-label="Close prior days" onClick={onClose} />
       <div className="topo-card relative z-10 w-full max-w-lg rounded-[28px] p-5">
         <div className="flex items-start justify-between gap-3">
@@ -27,7 +27,11 @@ export function PriorDaysModal({ open, onClose }: Props) {
             <h2 className="font-serif mt-1 text-3xl text-white">Prior Days</h2>
             <p className="mt-1 text-sm text-[#b7c6be]">Play any of the last 7 Daily 5 globes.</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-full border border-white/10 px-3 py-1 text-sm text-[#d5e0da]">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/10 px-3 py-1 text-sm text-[#d5e0da]"
+          >
             Close
           </button>
         </div>
