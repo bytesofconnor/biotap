@@ -39,6 +39,8 @@ import {
   tileCacheSizeForTier,
 } from "@/lib/globeQuality";
 import { GLOBE_SKY, GLOBE_STYLE } from "@/lib/globe-style";
+import { arcDurationFor, easeOutCubic, sliceArcByProgress } from "@/lib/geo/arcAnimation";
+import { buildLatitudeGuidesGeoJSON } from "@/lib/geo/latitudeGuides";
 import { getStarfieldDataUrl } from "@/lib/starfield";
 
 export type AtlasOverlay = {
@@ -62,6 +64,7 @@ export type GlobeCanvasProps = {
   showRealms?: boolean;
   flyTarget?: { pin: LngLat; range: RangeGeoJSON } | null;
   resetView?: boolean;
+  latLines?: boolean;
   onTap?: (point: LngLat) => void;
 };
 
@@ -158,12 +161,15 @@ export function GlobeCanvas({
   showRealms = false,
   flyTarget = null,
   resetView = false,
+  latLines = false,
   onTap,
 }: GlobeCanvasProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [contextLost, setContextLost] = useState(false);
+  const [arcLanded, setArcLanded] = useState(true);
+  const latLinesRef = useRef(latLines);
   const pinMarkerRef = useRef<Marker | null>(null);
   const arcEndMarkerRef = useRef<Marker | null>(null);
   const kmBadgeRef = useRef<HTMLDivElement | null>(null);
@@ -244,7 +250,43 @@ export function GlobeCanvas({
         map.addSource("atlas-ranges", { type: "geojson", data: emptyCollection() });
         map.addSource("realms", { type: "geojson", data: emptyCollection() });
       }
+      if (!map.getSource("latitude-guides")) {
+        map.addSource("latitude-guides", { type: "geojson", data: emptyCollection() });
+      }
+      if (!map.getSource("nearest-point")) {
+        map.addSource("nearest-point", { type: "geojson", data: emptyCollection() });
+      }
       if (map.getLayer("realm-fill")) return;
+      if (!map.getLayer("latitude-guides-casing")) {
+        map.addLayer(
+          {
+            id: "latitude-guides-casing",
+            type: "line",
+            source: "latitude-guides",
+            layout: { visibility: "none", "line-cap": "butt", "line-join": "round" },
+            paint: {
+              "line-color": "#00000f",
+              "line-opacity": 0.35,
+              "line-width": ["interpolate", ["linear"], ["zoom"], 0, 2.2, 4, 2.8, 8, 3.4],
+              "line-dasharray": [2, 2.5],
+            },
+          },
+        );
+        map.addLayer(
+          {
+            id: "latitude-guides-line",
+            type: "line",
+            source: "latitude-guides",
+            layout: { visibility: "none", "line-cap": "butt" },
+            paint: {
+              "line-color": ["match", ["get", "kind"], "equator", "#e6a84c", "tropic", "#f5f0e6", "polar", "#93c5fd", "#f5f0e6"],
+              "line-opacity": ["match", ["get", "kind"], "equator", 0.55, 0.32],
+              "line-width": ["interpolate", ["linear"], ["zoom"], 0, 1.1, 4, 1.4, 8, 1.7],
+              "line-dasharray": [2, 2.5],
+            },
+          },
+        );
+      }
       map.addLayer({
         id: "realm-fill",
         type: "fill",
@@ -346,6 +388,22 @@ export function GlobeCanvas({
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": "#f5b53a", "line-width": 2.5, "line-opacity": 0.95 },
       });
+      if (!map.getLayer("nearest-point-pulse")) {
+        map.addLayer({
+          id: "nearest-point-pulse",
+          type: "circle",
+          source: "nearest-point",
+          layout: { visibility: "none" },
+          paint: {
+            "circle-radius": 4,
+            "circle-color": "transparent",
+            "circle-stroke-width": 2,
+            "circle-stroke-color": "#e6a84c",
+            "circle-opacity": 0.7,
+            "circle-stroke-opacity": 0.7,
+          },
+        });
+      }
     };
 
     map.on("load", installGlobeLayers);
@@ -488,23 +546,65 @@ export function GlobeCanvas({
         pulseFrame = requestAnimationFrame(pulse);
       }
 
+      const nearestSource = map.getSource("nearest-point") as GeoJSONSource | undefined;
       if (pin && arcTo) {
         const points = geodesicArcPoints(pin, arcTo, 64);
-        const started = performance.now();
-        const draw = (now: number) => {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const duration = arcDurationFor({ reducedMotion: reduced, tier: detectDeviceTier(readDeviceSignals()) });
+        setArcLanded(duration === 0);
+        nearestSource?.setData({
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: {},
+              geometry: { type: "Point", coordinates: [arcTo.lng, arcTo.lat] },
+            },
+          ],
+        });
+        const land = () => {
           if (cancelled) return;
-          const t = Math.min(1, (now - started) / 720);
-          const count = Math.max(2, Math.round(2 + (points.length - 2) * t));
           arcSource.setData({
             type: "FeatureCollection",
-            features: arcLineFeatures(points.slice(0, count)),
+            features: arcLineFeatures(points),
           });
-          if (t < 1) frame = requestAnimationFrame(draw);
-          else map.triggerRepaint();
+          setArcLanded(true);
+          if (!reduced && map.getLayer("nearest-point-pulse")) {
+            map.setLayoutProperty("nearest-point-pulse", "visibility", "visible");
+            const pulseStart = performance.now();
+            const pulse = (now: number) => {
+              if (cancelled || !map.getLayer("nearest-point-pulse")) return;
+              const t = Math.min(1, (now - pulseStart) / 520);
+              map.setPaintProperty("nearest-point-pulse", "circle-radius", 4 + 18 * t);
+              map.setPaintProperty("nearest-point-pulse", "circle-stroke-opacity", 0.7 * (1 - t));
+              if (t < 1) pulseFrame = requestAnimationFrame(pulse);
+              else map.setLayoutProperty("nearest-point-pulse", "visibility", "none");
+            };
+            pulseFrame = requestAnimationFrame(pulse);
+          }
+          map.triggerRepaint();
         };
-        frame = requestAnimationFrame(draw);
+        if (duration === 0) {
+          land();
+        } else {
+          const started = performance.now();
+          const draw = (now: number) => {
+            if (cancelled) return;
+            const t = Math.min(1, (now - started) / duration);
+            const sliced = sliceArcByProgress(points, easeOutCubic(t));
+            arcSource.setData({
+              type: "FeatureCollection",
+              features: arcLineFeatures(sliced),
+            });
+            if (t < 1) frame = requestAnimationFrame(draw);
+            else land();
+          };
+          frame = requestAnimationFrame(draw);
+        }
       } else {
+        setArcLanded(true);
         arcSource.setData(emptyCollection());
+        nearestSource?.setData(emptyCollection());
       }
     };
 
@@ -544,7 +644,7 @@ export function GlobeCanvas({
     const map = mapRef.current;
     const badge = kmBadgeRef.current;
     if (!map || !badge) return;
-    if (!pin || !arcTo || !kmLabel) {
+    if (!pin || !arcTo || !kmLabel || !arcLanded) {
       badge.style.visibility = "hidden";
       return;
     }
@@ -603,7 +703,7 @@ export function GlobeCanvas({
       map.off("move", place);
       map.off("moveend", place);
     };
-  }, [pin, arcTo, kmLabel]);
+  }, [pin, arcTo, kmLabel, arcLanded]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -707,6 +807,24 @@ export function GlobeCanvas({
       essential: true,
     });
   }, [resetView, flyTarget]);
+
+  useEffect(() => {
+    latLinesRef.current = latLines;
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => {
+      const source = map.getSource("latitude-guides") as GeoJSONSource | undefined;
+      if (!source || !map.getLayer("latitude-guides-line")) {
+        map.once("idle", apply);
+        return;
+      }
+      if (latLines) source.setData(buildLatitudeGuidesGeoJSON());
+      const visibility = latLines ? "visible" : "none";
+      map.setLayoutProperty("latitude-guides-casing", "visibility", visibility);
+      map.setLayoutProperty("latitude-guides-line", "visibility", visibility);
+    };
+    apply();
+  }, [latLines]);
 
   useEffect(() => {
     const root = rootRef.current;

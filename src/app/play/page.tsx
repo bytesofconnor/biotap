@@ -2,12 +2,19 @@ import { Suspense } from "react";
 import { PlayGame } from "@/components/PlayGame";
 
 type Props = {
-  searchParams: Promise<{ mode?: string; date?: string }>;
+  searchParams: Promise<{ mode?: string; date?: string; pack?: string; replay?: string }>;
 };
 
 async function PlayInner({ searchParams }: Props) {
   const params = await searchParams;
-  return <PlayGame modeParam={params.mode} dateParam={params.date} />;
+  return (
+    <PlayGame
+      modeParam={params.mode}
+      dateParam={params.date}
+      packParam={params.pack}
+      replayParam={params.replay}
+    />
+  );
 }
 
 export default function PlayPage({ searchParams }: Props) {

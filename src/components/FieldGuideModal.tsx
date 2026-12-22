@@ -8,7 +8,7 @@ type Props = {
 const TIPS = [
   {
     title: "Latitude & Climate Bands",
-    body: "Equatorial rainforest belts stay warm and wet. Around 30° north and south, dry subtropical deserts take over. Farther poleward, boreal taiga gives way to Arctic tundra.",
+    body: "Equatorial rainforest belts stay warm and wet. Around 30° north and south, dry subtropical deserts take over. Farther poleward, boreal taiga gives way to Arctic tundra. Turn on Lat Lines (or press G) to see these bands on the globe.",
     art: (
       <svg viewBox="0 0 220 56" className="mt-3 h-14 w-full" aria-hidden>
         <rect x="0" y="8" width="220" height="40" rx="8" fill="#0b1612" />

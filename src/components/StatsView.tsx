@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FieldLogStrip, RealmMasteryCard } from "@/components/MasteryDashboard";
 import { TopNav } from "@/components/TopNav";
 import { SPECIES_CATALOG } from "@/data";
 import { overallMasteryPercent, rankForProgress } from "@/domain/atlas";
@@ -28,6 +29,10 @@ export function StatsView() {
           <Tile label="PERFECTS" value={String(stats.totalPerfects)} />
           <Tile label="RANK" value={scoreRank?.title ?? rank.title} />
         </div>
+        <div className="mt-5">
+          <RealmMasteryCard atlas={atlas} />
+        </div>
+        <FieldLogStrip runs={runs} />
         <section className="topo-card mt-5 rounded-[24px] p-4">
           <h2 className="font-serif text-2xl">Recent runs</h2>
           <div className="mt-3 space-y-2">

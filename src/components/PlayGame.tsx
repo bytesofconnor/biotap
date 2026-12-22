@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePlayerStore } from "@/lib/player-store";
 import { AcousticBadge } from "@/components/AcousticBadge";
 import { BirdWaveform } from "@/components/BirdWaveform";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
+import { PackSummary } from "@/components/PackSummary";
 import { ScoreCard } from "@/components/ScoreCard";
+import { INITIAL_SHEET, reduceSheet, type SheetMachine } from "@/components/fieldNoteSheet.machine";
+import { getPack, isPackSlug, type PackSlug } from "@/content/practicePacks";
 import { ScoreCountUp } from "@/components/ScoreCountUp";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { REALM_LOOKUP, SPECIES_CATALOG, getSpecies } from "@/data";
@@ -28,8 +32,12 @@ import { resolveTapToConfirm } from "@/domain/tap-mode";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
 import { setMuted } from "@/lib/audio";
 import { playBirdsong, stopBirdsong, syncBirdMute } from "@/lib/birdAudio";
+import { readLatLinesPreference, subscribeLatLines, writeLatLinesPreference } from "@/lib/geo/latitudeGuides";
+import { loadPackStats, recordPackPlay, savePackStats } from "@/lib/packs/packStats";
+import { selectPackRounds } from "@/lib/packs/selectPackRounds";
 import { playPinDrop, playRevealCue, playRoundAdvance } from "@/lib/sfx";
 import {
+  findRunSafe,
   loadAtlas,
   loadStats,
   persistAtlasRemote,
@@ -43,9 +51,12 @@ import {
 type Props = {
   modeParam?: string;
   dateParam?: string;
+  packParam?: string;
+  replayParam?: string;
 };
 
-function resolveMode(modeParam?: string, dateParam?: string): GameMode {
+function resolveMode(modeParam?: string, dateParam?: string, packParam?: string): GameMode {
+  if (packParam && isPackSlug(packParam)) return "pack";
   if (modeParam === "birds") return "birds";
   if (modeParam === "endless") return "endless";
   if (dateParam && dateParam !== todayIso()) return "archive";
@@ -110,14 +121,49 @@ function FieldNoteBody({ species }: { species: Species }) {
   );
 }
 
-export function PlayGame({ modeParam, dateParam }: Props) {
+export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props) {
+  const router = useRouter();
   const today = todayIso();
   const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : today;
-  const mode = resolveMode(modeParam, dateParam);
+  const mode = resolveMode(modeParam, dateParam, packParam);
+  const pack = packParam && isPackSlug(packParam) ? getPack(packParam) : undefined;
+  const audioFirst = mode === "birds" || Boolean(pack?.audioFirst);
+  const [replayNonce] = useState(() => {
+    if (replayParam !== "1" || typeof window === "undefined") return 0;
+    const key = `biotap.pack.replay.${packParam ?? "pack"}`;
+    const existing = window.sessionStorage.getItem(key);
+    if (existing) return Number(existing) || 1;
+    const nonce = (hashString(`${key}:${window.sessionStorage.length}:${Math.random()}`) % 99999) + 1;
+    window.sessionStorage.setItem(key, String(nonce));
+    return nonce;
+  });
   const puzzle = useMemo(() => {
+    if (mode === "pack" && pack) {
+      const daily = buildDailyPuzzle(SPECIES_CATALOG, date, "daily");
+      const dailyDone = Boolean(findRunSafe(date, "daily"));
+      const session = selectPackRounds({
+        pack,
+        corpus: SPECIES_CATALOG,
+        dateISO: date,
+        attempt: replayParam === "1" ? 1 : 0,
+        nonce: replayNonce,
+        excludeSpeciesIds: dailyDone ? [] : daily.rounds.map((round) => round.speciesId),
+      });
+      return {
+        date,
+        puzzleNumber: puzzleNumberForDate(date),
+        mode: "daily" as const,
+        rounds: session.speciesIds.map((speciesId, index) => ({
+          index,
+          speciesId,
+          difficulty: getSpecies(speciesId).difficulty,
+          multiplier: session.multipliers[index] ?? 1,
+        })),
+      };
+    }
     if (mode === "endless") return endlessPuzzle(date);
     return buildDailyPuzzle(SPECIES_CATALOG, date, mode === "birds" ? "birds" : "daily");
-  }, [date, mode]);
+  }, [date, mode, pack, replayParam, replayNonce]);
 
   const [roundIndex, setRoundIndex] = useState(0);
   const [guesses, setGuesses] = useState<RoundGuess[]>([]);
@@ -136,11 +182,23 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   const [playingSong, setPlayingSong] = useState(false);
   const [songCaption, setSongCaption] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => false);
+  const [sheet, setSheet] = useState<SheetMachine>(INITIAL_SHEET);
+  const lastSheetRef = useRef<"expanded" | "peek">("expanded");
+  const dragStartY = useRef(0);
+  const dragStartT = useRef(0);
   const songTimerRef = useRef<number>(0);
   const [runStarted, setRunStarted] = useState(false);
   const [hintVisible, setHintVisible] = useState(true);
   const nextRoundRef = useRef<() => void>(() => {});
   const playSongRef = useRef<() => void>(() => {});
+  const applySheet = (event: Parameters<typeof reduceSheet>[1]) => {
+    setSheet((current) => {
+      const next = reduceSheet(current, event);
+      if (next.state === "peek" || next.state === "expanded") lastSheetRef.current = next.state;
+      return next;
+    });
+  };
 
   const round = puzzle.rounds[roundIndex];
   const species = round ? getSpecies(round.speciesId) : null;
@@ -159,6 +217,10 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     setMuted(muted);
     syncBirdMute();
   }, [muted]);
+
+  useEffect(() => {
+    if (packParam && !isPackSlug(packParam)) router.replace("/?packs=open");
+  }, [packParam, router]);
 
   useEffect(() => {
     if (!revealed) return;
@@ -199,16 +261,24 @@ export function PlayGame({ modeParam, dateParam }: Props) {
       }
       if ((event.key === "f" || event.key === "F") && revealed && !finished) {
         event.preventDefault();
-        setNoteOpen((value) => !value);
+        if (isMobile) {
+          applySheet({ type: "TAP_HANDLE" });
+        } else {
+          setNoteOpen((value) => !value);
+        }
       }
-      if ((event.key === "r" || event.key === "R") && mode === "birds" && !revealed && !finished) {
+      if ((event.key === "g" || event.key === "G") && !guideOpen && !lightbox) {
+        event.preventDefault();
+        writeLatLinesPreference(!latLines);
+      }
+      if ((event.key === "r" || event.key === "R") && audioFirst && !revealed && !finished) {
         event.preventDefault();
         playSongRef.current();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, finished, mode, lightbox, noteOpen, guideOpen]);
+  }, [revealed, finished, mode, lightbox, noteOpen, guideOpen, audioFirst, isMobile, latLines]);
 
   useEffect(() => {
     return () => {
@@ -238,7 +308,11 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     setGuesses(nextGuesses);
     setPending(tap);
     setRevealed(true);
-    setNoteOpen(false);
+    const preferPeek = roundIndex > 0 && lastSheetRef.current === "peek";
+    const nextSheet = reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek });
+    setSheet(nextSheet);
+    if (nextSheet.state === "peek" || nextSheet.state === "expanded") lastSheetRef.current = nextSheet.state;
+    setNoteOpen(nextSheet.state === "expanded");
     const feedback = getRevealFeedback(guess.percent, guess.distanceKm);
     void playRevealCue(feedback.sfxCue);
 
@@ -277,13 +351,18 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     const stats = loadStats();
     const streak =
       mode === "daily" || mode === "birds" ? applyStreak(stats.streak, date) : stats.streak;
-    saveStats({
-      streak: mode === "daily" ? streak : stats.streak,
-      totalRuns: stats.totalRuns + 1,
-      totalPerfects: stats.totalPerfects + result.perfects,
-      bestDailyScore: mode === "daily" ? Math.max(stats.bestDailyScore, result.totalScore) : stats.bestDailyScore,
-      birdsRuns: mode === "birds" ? stats.birdsRuns + 1 : stats.birdsRuns,
-    });
+    if (mode !== "pack") {
+      saveStats({
+        streak: mode === "daily" ? streak : stats.streak,
+        totalRuns: stats.totalRuns + 1,
+        totalPerfects: stats.totalPerfects + result.perfects,
+        bestDailyScore: mode === "daily" ? Math.max(stats.bestDailyScore, result.totalScore) : stats.bestDailyScore,
+        birdsRuns: mode === "birds" ? stats.birdsRuns + 1 : stats.birdsRuns,
+      });
+    }
+    if (mode === "pack" && pack) {
+      savePackStats(recordPackPlay(loadPackStats(), pack.slug, result.totalScore, date));
+    }
     setFinished(result);
   };
 
@@ -298,6 +377,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     setRevealed(false);
     setPhotoHint(false);
     setNoteOpen(false);
+    setSheet(reduceSheet(sheet, { type: "NEXT_ROUND" }));
     setPlayingSong(false);
     setSongCaption(null);
     stopBirdsong();
@@ -331,6 +411,31 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     [currentGuess, species],
   );
 
+  const sheetPeek = isMobile && revealed && (sheet.state === "peek" || (sheet.state === "dragging" && sheet.from === "peek"));
+  const sheetExpanded =
+    isMobile && revealed && (sheet.state === "expanded" || sheet.state === "dragging" || sheet.state === "settling") && !sheetPeek;
+
+  const onSheetPointerDown = (zone: "handle" | "peek" | "body", event: React.PointerEvent<HTMLElement>) => {
+    if ((event.target as HTMLElement).closest("button")) return;
+    dragStartY.current = event.clientY;
+    dragStartT.current = performance.now();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const scrollTop = zone === "body" ? event.currentTarget.scrollTop : 0;
+    setSheet((current) => reduceSheet(current, { type: "POINTER_DOWN", zone, scrollTop }));
+  };
+
+  const onSheetPointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    const dy = event.clientY - dragStartY.current;
+    const dx = event.movementX;
+    applySheet({ type: "POINTER_MOVE", dy, dx, scrollTop: event.currentTarget.scrollTop });
+  };
+
+  const onSheetPointerUp = (event: React.PointerEvent<HTMLElement>) => {
+    const dy = event.clientY - dragStartY.current;
+    const dt = Math.max(1, performance.now() - dragStartT.current);
+    applySheet({ type: "POINTER_UP", dy, velocity: dy / dt });
+  };
+
   if (!round || !species) return null;
 
   const kmLabel = currentGuess ? formatKm(currentGuess.distanceKm) : null;
@@ -347,6 +452,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
         <GlobeCanvas
           className="h-full w-full"
           framing="play"
+          latLines={latLines}
           pin={pending}
           pinPending={Boolean(pending && tapToConfirm && !revealed)}
           range={revealed ? species.range : null}
@@ -377,11 +483,13 @@ export function PlayGame({ modeParam, dateParam }: Props) {
               FIELD GUIDE
             </button>
             <span>
-              BIOTAP #{puzzle.puzzleNumber} · {date}
+              {mode === "pack" && pack
+                ? `PACK · ${pack.title.toUpperCase()} · ROUND ${roundIndex + 1}/5`
+                : `BIOTAP #${puzzle.puzzleNumber} · ${date}`}
             </span>
           </div>
           <div className="flex items-start gap-3">
-            {mode !== "birds" || photoHint || revealed ? (
+            {!audioFirst || photoHint || revealed ? (
               <button
                 type="button"
                 onClick={() => setLightbox(true)}
@@ -441,6 +549,17 @@ export function PlayGame({ modeParam, dateParam }: Props) {
             >
               {tapToConfirm ? "CONFIRM PIN" : "INSTANT TAP"}
             </button>
+            <button
+              type="button"
+              aria-pressed={latLines}
+              aria-label="Latitude reference lines"
+              className={`inline-flex min-h-11 items-center justify-center rounded-full px-2 ${
+                latLines ? "bg-[#e6a84c]/15 text-[#e6a84c]" : ""
+              }`}
+              onClick={() => writeLatLinesPreference(!latLines)}
+            >
+              LAT LINES
+            </button>
           </div>
           <p
             className={`hud-panel mt-3 w-fit rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[#eef3ee] transition-opacity duration-500 ${
@@ -452,7 +571,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
         </div>
       </div>
 
-      {mode === "birds" && !revealed && !(tapToConfirm && pending) && (
+      {audioFirst && !revealed && !(tapToConfirm && pending) && (
         <div className="hud-panel safe-hud-bottom absolute left-1/2 z-10 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl p-4">
           <div className="flex items-center justify-between gap-3">
             <button
@@ -488,12 +607,12 @@ export function PlayGame({ modeParam, dateParam }: Props) {
         </button>
       )}
 
-      {revealed && currentGuess && reveal && (
+      {revealed && currentGuess && reveal && !(isMobile && sheetPeek) && (
         <div className="pointer-events-none absolute inset-0 z-10">
           <div
             className={`hud-panel absolute inset-x-3 w-auto rounded-2xl p-3 text-left shadow-[0_12px_40px_rgba(0,0,0,0.45)] md:inset-x-auto md:bottom-auto md:right-8 md:top-24 md:w-[min(92vw,380px)] md:border-transparent md:bg-transparent md:p-0 md:shadow-none ${
-              isMobile ? "bottom-[calc(5.75rem+env(safe-area-inset-bottom))]" : "bottom-4"
-            }`}
+              isMobile ? "bottom-[calc(68dvh+0.5rem)]" : "bottom-4"
+            } ${isMobile && sheetExpanded ? "hidden" : ""}`}
           >
             <p className={`font-serif text-5xl text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] md:text-6xl ${celebrationClass}`}>
               <ScoreCountUp value={currentGuess.percent} />
@@ -533,49 +652,99 @@ export function PlayGame({ modeParam, dateParam }: Props) {
         </div>
       )}
 
-      {revealed && isMobile && (
-        <div className="safe-pad-bottom absolute inset-x-0 bottom-0 z-40 flex gap-2 bg-gradient-to-t from-[#081018] via-[#081018]/92 to-transparent px-3 pt-3">
-          <button
-            type="button"
-            onClick={() => setNoteOpen((value) => !value)}
-            className="hud-panel inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-3 py-2 text-sm"
-          >
-            Field Note {noteOpen ? "↓" : "↑"}
-          </button>
-          <button
-            type="button"
-            onClick={nextRound}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
-          >
-            {roundIndex >= 4 ? "See Score →" : "Next Round →"}
-          </button>
-        </div>
-      )}
-
-      {isMobile && (
+      {isMobile && revealed && currentGuess && reveal && (
         <div
-          className={`field-note-sheet hud-panel fixed inset-x-0 bottom-0 z-30 flex max-h-[68dvh] flex-col rounded-t-[28px] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
-            noteOpen && revealed ? "is-open pointer-events-auto" : "pointer-events-none"
+          className={`field-note-sheet hud-panel fixed inset-x-0 bottom-0 z-40 flex flex-col rounded-t-[20px] bg-[rgba(11,22,27,0.92)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
+            sheetPeek ? "is-peek pointer-events-auto" : sheetExpanded || sheet.state === "dragging" ? "is-open pointer-events-auto max-h-[68dvh]" : "pointer-events-none"
           }`}
-          style={{ paddingBottom: "calc(4.75rem + env(safe-area-inset-bottom))" }}
-          aria-hidden={!(noteOpen && revealed)}
+          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+          aria-hidden={!revealed}
         >
-          <div className="sticky top-0 z-10 rounded-t-[28px] bg-[rgba(8,16,20,0.96)] px-4 pb-2 pt-3">
-            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/20" />
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-serif text-xl text-white">Field Note</p>
+          <div
+            className={`flex cursor-grab items-center justify-center touch-none ${sheetPeek ? "h-4" : "min-h-11"}`}
+            onPointerDown={(event) => onSheetPointerDown(sheetPeek ? "peek" : "handle", event)}
+            onPointerMove={onSheetPointerMove}
+            onPointerUp={onSheetPointerUp}
+            onPointerCancel={() => applySheet({ type: "POINTER_CANCEL" })}
+          >
+            <button
+              type="button"
+              aria-expanded={!sheetPeek}
+              aria-label={sheetPeek ? "Expand Field Note" : "Collapse Field Note to peek at the globe"}
+              className={`flex w-full items-center justify-center ${sheetPeek ? "h-4" : "h-11"}`}
+              onClick={() => applySheet({ type: "TAP_HANDLE" })}
+            >
+              <span className="h-1 w-9 rounded-full bg-white/30" />
+            </button>
+          </div>
+
+          {sheetPeek ? (
+            <div
+              className="flex h-[60px] items-center gap-2 px-3"
+              onPointerDown={(event) => onSheetPointerDown("peek", event)}
+              onPointerMove={onSheetPointerMove}
+              onPointerUp={onSheetPointerUp}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="font-serif text-[22px] leading-none text-white">
+                  {currentGuess.percent}%
+                  <span className="ml-2 text-[13px] tabular text-[#4ad691]">+{currentGuess.points} pts</span>
+                </p>
+                <button
+                  type="button"
+                  className="inline-flex min-h-8 items-center text-[13px] text-[#e6a84c]"
+                  onClick={() => applySheet({ type: "TAP_EXPAND" })}
+                >
+                  Expand Note ↑
+                </button>
+              </div>
               <button
                 type="button"
-                onClick={() => setNoteOpen(false)}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/12 px-3 text-sm text-[#d5e0da]"
+                onClick={nextRound}
+                className="inline-flex min-h-11 min-w-[132px] items-center justify-center rounded-full bg-[#e6a84c] px-3 text-sm font-semibold text-[#1a1408]"
               >
-                Close
+                {roundIndex >= 4 ? "See Score →" : "Next Round →"}
               </button>
             </div>
-          </div>
-          <div className="overflow-auto px-4 pb-4 text-left text-sm text-[#d5e0da]">
-            <FieldNoteBody species={species} />
-          </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-3 px-4 pb-2">
+                <p className="font-serif text-xl text-white">Field Note</p>
+                <button
+                  type="button"
+                  onClick={() => applySheet({ type: "TAP_PEEK" })}
+                  className="inline-flex min-h-11 items-center rounded-full border border-white/12 px-3 text-sm text-[#d5e0da]"
+                >
+                  Peek Globe ↓
+                </button>
+              </div>
+              <div
+                className="min-h-0 flex-1 overflow-auto px-4 pb-3 text-left text-sm text-[#d5e0da]"
+                style={{ overscrollBehavior: "contain", touchAction: "pan-y" }}
+                onPointerDown={(event) => onSheetPointerDown("body", event)}
+                onPointerMove={onSheetPointerMove}
+                onPointerUp={onSheetPointerUp}
+              >
+                <FieldNoteBody species={species} />
+              </div>
+              <div className="flex gap-2 px-3 pb-3">
+                <button
+                  type="button"
+                  onClick={() => applySheet({ type: "TAP_PEEK" })}
+                  className="hud-panel inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-3 py-2 text-sm"
+                >
+                  Peek Globe ↓
+                </button>
+                <button
+                  type="button"
+                  onClick={nextRound}
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+                >
+                  {roundIndex >= 4 ? "See Score →" : "Next Round →"}
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -608,7 +777,24 @@ export function PlayGame({ modeParam, dateParam }: Props) {
         </div>
       )}
 
-      {finished && (
+      {latLines && (
+        <div className="pointer-events-none absolute bottom-6 left-14 z-10 rounded-full bg-[rgba(11,22,27,0.82)] px-3 py-1 text-[11px] text-[#eef3ee] md:left-16">
+          0° Equator · ±23.5° Tropics · ±66.5° Polar
+        </div>
+      )}
+
+      {finished && mode === "pack" && pack && (
+        <PackSummary
+          result={finished}
+          slug={pack.slug as PackSlug}
+          stats={loadPackStats()[pack.slug]}
+          completedToday={Object.entries(loadPackStats())
+            .filter(([, stat]) => stat.completedDates.includes(date))
+            .map(([slug]) => slug as PackSlug)}
+        />
+      )}
+
+      {finished && mode !== "pack" && (
         <ScoreCard
           result={finished}
           shareText={formatShareCard(finished, loadStats().streak.current).text}

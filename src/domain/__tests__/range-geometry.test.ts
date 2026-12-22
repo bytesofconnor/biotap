@@ -45,7 +45,7 @@ describe("range geometry validation", () => {
   });
 
   it("keeps every catalog species polygon closed, bounded, simple, and non-zero", () => {
-    expect(SPECIES_CATALOG).toHaveLength(50);
+    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(87);
     for (const species of SPECIES_CATALOG) {
       const issues = rangeGeometryIssues(species.range);
       expect(issues, `${species.id}: ${issues.map((issue) => issue.reason).join("; ")}`).toEqual([]);

@@ -65,6 +65,16 @@ const PROFILES: Record<string, BirdCallProfile> = {
   kea: profile("kea", "chatter", 1500, [1, 1.18, 0.86, 1.22], 7, 140, [1, 0.4], 0.14, 8, 0.06, 0.4, "Nestoridae"),
   "wandering-albatross": profile("wandering-albatross", "wail", 500, [0.85, 1.05, 1.2, 0.9], 3, 700, [1, 0.3], 0.05, 2.6, 0.08, 0.44, "Diomedeidae"),
   "blue-footed-booby": profile("blue-footed-booby", "whistle", 1300, [1, 1.1, 0.92], 4, 260, [1, 0.28], 0.06, 5, 0.04, 0.4, "Sulidae"),
+  "california-condor": profile("california-condor", "chatter", 180, [1, 0.92, 0.84], 3, 620, [1, 0.4], 0.08, 2, 0.05, 0.5, "Cathartidae"),
+  hoatzin: profile("hoatzin", "rattle", 380, [1.1, 0.95, 0.86, 0.8], 8, 120, [1, 0.45], 0.18, 8, 0.06, 0.46, "Opisthocomidae"),
+  "keel-billed-toucan": profile("keel-billed-toucan", "chatter", 1500, [0.97, 1.07, 0.93], 10, 155, [1, 0.35, 0.12], 0.14, 6, 0.04, 0.42, "Ramphastidae"),
+  "andean-cock-of-the-rock": profile("andean-cock-of-the-rock", "caw", 900, [0.91, 1.28, 0.98], 3, 480, [1, 0.4], 0.1, 4, 0.05, 0.44, "Cotingidae"),
+  "greater-bird-of-paradise": profile("greater-bird-of-paradise", "caw", 850, [0.94, 1.15, 1.01], 8, 130, [1, 0.38], 0.12, 5, 0.04, 0.44, "Paradisaeidae"),
+  "philippine-eagle": profile("philippine-eagle", "whistle", 1800, [0.83, 1.28, 1.17], 3, 540, [1, 0.2], 0.04, 6, 0.04, 0.42, "Accipitridae"),
+  "himalayan-monal": profile("himalayan-monal", "whistle", 2600, [0.96, 1.19, 1.04], 3, 500, [1, 0.15], 0.03, 8, 0.05, 0.4, "Phasianidae"),
+  kagu: profile("kagu", "trumpet", 1200, [0.92, 1.25, 1.08], 9, 160, [1, 0.42], 0.11, 7, 0.06, 0.44, "Rhynochetidae"),
+  "new-caledonian-crow": profile("new-caledonian-crow", "caw", 700, [0.93, 1.09, 0.97], 3, 360, [1, 0.4], 0.13, 4, 0.05, 0.42, "Corvidae"),
+  "snow-petrel": profile("snow-petrel", "chatter", 1100, [1, 0.86], 12, 100, [1, 0.3], 0.16, 9, 0.05, 0.4, "Procellariidae"),
 };
 
 const FAMILY_BASE: Record<string, { callType: BirdCallType; baseHz: number }> = {

@@ -1,15 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
+import { RealmMasteryCard } from "@/components/MasteryDashboard";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { TopNav } from "@/components/TopNav";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
-import { filterCatalog, realmMastery } from "@/domain/atlas";
+import { filterCatalog } from "@/domain/atlas";
 import type { BiogeographicRealm, Species, TaxonGroup } from "@/domain/types";
 import { TAXON_GROUPS, WWF_REALMS } from "@/domain/types";
+import { readLatLinesPreference, subscribeLatLines } from "@/lib/geo/latitudeGuides";
 import { usePlayerStore } from "@/lib/player-store";
 
 export function AtlasView() {
@@ -19,6 +21,7 @@ export function AtlasView() {
   const [realm, setRealm] = useState<BiogeographicRealm | "All">("All");
   const [taxon, setTaxon] = useState<TaxonGroup | "All">("All");
   const [showRealms, setShowRealms] = useState(false);
+  const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => false);
   const [selected, setSelected] = useState<Species | null>(() => {
     if (!requested) return null;
     try {
@@ -32,7 +35,6 @@ export function AtlasView() {
   const visible = filterCatalog(SPECIES_CATALOG, realm, taxon).filter((species) =>
     discoveredIds.has(species.id),
   );
-  const mastery = realmMastery(SPECIES_CATALOG, atlas);
 
   return (
     <div className="min-h-[100dvh] overflow-x-hidden">
@@ -43,6 +45,7 @@ export function AtlasView() {
             <GlobeCanvas
               className="absolute inset-0 h-full w-full"
               framing="atlas"
+              latLines={latLines}
               showRealms={showRealms}
               atlasOverlays={visible.map((species) => ({
                 id: species.id,
@@ -107,24 +110,7 @@ export function AtlasView() {
               ))}
             </div>
           </div>
-          <div className="topo-card rounded-[24px] p-4">
-            <p className="text-xs tracking-[0.16em] text-[#9aaba3]">REALM MASTERY</p>
-            <div className="mt-2 space-y-2">
-              {mastery.map((row) => (
-                <div key={row.realm}>
-                  <div className="flex justify-between text-xs text-[#d5e0da]">
-                    <span>{row.realm}</span>
-                    <span className="tabular">
-                      {row.discovered}/{row.total}
-                    </span>
-                  </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/8">
-                    <div className="h-full bg-[#4ad691]" style={{ width: `${row.percent}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <RealmMasteryCard atlas={atlas} />
           <div className="topo-card max-h-[40dvh] overflow-auto rounded-[24px] p-3">
             {visible.length === 0 ? (
               <div className="p-2">

@@ -6,8 +6,8 @@ import { REALM_DEFINITIONS } from "./realms";
 
 describe("catalog integrity", () => {
   it("contains at least 45 species and 15 birds", () => {
-    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(45);
-    expect(BIRD_SPECIES.length).toBeGreaterThanOrEqual(15);
+    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(87);
+    expect(BIRD_SPECIES.length).toBeGreaterThanOrEqual(29);
   });
 
   it("covers all 8 WWF realms and difficulty tiers 1-5", () => {

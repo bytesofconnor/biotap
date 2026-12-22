@@ -244,6 +244,19 @@ body {
   transform: translateY(0);
 }
 
+.field-note-sheet.is-peek {
+  height: calc(76px + env(safe-area-inset-bottom));
+  max-height: calc(76px + env(safe-area-inset-bottom));
+  overflow: hidden;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-note-sheet {
+    transition: transform 120ms linear;
+  }
+}
+
 .arc-end {
   width: 12px;
   height: 12px;

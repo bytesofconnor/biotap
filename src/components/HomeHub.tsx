@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
+import { PracticePacksSection } from "@/components/PracticePacksSection";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { PriorDaysModal } from "@/components/PriorDaysModal";
 import { SpecimenImage } from "@/components/SpecimenImage";
@@ -33,6 +34,12 @@ export function HomeHub() {
   const warmPlay = () => {
     router.prefetch("/play");
   };
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("packs") === "open") {
+      document.getElementById("practice-packs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
 
   const puzzle = useMemo(() => buildDailyPuzzle(SPECIES_CATALOG, today, "daily"), [today]);
   const todayRun = findRunSafe(runs, today, "daily");
@@ -226,6 +233,8 @@ export function HomeHub() {
             </p>
           </Link>
         </section>
+
+        <PracticePacksSection />
       </main>
       <PriorDaysModal open={priorOpen} onClose={() => setPriorOpen(false)} />
       <FieldGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />

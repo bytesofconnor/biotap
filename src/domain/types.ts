@@ -87,9 +87,11 @@ export type Species = {
   centroid: LngLat;
   media: SpeciesMedia;
   storyTitle: string;
+  packs?: string[];
+  packDifficulty?: 1 | 2 | 3;
 };
 
-export type GameMode = "daily" | "birds" | "endless" | "archive";
+export type GameMode = "daily" | "birds" | "endless" | "archive" | "pack";
 
 export type DailyRound = {
   index: number;

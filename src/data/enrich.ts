@@ -5,6 +5,11 @@ import { isOrganicRange, splitRangeAtAntimeridian } from "@/domain/range-shape";
 import type { FieldNote, LngLat, RangeGeoJSON, Species } from "@/domain/types";
 import { NATURALIST_NOTES } from "./naturalist";
 import { ORGANIC_RANGES } from "./organic-ranges";
+import { packMetaFor } from "./packMembership";
+import { WAVE4_NOTES, WAVE4_RANGES } from "./wave4";
+
+const NOTES = { ...NATURALIST_NOTES, ...WAVE4_NOTES };
+const RANGES = { ...ORGANIC_RANGES, ...WAVE4_RANGES };
 
 export type RawFieldNote = Omit<FieldNote, "family" | "order" | "biome" | "climate" | "fieldCues">;
 
@@ -43,11 +48,11 @@ function resolveCentroid(range: RangeGeoJSON, fallback: LngLat): LngLat {
 }
 
 export function enrichSpecies(raw: RawSpecies): Species {
-  const notes = NATURALIST_NOTES[raw.id];
+  const notes = NOTES[raw.id];
   if (!notes) {
     throw new Error(`Missing naturalist notes for ${raw.id}`);
   }
-  const organic = ORGANIC_RANGES[raw.id];
+  const organic = RANGES[raw.id];
   if (!organic) {
     throw new Error(`Missing organic range for ${raw.id}`);
   }
@@ -55,10 +60,13 @@ export function enrichSpecies(raw: RawSpecies): Species {
   if (!isOrganicRange(range, raw.microEndemic)) {
     throw new Error(`Range for ${raw.id} is not organic`);
   }
+  const packMeta = packMetaFor(raw.id, raw.difficulty, raw.taxon);
   return {
     ...raw,
     range,
     centroid: resolveCentroid(range, raw.centroid),
+    packs: packMeta.packs,
+    packDifficulty: packMeta.packDifficulty,
     fieldNote: {
       ...raw.fieldNote,
       family: notes.family,

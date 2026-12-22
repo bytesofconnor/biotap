@@ -109,8 +109,8 @@ describe("polar bear range scoring", () => {
 });
 
 describe("catalog nearest-range scoring", () => {
-  it("treats an interior tap in every polygon of all 50 species as a direct hit", () => {
-    expect(SPECIES_CATALOG).toHaveLength(50);
+  it("treats an interior tap in every polygon of the expanded catalog as a direct hit", () => {
+    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(87);
     for (const species of SPECIES_CATALOG) {
       const polygons = polygonsOf(species.range);
       expect(polygons.length, species.id).toBeGreaterThan(0);

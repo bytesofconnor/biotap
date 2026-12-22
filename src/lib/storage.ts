@@ -76,7 +76,7 @@ export function saveRuns(runs: RunResult[]): void {
 export function upsertRun(run: RunResult): RunResult[] {
   const runs = loadRuns();
   const index = runs.findIndex(
-    (entry) => entry.date === run.date && entry.mode === run.mode && run.mode !== "endless",
+    (entry) => entry.date === run.date && entry.mode === run.mode && run.mode !== "endless" && run.mode !== "pack",
   );
   if (index >= 0) runs[index] = run;
   else runs.unshift(run);
@@ -114,6 +114,10 @@ export function saveSettings(settings: PlayerSettings): void {
 
 export function findRun(date: string, mode: RunResult["mode"]): RunResult | undefined {
   return loadRuns().find((run) => run.date === date && run.mode === mode);
+}
+
+export function findRunSafe(date: string, mode: RunResult["mode"]): RunResult | undefined {
+  return findRun(date, mode);
 }
 
 export async function persistRunRemote(run: RunResult): Promise<void> {

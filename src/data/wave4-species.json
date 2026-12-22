@@ -1,0 +1,5015 @@
+[
+  {
+    "id": "california-condor",
+    "commonName": "California Condor",
+    "binomial": "Gymnogyps californianus",
+    "taxon": "Birds",
+    "realm": "Nearctic",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Giant scavenger riding thermals",
+    "whyHere": "The California condor needs wide, open country with reliable rising air so a bird weighing up to about 10 kg can soar for hours while scanning for carcasses.",
+    "fieldNote": {
+      "binomial": "Gymnogyps californianus",
+      "realm": "Nearctic",
+      "habitat": "Western North American canyons and coast ranges",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Sky Giant Returns to the Cliffs",
+      "body": "The California condor needs wide, open country with reliable rising air so a bird weighing up to about 10 kg can soar for hours while scanning for carcasses. Today it survives only in rugged pockets of canyons, cliffs, and dry mountains where releases and protection have rebuilt small wild populations."
+    },
+    "biomeCue": "Western North American canyons and coast ranges",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              -121.9,
+              36.5
+            ],
+            [
+              -121.2,
+              35.8
+            ],
+            [
+              -120.1,
+              35
+            ],
+            [
+              -119.3,
+              34.6
+            ],
+            [
+              -118.9,
+              34.9
+            ],
+            [
+              -119.6,
+              35.6
+            ],
+            [
+              -120.8,
+              36.3
+            ],
+            [
+              -121.9,
+              36.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -112.7,
+              37.1
+            ],
+            [
+              -111.9,
+              36.2
+            ],
+            [
+              -112.3,
+              35.8
+            ],
+            [
+              -113.3,
+              36.1
+            ],
+            [
+              -113.6,
+              36.8
+            ],
+            [
+              -112.7,
+              37.1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -115.3,
+              32.4
+            ],
+            [
+              -114.9,
+              31
+            ],
+            [
+              -115.4,
+              30.7
+            ],
+            [
+              -115.8,
+              31.3
+            ],
+            [
+              -115.8,
+              32.2
+            ],
+            [
+              -115.3,
+              32.4
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -120.25714285714287,
+      "lat": 35.528571428571425
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/California-condor-gymnogyps-californianus-078_%2821196759264%29.jpg/960px-California-condor-gymnogyps-californianus-078_%2821196759264%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/California-condor-gymnogyps-californianus-078_%2821196759264%29.jpg/330px-California-condor-gymnogyps-californianus-078_%2821196759264%29.jpg",
+      "photoCredit": "Don Graham from Redlands, CA, USA - God bless it!",
+      "photoLicense": "California-condor-gymnogyps-californianus-078_(21196759264).jpg · Don Graham from Redlands, CA, USA - God bless it! · CC BY-SA 2.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Sky Giant Returns to the Cliffs",
+    "notes": {
+      "family": "Cathartidae",
+      "order": "Cathartiformes",
+      "biome": "Western North American canyons and coast ranges",
+      "climate": "Mediterranean to montane, open sky",
+      "fieldCues": "Look to the dry mountains and coastal cliffs of California, Arizona, and Baja. Eastern forests and the humid Northwest are the wrong sky."
+    },
+    "biome": "temperate-boreal"
+  },
+  {
+    "id": "hoatzin",
+    "commonName": "Hoatzin",
+    "binomial": "Opisthocomus hoazin",
+    "taxon": "Birds",
+    "realm": "Neotropical",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Leaf-fermenting swamp bird",
+    "whyHere": "Hoatzins live in flooded forest and shrubby margins along slow tropical rivers, where they eat leaves and ferment them in an enlarged crop, much like a cow.",
+    "fieldNote": {
+      "binomial": "Opisthocomus hoazin",
+      "realm": "Neotropical",
+      "habitat": "Amazon and Orinoco river-edge forest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Cow of the River Forest",
+      "body": "Hoatzins live in flooded forest and shrubby margins along slow tropical rivers, where they eat leaves and ferment them in an enlarged crop, much like a cow. Chicks hatch with claws on their wings and drop into the water to escape predators, tying the species to swampy river edges of the Amazon and Orinoco basins."
+    },
+    "biomeCue": "Amazon and Orinoco river-edge forest",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -72,
+            6
+          ],
+          [
+            -68,
+            7.5
+          ],
+          [
+            -64,
+            8.5
+          ],
+          [
+            -60,
+            8
+          ],
+          [
+            -57,
+            6
+          ],
+          [
+            -52,
+            4
+          ],
+          [
+            -50,
+            1
+          ],
+          [
+            -49,
+            -1
+          ],
+          [
+            -52,
+            -3
+          ],
+          [
+            -56,
+            -2
+          ],
+          [
+            -60,
+            -3
+          ],
+          [
+            -62,
+            -6
+          ],
+          [
+            -65,
+            -8
+          ],
+          [
+            -68,
+            -10
+          ],
+          [
+            -71,
+            -12
+          ],
+          [
+            -74,
+            -10
+          ],
+          [
+            -76,
+            -6
+          ],
+          [
+            -75,
+            -2
+          ],
+          [
+            -73,
+            2
+          ],
+          [
+            -72,
+            4
+          ],
+          [
+            -72,
+            6
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -64.1815586577386,
+      "lat": -0.47873166332418354
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Hoatzin_%28Opisthocomus_hoazin%29_Rio_Napo.jpg/960px-Hoatzin_%28Opisthocomus_hoazin%29_Rio_Napo.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Hoatzin_%28Opisthocomus_hoazin%29_Rio_Napo.jpg/330px-Hoatzin_%28Opisthocomus_hoazin%29_Rio_Napo.jpg",
+      "photoCredit": "Charles J. Sharp",
+      "photoLicense": "Hoatzin_(Opisthocomus_hoazin)_Rio_Napo.jpg · Charles J. Sharp · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Cow of the River Forest",
+    "notes": {
+      "family": "Opisthocomidae",
+      "order": "Opisthocomiformes",
+      "biome": "Amazon and Orinoco river-edge forest",
+      "climate": "Hot, humid, flooded forest",
+      "fieldCues": "Stay on slow Amazon and Orinoco backwaters. The bird lives in flooded river forest, not high Andes or dry cerrado."
+    },
+    "biome": "rainforest-canopy"
+  },
+  {
+    "id": "keel-billed-toucan",
+    "commonName": "Keel-billed Toucan",
+    "binomial": "Ramphastos sulfuratus",
+    "taxon": "Birds",
+    "realm": "Neotropical",
+    "difficulty": 1,
+    "microEndemic": false,
+    "fieldHook": "Rainbow bill in canopy",
+    "whyHere": "The keel-billed toucan is a fruit-eater of humid lowland forest and forest edge, using its long, lightweight bill to reach fruit on thin branches.",
+    "fieldNote": {
+      "binomial": "Ramphastos sulfuratus",
+      "realm": "Neotropical",
+      "habitat": "Mesoamerican lowland rainforest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Rainbow Bills Above the Canopy",
+      "body": "The keel-billed toucan is a fruit-eater of humid lowland forest and forest edge, using its long, lightweight bill to reach fruit on thin branches. It ranges through the tropical forests of the Mesoamerican lowlands and neighboring humid Caribbean slopes, where year-round fruiting trees support it."
+    },
+    "biomeCue": "Mesoamerican lowland rainforest",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -95,
+            18.5
+          ],
+          [
+            -92,
+            18.5
+          ],
+          [
+            -90,
+            19.5
+          ],
+          [
+            -88,
+            20.5
+          ],
+          [
+            -87,
+            19
+          ],
+          [
+            -87.5,
+            17
+          ],
+          [
+            -86,
+            15.8
+          ],
+          [
+            -84.5,
+            15.5
+          ],
+          [
+            -83.5,
+            13.5
+          ],
+          [
+            -83,
+            11
+          ],
+          [
+            -82.3,
+            9.3
+          ],
+          [
+            -81.5,
+            8.5
+          ],
+          [
+            -82.8,
+            8.2
+          ],
+          [
+            -83.5,
+            9.5
+          ],
+          [
+            -84.5,
+            11
+          ],
+          [
+            -85.5,
+            12.5
+          ],
+          [
+            -87,
+            13.5
+          ],
+          [
+            -88.5,
+            14
+          ],
+          [
+            -90,
+            14.5
+          ],
+          [
+            -92,
+            15.5
+          ],
+          [
+            -94,
+            17
+          ],
+          [
+            -95,
+            18.5
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -87.36187624418852,
+      "lat": 14.618260090417317
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Keel-billed_toucan_%28Ramphastos_sulfuratus_sulfuratus%29_on_foxtail_palm_%28Wodyetia_bifurcata%29_Cayo.jpg/960px-Keel-billed_toucan_%28Ramphastos_sulfuratus_sulfuratus%29_on_foxtail_palm_%28Wodyetia_bifurcata%29_Cayo.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Keel-billed_toucan_%28Ramphastos_sulfuratus_sulfuratus%29_on_foxtail_palm_%28Wodyetia_bifurcata%29_Cayo.jpg/330px-Keel-billed_toucan_%28Ramphastos_sulfuratus_sulfuratus%29_on_foxtail_palm_%28Wodyetia_bifurcata%29_Cayo.jpg",
+      "photoCredit": "Charles J. Sharp",
+      "photoLicense": "Keel-billed_toucan_(Ramphastos_sulfuratus_sulfuratus)_on_foxtail_palm_(Wodyetia_bifurcata)_Cayo.jpg · Charles J. Sharp · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Rainbow Bills Above the Canopy",
+    "notes": {
+      "family": "Ramphastidae",
+      "order": "Piciformes",
+      "biome": "Mesoamerican lowland rainforest",
+      "climate": "Hot, wet Caribbean slope forest",
+      "fieldCues": "Follow the wet Caribbean slope from southern Mexico through Costa Rica. Dry Pacific scrub and high cloud forest are poorer fits."
+    },
+    "biome": "rainforest-canopy"
+  },
+  {
+    "id": "andean-cock-of-the-rock",
+    "commonName": "Andean Cock-of-the-rock",
+    "binomial": "Rupicola peruvianus",
+    "taxon": "Birds",
+    "realm": "Neotropical",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Flame-crested cliff dancer",
+    "whyHere": "This brilliant bird lives in humid montane cloud forest on the eastern slope of the Andes, where constant moisture supports dense forest and fruiting trees.",
+    "fieldNote": {
+      "binomial": "Rupicola peruvianus",
+      "realm": "Neotropical",
+      "habitat": "Andean cloud-forest ravines",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Flame Crests on the Misty Slope",
+      "body": "This brilliant bird lives in humid montane cloud forest on the eastern slope of the Andes, where constant moisture supports dense forest and fruiting trees. Males gather at display sites called leks, often near rocky ravines and streams, and females nest on sheltered cliff faces and rock walls."
+    },
+    "biomeCue": "Andean cloud-forest ravines",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -78.5,
+            -4
+          ],
+          [
+            -78,
+            -6
+          ],
+          [
+            -77,
+            -8
+          ],
+          [
+            -75.5,
+            -10
+          ],
+          [
+            -74,
+            -12
+          ],
+          [
+            -72.5,
+            -13.5
+          ],
+          [
+            -70,
+            -15
+          ],
+          [
+            -67.5,
+            -16.5
+          ],
+          [
+            -66.5,
+            -17
+          ],
+          [
+            -66,
+            -16
+          ],
+          [
+            -66.725,
+            -13.125
+          ],
+          [
+            -67.45,
+            -10.25
+          ],
+          [
+            -68.175,
+            -7.375
+          ],
+          [
+            -68.9,
+            -4.5
+          ],
+          [
+            -69.625,
+            -1.625
+          ],
+          [
+            -70.35,
+            1.25
+          ],
+          [
+            -71.075,
+            4.125
+          ],
+          [
+            -71.8,
+            7
+          ],
+          [
+            -72.5,
+            8.5
+          ],
+          [
+            -73.7,
+            6
+          ],
+          [
+            -74.9,
+            3.5
+          ],
+          [
+            -76.1,
+            1
+          ],
+          [
+            -77.3,
+            -1.5
+          ],
+          [
+            -78.5,
+            -4
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -72.2251478181314,
+      "lat": -5.39181868183057
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Andean_cock-of-the-rock_%28Rupicola_peruvianus_sanguinolentus%29_male_Antioquia.jpg/960px-Andean_cock-of-the-rock_%28Rupicola_peruvianus_sanguinolentus%29_male_Antioquia.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Andean_cock-of-the-rock_%28Rupicola_peruvianus_sanguinolentus%29_male_Antioquia.jpg/330px-Andean_cock-of-the-rock_%28Rupicola_peruvianus_sanguinolentus%29_male_Antioquia.jpg",
+      "photoCredit": "Charles J. Sharp",
+      "photoLicense": "Andean_cock-of-the-rock_(Rupicola_peruvianus_sanguinolentus)_male_Antioquia.jpg · Charles J. Sharp · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Flame Crests on the Misty Slope",
+    "notes": {
+      "family": "Cotingidae",
+      "order": "Passeriformes",
+      "biome": "Andean cloud-forest ravines",
+      "climate": "Cool, wet montane forest",
+      "fieldCues": "Look to steep, wet eastern Andean slopes. Lowland Amazon and the dry Pacific coast sit outside the lek ravines."
+    },
+    "biome": "rainforest-canopy"
+  },
+  {
+    "id": "greater-bird-of-paradise",
+    "commonName": "Greater Bird-of-Paradise",
+    "binomial": "Paradisaea apoda",
+    "taxon": "Birds",
+    "realm": "Australasian",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Golden plumes in display",
+    "whyHere": "The greater bird-of-paradise lives in lowland and hill rainforest, where males gather in treetop leks and fan out golden flank plumes.",
+    "fieldNote": {
+      "binomial": "Paradisaea apoda",
+      "realm": "Australasian",
+      "habitat": "New Guinea lowland and hill forest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Golden Plumes in the Rainforest",
+      "body": "The greater bird-of-paradise lives in lowland and hill rainforest, where males gather in treetop leks and fan out golden flank plumes. It occurs in the Aru Islands and southern New Guinea, on the Australian side of the deep-water divide that kept marsupials and birds-of-paradise separate from Asian mammals."
+    },
+    "biomeCue": "New Guinea lowland and hill forest",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            134,
+            -4.6
+          ],
+          [
+            134.9,
+            -4.6
+          ],
+          [
+            135.2,
+            -5.2
+          ],
+          [
+            136,
+            -5
+          ],
+          [
+            138,
+            -5.3
+          ],
+          [
+            140,
+            -6.5
+          ],
+          [
+            141,
+            -7.5
+          ],
+          [
+            143,
+            -8.3
+          ],
+          [
+            145,
+            -8
+          ],
+          [
+            147,
+            -8.3
+          ],
+          [
+            148.5,
+            -9.5
+          ],
+          [
+            149.5,
+            -10.3
+          ],
+          [
+            148,
+            -10.6
+          ],
+          [
+            146,
+            -9.5
+          ],
+          [
+            144,
+            -8.5
+          ],
+          [
+            142,
+            -8.8
+          ],
+          [
+            140,
+            -8.2
+          ],
+          [
+            138.5,
+            -8.5
+          ],
+          [
+            137,
+            -7.5
+          ],
+          [
+            135.5,
+            -6.5
+          ],
+          [
+            134.3,
+            -6
+          ],
+          [
+            134,
+            -4.6
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 140.4970966730025,
+      "lat": -7.383101345696492
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Paradisaea_apoda_-Bali_Bird_Park-5.jpg/960px-Paradisaea_apoda_-Bali_Bird_Park-5.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Paradisaea_apoda_-Bali_Bird_Park-5.jpg/330px-Paradisaea_apoda_-Bali_Bird_Park-5.jpg",
+      "photoCredit": "Andrea Lawardi",
+      "photoLicense": "Paradisaea_apoda_-Bali_Bird_Park-5.jpg · Andrea Lawardi · CC BY 2.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Golden Plumes in the Rainforest",
+    "notes": {
+      "family": "Paradisaeidae",
+      "order": "Passeriformes",
+      "biome": "New Guinea lowland and hill forest",
+      "climate": "Hot, humid equatorial forest",
+      "fieldCues": "New Guinea only. The display forests sit on the island, not mainland Australia or Wallacea west of Lydekker's Line."
+    },
+    "biome": "wallacea-australasia"
+  },
+  {
+    "id": "philippine-eagle",
+    "commonName": "Philippine Eagle",
+    "binomial": "Pithecophaga jefferyi",
+    "taxon": "Birds",
+    "realm": "Indomalayan",
+    "difficulty": 4,
+    "microEndemic": true,
+    "fieldHook": "Monkey-eating forest giant",
+    "whyHere": "The Philippine eagle is one of the largest eagles and hunts monkeys, flying lemurs, and other forest animals in old-growth tropical forest.",
+    "fieldNote": {
+      "binomial": "Pithecophaga jefferyi",
+      "realm": "Indomalayan",
+      "habitat": "Philippine dipterocarp forest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Forest Eagle of the Islands",
+      "body": "The Philippine eagle is one of the largest eagles and hunts monkeys, flying lemurs, and other forest animals in old-growth tropical forest. It survives only on a few large islands with remaining extensive forest, and its huge territory needs make it extremely vulnerable to deforestation."
+    },
+    "biomeCue": "Philippine dipterocarp forest",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              120.9,
+              18.6
+            ],
+            [
+              122.2,
+              18.4
+            ],
+            [
+              122.3,
+              17
+            ],
+            [
+              121.6,
+              15.5
+            ],
+            [
+              121.3,
+              14
+            ],
+            [
+              120.6,
+              13.6
+            ],
+            [
+              120,
+              14.5
+            ],
+            [
+              120.4,
+              16
+            ],
+            [
+              120.5,
+              17.8
+            ],
+            [
+              120.9,
+              18.6
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              124.3,
+              9.5
+            ],
+            [
+              126,
+              9.8
+            ],
+            [
+              126.6,
+              8.5
+            ],
+            [
+              126.5,
+              6.8
+            ],
+            [
+              125.5,
+              5.5
+            ],
+            [
+              124,
+              6
+            ],
+            [
+              123,
+              7
+            ],
+            [
+              123,
+              8.5
+            ],
+            [
+              124.3,
+              9.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              124.7,
+              11.2
+            ],
+            [
+              125.6,
+              11.6
+            ],
+            [
+              125.6,
+              10.9
+            ],
+            [
+              124.9,
+              10.8
+            ],
+            [
+              124.7,
+              11.2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              124.2,
+              12.6
+            ],
+            [
+              125.3,
+              12.6
+            ],
+            [
+              125.6,
+              11.9
+            ],
+            [
+              124.5,
+              11.8
+            ],
+            [
+              124.2,
+              12.6
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 121.08888888888889,
+      "lat": 16.155555555555555
+    },
+    "media": {
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Pamarayeg_IIIx2_%28cropped%29.jpg",
+      "photoThumbUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Pamarayeg_IIIx2_%28cropped%29.jpg",
+      "photoCredit": "Aimee Valencia",
+      "photoLicense": "Pamarayeg_IIIx2_(cropped).jpg · Aimee Valencia · CC BY 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Forest Eagle of the Islands",
+    "notes": {
+      "family": "Accipitridae",
+      "order": "Accipitriformes",
+      "biome": "Philippine dipterocarp forest",
+      "climate": "Hot, wet island rainforest",
+      "fieldCues": "Stay on the larger Philippine islands with remaining tall forest. Nearby Borneo and Sulawesi hold different eagles."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "himalayan-monal",
+    "commonName": "Himalayan Monal",
+    "binomial": "Lophophorus impejanus",
+    "taxon": "Birds",
+    "realm": "Indomalayan",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Iridescent pheasant of heights",
+    "whyHere": "The Himalayan monal is a large pheasant of high mountain slopes, living in oak and conifer forest, rhododendron scrub, and alpine meadows.",
+    "fieldNote": {
+      "binomial": "Lophophorus impejanus",
+      "realm": "Indomalayan",
+      "habitat": "Himalayan oak-rhododendron slopes",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "Iridescent Feathers in the High Meadows",
+      "body": "The Himalayan monal is a large pheasant of high mountain slopes, living in oak and conifer forest, rhododendron scrub, and alpine meadows. It digs for tubers and insects in soft soil and moves downslope in winter snow, tracking the seasonal boundary between forest and open alpine ground."
+    },
+    "biomeCue": "Himalayan oak-rhododendron slopes",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            70.5,
+            35.5
+          ],
+          [
+            73,
+            36
+          ],
+          [
+            76,
+            35.5
+          ],
+          [
+            79,
+            33.5
+          ],
+          [
+            82,
+            31.5
+          ],
+          [
+            85,
+            30.5
+          ],
+          [
+            88,
+            29.5
+          ],
+          [
+            91,
+            29.3
+          ],
+          [
+            94,
+            29.8
+          ],
+          [
+            96,
+            29.5
+          ],
+          [
+            97,
+            28.8
+          ],
+          [
+            95,
+            27.8
+          ],
+          [
+            92,
+            27.3
+          ],
+          [
+            89,
+            27.2
+          ],
+          [
+            86,
+            27.5
+          ],
+          [
+            83,
+            28.3
+          ],
+          [
+            80,
+            29.3
+          ],
+          [
+            77,
+            30.8
+          ],
+          [
+            74,
+            32.8
+          ],
+          [
+            71.5,
+            34.3
+          ],
+          [
+            70.5,
+            35.5
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 83.95,
+      "lat": 30.734999999999996
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Himalayan_Monal_at_Sagarmatha_National_Park%2C_Nepal.jpg/960px-Himalayan_Monal_at_Sagarmatha_National_Park%2C_Nepal.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Himalayan_Monal_at_Sagarmatha_National_Park%2C_Nepal.jpg/330px-Himalayan_Monal_at_Sagarmatha_National_Park%2C_Nepal.jpg",
+      "photoCredit": "Pratap Gurung",
+      "photoLicense": "Himalayan_Monal_at_Sagarmatha_National_Park,_Nepal.jpg · Pratap Gurung · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Iridescent Feathers in the High Meadows",
+    "notes": {
+      "family": "Phasianidae",
+      "order": "Galliformes",
+      "biome": "Himalayan oak-rhododendron slopes",
+      "climate": "Cool montane, snowy winters",
+      "fieldCues": "Follow the high Himalaya from Afghanistan to Bhutan. Lowland India and the dry Tibetan plateau interior are the wrong elevation."
+    },
+    "biome": "alpine-polar"
+  },
+  {
+    "id": "kagu",
+    "commonName": "Kagu",
+    "binomial": "Rhynochetos jubatus",
+    "taxon": "Birds",
+    "realm": "Oceanic",
+    "difficulty": 4,
+    "microEndemic": true,
+    "fieldHook": "Ghostly crested forest walker",
+    "whyHere": "The kagu is a nearly flightless, pale grey bird found only in the forests of one Pacific island, where it probes leaf litter for worms, snails, and lizards.",
+    "fieldNote": {
+      "binomial": "Rhynochetos jubatus",
+      "realm": "Oceanic",
+      "habitat": "New Caledonia forest floor",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Ghost Bird of the Forest Floor",
+      "body": "The kagu is a nearly flightless, pale grey bird found only in the forests of one Pacific island, where it probes leaf litter for worms, snails, and lizards. Having evolved without native mammalian predators, it nests on the ground, which made it very vulnerable once dogs, cats, and pigs arrived."
+    },
+    "biomeCue": "New Caledonia forest floor",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            164,
+            -20.1
+          ],
+          [
+            164.8,
+            -20.4
+          ],
+          [
+            165.5,
+            -20.9
+          ],
+          [
+            166.3,
+            -21.5
+          ],
+          [
+            166.9,
+            -22.2
+          ],
+          [
+            167,
+            -22.4
+          ],
+          [
+            166.5,
+            -22.4
+          ],
+          [
+            165.8,
+            -22
+          ],
+          [
+            165,
+            -21.4
+          ],
+          [
+            164.3,
+            -20.7
+          ],
+          [
+            163.9,
+            -20.3
+          ],
+          [
+            164,
+            -20.1
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 165.32728526437234,
+      "lat": -21.203634030866034
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Kagu_0A2A2595.jpg/960px-Kagu_0A2A2595.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Kagu_0A2A2595.jpg/330px-Kagu_0A2A2595.jpg",
+      "photoCredit": "JJ Harrison",
+      "photoLicense": "Kagu_0A2A2595.jpg · JJ Harrison · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Ghost Bird of the Forest Floor",
+    "notes": {
+      "family": "Rhynochetidae",
+      "order": "Eurypygiformes",
+      "biome": "New Caledonia forest floor",
+      "climate": "Humid subtropical island forest",
+      "fieldCues": "This ghost-grey bird lives only on New Caledonia. Nearby Vanuatu and Australia are outside its island range."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "new-caledonian-crow",
+    "commonName": "New Caledonian Crow",
+    "binomial": "Corvus moneduloides",
+    "taxon": "Birds",
+    "realm": "Oceanic",
+    "difficulty": 5,
+    "microEndemic": true,
+    "fieldHook": "Hook-making tool user",
+    "whyHere": "The New Caledonian crow is famous for making hooked tools from twigs and pandanus leaves to fish grubs out of holes.",
+    "fieldNote": {
+      "binomial": "Corvus moneduloides",
+      "realm": "Oceanic",
+      "habitat": "New Caledonia forest and edge",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "A Crow That Makes Its Own Tools",
+      "body": "The New Caledonian crow is famous for making hooked tools from twigs and pandanus leaves to fish grubs out of holes. It is endemic to the forests of New Caledonia, an ancient fragment of continental crust in the southwest Pacific whose long isolation produced many unusual endemic species."
+    },
+    "biomeCue": "New Caledonia forest and edge",
+    "conservation": "Endangered",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            164,
+            -20.1
+          ],
+          [
+            164.8,
+            -20.4
+          ],
+          [
+            165.5,
+            -20.9
+          ],
+          [
+            166.3,
+            -21.5
+          ],
+          [
+            166.9,
+            -22.2
+          ],
+          [
+            167,
+            -22.4
+          ],
+          [
+            166.5,
+            -22.4
+          ],
+          [
+            165.8,
+            -22
+          ],
+          [
+            165,
+            -21.4
+          ],
+          [
+            164.3,
+            -20.7
+          ],
+          [
+            163.9,
+            -20.3
+          ],
+          [
+            164,
+            -20.1
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 165.32728526437234,
+      "lat": -21.203634030866034
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Corvus_moneduloides_718440887.jpg/960px-Corvus_moneduloides_718440887.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Corvus_moneduloides_718440887.jpg/330px-Corvus_moneduloides_718440887.jpg",
+      "photoCredit": "Donald Davesne",
+      "photoLicense": "Corvus_moneduloides_718440887.jpg · Donald Davesne · CC BY 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "A Crow That Makes Its Own Tools",
+    "notes": {
+      "family": "Corvidae",
+      "order": "Passeriformes",
+      "biome": "New Caledonia forest and edge",
+      "climate": "Humid subtropical island",
+      "fieldCues": "Another New Caledonia endemic. Tool-using crows here do not range across Australia or Melanesia at large."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "snow-petrel",
+    "commonName": "Snow Petrel",
+    "binomial": "Pagodroma nivea",
+    "taxon": "Birds",
+    "realm": "Antarctic",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Pure white ice wanderer",
+    "whyHere": "The snow petrel is one of only three bird species that breed exclusively in Antarctica, nesting in rock crevices on cliffs and nunataks, sometimes far inland.",
+    "fieldNote": {
+      "binomial": "Pagodroma nivea",
+      "realm": "Antarctic",
+      "habitat": "Antarctic pack ice and nunataks",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "White Wings at the Edge of the Ice",
+      "body": "The snow petrel is one of only three bird species that breed exclusively in Antarctica, nesting in rock crevices on cliffs and nunataks, sometimes far inland. Its pure white plumage blends with snow and ice, and it feeds on krill, fish, and squid at the edges of pack ice."
+    },
+    "biomeCue": "Antarctic pack ice and nunataks",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -180,
+            -62
+          ],
+          [
+            -120,
+            -63
+          ],
+          [
+            -60,
+            -63
+          ],
+          [
+            0,
+            -65
+          ],
+          [
+            60,
+            -63
+          ],
+          [
+            120,
+            -62
+          ],
+          [
+            180,
+            -62
+          ],
+          [
+            180,
+            -78
+          ],
+          [
+            120,
+            -76
+          ],
+          [
+            60,
+            -76
+          ],
+          [
+            0,
+            -80
+          ],
+          [
+            -60,
+            -76
+          ],
+          [
+            -120,
+            -75
+          ],
+          [
+            -180,
+            -75
+          ],
+          [
+            -180,
+            -62
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 0,
+      "lat": -69.71428571428571
+    },
+    "media": {
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/P%C3%A9trel_des_neiges_-_Snow_Petrel.jpg",
+      "photoThumbUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/P%C3%A9trel_des_neiges_-_Snow_Petrel.jpg",
+      "photoCredit": "This illustration was made by Samuel Blanc. If you plan on using it, an email to samuel @ sblanc.com would be greatly appreciated.",
+      "photoLicense": "Pétrel_des_neiges_-_Snow_Petrel.jpg · This illustration was made by Samuel Blanc. If you plan on using it, an email to samuel @ sblanc.com would be greatly appreciated. · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "White Wings at the Edge of the Ice",
+    "notes": {
+      "family": "Procellariidae",
+      "order": "Procellariiformes",
+      "biome": "Antarctic pack ice and nunataks",
+      "climate": "Polar marine, ice-bound coasts",
+      "fieldCues": "Look to Antarctic sea ice and coastal nunataks. The bird nests on the frozen continent, not temperate southern islands alone."
+    },
+    "biome": "alpine-polar"
+  },
+  {
+    "id": "pronghorn",
+    "commonName": "Pronghorn",
+    "binomial": "Antilocapra americana",
+    "taxon": "Mammals",
+    "realm": "Nearctic",
+    "difficulty": 1,
+    "microEndemic": false,
+    "fieldHook": "Fastest runner of plains",
+    "whyHere": "The pronghorn is the fastest land animal in the Americas, able to sustain high speeds over long distances.",
+    "fieldNote": {
+      "binomial": "Antilocapra americana",
+      "realm": "Nearctic",
+      "habitat": "Western North American grassland and sagebrush",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Speed Born on the Open Plains",
+      "body": "The pronghorn is the fastest land animal in the Americas, able to sustain high speeds over long distances. Its speed is often explained as an evolutionary legacy of pursuit by the now-extinct American cheetah, and it thrives on open prairies, sagebrush steppe, and desert grasslands of western North America."
+    },
+    "biomeCue": "Western North American grassland and sagebrush",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -120,
+            49
+          ],
+          [
+            -110,
+            49
+          ],
+          [
+            -104,
+            49
+          ],
+          [
+            -101,
+            47
+          ],
+          [
+            -100,
+            43
+          ],
+          [
+            -101,
+            38
+          ],
+          [
+            -103,
+            33
+          ],
+          [
+            -104,
+            30
+          ],
+          [
+            -106,
+            29
+          ],
+          [
+            -108,
+            30
+          ],
+          [
+            -111,
+            31.5
+          ],
+          [
+            -114,
+            32
+          ],
+          [
+            -116,
+            33
+          ],
+          [
+            -118,
+            36
+          ],
+          [
+            -120,
+            40
+          ],
+          [
+            -120.5,
+            44
+          ],
+          [
+            -120,
+            47
+          ],
+          [
+            -120,
+            49
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -110.73411509776997,
+      "lat": 39.64943040305889
+    },
+    "media": {
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Antilocapra_americana.jpg",
+      "photoThumbUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Antilocapra_americana.jpg",
+      "photoCredit": "www.naturespicsonline.com",
+      "photoLicense": "Antilocapra_americana.jpg · www.naturespicsonline.com · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Speed Born on the Open Plains",
+    "notes": {
+      "family": "Antilocapridae",
+      "order": "Artiodactyla",
+      "biome": "Western North American grassland and sagebrush",
+      "climate": "Semi-arid continental interior",
+      "fieldCues": "Open plains and sagebrush of the interior West. Eastern forests and true deserts without grass are poorer fits."
+    },
+    "biome": "savanna-grassland"
+  },
+  {
+    "id": "fennec-fox",
+    "commonName": "Fennec Fox",
+    "binomial": "Vulpes zerda",
+    "taxon": "Mammals",
+    "realm": "Palearctic",
+    "difficulty": 1,
+    "microEndemic": false,
+    "fieldHook": "Giant ears, sandy nights",
+    "whyHere": "The fennec fox is the smallest fox and lives in the sandy deserts of North Africa and the northern Sahara.",
+    "fieldNote": {
+      "binomial": "Vulpes zerda",
+      "realm": "Palearctic",
+      "habitat": "Sahara sand seas and stony desert",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Big Ears in the Cool Desert Night",
+      "body": "The fennec fox is the smallest fox and lives in the sandy deserts of North Africa and the northern Sahara. Its enormous ears radiate heat and help it hear prey moving under the sand, and it is mostly nocturnal, avoiding the scorching daytime heat of the dunes."
+    },
+    "biomeCue": "Sahara sand seas and stony desert",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -13,
+            27
+          ],
+          [
+            -8,
+            30
+          ],
+          [
+            -2,
+            31
+          ],
+          [
+            5,
+            32
+          ],
+          [
+            10,
+            32
+          ],
+          [
+            15,
+            31
+          ],
+          [
+            22,
+            30
+          ],
+          [
+            28,
+            29
+          ],
+          [
+            33,
+            28
+          ],
+          [
+            35,
+            24
+          ],
+          [
+            33,
+            20
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            20,
+            17
+          ],
+          [
+            12,
+            17
+          ],
+          [
+            5,
+            18
+          ],
+          [
+            0,
+            20
+          ],
+          [
+            -6,
+            21
+          ],
+          [
+            -12,
+            22
+          ],
+          [
+            -13,
+            27
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 10.173464034683661,
+      "lat": 25.85302522789903
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Fennec_Fox_Vulpes_zerda.jpg/960px-Fennec_Fox_Vulpes_zerda.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Fennec_Fox_Vulpes_zerda.jpg/330px-Fennec_Fox_Vulpes_zerda.jpg",
+      "photoCredit": "Drew Avery",
+      "photoLicense": "Fennec_Fox_Vulpes_zerda.jpg · Drew Avery · CC BY 2.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Big Ears in the Cool Desert Night",
+    "notes": {
+      "family": "Canidae",
+      "order": "Carnivora",
+      "biome": "Sahara sand seas and stony desert",
+      "climate": "Hot desert, scant rain",
+      "fieldCues": "Stay on the Sahara and northern African dunes. Mediterranean coast scrub and Sahel savanna sit at the wetter edge."
+    },
+    "biome": "desert-rain-shadow"
+  },
+  {
+    "id": "addax",
+    "commonName": "Addax",
+    "binomial": "Addax nasomaculatus",
+    "taxon": "Mammals",
+    "realm": "Palearctic",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Pale wanderer of dunes",
+    "whyHere": "The addax is a critically endangered antelope supremely adapted to the deep Sahara, with wide hooves for walking on sand and a pale coat that reflects heat.",
+    "fieldNote": {
+      "binomial": "Addax nasomaculatus",
+      "realm": "Palearctic",
+      "habitat": "Sahara and Sahel desert",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Following the Rains Across the Dunes",
+      "body": "The addax is a critically endangered antelope supremely adapted to the deep Sahara, with wide hooves for walking on sand and a pale coat that reflects heat. It can go long periods without drinking, getting moisture from plants, and wanders nomadically to find the scant vegetation that follows rare rains."
+    },
+    "biomeCue": "Sahara and Sahel desert",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -6,
+            25
+          ],
+          [
+            0,
+            26
+          ],
+          [
+            6,
+            26
+          ],
+          [
+            12,
+            25
+          ],
+          [
+            16,
+            23
+          ],
+          [
+            20,
+            21
+          ],
+          [
+            22,
+            18
+          ],
+          [
+            18,
+            16
+          ],
+          [
+            12,
+            16
+          ],
+          [
+            6,
+            17
+          ],
+          [
+            0,
+            18
+          ],
+          [
+            -5,
+            20
+          ],
+          [
+            -7,
+            23
+          ],
+          [
+            -6,
+            25
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 6.386038803662359,
+      "lat": 21.66045825175963
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/A_big_male_Addax_showing_as_the_power_of_his_horns.jpg/960px-A_big_male_Addax_showing_as_the_power_of_his_horns.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/A_big_male_Addax_showing_as_the_power_of_his_horns.jpg/330px-A_big_male_Addax_showing_as_the_power_of_his_horns.jpg",
+      "photoCredit": "HaytemBouchri93",
+      "photoLicense": "A_big_male_Addax_showing_as_the_power_of_his_horns.jpg · HaytemBouchri93 · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Following the Rains Across the Dunes",
+    "notes": {
+      "family": "Bovidae",
+      "order": "Artiodactyla",
+      "biome": "Sahara and Sahel desert",
+      "climate": "Hyper-arid desert",
+      "fieldCues": "The pale antelope belongs on remote Sahara dunes. Coastal cities and wet savanna are outside the remaining wild range."
+    },
+    "biome": "desert-rain-shadow"
+  },
+  {
+    "id": "wild-bactrian-camel",
+    "commonName": "Wild Bactrian Camel",
+    "binomial": "Camelus ferus",
+    "taxon": "Mammals",
+    "realm": "Palearctic",
+    "difficulty": 5,
+    "microEndemic": true,
+    "fieldHook": "Two humps, salty springs",
+    "whyHere": "The wild Bactrian camel is a distinct species from the domestic Bactrian camel and survives in a few remote pockets of the cold deserts of Central Asia.",
+    "fieldNote": {
+      "binomial": "Camelus ferus",
+      "realm": "Palearctic",
+      "habitat": "Gobi and Taklamakan desert",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Drinking Salt Water in the Cold Desert",
+      "body": "The wild Bactrian camel is a distinct species from the domestic Bactrian camel and survives in a few remote pockets of the cold deserts of Central Asia. It can drink salty water that other animals refuse, and its two humps store fat for journeys across barren gravel plains and dunes with extreme temperature swings."
+    },
+    "biomeCue": "Gobi and Taklamakan desert",
+    "conservation": "Endangered",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              89,
+              43
+            ],
+            [
+              92,
+              43.8
+            ],
+            [
+              95,
+              43.5
+            ],
+            [
+              97,
+              42.8
+            ],
+            [
+              96,
+              41.5
+            ],
+            [
+              93,
+              41.2
+            ],
+            [
+              90,
+              41.8
+            ],
+            [
+              89,
+              43
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              90,
+              46.3
+            ],
+            [
+              93,
+              46.6
+            ],
+            [
+              96,
+              46
+            ],
+            [
+              96.5,
+              44.8
+            ],
+            [
+              93,
+              44.5
+            ],
+            [
+              90.5,
+              45
+            ],
+            [
+              90,
+              46.3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              60.5,
+              42.5
+            ],
+            [
+              63,
+              42.8
+            ],
+            [
+              64.5,
+              41.8
+            ],
+            [
+              63,
+              40.8
+            ],
+            [
+              61,
+              41.2
+            ],
+            [
+              60.5,
+              42.5
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 93.14285714285714,
+      "lat": 42.51428571428572
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Wild_Bactrian_camel_on_road_east_of_Yarkand.jpg/960px-Wild_Bactrian_camel_on_road_east_of_Yarkand.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Wild_Bactrian_camel_on_road_east_of_Yarkand.jpg/330px-Wild_Bactrian_camel_on_road_east_of_Yarkand.jpg",
+      "photoCredit": "John Hill",
+      "photoLicense": "Wild_Bactrian_camel_on_road_east_of_Yarkand.jpg · John Hill · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Drinking Salt Water in the Cold Desert",
+    "notes": {
+      "family": "Camelidae",
+      "order": "Artiodactyla",
+      "biome": "Gobi and Taklamakan desert",
+      "climate": "Cold desert, extreme seasons",
+      "fieldCues": "Look to the cold deserts of northwest China and Mongolia. Domestic Bactrian camels are widespread; the wild remnant is not."
+    },
+    "biome": "desert-rain-shadow"
+  },
+  {
+    "id": "alpine-ibex",
+    "commonName": "Alpine Ibex",
+    "binomial": "Capra ibex",
+    "taxon": "Mammals",
+    "realm": "Palearctic",
+    "difficulty": 1,
+    "microEndemic": false,
+    "fieldHook": "Curved horns on cliffs",
+    "whyHere": "The Alpine ibex is a wild goat of steep, rocky slopes above the treeline, where its sure-footed hooves let it escape predators on cliffs.",
+    "fieldNote": {
+      "binomial": "Capra ibex",
+      "realm": "Palearctic",
+      "habitat": "High Alps above treeline",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "Hooves on the High Ledges",
+      "body": "The Alpine ibex is a wild goat of steep, rocky slopes above the treeline, where its sure-footed hooves let it escape predators on cliffs. It was once reduced to a single surviving population and has since been reintroduced across the Alps, moving to lower elevations in winter to find forage."
+    },
+    "biomeCue": "High Alps above treeline",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            6,
+            45.9
+          ],
+          [
+            7.2,
+            46.5
+          ],
+          [
+            8.5,
+            46.7
+          ],
+          [
+            10,
+            47.2
+          ],
+          [
+            11.5,
+            47.4
+          ],
+          [
+            13,
+            47.3
+          ],
+          [
+            14.2,
+            47.5
+          ],
+          [
+            14.8,
+            47
+          ],
+          [
+            13.5,
+            46.3
+          ],
+          [
+            12,
+            46.1
+          ],
+          [
+            10.5,
+            46
+          ],
+          [
+            9,
+            45.8
+          ],
+          [
+            7.5,
+            45.2
+          ],
+          [
+            6.5,
+            45
+          ],
+          [
+            5.8,
+            45.4
+          ],
+          [
+            6,
+            45.9
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 9.719737597936842,
+      "lat": 46.36492079734049
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg/960px-003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg/330px-003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg",
+      "photoCredit": "Giles Laurent",
+      "photoLicense": "003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg · Giles Laurent · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Hooves on the High Ledges",
+    "notes": {
+      "family": "Bovidae",
+      "order": "Artiodactyla",
+      "biome": "High Alps above treeline",
+      "climate": "Cold alpine, steep rock",
+      "fieldCues": "Stay on high Alpine ridges. Lowland Europe and forested valleys sit below the ibex cliffs."
+    },
+    "biome": "alpine-polar"
+  },
+  {
+    "id": "giant-river-otter",
+    "commonName": "Giant River Otter",
+    "binomial": "Pteronura brasiliensis",
+    "taxon": "Mammals",
+    "realm": "Neotropical",
+    "difficulty": 2,
+    "microEndemic": false,
+    "fieldHook": "River wolf of rainforest",
+    "whyHere": "The giant river otter, sometimes called the river wolf, is the longest otter and lives in family groups along slow-moving rivers, creeks, and oxbow lakes of South American rainforests and wetlands.",
+    "fieldNote": {
+      "binomial": "Pteronura brasiliensis",
+      "realm": "Neotropical",
+      "habitat": "Amazon and Orinoco rivers",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Family Calls Along the Riverbank",
+      "body": "The giant river otter, sometimes called the river wolf, is the longest otter and lives in family groups along slow-moving rivers, creeks, and oxbow lakes of South American rainforests and wetlands. It depends on clear, fish-rich waters and forested banks for dens, so its fate follows the health of the great river basins."
+    },
+    "biomeCue": "Amazon and Orinoco rivers",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -72,
+            6
+          ],
+          [
+            -68,
+            7
+          ],
+          [
+            -64,
+            7.5
+          ],
+          [
+            -60,
+            6
+          ],
+          [
+            -57,
+            4
+          ],
+          [
+            -53,
+            3
+          ],
+          [
+            -50,
+            0
+          ],
+          [
+            -49,
+            -3
+          ],
+          [
+            -52,
+            -6
+          ],
+          [
+            -56,
+            -8
+          ],
+          [
+            -60,
+            -10
+          ],
+          [
+            -63,
+            -13
+          ],
+          [
+            -66,
+            -14
+          ],
+          [
+            -68,
+            -12
+          ],
+          [
+            -71,
+            -10
+          ],
+          [
+            -74,
+            -7
+          ],
+          [
+            -76,
+            -4
+          ],
+          [
+            -75,
+            -1
+          ],
+          [
+            -73,
+            2
+          ],
+          [
+            -72,
+            6
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -63.949948480286935,
+      "lat": -2.3492186880158696
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Giant_otters_%28Pteronura_brasiliensis%29.jpg/960px-Giant_otters_%28Pteronura_brasiliensis%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Giant_otters_%28Pteronura_brasiliensis%29.jpg/330px-Giant_otters_%28Pteronura_brasiliensis%29.jpg",
+      "photoCredit": "Charles J. Sharp",
+      "photoLicense": "Giant_otters_(Pteronura_brasiliensis).jpg · Charles J. Sharp · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Family Calls Along the Riverbank",
+    "notes": {
+      "family": "Mustelidae",
+      "order": "Carnivora",
+      "biome": "Amazon and Orinoco rivers",
+      "climate": "Hot, wet lowland rivers",
+      "fieldCues": "Follow large South American rivers and oxbow lakes. Andean torrents and dry caatinga streams are the wrong water."
+    },
+    "biome": "rainforest-canopy"
+  },
+  {
+    "id": "vicuna",
+    "commonName": "Vicuña",
+    "binomial": "Lama vicugna",
+    "taxon": "Mammals",
+    "realm": "Neotropical",
+    "difficulty": 2,
+    "microEndemic": false,
+    "fieldHook": "Fine wool, thin high air",
+    "whyHere": "The vicuña lives on the high Andean altiplano, mostly between about 3,200 and 4,800 meters, where cold, wind, and thin air limit plant life to tough grasses.",
+    "fieldNote": {
+      "binomial": "Lama vicugna",
+      "realm": "Neotropical",
+      "habitat": "High Andean puna grassland",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "Golden Fleece of the High Plateau",
+      "body": "The vicuña lives on the high Andean altiplano, mostly between about 3,200 and 4,800 meters, where cold, wind, and thin air limit plant life to tough grasses. Its extremely fine fleece traps warmth, and special hemoglobin helps it use oxygen efficiently at high altitude."
+    },
+    "biomeCue": "High Andean puna grassland",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -70.5,
+            -9
+          ],
+          [
+            -69,
+            -11
+          ],
+          [
+            -68.5,
+            -14
+          ],
+          [
+            -67.5,
+            -16
+          ],
+          [
+            -66.5,
+            -18
+          ],
+          [
+            -66,
+            -21
+          ],
+          [
+            -67,
+            -23
+          ],
+          [
+            -68.5,
+            -25
+          ],
+          [
+            -69.5,
+            -27
+          ],
+          [
+            -70,
+            -26
+          ],
+          [
+            -69.5,
+            -23
+          ],
+          [
+            -68.5,
+            -20
+          ],
+          [
+            -69,
+            -17
+          ],
+          [
+            -70,
+            -15
+          ],
+          [
+            -71,
+            -13
+          ],
+          [
+            -71.5,
+            -10
+          ],
+          [
+            -70.5,
+            -9
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -69.703125,
+      "lat": -13.5
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Vicuna_%2889163948%29_%28cropped%29.jpg/960px-Vicuna_%2889163948%29_%28cropped%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Vicuna_%2889163948%29_%28cropped%29.jpg/330px-Vicuna_%2889163948%29_%28cropped%29.jpg",
+      "photoCredit": "Thomas Quine",
+      "photoLicense": "Vicuna_(89163948)_(cropped).jpg · Thomas Quine · CC BY 2.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Golden Fleece of the High Plateau",
+    "notes": {
+      "family": "Camelidae",
+      "order": "Artiodactyla",
+      "biome": "High Andean puna grassland",
+      "climate": "Cold, dry alpine steppe",
+      "fieldCues": "Look to the high puna of Peru, Bolivia, Chile, and Argentina. Cloud forest and low desert coast sit off the plateau."
+    },
+    "biome": "alpine-polar"
+  },
+  {
+    "id": "spectacled-bear",
+    "commonName": "Spectacled Bear",
+    "binomial": "Tremarctos ornatus",
+    "taxon": "Mammals",
+    "realm": "Neotropical",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Cloud forest's only bear",
+    "whyHere": "The spectacled bear is the only bear native to South America and the last living member of the short-faced bear lineage.",
+    "fieldNote": {
+      "binomial": "Tremarctos ornatus",
+      "realm": "Neotropical",
+      "habitat": "Tropical Andes cloud forest",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "The Last Bear of the Andes",
+      "body": "The spectacled bear is the only bear native to South America and the last living member of the short-faced bear lineage. It lives mainly in Andean cloud forest and páramo grassland, climbing trees to feed on bromeliads and fruit, and its range follows the humid mountain slopes from Venezuela to Bolivia."
+    },
+    "biomeCue": "Tropical Andes cloud forest",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -78.8,
+            -4
+          ],
+          [
+            -78,
+            -6
+          ],
+          [
+            -77,
+            -8
+          ],
+          [
+            -75.75,
+            -10
+          ],
+          [
+            -74.5,
+            -12
+          ],
+          [
+            -73,
+            -13.5
+          ],
+          [
+            -70,
+            -15.666666666666666
+          ],
+          [
+            -67,
+            -17.833333333333332
+          ],
+          [
+            -64,
+            -20
+          ],
+          [
+            -63.8,
+            -18.5
+          ],
+          [
+            -64.65555555555555,
+            -15.555555555555555
+          ],
+          [
+            -65.5111111111111,
+            -12.61111111111111
+          ],
+          [
+            -66.36666666666666,
+            -9.666666666666668
+          ],
+          [
+            -67.22222222222221,
+            -6.722222222222223
+          ],
+          [
+            -68.07777777777778,
+            -3.777777777777777
+          ],
+          [
+            -68.93333333333334,
+            -0.8333333333333357
+          ],
+          [
+            -69.78888888888889,
+            2.1111111111111107
+          ],
+          [
+            -70.64444444444445,
+            5.055555555555554
+          ],
+          [
+            -71.5,
+            8
+          ],
+          [
+            -72.5,
+            9
+          ],
+          [
+            -73.875,
+            6.25
+          ],
+          [
+            -75.25,
+            3.5
+          ],
+          [
+            -76.625,
+            0.75
+          ],
+          [
+            -78,
+            -2
+          ],
+          [
+            -78.8,
+            -4
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -71.63844392804708,
+      "lat": -5.863058294151205
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Tremarctos_ornatus_in_Jardim_Zool%C3%B3gico_de_Curitiba.jpg/960px-Tremarctos_ornatus_in_Jardim_Zool%C3%B3gico_de_Curitiba.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Tremarctos_ornatus_in_Jardim_Zool%C3%B3gico_de_Curitiba.jpg/330px-Tremarctos_ornatus_in_Jardim_Zool%C3%B3gico_de_Curitiba.jpg",
+      "photoCredit": "Wilfredo Rodríguez (Wilfredor)",
+      "photoLicense": "Tremarctos_ornatus_in_Jardim_Zoológico_de_Curitiba.jpg · Wilfredo Rodríguez (Wilfredor) · CC0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Last Bear of the Andes",
+    "notes": {
+      "family": "Ursidae",
+      "order": "Carnivora",
+      "biome": "Tropical Andes cloud forest",
+      "climate": "Cool, wet montane forest",
+      "fieldCues": "The only South American bear follows the humid Andes. Amazon lowlands and dry Pacific slopes are weaker holds."
+    },
+    "biome": "alpine-polar"
+  },
+  {
+    "id": "fossa",
+    "commonName": "Fossa",
+    "binomial": "Cryptoprocta ferox",
+    "taxon": "Mammals",
+    "realm": "Afrotropical",
+    "difficulty": 2,
+    "microEndemic": true,
+    "fieldHook": "Island's top cat-like hunter",
+    "whyHere": "The fossa is Madagascar's largest native carnivore, a cat-like relative of mongooses that hunts lemurs through the forest canopy with semi-retractable claws and flexible ankles.",
+    "fieldNote": {
+      "binomial": "Cryptoprocta ferox",
+      "realm": "Afrotropical",
+      "habitat": "Madagascar forest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Top Hunter of the Island Forests",
+      "body": "The fossa is Madagascar's largest native carnivore, a cat-like relative of mongooses that hunts lemurs through the forest canopy with semi-retractable claws and flexible ankles. Madagascar split from other landmasses tens of millions of years ago, and its carnivores evolved in isolation from a single mongoose-like ancestor."
+    },
+    "biomeCue": "Madagascar forest",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            49.2,
+            -12
+          ],
+          [
+            50.3,
+            -13.5
+          ],
+          [
+            50.5,
+            -15.5
+          ],
+          [
+            49.8,
+            -17.5
+          ],
+          [
+            49.5,
+            -20
+          ],
+          [
+            48.5,
+            -22.5
+          ],
+          [
+            47.5,
+            -24.8
+          ],
+          [
+            46,
+            -25.5
+          ],
+          [
+            44.5,
+            -25
+          ],
+          [
+            43.5,
+            -23.5
+          ],
+          [
+            43.3,
+            -22
+          ],
+          [
+            43.8,
+            -20
+          ],
+          [
+            44.2,
+            -18
+          ],
+          [
+            44,
+            -16.5
+          ],
+          [
+            45,
+            -15.5
+          ],
+          [
+            46,
+            -15
+          ],
+          [
+            47,
+            -14
+          ],
+          [
+            47.8,
+            -13
+          ],
+          [
+            48.5,
+            -12.3
+          ],
+          [
+            49.2,
+            -12
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 46.93373306001024,
+      "lat": -17.918516841109305
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Cryptoprocta_Ferox.JPG/960px-Cryptoprocta_Ferox.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Cryptoprocta_Ferox.JPG/330px-Cryptoprocta_Ferox.JPG",
+      "photoCredit": "Ran Kirlian",
+      "photoLicense": "Cryptoprocta_Ferox.JPG · Ran Kirlian · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Top Hunter of the Island Forests",
+    "notes": {
+      "family": "Eupleridae",
+      "order": "Carnivora",
+      "biome": "Madagascar forest",
+      "climate": "Tropical island, wet east to dry west",
+      "fieldCues": "Madagascar only. The island's top predator does not occur on mainland Africa."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "aye-aye",
+    "commonName": "Aye-aye",
+    "binomial": "Daubentonia madagascariensis",
+    "taxon": "Mammals",
+    "realm": "Afrotropical",
+    "difficulty": 4,
+    "microEndemic": true,
+    "fieldHook": "Taps wood, fishes grubs",
+    "whyHere": "The aye-aye is a nocturnal lemur that fills the ecological role of a woodpecker: it taps on wood with its elongated middle finger, listens for hollow tunnels, gnaws a hole, and hooks out insect larvae.",
+    "fieldNote": {
+      "binomial": "Daubentonia madagascariensis",
+      "realm": "Afrotropical",
+      "habitat": "Madagascar forest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Tapping for Hidden Grubs",
+      "body": "The aye-aye is a nocturnal lemur that fills the ecological role of a woodpecker: it taps on wood with its elongated middle finger, listens for hollow tunnels, gnaws a hole, and hooks out insect larvae. It lives in Madagascar's forests, where the island's long isolation let lemurs diversify into many specialized forms."
+    },
+    "biomeCue": "Madagascar forest",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              48.3,
+              -13.2
+            ],
+            [
+              49.6,
+              -13.5
+            ],
+            [
+              50.2,
+              -15
+            ],
+            [
+              49.6,
+              -16.5
+            ],
+            [
+              49.7,
+              -19
+            ],
+            [
+              49.2,
+              -21
+            ],
+            [
+              48.5,
+              -23
+            ],
+            [
+              48,
+              -24.6
+            ],
+            [
+              47.2,
+              -25.2
+            ],
+            [
+              46.8,
+              -24
+            ],
+            [
+              47.3,
+              -22
+            ],
+            [
+              47.8,
+              -20
+            ],
+            [
+              48,
+              -18
+            ],
+            [
+              47.6,
+              -16.5
+            ],
+            [
+              47.3,
+              -15
+            ],
+            [
+              47.8,
+              -13.8
+            ],
+            [
+              48.3,
+              -13.2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              44.2,
+              -16
+            ],
+            [
+              45.5,
+              -15.3
+            ],
+            [
+              46.5,
+              -15.8
+            ],
+            [
+              46,
+              -16.8
+            ],
+            [
+              44.8,
+              -17
+            ],
+            [
+              44,
+              -16.5
+            ],
+            [
+              44.2,
+              -16
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              43.3,
+              -21.5
+            ],
+            [
+              44.3,
+              -21
+            ],
+            [
+              44.8,
+              -22.5
+            ],
+            [
+              44,
+              -23.8
+            ],
+            [
+              43.2,
+              -23
+            ],
+            [
+              43.3,
+              -21.5
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 48.30624999999999,
+      "lat": -18.76875
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Wild_aye_aye.jpg/960px-Wild_aye_aye.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Wild_aye_aye.jpg/330px-Wild_aye_aye.jpg",
+      "photoCredit": "nomis-simon",
+      "photoLicense": "Wild_aye_aye.jpg · nomis-simon · CC BY 2.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Tapping for Hidden Grubs",
+    "notes": {
+      "family": "Daubentoniidae",
+      "order": "Primates",
+      "biome": "Madagascar forest",
+      "climate": "Tropical island forest",
+      "fieldCues": "Another Madagascar endemic. Tap the island, not the African mainland or nearby Comoros."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "gelada",
+    "commonName": "Gelada",
+    "binomial": "Theropithecus gelada",
+    "taxon": "Mammals",
+    "realm": "Afrotropical",
+    "difficulty": 2,
+    "microEndemic": false,
+    "fieldHook": "Grass-grazing highland monkey",
+    "whyHere": "The gelada is the only living primate that grazes almost entirely on grass, living in large herds on the high plateaus and cliffs of the Ethiopian Highlands.",
+    "fieldNote": {
+      "binomial": "Theropithecus gelada",
+      "realm": "Afrotropical",
+      "habitat": "Ethiopian highland grassland",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "Grazers on the High Plateau",
+      "body": "The gelada is the only living primate that grazes almost entirely on grass, living in large herds on the high plateaus and cliffs of the Ethiopian Highlands. It depends on cool, high-elevation grasslands, sleeping on cliff ledges at night and foraging on the plateau by day."
+    },
+    "biomeCue": "Ethiopian highland grassland",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            36.875,
+            13.850000000000001
+          ],
+          [
+            37.625,
+            13.95
+          ],
+          [
+            38.375,
+            13.825
+          ],
+          [
+            39.125,
+            13.475000000000001
+          ],
+          [
+            39.625,
+            12.975000000000001
+          ],
+          [
+            39.875,
+            12.325
+          ],
+          [
+            39.95,
+            11.625
+          ],
+          [
+            39.849999999999994,
+            10.875
+          ],
+          [
+            39.599999999999994,
+            10.125
+          ],
+          [
+            39.2,
+            9.375
+          ],
+          [
+            38.75,
+            8.95
+          ],
+          [
+            38.25,
+            8.850000000000001
+          ],
+          [
+            37.75,
+            8.975000000000001
+          ],
+          [
+            37.25,
+            9.325
+          ],
+          [
+            36.825,
+            9.875
+          ],
+          [
+            36.474999999999994,
+            10.625
+          ],
+          [
+            36.224999999999994,
+            11.375
+          ],
+          [
+            36.075,
+            12.125
+          ],
+          [
+            36.125,
+            12.825
+          ],
+          [
+            36.375,
+            13.475000000000001
+          ],
+          [
+            36.875,
+            13.850000000000001
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 37.95741302100441,
+      "lat": 11.558010195601888
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Gelada_%28Theropithecus_gelada_gelada%29_male_2.jpg/960px-Gelada_%28Theropithecus_gelada_gelada%29_male_2.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Gelada_%28Theropithecus_gelada_gelada%29_male_2.jpg/330px-Gelada_%28Theropithecus_gelada_gelada%29_male_2.jpg",
+      "photoCredit": "Charles J. Sharp",
+      "photoLicense": "Gelada_(Theropithecus_gelada_gelada)_male_2.jpg · Charles J. Sharp · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Grazers on the High Plateau",
+    "notes": {
+      "family": "Cercopithecidae",
+      "order": "Primates",
+      "biome": "Ethiopian highland grassland",
+      "climate": "Cool montane Afroalpine",
+      "fieldCues": "Stay on the high Ethiopian plateau. Lowland savanna and the Congo forest are the wrong elevation."
+    },
+    "biome": "alpine-polar"
+  },
+  {
+    "id": "proboscis-monkey",
+    "commonName": "Proboscis Monkey",
+    "binomial": "Nasalis larvatus",
+    "taxon": "Mammals",
+    "realm": "Indomalayan",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Big-nosed mangrove swimmer",
+    "whyHere": "The proboscis monkey is endemic to the island of Borneo, living in mangroves, riverine forest, and swamp forest along the coast and rivers.",
+    "fieldNote": {
+      "binomial": "Nasalis larvatus",
+      "realm": "Indomalayan",
+      "habitat": "Borneo mangrove and river forest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Leaping Into the Mangrove River",
+      "body": "The proboscis monkey is endemic to the island of Borneo, living in mangroves, riverine forest, and swamp forest along the coast and rivers. It is an excellent swimmer with partly webbed feet, and males have an enormous nose that amplifies their honking calls."
+    },
+    "biomeCue": "Borneo mangrove and river forest",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            109,
+            2
+          ],
+          [
+            110,
+            3
+          ],
+          [
+            111.5,
+            3.5
+          ],
+          [
+            113,
+            4.5
+          ],
+          [
+            114.5,
+            4.8
+          ],
+          [
+            116,
+            6.5
+          ],
+          [
+            117.3,
+            7.2
+          ],
+          [
+            118.5,
+            6
+          ],
+          [
+            119,
+            5
+          ],
+          [
+            118,
+            3
+          ],
+          [
+            117.5,
+            1
+          ],
+          [
+            117,
+            -1
+          ],
+          [
+            116.5,
+            -3
+          ],
+          [
+            116,
+            -4
+          ],
+          [
+            114,
+            -3.8
+          ],
+          [
+            112,
+            -3
+          ],
+          [
+            110,
+            -2.5
+          ],
+          [
+            109,
+            -1
+          ],
+          [
+            108.8,
+            1
+          ],
+          [
+            109,
+            2
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 113.82633163089406,
+      "lat": 1.5632983841678434
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Proboscis_Monkey_in_Borneo.jpg/960px-Proboscis_Monkey_in_Borneo.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Proboscis_Monkey_in_Borneo.jpg/330px-Proboscis_Monkey_in_Borneo.jpg",
+      "photoCredit": "David Dennis",
+      "photoLicense": "Proboscis_Monkey_in_Borneo.jpg · David Dennis · CC BY-SA 2.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Leaping Into the Mangrove River",
+    "notes": {
+      "family": "Cercopithecidae",
+      "order": "Primates",
+      "biome": "Borneo mangrove and river forest",
+      "climate": "Hot, wet Sunda island",
+      "fieldCues": "Borneo only, on the Asian side of Wallace's Line. Sulawesi and New Guinea hold different primates."
+    },
+    "biome": "rainforest-canopy"
+  },
+  {
+    "id": "sunda-pangolin",
+    "commonName": "Sunda Pangolin",
+    "binomial": "Manis javanica",
+    "taxon": "Mammals",
+    "realm": "Indomalayan",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Scaled anteater curls tight",
+    "whyHere": "The Sunda pangolin is a nocturnal, scale-covered mammal that eats ants and termites, using long claws to open nests and a sticky tongue to collect insects.",
+    "fieldNote": {
+      "binomial": "Manis javanica",
+      "realm": "Indomalayan",
+      "habitat": "Sundaland forest and edge",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Armor of Scales in the Night Forest",
+      "body": "The Sunda pangolin is a nocturnal, scale-covered mammal that eats ants and termites, using long claws to open nests and a sticky tongue to collect insects. It lives in tropical forests, plantations, and gardens across mainland and island Southeast Asia, and is among the most heavily trafficked mammals in the world."
+    },
+    "biomeCue": "Sundaland forest and edge",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              97,
+              17
+            ],
+            [
+              99,
+              14
+            ],
+            [
+              100,
+              11
+            ],
+            [
+              102,
+              7
+            ],
+            [
+              103,
+              3
+            ],
+            [
+              103.5,
+              1.5
+            ],
+            [
+              102,
+              2
+            ],
+            [
+              101,
+              4
+            ],
+            [
+              100,
+              7
+            ],
+            [
+              98.5,
+              9
+            ],
+            [
+              97.5,
+              13
+            ],
+            [
+              97,
+              17
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              103.5,
+              1
+            ],
+            [
+              105,
+              1.5
+            ],
+            [
+              107,
+              2.5
+            ],
+            [
+              109,
+              2
+            ],
+            [
+              110,
+              3.5
+            ],
+            [
+              113,
+              4.5
+            ],
+            [
+              116,
+              6.5
+            ],
+            [
+              117.5,
+              7
+            ],
+            [
+              119,
+              5
+            ],
+            [
+              118,
+              3
+            ],
+            [
+              117,
+              -1
+            ],
+            [
+              116.5,
+              -3
+            ],
+            [
+              116,
+              -4
+            ],
+            [
+              114,
+              -3.8
+            ],
+            [
+              111,
+              -3
+            ],
+            [
+              109,
+              -1.5
+            ],
+            [
+              108.8,
+              1
+            ],
+            [
+              106,
+              -1
+            ],
+            [
+              104,
+              0
+            ],
+            [
+              103.5,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              102,
+              -5.5
+            ],
+            [
+              104,
+              -6
+            ],
+            [
+              106,
+              -6.2
+            ],
+            [
+              107.5,
+              -7.3
+            ],
+            [
+              108.7,
+              -7.7
+            ],
+            [
+              108.5,
+              -8.7
+            ],
+            [
+              106,
+              -8.3
+            ],
+            [
+              104,
+              -7.5
+            ],
+            [
+              102.5,
+              -6.5
+            ],
+            [
+              102,
+              -5.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              95.2,
+              5.6
+            ],
+            [
+              97,
+              5
+            ],
+            [
+              98.5,
+              3.5
+            ],
+            [
+              99.5,
+              2
+            ],
+            [
+              100.5,
+              0.5
+            ],
+            [
+              102,
+              -1.5
+            ],
+            [
+              103.8,
+              -3.5
+            ],
+            [
+              105.8,
+              -5.8
+            ],
+            [
+              105,
+              -6
+            ],
+            [
+              103.5,
+              -4.5
+            ],
+            [
+              102,
+              -2.5
+            ],
+            [
+              100,
+              -0.5
+            ],
+            [
+              98.8,
+              1.5
+            ],
+            [
+              97,
+              3.5
+            ],
+            [
+              95.3,
+              4.8
+            ],
+            [
+              95.2,
+              5.6
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 104.74404899100693,
+      "lat": 1.1243191344417576
+    },
+    "media": {
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Pangolin_borneo.jpg",
+      "photoThumbUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Pangolin_borneo.jpg",
+      "photoCredit": "Piekfrosch at German Wikipedia (Original text: Piekfrosch (Wikipedia-User))",
+      "photoLicense": "Pangolin_borneo.jpg · Piekfrosch at German Wikipedia (Original text: Piekfrosch (Wikipedia-User)) · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Armor of Scales in the Night Forest",
+    "notes": {
+      "family": "Manidae",
+      "order": "Pholidota",
+      "biome": "Sundaland forest and edge",
+      "climate": "Hot, wet Southeast Asian forest",
+      "fieldCues": "Look to mainland Southeast Asia, Sumatra, Borneo, and Java. East of Wallace's Line the pangolin drops out."
+    },
+    "biome": "rainforest-canopy"
+  },
+  {
+    "id": "clouded-leopard",
+    "commonName": "Clouded Leopard",
+    "binomial": "Neofelis nebulosa",
+    "taxon": "Mammals",
+    "realm": "Indomalayan",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Cloud-marked canopy climber",
+    "whyHere": "The clouded leopard is an elusive forest cat with cloud-shaped blotches and extremely long canine teeth for its size.",
+    "fieldNote": {
+      "binomial": "Neofelis nebulosa",
+      "realm": "Indomalayan",
+      "habitat": "Sundaland and mainland Southeast Asian forest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Cloud Patterns in the Treetops",
+      "body": "The clouded leopard is an elusive forest cat with cloud-shaped blotches and extremely long canine teeth for its size. Its short legs, long tail, and flexible ankles make it an exceptional climber, and it lives mainly in the dense tropical and subtropical forests of the Himalayan foothills, southern China, and Southeast Asia."
+    },
+    "biomeCue": "Sundaland and mainland Southeast Asian forest",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            88,
+            27.5
+          ],
+          [
+            102,
+            13
+          ],
+          [
+            104,
+            11
+          ],
+          [
+            106,
+            11
+          ],
+          [
+            107,
+            12
+          ],
+          [
+            108,
+            14
+          ],
+          [
+            108,
+            17
+          ],
+          [
+            106,
+            20
+          ],
+          [
+            104,
+            22
+          ],
+          [
+            97,
+            28
+          ],
+          [
+            95,
+            28.5
+          ],
+          [
+            92,
+            28.5
+          ],
+          [
+            89,
+            28
+          ],
+          [
+            88,
+            27.5
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 99.87960997187315,
+      "lat": 20.73427051238083
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Neofelis_nebulosa%2C_Clouded_leopard.jpg/960px-Neofelis_nebulosa%2C_Clouded_leopard.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Neofelis_nebulosa%2C_Clouded_leopard.jpg/330px-Neofelis_nebulosa%2C_Clouded_leopard.jpg",
+      "photoCredit": "Rushenb",
+      "photoLicense": "Neofelis_nebulosa,_Clouded_leopard.jpg · Rushenb · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Cloud Patterns in the Treetops",
+    "notes": {
+      "family": "Felidae",
+      "order": "Carnivora",
+      "biome": "Sundaland and mainland Southeast Asian forest",
+      "climate": "Hot, humid forest",
+      "fieldCues": "Follow Indomalayan forest from the eastern Himalaya through Sundaland. Wallacea and Australia are outside the cat's range."
+    },
+    "biome": "rainforest-canopy"
+  },
+  {
+    "id": "babirusa",
+    "commonName": "North Sulawesi Babirusa",
+    "binomial": "Babyrousa celebensis",
+    "taxon": "Mammals",
+    "realm": "Australasian",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Tusks curving through snout",
+    "whyHere": "The babirusa is a wild pig whose upper canine tusks grow upward through the skin of the snout and curve backward.",
+    "fieldNote": {
+      "binomial": "Babyrousa celebensis",
+      "realm": "Australasian",
+      "habitat": "Sulawesi and nearby Wallacean forest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Tusks That Curl Toward the Sky",
+      "body": "The babirusa is a wild pig whose upper canine tusks grow upward through the skin of the snout and curve backward. It lives in rainforests near rivers and wallows on Sulawesi and nearby islands, east of Wallace's Line, the deep-water boundary that kept most Asian hoofed mammals from reaching Australasia."
+    },
+    "biomeCue": "Sulawesi and nearby Wallacean forest",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              119.8,
+              -0.5
+            ],
+            [
+              120.5,
+              0.8
+            ],
+            [
+              121.5,
+              1.3
+            ],
+            [
+              123,
+              1
+            ],
+            [
+              124.8,
+              1.6
+            ],
+            [
+              125.2,
+              1.4
+            ],
+            [
+              124.5,
+              0.6
+            ],
+            [
+              123.2,
+              0.5
+            ],
+            [
+              122,
+              0.2
+            ],
+            [
+              121.3,
+              -0.6
+            ],
+            [
+              120.8,
+              -1.2
+            ],
+            [
+              121.5,
+              -2.5
+            ],
+            [
+              121.8,
+              -3.5
+            ],
+            [
+              121,
+              -3.6
+            ],
+            [
+              120.3,
+              -2.5
+            ],
+            [
+              119.8,
+              -1.5
+            ],
+            [
+              119.8,
+              -0.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              122.2,
+              -1.2
+            ],
+            [
+              123.3,
+              -0.8
+            ],
+            [
+              123.6,
+              -1.8
+            ],
+            [
+              122.8,
+              -2.5
+            ],
+            [
+              122,
+              -2
+            ],
+            [
+              122.2,
+              -1.2
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 120.86874999999999,
+      "lat": -0.515625
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Hirscheber1a.jpg/960px-Hirscheber1a.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Hirscheber1a.jpg/330px-Hirscheber1a.jpg",
+      "photoCredit": "Masteraah at German Wikipedia",
+      "photoLicense": "Hirscheber1a.jpg · Masteraah at German Wikipedia · CC BY-SA 2.0 de · via Wikimedia Commons"
+    },
+    "storyTitle": "Tusks That Curl Toward the Sky",
+    "notes": {
+      "family": "Suidae",
+      "order": "Artiodactyla",
+      "biome": "Sulawesi and nearby Wallacean forest",
+      "climate": "Hot, wet island forest",
+      "fieldCues": "Sulawesi and nearby islands, east of Wallace's Line. Borneo pigs are a different lineage across the strait."
+    },
+    "biome": "wallacea-australasia"
+  },
+  {
+    "id": "spectral-tarsier",
+    "commonName": "Spectral Tarsier",
+    "binomial": "Tarsius tarsier",
+    "taxon": "Mammals",
+    "realm": "Australasian",
+    "difficulty": 5,
+    "microEndemic": true,
+    "fieldHook": "Enormous eyes, tiny leaper",
+    "whyHere": "The spectral tarsier is a tiny nocturnal primate with enormous eyes, each roughly as large as its brain, adapted for hunting insects in darkness.",
+    "fieldNote": {
+      "binomial": "Tarsius tarsier",
+      "realm": "Australasian",
+      "habitat": "Sulawesi forest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Giant Eyes in the Night Forest",
+      "body": "The spectral tarsier is a tiny nocturnal primate with enormous eyes, each roughly as large as its brain, adapted for hunting insects in darkness. It lives in the forests of Sulawesi, an island in Wallacea whose deep surrounding seas produced a distinctive mix of Asian and Australasian lineages."
+    },
+    "biomeCue": "Sulawesi forest",
+    "conservation": "Endangered",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              119.8,
+              -0.5
+            ],
+            [
+              120.5,
+              0.8
+            ],
+            [
+              121.5,
+              1.3
+            ],
+            [
+              123,
+              1
+            ],
+            [
+              124.8,
+              1.6
+            ],
+            [
+              125.2,
+              1.4
+            ],
+            [
+              124.5,
+              0.6
+            ],
+            [
+              123.2,
+              0.5
+            ],
+            [
+              122,
+              0.2
+            ],
+            [
+              121.3,
+              -0.6
+            ],
+            [
+              120.8,
+              -1.2
+            ],
+            [
+              121.5,
+              -2.5
+            ],
+            [
+              121.8,
+              -3.5
+            ],
+            [
+              121,
+              -3.6
+            ],
+            [
+              120.3,
+              -2.5
+            ],
+            [
+              119.8,
+              -1.5
+            ],
+            [
+              119.8,
+              -0.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              122.2,
+              -1.2
+            ],
+            [
+              123.3,
+              -0.8
+            ],
+            [
+              123.6,
+              -1.8
+            ],
+            [
+              122.8,
+              -2.5
+            ],
+            [
+              122,
+              -2
+            ],
+            [
+              122.2,
+              -1.2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              119.4,
+              -5
+            ],
+            [
+              120.5,
+              -5
+            ],
+            [
+              120.6,
+              -6.3
+            ],
+            [
+              120.2,
+              -7.3
+            ],
+            [
+              119.4,
+              -7
+            ],
+            [
+              119.2,
+              -6
+            ],
+            [
+              119.4,
+              -5
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 120.86874999999999,
+      "lat": -0.515625
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Tarsius_tarsier_Tandurusa_zoo.JPG/960px-Tarsius_tarsier_Tandurusa_zoo.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Tarsius_tarsier_Tandurusa_zoo.JPG/330px-Tarsius_tarsier_Tandurusa_zoo.JPG",
+      "photoCredit": "Sakurai Midori",
+      "photoLicense": "Tarsius_tarsier_Tandurusa_zoo.JPG · Sakurai Midori · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Giant Eyes in the Night Forest",
+    "notes": {
+      "family": "Tarsiidae",
+      "order": "Primates",
+      "biome": "Sulawesi forest",
+      "climate": "Hot, wet island forest",
+      "fieldCues": "A Sulawesi specialist. Do not tap Borneo or the Philippines; those islands hold other tarsiers or none."
+    },
+    "biome": "wallacea-australasia"
+  },
+  {
+    "id": "hawaiian-monk-seal",
+    "commonName": "Hawaiian Monk Seal",
+    "binomial": "Neomonachus schauinslandi",
+    "taxon": "Mammals",
+    "realm": "Oceanic",
+    "difficulty": 4,
+    "microEndemic": true,
+    "fieldHook": "Rare seal of warm reefs",
+    "whyHere": "The Hawaiian monk seal is one of the few seals adapted to warm tropical waters, hauling out on remote beaches and foraging on reef fish, octopus, and crustaceans.",
+    "fieldNote": {
+      "binomial": "Neomonachus schauinslandi",
+      "realm": "Oceanic",
+      "habitat": "Northwestern Hawaiian Islands",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "A Seal at Home on Tropical Sand",
+      "body": "The Hawaiian monk seal is one of the few seals adapted to warm tropical waters, hauling out on remote beaches and foraging on reef fish, octopus, and crustaceans. It lives almost entirely in the Hawaiian archipelago, where isolation across the Pacific made it one of the most endangered marine mammals."
+    },
+    "biomeCue": "Northwestern Hawaiian Islands",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -178.5,
+            28.6
+          ],
+          [
+            -170,
+            28.5
+          ],
+          [
+            -165,
+            27.8
+          ],
+          [
+            -161,
+            26.5
+          ],
+          [
+            -160,
+            25.6
+          ],
+          [
+            -160.3,
+            21.8
+          ],
+          [
+            -157.5,
+            20.5
+          ],
+          [
+            -155.5,
+            19.2
+          ],
+          [
+            -154.6,
+            18.9
+          ],
+          [
+            -155,
+            18.5
+          ],
+          [
+            -157,
+            19.8
+          ],
+          [
+            -160.5,
+            21
+          ],
+          [
+            -162,
+            23.5
+          ],
+          [
+            -165,
+            26
+          ],
+          [
+            -170,
+            27.3
+          ],
+          [
+            -176,
+            27.5
+          ],
+          [
+            -178.6,
+            27.8
+          ],
+          [
+            -178.5,
+            28.6
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -164.45588235294116,
+      "lat": 25.923529411764708
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Monachus_schauinslandi.jpg/960px-Monachus_schauinslandi.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Monachus_schauinslandi.jpg/330px-Monachus_schauinslandi.jpg",
+      "photoCredit": "N3kt0n",
+      "photoLicense": "Monachus_schauinslandi.jpg · N3kt0n · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "A Seal at Home on Tropical Sand",
+    "notes": {
+      "family": "Phocidae",
+      "order": "Carnivora",
+      "biome": "Northwestern Hawaiian Islands",
+      "climate": "Warm oceanic island chain",
+      "fieldCues": "Stay on the Hawaiian chain, especially the northwestern atolls. Mainland Pacific coasts are outside the seal's range."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "weddell-seal",
+    "commonName": "Weddell Seal",
+    "binomial": "Leptonychotes weddellii",
+    "taxon": "Mammals",
+    "realm": "Antarctic",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Sings beneath sea ice",
+    "whyHere": "The Weddell seal lives farther south than any other mammal, staying near the Antarctic coast and fast ice through the winter.",
+    "fieldNote": {
+      "binomial": "Leptonychotes weddellii",
+      "realm": "Antarctic",
+      "habitat": "Antarctic fast ice",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "Songs Beneath the Sea Ice",
+      "body": "The Weddell seal lives farther south than any other mammal, staying near the Antarctic coast and fast ice through the winter. It keeps breathing holes open by gnawing ice with its teeth, and dives deep beneath the ice to hunt fish and squid, communicating with eerie underwater calls."
+    },
+    "biomeCue": "Antarctic fast ice",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -180,
+            -63
+          ],
+          [
+            -120,
+            -66
+          ],
+          [
+            -60,
+            -63
+          ],
+          [
+            0,
+            -66
+          ],
+          [
+            60,
+            -64
+          ],
+          [
+            120,
+            -63
+          ],
+          [
+            180,
+            -63
+          ],
+          [
+            180,
+            -78
+          ],
+          [
+            120,
+            -76
+          ],
+          [
+            60,
+            -76
+          ],
+          [
+            0,
+            -80
+          ],
+          [
+            -60,
+            -77
+          ],
+          [
+            -120,
+            -75
+          ],
+          [
+            -180,
+            -76
+          ],
+          [
+            -180,
+            -63
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 0,
+      "lat": -70.42857142857143
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Mikkelsen_Harbour-2016-Trinity_Island_%28D%27Hainaut_Island%29%E2%80%93Weddell_seal_%28Leptonychotes_weddellii%29_03.jpg/960px-Mikkelsen_Harbour-2016-Trinity_Island_%28D%27Hainaut_Island%29%E2%80%93Weddell_seal_%28Leptonychotes_weddellii%29_03.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Mikkelsen_Harbour-2016-Trinity_Island_%28D%27Hainaut_Island%29%E2%80%93Weddell_seal_%28Leptonychotes_weddellii%29_03.jpg/330px-Mikkelsen_Harbour-2016-Trinity_Island_%28D%27Hainaut_Island%29%E2%80%93Weddell_seal_%28Leptonychotes_weddellii%29_03.jpg",
+      "photoCredit": "Godot13",
+      "photoLicense": "Mikkelsen_Harbour-2016-Trinity_Island_(D'Hainaut_Island)–Weddell_seal_(Leptonychotes_weddellii)_03.jpg · Godot13 · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Songs Beneath the Sea Ice",
+    "notes": {
+      "family": "Phocidae",
+      "order": "Carnivora",
+      "biome": "Antarctic fast ice",
+      "climate": "Polar marine, coastal ice",
+      "fieldCues": "Look to Antarctic fast ice close to the continent. Subantarctic islands are used less than the ice edge itself."
+    },
+    "biome": "alpine-polar"
+  },
+  {
+    "id": "leopard-seal",
+    "commonName": "Leopard Seal",
+    "binomial": "Hydrurga leptonyx",
+    "taxon": "Marine & Plants",
+    "realm": "Antarctic",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Sleek hunter of penguins",
+    "whyHere": "The leopard seal is a powerful Antarctic predator with a reptilian-looking head and jaws lined with interlocking teeth that can strain krill or seize penguins and other seals.",
+    "fieldNote": {
+      "binomial": "Hydrurga leptonyx",
+      "realm": "Antarctic",
+      "habitat": "Antarctic pack ice and subantarctic waters",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Leopard of the Pack Ice",
+      "body": "The leopard seal is a powerful Antarctic predator with a reptilian-looking head and jaws lined with interlocking teeth that can strain krill or seize penguins and other seals. It lives around the Antarctic pack ice and nearby subantarctic islands, patrolling ice edges where penguins enter the water."
+    },
+    "biomeCue": "Antarctic pack ice and subantarctic waters",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -180,
+            -56
+          ],
+          [
+            -120,
+            -56
+          ],
+          [
+            -60,
+            -55
+          ],
+          [
+            0,
+            -55
+          ],
+          [
+            60,
+            -56
+          ],
+          [
+            120,
+            -55
+          ],
+          [
+            180,
+            -56
+          ],
+          [
+            180,
+            -75
+          ],
+          [
+            120,
+            -73
+          ],
+          [
+            60,
+            -73
+          ],
+          [
+            0,
+            -76
+          ],
+          [
+            -60,
+            -74
+          ],
+          [
+            -120,
+            -72
+          ],
+          [
+            -180,
+            -73
+          ],
+          [
+            -180,
+            -56
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 0,
+      "lat": -64.64285714285714
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Antarctic_Sound-2016-Brown_Bluff%E2%80%93Leopard_seal_%28Hydrurga_leptonyx%29_04.jpg/960px-Antarctic_Sound-2016-Brown_Bluff%E2%80%93Leopard_seal_%28Hydrurga_leptonyx%29_04.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Antarctic_Sound-2016-Brown_Bluff%E2%80%93Leopard_seal_%28Hydrurga_leptonyx%29_04.jpg/330px-Antarctic_Sound-2016-Brown_Bluff%E2%80%93Leopard_seal_%28Hydrurga_leptonyx%29_04.jpg",
+      "photoCredit": "Godot13",
+      "photoLicense": "Antarctic_Sound-2016-Brown_Bluff–Leopard_seal_(Hydrurga_leptonyx)_04.jpg · Godot13 · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Leopard of the Pack Ice",
+    "notes": {
+      "family": "Phocidae",
+      "order": "Carnivora",
+      "biome": "Antarctic pack ice and subantarctic waters",
+      "climate": "Polar to cold temperate marine",
+      "fieldCues": "Follow Antarctic pack ice and the cold Southern Ocean. Tropical seas are far outside the hunting range."
+    },
+    "biome": "marine-coastal"
+  },
+  {
+    "id": "gila-monster",
+    "commonName": "Gila Monster",
+    "binomial": "Heloderma suspectum",
+    "taxon": "Reptiles & Amphibians",
+    "realm": "Nearctic",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Beaded venomous desert lizard",
+    "whyHere": "The Gila monster is one of the few venomous lizards, with beaded black-and-orange skin and a slow metabolism suited to deserts.",
+    "fieldNote": {
+      "binomial": "Heloderma suspectum",
+      "realm": "Nearctic",
+      "habitat": "Sonoran and Mojave desert",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Slow Venom in the Desert Heat",
+      "body": "The Gila monster is one of the few venomous lizards, with beaded black-and-orange skin and a slow metabolism suited to deserts. It spends most of its life underground in burrows, emerging mainly in spring, and stores fat in its tail to survive long dry periods in the Sonoran, Mojave, and Chihuahuan deserts."
+    },
+    "biomeCue": "Sonoran and Mojave desert",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -116.5,
+            34.5
+          ],
+          [
+            -114.5,
+            35.5
+          ],
+          [
+            -113.5,
+            36.5
+          ],
+          [
+            -112.5,
+            36
+          ],
+          [
+            -111,
+            34
+          ],
+          [
+            -110,
+            32.5
+          ],
+          [
+            -108.5,
+            32.8
+          ],
+          [
+            -107.5,
+            31.5
+          ],
+          [
+            -106.8,
+            30
+          ],
+          [
+            -107.5,
+            28.5
+          ],
+          [
+            -108.5,
+            27.5
+          ],
+          [
+            -110,
+            27
+          ],
+          [
+            -111,
+            28.5
+          ],
+          [
+            -112,
+            30.5
+          ],
+          [
+            -113.5,
+            31.5
+          ],
+          [
+            -115,
+            32
+          ],
+          [
+            -116,
+            32.8
+          ],
+          [
+            -116.5,
+            34.5
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -111.65421724082972,
+      "lat": 32.04437386772172
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Gila_monster2.JPG/960px-Gila_monster2.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Gila_monster2.JPG/330px-Gila_monster2.JPG",
+      "photoCredit": "Blueag9",
+      "photoLicense": "Gila_monster2.JPG · Blueag9 · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Slow Venom in the Desert Heat",
+    "notes": {
+      "family": "Helodermatidae",
+      "order": "Squamata",
+      "biome": "Sonoran and Mojave desert",
+      "climate": "Hot desert and desert grassland",
+      "fieldCues": "Stay on the southwestern US and northwest Mexico deserts. Eastern forests and true rainforest are the wrong climate."
+    },
+    "biome": "desert-rain-shadow"
+  },
+  {
+    "id": "thorny-devil",
+    "commonName": "Thorny Devil",
+    "binomial": "Moloch horridus",
+    "taxon": "Reptiles & Amphibians",
+    "realm": "Australasian",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Spiny skin drinks dew",
+    "whyHere": "The thorny devil is a spiny lizard of Australia's arid interior that feeds almost entirely on ants.",
+    "fieldNote": {
+      "binomial": "Moloch horridus",
+      "realm": "Australasian",
+      "habitat": "Australian arid interior",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Drinking Through the Skin",
+      "body": "The thorny devil is a spiny lizard of Australia's arid interior that feeds almost entirely on ants. Tiny grooves between its scales draw water by capillary action from dew, rain, or damp sand toward its mouth, letting it drink in deserts where standing water is rare."
+    },
+    "biomeCue": "Australian arid interior",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            114,
+            -21
+          ],
+          [
+            117,
+            -20
+          ],
+          [
+            121,
+            -20
+          ],
+          [
+            125,
+            -19
+          ],
+          [
+            129,
+            -18
+          ],
+          [
+            133,
+            -19
+          ],
+          [
+            136,
+            -22
+          ],
+          [
+            138,
+            -25
+          ],
+          [
+            137,
+            -28
+          ],
+          [
+            134,
+            -30
+          ],
+          [
+            130,
+            -31
+          ],
+          [
+            126,
+            -31
+          ],
+          [
+            122,
+            -30
+          ],
+          [
+            118,
+            -28
+          ],
+          [
+            115,
+            -26
+          ],
+          [
+            113.5,
+            -23
+          ],
+          [
+            114,
+            -21
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 124.78375392783198,
+      "lat": -24.473266606137667
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Thornydevil.jpg/960px-Thornydevil.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Thornydevil.jpg/330px-Thornydevil.jpg",
+      "photoCredit": "Bäras (talk",
+      "photoLicense": "Thornydevil.jpg · Bäras (talk · contribs) · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Drinking Through the Skin",
+    "notes": {
+      "family": "Agamidae",
+      "order": "Squamata",
+      "biome": "Australian arid interior",
+      "climate": "Hot desert and spinifex",
+      "fieldCues": "Look to arid and semi-arid Australia. The wet east coast and Tasmania are outside the lizard's desert range."
+    },
+    "biome": "desert-rain-shadow"
+  },
+  {
+    "id": "aldabra-giant-tortoise",
+    "commonName": "Aldabra Giant Tortoise",
+    "binomial": "Aldabrachelys gigantea",
+    "taxon": "Reptiles & Amphibians",
+    "realm": "Afrotropical",
+    "difficulty": 4,
+    "microEndemic": true,
+    "fieldHook": "Giant shell on coral atoll",
+    "whyHere": "The Aldabra giant tortoise is one of the largest tortoises in the world and the last surviving giant tortoise of the western Indian Ocean.",
+    "fieldNote": {
+      "binomial": "Aldabrachelys gigantea",
+      "realm": "Afrotropical",
+      "habitat": "Aldabra Atoll",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Gentle Giants of the Coral Atoll",
+      "body": "The Aldabra giant tortoise is one of the largest tortoises in the world and the last surviving giant tortoise of the western Indian Ocean. It lives wild on Aldabra, a remote coral atoll in the Seychelles, where tortoises shape the vegetation by grazing; giant tortoises elsewhere in the region were wiped out by people."
+    },
+    "biomeCue": "Aldabra Atoll",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            46.27,
+            -9.36
+          ],
+          [
+            46.41,
+            -9.36
+          ],
+          [
+            46.48,
+            -9.39
+          ],
+          [
+            46.48,
+            -9.45
+          ],
+          [
+            46.41,
+            -9.48
+          ],
+          [
+            46.27,
+            -9.48
+          ],
+          [
+            46.2,
+            -9.45
+          ],
+          [
+            46.2,
+            -9.39
+          ],
+          [
+            46.27,
+            -9.36
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 46.3322210109518,
+      "lat": -9.41334934573637
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Giant_Tortoise.JPG/960px-Giant_Tortoise.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Giant_Tortoise.JPG/330px-Giant_Tortoise.JPG",
+      "photoCredit": "Yotcmdr",
+      "photoLicense": "Giant_Tortoise.JPG · Yotcmdr · Public domain · via Wikimedia Commons"
+    },
+    "storyTitle": "Gentle Giants of the Coral Atoll",
+    "notes": {
+      "family": "Testudinidae",
+      "order": "Testudines",
+      "biome": "Aldabra Atoll",
+      "climate": "Warm oceanic coral atoll",
+      "fieldCues": "Aldabra in the Seychelles group. Madagascar and mainland Africa are not the tortoise's remaining wild home."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "narwhal",
+    "commonName": "Narwhal",
+    "binomial": "Monodon monoceros",
+    "taxon": "Marine & Plants",
+    "realm": "Nearctic",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Spiral tusk beneath ice",
+    "whyHere": "The narwhal is an Arctic whale whose long spiral tusk is actually an elongated tooth, packed with nerves.",
+    "fieldNote": {
+      "binomial": "Monodon monoceros",
+      "realm": "Nearctic",
+      "habitat": "Arctic pack ice and fjords",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "The Unicorn of the Arctic Seas",
+      "body": "The narwhal is an Arctic whale whose long spiral tusk is actually an elongated tooth, packed with nerves. It spends the year in cold, ice-covered waters of the Atlantic Arctic, diving deep in winter under pack ice to feed on Greenland halibut and other prey."
+    },
+    "biomeCue": "Arctic pack ice and fjords",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              -95,
+              74
+            ],
+            [
+              -85,
+              76
+            ],
+            [
+              -75,
+              77
+            ],
+            [
+              -66,
+              76
+            ],
+            [
+              -62.3,
+              73
+            ],
+            [
+              -62.3,
+              64
+            ],
+            [
+              -66,
+              63
+            ],
+            [
+              -72,
+              66
+            ],
+            [
+              -80,
+              71
+            ],
+            [
+              -88,
+              72
+            ],
+            [
+              -94,
+              72
+            ],
+            [
+              -95,
+              74
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -61.7,
+              73
+            ],
+            [
+              -55,
+              70
+            ],
+            [
+              -45,
+              70
+            ],
+            [
+              -30,
+              70
+            ],
+            [
+              -20,
+              71
+            ],
+            [
+              -18,
+              75
+            ],
+            [
+              -20,
+              79
+            ],
+            [
+              -30,
+              81
+            ],
+            [
+              -45,
+              80
+            ],
+            [
+              -58,
+              77
+            ],
+            [
+              -61.7,
+              75
+            ],
+            [
+              -61.7,
+              73
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -76.87272727272727,
+      "lat": 71.27272727272727
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg/960px-%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg/330px-%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg",
+      "photoCredit": "пресс-служба ПАО \"Газпром нефть\"",
+      "photoLicense": "Нарвал_в_российской_Арктике.jpg · пресс-служба ПАО \"Газпром нефть\" · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Unicorn of the Arctic Seas",
+    "notes": {
+      "family": "Monodontidae",
+      "order": "Artiodactyla",
+      "biome": "Arctic pack ice and fjords",
+      "climate": "Polar marine",
+      "fieldCues": "Follow high Arctic waters around Greenland, Canada, and Svalbard. Temperate oceans are too warm."
+    },
+    "biome": "alpine-polar"
+  },
+  {
+    "id": "coconut-crab",
+    "commonName": "Coconut Crab",
+    "binomial": "Birgus latro",
+    "taxon": "Marine & Plants",
+    "realm": "Oceanic",
+    "difficulty": 3,
+    "microEndemic": true,
+    "fieldHook": "Climbs palms, cracks coconuts",
+    "whyHere": "The coconut crab is the largest land-living arthropod, a hermit crab relative that has given up carrying a shell as an adult and breathes with lung-like organs.",
+    "fieldNote": {
+      "binomial": "Birgus latro",
+      "realm": "Oceanic",
+      "habitat": "Indo-Pacific coral islands",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Crab That Climbs Palm Trees",
+      "body": "The coconut crab is the largest land-living arthropod, a hermit crab relative that has given up carrying a shell as an adult and breathes with lung-like organs. It lives on oceanic islands across the Indian and Pacific Oceans, climbing palms and using powerful claws to open coconuts; its larvae still develop in the sea."
+    },
+    "biomeCue": "Indo-Pacific coral islands",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              39.2,
+              -6.5
+            ],
+            [
+              40,
+              -6
+            ],
+            [
+              40.2,
+              -7.5
+            ],
+            [
+              39.4,
+              -7.8
+            ],
+            [
+              39.2,
+              -6.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              55.2,
+              -4.5
+            ],
+            [
+              56,
+              -4.5
+            ],
+            [
+              56,
+              -5
+            ],
+            [
+              55.3,
+              -5
+            ],
+            [
+              55.2,
+              -4.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              72,
+              -7
+            ],
+            [
+              72.9,
+              -7
+            ],
+            [
+              72.5,
+              -7.5
+            ],
+            [
+              72,
+              -7.3
+            ],
+            [
+              72,
+              -7
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              105.5,
+              -10.3
+            ],
+            [
+              105.8,
+              -10.3
+            ],
+            [
+              105.8,
+              -10.6
+            ],
+            [
+              105.5,
+              -10.6
+            ],
+            [
+              105.5,
+              -10.3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              130,
+              2.8
+            ],
+            [
+              134,
+              1.5
+            ],
+            [
+              137,
+              -0.5
+            ],
+            [
+              141,
+              -1
+            ],
+            [
+              145,
+              -2
+            ],
+            [
+              148,
+              -4
+            ],
+            [
+              150,
+              -6
+            ],
+            [
+              152,
+              -5
+            ],
+            [
+              150,
+              -3
+            ],
+            [
+              146,
+              -1
+            ],
+            [
+              142,
+              0.5
+            ],
+            [
+              138,
+              1.5
+            ],
+            [
+              134,
+              3
+            ],
+            [
+              130,
+              2.8
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              166.5,
+              -22.4
+            ],
+            [
+              167.5,
+              -22
+            ],
+            [
+              168,
+              -21
+            ],
+            [
+              167.5,
+              -20.5
+            ],
+            [
+              166.5,
+              -21
+            ],
+            [
+              166.5,
+              -22.4
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -171.5,
+              -13.3
+            ],
+            [
+              -169.3,
+              -13.8
+            ],
+            [
+              -169.5,
+              -14.6
+            ],
+            [
+              -171.8,
+              -14.1
+            ],
+            [
+              -171.5,
+              -13.3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -160,
+              -8
+            ],
+            [
+              -157,
+              -8
+            ],
+            [
+              -155,
+              -10.5
+            ],
+            [
+              -157,
+              -11
+            ],
+            [
+              -160,
+              -9.5
+            ],
+            [
+              -160,
+              -8
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -136.5,
+              -23
+            ],
+            [
+              -134.8,
+              -23
+            ],
+            [
+              -134.8,
+              -23.3
+            ],
+            [
+              -136.3,
+              -23.2
+            ],
+            [
+              -136.5,
+              -23
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 39.7,
+      "lat": -6.95
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Coconut_Crab_Birgus_latro.jpg/960px-Coconut_Crab_Birgus_latro.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Coconut_Crab_Birgus_latro.jpg/330px-Coconut_Crab_Birgus_latro.jpg",
+      "photoCredit": "Drew Avery",
+      "photoLicense": "Coconut_Crab_Birgus_latro.jpg · Drew Avery · CC BY 2.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Crab That Climbs Palm Trees",
+    "notes": {
+      "family": "Coenobitidae",
+      "order": "Decapoda",
+      "biome": "Indo-Pacific coral islands",
+      "climate": "Warm oceanic islands",
+      "fieldCues": "Look to remote Indian and Pacific islands. Continental interiors and cold coasts do not support the crab."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "socotra-dragon-blood-tree",
+    "commonName": "Dragon's Blood Tree",
+    "binomial": "Dracaena cinnabari",
+    "taxon": "Marine & Plants",
+    "realm": "Afrotropical",
+    "difficulty": 5,
+    "microEndemic": true,
+    "fieldHook": "Umbrella crown, crimson sap",
+    "whyHere": "The dragon's blood tree is named for its dark red resin and has a dense, umbrella-shaped crown that shades the ground and captures moisture from mist and clouds.",
+    "fieldNote": {
+      "binomial": "Dracaena cinnabari",
+      "realm": "Afrotropical",
+      "habitat": "Socotra limestone plateaus",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Umbrella Trees in the Mist",
+      "body": "The dragon's blood tree is named for its dark red resin and has a dense, umbrella-shaped crown that shades the ground and captures moisture from mist and clouds. It grows only on Socotra, an island off the Horn of Africa whose long isolation produced many endemic plants found nowhere else."
+    },
+    "biomeCue": "Socotra limestone plateaus",
+    "conservation": "Endangered",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            53.3,
+            12.75
+          ],
+          [
+            53.8,
+            12.7
+          ],
+          [
+            54.3,
+            12.6
+          ],
+          [
+            54.55,
+            12.4
+          ],
+          [
+            54.3,
+            12.15
+          ],
+          [
+            53.8,
+            12.3
+          ],
+          [
+            53.4,
+            12.35
+          ],
+          [
+            53.25,
+            12.55
+          ],
+          [
+            53.3,
+            12.75
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 53.77795480436566,
+      "lat": 12.50596987624785
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Dragonblood_tree_in_Socotra_2.jpg/960px-Dragonblood_tree_in_Socotra_2.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Dragonblood_tree_in_Socotra_2.jpg/330px-Dragonblood_tree_in_Socotra_2.jpg",
+      "photoCredit": "Alex38",
+      "photoLicense": "Dragonblood_tree_in_Socotra_2.jpg · Alex38 · CC BY 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Umbrella Trees in the Mist",
+    "notes": {
+      "family": "Asparagaceae",
+      "order": "Asparagales",
+      "biome": "Socotra limestone plateaus",
+      "climate": "Arid island, monsoon mist",
+      "fieldCues": "Socotra only. The umbrella crowns stand on that island's plateaus, not mainland Yemen or Somalia."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "antarctic-hair-grass",
+    "commonName": "Antarctic Hair Grass",
+    "binomial": "Deschampsia antarctica",
+    "taxon": "Marine & Plants",
+    "realm": "Antarctic",
+    "difficulty": 5,
+    "microEndemic": true,
+    "fieldHook": "Grass at frozen edge",
+    "whyHere": "Antarctic hair grass is one of only two flowering plants native to Antarctica, growing in small tufts on ice-free ground along the Antarctic Peninsula and nearby islands.",
+    "fieldNote": {
+      "binomial": "Deschampsia antarctica",
+      "realm": "Antarctic",
+      "habitat": "Antarctic Peninsula and Scotia Arc",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "Grass Where Almost Nothing Grows",
+      "body": "Antarctic hair grass is one of only two flowering plants native to Antarctica, growing in small tufts on ice-free ground along the Antarctic Peninsula and nearby islands. It survives freezing, high UV, and a very short growing season, and has become more abundant in some places as the peninsula warms."
+    },
+    "biomeCue": "Antarctic Peninsula and Scotia Arc",
+    "conservation": "Endangered",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              -67.5,
+              -63
+            ],
+            [
+              -64,
+              -63.5
+            ],
+            [
+              -61,
+              -64
+            ],
+            [
+              -59,
+              -63.2
+            ],
+            [
+              -57,
+              -62
+            ],
+            [
+              -56.5,
+              -63.5
+            ],
+            [
+              -58,
+              -65
+            ],
+            [
+              -60,
+              -66.5
+            ],
+            [
+              -62,
+              -67.5
+            ],
+            [
+              -64,
+              -68.2
+            ],
+            [
+              -66,
+              -67.5
+            ],
+            [
+              -67,
+              -66
+            ],
+            [
+              -67.8,
+              -64.5
+            ],
+            [
+              -67.5,
+              -63
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -37.5,
+              -53.9
+            ],
+            [
+              -36,
+              -54
+            ],
+            [
+              -35.7,
+              -54.5
+            ],
+            [
+              -36.8,
+              -54.9
+            ],
+            [
+              -38.3,
+              -54.2
+            ],
+            [
+              -37.5,
+              -53.9
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -61.5,
+              -60.5
+            ],
+            [
+              -60.5,
+              -60.6
+            ],
+            [
+              -60.8,
+              -61.3
+            ],
+            [
+              -62,
+              -61
+            ],
+            [
+              -61.5,
+              -60.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -45.5,
+              -60.5
+            ],
+            [
+              -44.2,
+              -60.6
+            ],
+            [
+              -44.5,
+              -60.8
+            ],
+            [
+              -45.8,
+              -60.8
+            ],
+            [
+              -45.5,
+              -60.5
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -62.29230769230769,
+      "lat": -64.95384615384616
+    },
+    "media": {
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/Deschampsia_antarctica.jpg",
+      "photoThumbUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/Deschampsia_antarctica.jpg",
+      "photoCredit": "Lomvi2",
+      "photoLicense": "Deschampsia_antarctica.jpg · Lomvi2 · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Grass Where Almost Nothing Grows",
+    "notes": {
+      "family": "Poaceae",
+      "order": "Poales",
+      "biome": "Antarctic Peninsula and Scotia Arc",
+      "climate": "Polar maritime, brief summers",
+      "fieldCues": "One of only two native Antarctic flowering plants. Look to the Peninsula and nearby islands, not the high polar plateau."
+    },
+    "biome": "alpine-polar"
+  },
+  {
+    "id": "lord-howe-island-stick-insect",
+    "commonName": "Lord Howe Island Stick Insect",
+    "binomial": "Dryococelus australis",
+    "taxon": "Marine & Plants",
+    "realm": "Oceanic",
+    "difficulty": 5,
+    "microEndemic": true,
+    "fieldHook": "Tree lobster back from dead",
+    "whyHere": "The Lord Howe Island stick insect, nicknamed the tree lobster, was thought extinct after rats arrived on Lord Howe Island, until a tiny surviving population was found on Ball's Pyramid, a sheer volcanic sea stack nearby.",
+    "fieldNote": {
+      "binomial": "Dryococelus australis",
+      "realm": "Oceanic",
+      "habitat": "Lord Howe Island",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Tree Lobster Returns",
+      "body": "The Lord Howe Island stick insect, nicknamed the tree lobster, was thought extinct after rats arrived on Lord Howe Island, until a tiny surviving population was found on Ball's Pyramid, a sheer volcanic sea stack nearby. It is a flightless, nocturnal insect endemic to this remote corner of the Tasman Sea."
+    },
+    "biomeCue": "Lord Howe Island",
+    "conservation": "Endangered",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              159.03,
+              -31.5
+            ],
+            [
+              159.1,
+              -31.5
+            ],
+            [
+              159.1,
+              -31.6
+            ],
+            [
+              159.03,
+              -31.6
+            ],
+            [
+              159.03,
+              -31.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              159.22,
+              -31.73
+            ],
+            [
+              159.28,
+              -31.73
+            ],
+            [
+              159.28,
+              -31.78
+            ],
+            [
+              159.22,
+              -31.78
+            ],
+            [
+              159.22,
+              -31.73
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 159.065,
+      "lat": -31.549999999999997
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Lord_Howe_Island_stick_insect_Dryococelus_australis_10June2011_PalmNursery.jpg/960px-Lord_Howe_Island_stick_insect_Dryococelus_australis_10June2011_PalmNursery.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Lord_Howe_Island_stick_insect_Dryococelus_australis_10June2011_PalmNursery.jpg/330px-Lord_Howe_Island_stick_insect_Dryococelus_australis_10June2011_PalmNursery.jpg",
+      "photoCredit": "Granitethighs",
+      "photoLicense": "Lord_Howe_Island_stick_insect_Dryococelus_australis_10June2011_PalmNursery.jpg · Granitethighs · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Tree Lobster Returns",
+    "notes": {
+      "family": "Phasmatidae",
+      "order": "Phasmida",
+      "biome": "Lord Howe Island",
+      "climate": "Humid subtropical island",
+      "fieldCues": "Lord Howe Island only. The famous phasmid does not range across mainland Australia."
+    },
+    "biome": "island-endemic"
+  }
+]
