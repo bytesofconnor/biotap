@@ -89,6 +89,7 @@ export type Species = {
   storyTitle: string;
   packs?: string[];
   packDifficulty?: 1 | 2 | 3;
+  driverId?: string;
 };
 
 export type GameMode = "daily" | "birds" | "endless" | "archive" | "pack";

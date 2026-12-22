@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { usePlayerStore } from "@/lib/player-store";
 import { AcousticBadge } from "@/components/AcousticBadge";
 import { BirdWaveform } from "@/components/BirdWaveform";
+import { DriverBadge } from "@/components/DriverBadge";
+import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { PackSummary } from "@/components/PackSummary";
@@ -32,6 +34,13 @@ import { resolveTapToConfirm } from "@/domain/tap-mode";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
 import { setMuted } from "@/lib/audio";
 import { playBirdsong, stopBirdsong, syncBirdMute } from "@/lib/birdAudio";
+import { driverForSpecies, forceCategoryForDriver } from "@/lib/earthForces/drivers";
+import type { ForcesFocus } from "@/lib/earthForces/earthForcesLayers";
+import {
+  readEarthForcesPreference,
+  subscribeEarthForces,
+  writeEarthForcesPreference,
+} from "@/lib/earthForces/preference";
 import { readLatLinesPreference, subscribeLatLines, writeLatLinesPreference } from "@/lib/geo/latitudeGuides";
 import { loadPackStats, recordPackPlay, savePackStats } from "@/lib/packs/packStats";
 import { selectPackRounds } from "@/lib/packs/selectPackRounds";
@@ -80,7 +89,8 @@ function endlessPuzzle(date: string): DailyPuzzle {
   return { date, puzzleNumber: puzzleNumberForDate(date), mode: "daily", rounds };
 }
 
-function FieldNoteBody({ species }: { species: Species }) {
+function FieldNoteBody({ species, onLearnMore }: { species: Species; onLearnMore?: () => void }) {
+  const driver = driverForSpecies(species);
   return (
     <>
       <p className="font-serif text-base italic text-white">{species.fieldNote.binomial}</p>
@@ -88,6 +98,7 @@ function FieldNoteBody({ species }: { species: Species }) {
         {species.fieldNote.family} · {species.fieldNote.order}
       </p>
       <p className="mt-2 text-xs tracking-[0.14em] text-[#4ad691]">{species.realm.toUpperCase()} REALM</p>
+      <DriverBadge driver={driver} showWhy onLearnMore={onLearnMore} />
       <div className="mt-2 flex flex-wrap gap-1.5">
         {[species.fieldNote.biome, species.fieldNote.elevation, species.fieldNote.climate].map((tag) => (
           <span key={tag} className="rounded-full bg-white/8 px-2 py-0.5 text-[11px] text-[#eef3ee]">
@@ -183,6 +194,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
   const [songCaption, setSongCaption] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => false);
+  const earthForcesPref = useSyncExternalStore(subscribeEarthForces, readEarthForcesPreference, () => false);
+  const [forcesFocus, setForcesFocus] = useState<ForcesFocus>("all");
   const [sheet, setSheet] = useState<SheetMachine>(INITIAL_SHEET);
   const lastSheetRef = useRef<"expanded" | "peek">("expanded");
   const dragStartY = useRef(0);
@@ -192,6 +205,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
   const [hintVisible, setHintVisible] = useState(true);
   const nextRoundRef = useRef<() => void>(() => {});
   const playSongRef = useRef<() => void>(() => {});
+  const cycleForcesRef = useRef<() => void>(() => {});
   const applySheet = (event: Parameters<typeof reduceSheet>[1]) => {
     setSheet((current) => {
       const next = reduceSheet(current, event);
@@ -271,6 +285,10 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
         event.preventDefault();
         writeLatLinesPreference(!latLines);
       }
+      if ((event.key === "e" || event.key === "E") && revealed && !finished && !guideOpen && !lightbox) {
+        event.preventDefault();
+        cycleForcesRef.current();
+      }
       if ((event.key === "r" || event.key === "R") && audioFirst && !revealed && !finished) {
         event.preventDefault();
         playSongRef.current();
@@ -278,7 +296,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, finished, mode, lightbox, noteOpen, guideOpen, audioFirst, isMobile, latLines]);
+  }, [revealed, finished, mode, lightbox, noteOpen, guideOpen, audioFirst, isMobile, latLines, earthForcesPref, forcesFocus, species]);
 
   useEffect(() => {
     return () => {
@@ -313,6 +331,10 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
     setSheet(nextSheet);
     if (nextSheet.state === "peek" || nextSheet.state === "expanded") lastSheetRef.current = nextSheet.state;
     setNoteOpen(nextSheet.state === "expanded");
+    if (earthForcesPref) {
+      const category = forceCategoryForDriver(driverForSpecies(species).driverId);
+      setForcesFocus(category ?? "all");
+    }
     const feedback = getRevealFeedback(guess.percent, guess.distanceKm);
     void playRevealCue(feedback.sfxCue);
 
@@ -378,6 +400,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
     setPhotoHint(false);
     setNoteOpen(false);
     setSheet(reduceSheet(sheet, { type: "NEXT_ROUND" }));
+    setForcesFocus("all");
     setPlayingSong(false);
     setSongCaption(null);
     stopBirdsong();
@@ -399,11 +422,28 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
     }
   };
 
+  const cycleEarthForces = () => {
+    if (!revealed || finished || !species) return;
+    const category = forceCategoryForDriver(driverForSpecies(species).driverId);
+    if (!earthForcesPref) {
+      writeEarthForcesPreference(true);
+      setForcesFocus(category ?? "all");
+      return;
+    }
+    if (forcesFocus !== "all" && category) {
+      setForcesFocus("all");
+      return;
+    }
+    writeEarthForcesPreference(false);
+    setForcesFocus("all");
+  };
+
   useEffect(() => {
     nextRoundRef.current = nextRound;
     playSongRef.current = () => {
       void playSong();
     };
+    cycleForcesRef.current = cycleEarthForces;
   });
 
   const arcTarget = useMemo(
@@ -439,6 +479,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
   if (!round || !species) return null;
 
   const kmLabel = currentGuess ? formatKm(currentGuess.distanceKm) : null;
+  const speciesDriver = driverForSpecies(species);
+  const forcesOnReveal = Boolean(revealed && !finished && earthForcesPref);
   const celebrationClass =
     reveal?.celebration === "emerald-pulse"
       ? "reveal-emerald-pulse"
@@ -453,6 +495,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
           className="h-full w-full"
           framing="play"
           latLines={latLines}
+          earthForces={forcesOnReveal}
+          earthForcesFocus={forcesFocus}
           pin={pending}
           pinPending={Boolean(pending && tapToConfirm && !revealed)}
           range={revealed ? species.range : null}
@@ -560,6 +604,19 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
             >
               LAT LINES
             </button>
+            {revealed && !finished && (
+              <button
+                type="button"
+                aria-pressed={earthForcesPref}
+                aria-label="Earth forces overlay"
+                className={`inline-flex min-h-11 items-center justify-center rounded-full px-2 ${
+                  earthForcesPref ? "bg-[#e6a84c]/15 text-[#e6a84c]" : ""
+                }`}
+                onClick={cycleEarthForces}
+              >
+                FORCES
+              </button>
+            )}
           </div>
           <p
             className={`hud-panel mt-3 w-fit rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[#eef3ee] transition-opacity duration-500 ${
@@ -623,6 +680,9 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
             </p>
             <p className="mt-1 text-sm italic text-[#f3f7f4] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.binomial}</p>
             <p className="text-xs tracking-[0.16em] text-[#4ad691] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.realm.toUpperCase()} REALM</p>
+            <div className="pointer-events-auto">
+              <DriverBadge driver={speciesDriver} onLearnMore={() => setGuideOpen(true)} />
+            </div>
             <p className="mt-2 text-sm text-[#eef3ee] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.whyHere}</p>
             <p className="mt-2 text-xs tracking-[0.04em] text-[#c5d2cb] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
               {reveal.distanceCopy}
@@ -645,7 +705,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
             </div>
             {noteOpen && !isMobile && (
               <div className="hud-panel pointer-events-auto mt-3 max-h-[52vh] overflow-auto rounded-2xl p-3 text-left text-sm text-[#d5e0da]">
-                <FieldNoteBody species={species} />
+                <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} />
               </div>
             )}
           </div>
@@ -725,7 +785,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
                 onPointerMove={onSheetPointerMove}
                 onPointerUp={onSheetPointerUp}
               >
-                <FieldNoteBody species={species} />
+                <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} />
               </div>
               <div className="flex gap-2 px-3 pb-3">
                 <button
@@ -774,6 +834,12 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam }: Props
               Close
             </button>
           </figure>
+        </div>
+      )}
+
+      {forcesOnReveal && (
+        <div className={`absolute left-14 z-10 md:left-16 ${latLines ? "bottom-16" : "bottom-6"}`}>
+          <EarthForcesLegend focus={forcesFocus} onShowAll={() => setForcesFocus("all")} />
         </div>
       )}
 

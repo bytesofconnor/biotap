@@ -1,0 +1,1686 @@
+[
+  {
+    "id": "galapagos-penguin",
+    "commonName": "Galápagos Penguin",
+    "binomial": "Spheniscus mendiculus",
+    "taxon": "Birds",
+    "realm": "Neotropical",
+    "difficulty": 3,
+    "microEndemic": true,
+    "fieldHook": "Penguin living on the equator",
+    "whyHere": "The Galápagos penguin is the only penguin that breeds in the tropics, and a few nest just north of the equator on Isabela.",
+    "fieldNote": {
+      "binomial": "Spheniscus mendiculus",
+      "realm": "Neotropical",
+      "habitat": "Western Galápagos coasts and cold upwelling",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "A Penguin Cooled by Deep Water",
+      "body": "The Galápagos penguin is the only penguin that breeds in the tropics, and a few nest just north of the equator on Isabela. It survives there because the cold Humboldt Current and the upwelling Cromwell Current bring chilly, fish-rich water to the western islands, a reminder that ocean currents can override latitude."
+    },
+    "biomeCue": "Western Galápagos coasts and cold upwelling",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              -91.75,
+              0.15
+            ],
+            [
+              -91.3,
+              0.2
+            ],
+            [
+              -91.05,
+              -0.05
+            ],
+            [
+              -90.95,
+              -0.55
+            ],
+            [
+              -91.1,
+              -1.05
+            ],
+            [
+              -91.35,
+              -1.15
+            ],
+            [
+              -91.6,
+              -0.9
+            ],
+            [
+              -91.62,
+              -0.4
+            ],
+            [
+              -91.75,
+              0.15
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -91.82,
+              -0.22
+            ],
+            [
+              -91.66,
+              -0.26
+            ],
+            [
+              -91.66,
+              -0.56
+            ],
+            [
+              -91.86,
+              -0.56
+            ],
+            [
+              -91.82,
+              -0.22
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -90.55,
+              -0.15
+            ],
+            [
+              -90.25,
+              -0.2
+            ],
+            [
+              -90.3,
+              -0.45
+            ],
+            [
+              -90.6,
+              -0.4
+            ],
+            [
+              -90.55,
+              -0.15
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -90.4,
+              0.12
+            ],
+            [
+              -90.27,
+              0.12
+            ],
+            [
+              -90.27,
+              0.02
+            ],
+            [
+              -90.4,
+              0.02
+            ],
+            [
+              -90.4,
+              0.12
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -90.62,
+              -0.55
+            ],
+            [
+              -90.42,
+              -0.55
+            ],
+            [
+              -90.4,
+              -0.75
+            ],
+            [
+              -90.62,
+              -0.75
+            ],
+            [
+              -90.62,
+              -0.55
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -90.4,
+              -1.17
+            ],
+            [
+              -90.18,
+              -1.17
+            ],
+            [
+              -90.18,
+              -1.4
+            ],
+            [
+              -90.42,
+              -1.4
+            ],
+            [
+              -90.4,
+              -1.17
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -91.34,
+      "lat": -0.46875
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Spheniscus_mendiculus_450655596.jpg/960px-Spheniscus_mendiculus_450655596.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Spheniscus_mendiculus_450655596.jpg/330px-Spheniscus_mendiculus_450655596.jpg",
+      "photoCredit": "Ingvild Riska",
+      "photoLicense": "Spheniscus mendiculus 450655596.jpg · Ingvild Riska · CC BY 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "A Penguin Cooled by Deep Water",
+    "driverId": "cold-current",
+    "notes": {
+      "family": "Spheniscidae",
+      "order": "Sphenisciformes",
+      "biome": "Western Galápagos coasts and cold upwelling",
+      "climate": "Equatorial, cooled by ocean currents",
+      "fieldCues": "Stay on the western Galápagos, especially Isabela and Fernandina. Mainland Ecuador and warm eastern islands are the wrong water."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "maleo",
+    "commonName": "Maleo",
+    "binomial": "Macrocephalon maleo",
+    "taxon": "Birds",
+    "realm": "Australasian",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Burrows eggs in warm sand",
+    "whyHere": "The maleo is a megapode that never sits on its eggs; instead it buries them in warm beach sand or soil heated by volcanic geothermal vents, and the chicks dig themselves out ready to fly.",
+    "fieldNote": {
+      "binomial": "Macrocephalon maleo",
+      "realm": "Australasian",
+      "habitat": "Sulawesi forest and communal nesting beaches",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Eggs Warmed by Sun and Volcanoes",
+      "body": "The maleo is a megapode that never sits on its eggs; instead it buries them in warm beach sand or soil heated by volcanic geothermal vents, and the chicks dig themselves out ready to fly. It lives only on Sulawesi, east of Wallace's Line, where deep ocean trenches kept Asian and Australasian animals apart for millions of years."
+    },
+    "biomeCue": "Sulawesi forest and communal nesting beaches",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            119.38,
+            -3.4
+          ],
+          [
+            119.42,
+            -4.4
+          ],
+          [
+            119.4,
+            -5.62
+          ],
+          [
+            119.9,
+            -5.55
+          ],
+          [
+            122.55,
+            -5.62
+          ],
+          [
+            122.9,
+            -5.3
+          ],
+          [
+            123.7,
+            -1.35
+          ],
+          [
+            125.1,
+            1.55
+          ],
+          [
+            124.84,
+            1.75
+          ],
+          [
+            123.9,
+            1.05
+          ],
+          [
+            122.9,
+            0.9
+          ],
+          [
+            121.8,
+            0.75
+          ],
+          [
+            120.5,
+            0.55
+          ],
+          [
+            119.7,
+            -1.6
+          ],
+          [
+            119.38,
+            -3.4
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 121.6926995192448,
+      "lat": -1.9805673166975495
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Macrocephalon_maleo_-_Muara_Pusian_%282%29.JPG/960px-Macrocephalon_maleo_-_Muara_Pusian_%282%29.JPG",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Macrocephalon_maleo_-_Muara_Pusian_%282%29.JPG/330px-Macrocephalon_maleo_-_Muara_Pusian_%282%29.JPG",
+      "photoCredit": "Ariefrahman",
+      "photoLicense": "Macrocephalon maleo - Muara Pusian (2).JPG · Ariefrahman · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Eggs Warmed by Sun and Volcanoes",
+    "driverId": "deep-trench",
+    "notes": {
+      "family": "Megapodiidae",
+      "order": "Galliformes",
+      "biome": "Sulawesi forest and communal nesting beaches",
+      "climate": "Hot, wet Wallacean island",
+      "fieldCues": "Sulawesi only, east of Wallace's Line. Borneo and the Philippines hold other megapodes, not the maleo."
+    },
+    "biome": "wallacea-australasia"
+  },
+  {
+    "id": "andean-flamingo",
+    "commonName": "Andean Flamingo",
+    "binomial": "Phoenicoparrus andinus",
+    "taxon": "Birds",
+    "realm": "Neotropical",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Pink wader, high salt lakes",
+    "whyHere": "The Andean flamingo feeds on tiny diatoms in shallow, salty lakes of the high Andean Altiplano, mostly between about 3,500 and 4,500 meters in Peru, Bolivia, Chile, and Argentina.",
+    "fieldNote": {
+      "binomial": "Phoenicoparrus andinus",
+      "realm": "Neotropical",
+      "habitat": "High Andean salt lakes",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "Flamingos Above the Clouds",
+      "body": "The Andean flamingo feeds on tiny diatoms in shallow, salty lakes of the high Andean Altiplano, mostly between about 3,500 and 4,500 meters in Peru, Bolivia, Chile, and Argentina. These cold, dry plateaus sit in the rain shadow behind the Andes, and their scattered wetlands act like islands of habitat high in the sky."
+    },
+    "biomeCue": "High Andean salt lakes",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -69.8,
+            -14.6
+          ],
+          [
+            -67.8,
+            -15.2
+          ],
+          [
+            -66.4,
+            -17.6
+          ],
+          [
+            -66.3,
+            -20.5
+          ],
+          [
+            -66.6,
+            -23.5
+          ],
+          [
+            -66.8,
+            -26.8
+          ],
+          [
+            -67.6,
+            -27.8
+          ],
+          [
+            -68.6,
+            -27.2
+          ],
+          [
+            -68.9,
+            -24.5
+          ],
+          [
+            -68.6,
+            -22
+          ],
+          [
+            -68.9,
+            -19.5
+          ],
+          [
+            -69.4,
+            -17.5
+          ],
+          [
+            -70.2,
+            -16
+          ],
+          [
+            -69.8,
+            -14.6
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -68.28098127984651,
+      "lat": -20.525190901154826
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Andean_Flamingo%2C_Salta%2C_AR_imported_from_iNaturalist_photo_171995487.jpg/960px-Andean_Flamingo%2C_Salta%2C_AR_imported_from_iNaturalist_photo_171995487.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Andean_Flamingo%2C_Salta%2C_AR_imported_from_iNaturalist_photo_171995487.jpg/330px-Andean_Flamingo%2C_Salta%2C_AR_imported_from_iNaturalist_photo_171995487.jpg",
+      "photoCredit": "Luciano Massa",
+      "photoLicense": "Andean Flamingo, Salta, AR imported from iNaturalist photo 171995487.jpg · Luciano Massa · CC BY 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Flamingos Above the Clouds",
+    "driverId": "sky-island",
+    "notes": {
+      "family": "Phoenicopteridae",
+      "order": "Phoenicopteriformes",
+      "biome": "High Andean salt lakes",
+      "climate": "Cold, dry alpine saline wetlands",
+      "fieldCues": "Look to salt lakes on the Andean altiplano of Peru, Bolivia, Chile, and Argentina. Lowland coasts are the wrong elevation."
+    },
+    "biome": "alpine-polar"
+  },
+  {
+    "id": "oilbird",
+    "commonName": "Oilbird",
+    "binomial": "Steatornis caripensis",
+    "taxon": "Birds",
+    "realm": "Neotropical",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Echolocating cave-roosting fruit-eater",
+    "whyHere": "The oilbird is a nocturnal fruit-eater that roosts and nests deep inside caves in the mountains and forests of northern South America and Trinidad.",
+    "fieldNote": {
+      "binomial": "Steatornis caripensis",
+      "realm": "Neotropical",
+      "habitat": "Caves in northern South American forest and mountains",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Clicking Through the Dark Cave",
+      "body": "The oilbird is a nocturnal fruit-eater that roosts and nests deep inside caves in the mountains and forests of northern South America and Trinidad. Like a bat, it finds its way in total darkness by making sharp clicking sounds and listening for the echoes."
+    },
+    "biomeCue": "Caves in northern South American forest and mountains",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              -79.5,
+              7
+            ],
+            [
+              -77,
+              8.5
+            ],
+            [
+              -73,
+              11
+            ],
+            [
+              -69,
+              11.2
+            ],
+            [
+              -64,
+              10.6
+            ],
+            [
+              -61.8,
+              10.7
+            ],
+            [
+              -60.8,
+              8.5
+            ],
+            [
+              -60.5,
+              6
+            ],
+            [
+              -62.5,
+              4.5
+            ],
+            [
+              -64,
+              2
+            ],
+            [
+              -67,
+              1
+            ],
+            [
+              -70,
+              -1
+            ],
+            [
+              -73,
+              -3
+            ],
+            [
+              -75.5,
+              -5
+            ],
+            [
+              -77.5,
+              -6
+            ],
+            [
+              -78.8,
+              -5
+            ],
+            [
+              -78.3,
+              -2
+            ],
+            [
+              -78.8,
+              0.5
+            ],
+            [
+              -78,
+              2
+            ],
+            [
+              -77.5,
+              4
+            ],
+            [
+              -78.5,
+              6
+            ],
+            [
+              -79.5,
+              7
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -61,
+              10.85
+            ],
+            [
+              -60.5,
+              10.85
+            ],
+            [
+              -60.5,
+              10.05
+            ],
+            [
+              -61.05,
+              10.05
+            ],
+            [
+              -61,
+              10.85
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -69.97576069840181,
+      "lat": 4.904729231609208
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Oilbirds.jpg/960px-Oilbirds.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Oilbirds.jpg/330px-Oilbirds.jpg",
+      "photoCredit": "The Lilac Breasted Roller",
+      "photoLicense": "Oilbirds.jpg · The Lilac Breasted Roller · CC BY 2.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Clicking Through the Dark Cave",
+    "driverId": "equatorial-belt",
+    "notes": {
+      "family": "Steatornithidae",
+      "order": "Steatornithiformes",
+      "biome": "Caves in northern South American forest and mountains",
+      "climate": "Humid tropical, cave-roosting",
+      "fieldCues": "Follow cave country from Trinidad through Venezuela, Colombia, and the northern Andes. Open savanna without caves is a poor fit."
+    },
+    "biome": "rainforest-canopy"
+  },
+  {
+    "id": "wrybill",
+    "commonName": "Wrybill",
+    "binomial": "Anarhynchus frontalis",
+    "taxon": "Birds",
+    "realm": "Australasian",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Bill bends to the right",
+    "whyHere": "The wrybill is the only bird in the world whose bill curves sideways, always to the right, which helps it sweep insect larvae from under stones in the braided riverbeds of New Zealand's South Island.",
+    "fieldNote": {
+      "binomial": "Anarhynchus frontalis",
+      "realm": "Australasian",
+      "habitat": "Braided rivers of New Zealand's South Island",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Sideways Bill of the Braided Rivers",
+      "body": "The wrybill is the only bird in the world whose bill curves sideways, always to the right, which helps it sweep insect larvae from under stones in the braided riverbeds of New Zealand's South Island. New Zealand split from the ancient southern supercontinent Gondwana long ago, and its long isolation produced many birds found nowhere else."
+    },
+    "biomeCue": "Braided rivers of New Zealand's South Island",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              171.4,
+              -42.3
+            ],
+            [
+              173.3,
+              -42.2
+            ],
+            [
+              173.2,
+              -43.2
+            ],
+            [
+              172.2,
+              -43.8
+            ],
+            [
+              171.3,
+              -44.4
+            ],
+            [
+              170.2,
+              -44.6
+            ],
+            [
+              169.2,
+              -44.9
+            ],
+            [
+              168.4,
+              -45.3
+            ],
+            [
+              168.3,
+              -44.7
+            ],
+            [
+              169.3,
+              -44
+            ],
+            [
+              170.4,
+              -43.5
+            ],
+            [
+              171,
+              -42.9
+            ],
+            [
+              171.4,
+              -42.3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              174.6,
+              -37.1
+            ],
+            [
+              174.95,
+              -36.95
+            ],
+            [
+              175.1,
+              -37.1
+            ],
+            [
+              174.8,
+              -37.25
+            ],
+            [
+              174.6,
+              -37.1
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 170.68333333333337,
+      "lat": -43.81666666666666
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Side_view_of_wrybill_standing_on_the_sand%2C_looking%2C_showing_its_curved_beak.jpg/960px-Side_view_of_wrybill_standing_on_the_sand%2C_looking%2C_showing_its_curved_beak.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Side_view_of_wrybill_standing_on_the_sand%2C_looking%2C_showing_its_curved_beak.jpg/330px-Side_view_of_wrybill_standing_on_the_sand%2C_looking%2C_showing_its_curved_beak.jpg",
+      "photoCredit": "Pseudopanax at English Wikipedia",
+      "photoLicense": "Side view of wrybill standing on the sand, looking, showing its curved beak.jpg · Pseudopanax at English Wikipedia · Public domain · via Wikimedia Commons"
+    },
+    "storyTitle": "The Sideways Bill of the Braided Rivers",
+    "driverId": "gondwana-relic",
+    "notes": {
+      "family": "Charadriidae",
+      "order": "Charadriiformes",
+      "biome": "Braided rivers of New Zealand's South Island",
+      "climate": "Cool temperate river gravel",
+      "fieldCues": "New Zealand's South Island braided rivers only. Australia and the North Island are outside the breeding range."
+    },
+    "biome": "temperate-boreal"
+  },
+  {
+    "id": "namaqua-sandgrouse",
+    "commonName": "Namaqua Sandgrouse",
+    "binomial": "Pterocles namaqua",
+    "taxon": "Birds",
+    "realm": "Afrotropical",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Soaks belly feathers for chicks",
+    "whyHere": "The Namaqua sandgrouse lives in the dry lands of southwestern Africa, including the Namib and Kalahari.",
+    "fieldNote": {
+      "binomial": "Pterocles namaqua",
+      "realm": "Afrotropical",
+      "habitat": "Namib, Kalahari, and Karoo drylands",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Water Carried in Feathers",
+      "body": "The Namaqua sandgrouse lives in the dry lands of southwestern Africa, including the Namib and Kalahari. Males wade into waterholes and soak the specially absorbent feathers on their bellies, then fly many kilometers back to their chicks, who drink the water straight from the feathers."
+    },
+    "biomeCue": "Namib, Kalahari, and Karoo drylands",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            11.8,
+            -15.8
+          ],
+          [
+            13,
+            -15.8
+          ],
+          [
+            14.5,
+            -17.5
+          ],
+          [
+            17,
+            -17.4
+          ],
+          [
+            19.5,
+            -17.8
+          ],
+          [
+            21,
+            -18.5
+          ],
+          [
+            21.2,
+            -20
+          ],
+          [
+            24,
+            -20
+          ],
+          [
+            25.5,
+            -21.5
+          ],
+          [
+            25,
+            -24
+          ],
+          [
+            23.5,
+            -26.5
+          ],
+          [
+            22,
+            -28.8
+          ],
+          [
+            20.5,
+            -30.5
+          ],
+          [
+            19,
+            -31.8
+          ],
+          [
+            18.2,
+            -31.5
+          ],
+          [
+            17.8,
+            -29.5
+          ],
+          [
+            16.5,
+            -28.5
+          ],
+          [
+            15.2,
+            -26.5
+          ],
+          [
+            14.4,
+            -23.5
+          ],
+          [
+            13.8,
+            -21
+          ],
+          [
+            12.5,
+            -18.5
+          ],
+          [
+            11.8,
+            -15.8
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 18.02025998513807,
+      "lat": -22.81457997604172
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/2012-namaqua-sandgrouse-male.jpg/960px-2012-namaqua-sandgrouse-male.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/2012-namaqua-sandgrouse-male.jpg/330px-2012-namaqua-sandgrouse-male.jpg",
+      "photoCredit": "Yathin sk",
+      "photoLicense": "2012-namaqua-sandgrouse-male.jpg · Yathin sk · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Water Carried in Feathers",
+    "driverId": "arid-belt",
+    "notes": {
+      "family": "Pteroclidae",
+      "order": "Pterocliformes",
+      "biome": "Namib, Kalahari, and Karoo drylands",
+      "climate": "Arid to semi-arid southwestern Africa",
+      "fieldCues": "Stay on the dry southwest of Africa. Wet miombo woodland and equatorial forest are the wrong climate."
+    },
+    "biome": "desert-rain-shadow"
+  },
+  {
+    "id": "gemsbok",
+    "commonName": "Gemsbok",
+    "binomial": "Oryx gazella",
+    "taxon": "Mammals",
+    "realm": "Afrotropical",
+    "difficulty": 2,
+    "microEndemic": false,
+    "fieldHook": "Straight-horned desert antelope",
+    "whyHere": "The gemsbok is a large antelope with long, straight horns that roams the dry savannas and deserts of southwestern Africa, including the Kalahari and the Namib.",
+    "fieldNote": {
+      "binomial": "Oryx gazella",
+      "realm": "Afrotropical",
+      "habitat": "Kalahari, Namib, and Karoo dry savanna",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "Built for the Dry Southwest",
+      "body": "The gemsbok is a large antelope with long, straight horns that roams the dry savannas and deserts of southwestern Africa, including the Kalahari and the Namib. It can let its body temperature rise on hot days and cools blood heading to its brain through a network of fine vessels in its nose, so it can go long stretches without drinking."
+    },
+    "biomeCue": "Kalahari, Namib, and Karoo dry savanna",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            11.8,
+            -17
+          ],
+          [
+            13.5,
+            -16.8
+          ],
+          [
+            16,
+            -17.3
+          ],
+          [
+            19,
+            -17.8
+          ],
+          [
+            21,
+            -18.2
+          ],
+          [
+            23.5,
+            -18.3
+          ],
+          [
+            25.5,
+            -19
+          ],
+          [
+            26,
+            -21.5
+          ],
+          [
+            25,
+            -24
+          ],
+          [
+            23,
+            -25.5
+          ],
+          [
+            22.5,
+            -27.5
+          ],
+          [
+            21,
+            -29.5
+          ],
+          [
+            20,
+            -31.5
+          ],
+          [
+            19,
+            -32.8
+          ],
+          [
+            18.3,
+            -31.5
+          ],
+          [
+            17.5,
+            -29.5
+          ],
+          [
+            16.3,
+            -28
+          ],
+          [
+            15,
+            -26
+          ],
+          [
+            14.3,
+            -23
+          ],
+          [
+            13.2,
+            -21
+          ],
+          [
+            12.2,
+            -19
+          ],
+          [
+            11.8,
+            -17
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 18.386685572814486,
+      "lat": -23.32248567342463
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Gemsbok_%28Oryx_gazella%29_male.jpg/960px-Gemsbok_%28Oryx_gazella%29_male.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Gemsbok_%28Oryx_gazella%29_male.jpg/330px-Gemsbok_%28Oryx_gazella%29_male.jpg",
+      "photoCredit": "Charles J. Sharp",
+      "photoLicense": "Gemsbok (Oryx gazella) male.jpg · Charles J. Sharp · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "Built for the Dry Southwest",
+    "driverId": "arid-belt",
+    "notes": {
+      "family": "Bovidae",
+      "order": "Artiodactyla",
+      "biome": "Kalahari, Namib, and Karoo dry savanna",
+      "climate": "Arid southwestern Africa",
+      "fieldCues": "Look to dry southwestern Africa. Equatorial rainforest and high East African mountains sit outside the oryx stronghold."
+    },
+    "biome": "desert-rain-shadow"
+  },
+  {
+    "id": "lowland-anoa",
+    "commonName": "Lowland Anoa",
+    "binomial": "Bubalus depressicornis",
+    "taxon": "Mammals",
+    "realm": "Australasian",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Dwarf buffalo of Sulawesi",
+    "whyHere": "The lowland anoa is a small, shy wild buffalo, standing under a meter at the shoulder, that lives in the forests of Sulawesi.",
+    "fieldNote": {
+      "binomial": "Bubalus depressicornis",
+      "realm": "Australasian",
+      "habitat": "Sulawesi lowland forest",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "A Small Buffalo Across the Deep Trench",
+      "body": "The lowland anoa is a small, shy wild buffalo, standing under a meter at the shoulder, that lives in the forests of Sulawesi. Sulawesi lies east of Wallace's Line, where deep-water trenches separate Asian and Australasian animals, and the anoa is one of the few large grazing mammals that reached the island."
+    },
+    "biomeCue": "Sulawesi lowland forest",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            119.38,
+            -3.4
+          ],
+          [
+            119.42,
+            -4.4
+          ],
+          [
+            119.4,
+            -5.62
+          ],
+          [
+            119.9,
+            -5.55
+          ],
+          [
+            122.55,
+            -5.62
+          ],
+          [
+            122.9,
+            -5.3
+          ],
+          [
+            123.7,
+            -1.35
+          ],
+          [
+            125.1,
+            1.55
+          ],
+          [
+            124.84,
+            1.75
+          ],
+          [
+            123.9,
+            1.05
+          ],
+          [
+            122.9,
+            0.9
+          ],
+          [
+            121.8,
+            0.75
+          ],
+          [
+            120.5,
+            0.55
+          ],
+          [
+            119.7,
+            -1.6
+          ],
+          [
+            119.38,
+            -3.4
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 121.6926995192448,
+      "lat": -1.9805673166975495
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Anoa_Bubalus_depressicornis_Surabaya_Zoo.jpg/960px-Anoa_Bubalus_depressicornis_Surabaya_Zoo.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Anoa_Bubalus_depressicornis_Surabaya_Zoo.jpg/330px-Anoa_Bubalus_depressicornis_Surabaya_Zoo.jpg",
+      "photoCredit": "Sakurai Midori",
+      "photoLicense": "Anoa Bubalus depressicornis Surabaya Zoo.jpg · Sakurai Midori · CC BY 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "A Small Buffalo Across the Deep Trench",
+    "driverId": "deep-trench",
+    "notes": {
+      "family": "Bovidae",
+      "order": "Artiodactyla",
+      "biome": "Sulawesi lowland forest",
+      "climate": "Hot, wet Wallacean island forest",
+      "fieldCues": "Sulawesi only, east of Wallace's Line. Borneo and Java hold different wild cattle."
+    },
+    "biome": "wallacea-australasia"
+  },
+  {
+    "id": "quokka",
+    "commonName": "Quokka",
+    "binomial": "Setonix brachyurus",
+    "taxon": "Mammals",
+    "realm": "Australasian",
+    "difficulty": 2,
+    "microEndemic": true,
+    "fieldHook": "Smiling island marsupial",
+    "whyHere": "The quokka is a small wallaby famous for its friendly-looking face, living on Rottnest and Bald Islands and in a few mainland pockets of southwestern Australia.",
+    "fieldNote": {
+      "binomial": "Setonix brachyurus",
+      "realm": "Australasian",
+      "habitat": "Southwest Australian islands and mainland thickets",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "A Marsupial on Australia's Island Edge",
+      "body": "The quokka is a small wallaby famous for its friendly-looking face, living on Rottnest and Bald Islands and in a few mainland pockets of southwestern Australia. Australia's marsupials trace back to the breakup of Gondwana, and rising seas after the last ice age cut the quokka's island populations off from the mainland."
+    },
+    "biomeCue": "Southwest Australian islands and mainland thickets",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              115.53,
+              -31.95
+            ],
+            [
+              115.57,
+              -31.95
+            ],
+            [
+              115.57,
+              -32.03
+            ],
+            [
+              115.53,
+              -32.03
+            ],
+            [
+              115.53,
+              -31.95
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              115.66,
+              -32.27
+            ],
+            [
+              115.71,
+              -32.27
+            ],
+            [
+              115.71,
+              -32.32
+            ],
+            [
+              115.66,
+              -32.32
+            ],
+            [
+              115.66,
+              -32.27
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              116.6,
+              -34.6
+            ],
+            [
+              116.9,
+              -34.68
+            ],
+            [
+              116.8,
+              -35.05
+            ],
+            [
+              116.35,
+              -35.05
+            ],
+            [
+              116,
+              -34.85
+            ],
+            [
+              116.6,
+              -34.6
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 115.54999999999998,
+      "lat": -31.990000000000002
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Setonix_brachyurus_on_Rottnest_Island_1.jpg/960px-Setonix_brachyurus_on_Rottnest_Island_1.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Setonix_brachyurus_on_Rottnest_Island_1.jpg/330px-Setonix_brachyurus_on_Rottnest_Island_1.jpg",
+      "photoCredit": "Christophe95",
+      "photoLicense": "Setonix brachyurus on Rottnest Island 1.jpg · Christophe95 · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "A Marsupial on Australia's Island Edge",
+    "driverId": "gondwana-relic",
+    "notes": {
+      "family": "Macropodidae",
+      "order": "Diprotodontia",
+      "biome": "Southwest Australian islands and mainland thickets",
+      "climate": "Mediterranean southwest Australia",
+      "fieldCues": "Rottnest Island and a few southwest Australian pockets. The wet east coast and Tasmania are outside the quokka range."
+    },
+    "biome": "island-endemic"
+  },
+  {
+    "id": "saiga-antelope",
+    "commonName": "Saiga Antelope",
+    "binomial": "Saiga tatarica",
+    "taxon": "Mammals",
+    "realm": "Palearctic",
+    "difficulty": 3,
+    "microEndemic": false,
+    "fieldHook": "Bulbous nose filters dust",
+    "whyHere": "The saiga antelope lives on the dry, open steppes and semi-deserts of Central Asia, a vast interior far from the oceans and sheltered from moist air by the mountain chains of Asia to the south.",
+    "fieldNote": {
+      "binomial": "Saiga tatarica",
+      "realm": "Palearctic",
+      "habitat": "Central Asian steppe and semi-desert",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Strange Nose of the Steppe",
+      "body": "The saiga antelope lives on the dry, open steppes and semi-deserts of Central Asia, a vast interior far from the oceans and sheltered from moist air by the mountain chains of Asia to the south. Its distinctive bulbous nose filters dust in summer and warms frigid air in winter, and herds migrate long distances with the seasons."
+    },
+    "biomeCue": "Central Asian steppe and semi-desert",
+    "conservation": "Least Concern",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              46,
+              46.8
+            ],
+            [
+              48.5,
+              46.8
+            ],
+            [
+              48.5,
+              45
+            ],
+            [
+              46.2,
+              45
+            ],
+            [
+              46,
+              46.8
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              50,
+              49.2
+            ],
+            [
+              54,
+              51.3
+            ],
+            [
+              60,
+              52.2
+            ],
+            [
+              66,
+              52.5
+            ],
+            [
+              72,
+              52.3
+            ],
+            [
+              77,
+              51.2
+            ],
+            [
+              79.5,
+              49
+            ],
+            [
+              77,
+              46.5
+            ],
+            [
+              72,
+              45
+            ],
+            [
+              66,
+              44
+            ],
+            [
+              61,
+              43.8
+            ],
+            [
+              56,
+              44.2
+            ],
+            [
+              52,
+              45.5
+            ],
+            [
+              50.5,
+              47
+            ],
+            [
+              50,
+              49.2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              92,
+              48.6
+            ],
+            [
+              95.5,
+              48.6
+            ],
+            [
+              96.5,
+              47.2
+            ],
+            [
+              94,
+              46.3
+            ],
+            [
+              92,
+              47
+            ],
+            [
+              92,
+              48.6
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 66.67318018761523,
+      "lat": 49.05558717503126
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Saiga_antelope_at_the_Stepnoi_Sanctuary.jpg/960px-Saiga_antelope_at_the_Stepnoi_Sanctuary.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Saiga_antelope_at_the_Stepnoi_Sanctuary.jpg/330px-Saiga_antelope_at_the_Stepnoi_Sanctuary.jpg",
+      "photoCredit": "Andrey Giljov",
+      "photoLicense": "Saiga antelope at the Stepnoi Sanctuary.jpg · Andrey Giljov · CC BY-SA 4.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Strange Nose of the Steppe",
+    "driverId": "rain-shadow",
+    "notes": {
+      "family": "Bovidae",
+      "order": "Artiodactyla",
+      "biome": "Central Asian steppe and semi-desert",
+      "climate": "Cold, dry continental interior",
+      "fieldCues": "Follow the open steppe of Kazakhstan and neighboring Central Asia. Forests and true sand deserts are poorer fits."
+    },
+    "biome": "savanna-grassland"
+  },
+  {
+    "id": "olm",
+    "commonName": "Olm",
+    "binomial": "Proteus anguinus",
+    "taxon": "Reptiles & Amphibians",
+    "realm": "Palearctic",
+    "difficulty": 5,
+    "microEndemic": true,
+    "fieldHook": "Blind salamander of caves",
+    "whyHere": "The olm is a pale, blind salamander that spends its whole life in the flooded caves of the Dinaric Karst, a belt of limestone along the Adriatic coast from northeastern Italy through Slovenia and Croatia to Bosnia and Montenegro.",
+    "fieldNote": {
+      "binomial": "Proteus anguinus",
+      "realm": "Palearctic",
+      "habitat": "Flooded caves of the Dinaric Karst",
+      "elevation": "Lowland to regional strongholds",
+      "evolutionaryStory": "The Dragon of the Limestone Caves",
+      "body": "The olm is a pale, blind salamander that spends its whole life in the flooded caves of the Dinaric Karst, a belt of limestone along the Adriatic coast from northeastern Italy through Slovenia and Croatia to Bosnia and Montenegro. Each cave system is an isolated underground world, and the olm can live for decades and go years without food."
+    },
+    "biomeCue": "Flooded caves of the Dinaric Karst",
+    "conservation": "Endangered",
+    "range": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            12.2,
+            46.1
+          ],
+          [
+            13.4,
+            46.3
+          ],
+          [
+            14.2,
+            46.2
+          ],
+          [
+            15.1,
+            45.8
+          ],
+          [
+            15.8,
+            45.3
+          ],
+          [
+            16.5,
+            44.6
+          ],
+          [
+            17.5,
+            43.8
+          ],
+          [
+            18.3,
+            42.9
+          ],
+          [
+            18.4,
+            42.4
+          ],
+          [
+            17.9,
+            42.5
+          ],
+          [
+            17.2,
+            43.1
+          ],
+          [
+            16.3,
+            43.6
+          ],
+          [
+            15.4,
+            44.2
+          ],
+          [
+            14.5,
+            44.9
+          ],
+          [
+            13.6,
+            45.5
+          ],
+          [
+            12.6,
+            45.7
+          ],
+          [
+            12.2,
+            46.1
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": 15.401309610436329,
+      "lat": 44.66545857966038
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Covecija_ribica.jpg/960px-Covecija_ribica.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Covecija_ribica.jpg/330px-Covecija_ribica.jpg",
+      "photoCredit": "Ranko",
+      "photoLicense": "Covecija ribica.jpg · Ranko · CC BY 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "The Dragon of the Limestone Caves",
+    "driverId": "sky-island",
+    "notes": {
+      "family": "Proteidae",
+      "order": "Urodela",
+      "biome": "Flooded caves of the Dinaric Karst",
+      "climate": "Cool, dark karst groundwater",
+      "fieldCues": "Stay in the limestone cave systems along the Adriatic hinterland. Surface rivers and non-karst rock are the wrong habitat."
+    },
+    "biome": "temperate-boreal"
+  },
+  {
+    "id": "puya-raimondii",
+    "commonName": "Queen of the Andes",
+    "binomial": "Puya raimondii",
+    "taxon": "Marine & Plants",
+    "realm": "Neotropical",
+    "difficulty": 4,
+    "microEndemic": false,
+    "fieldHook": "Giant bromeliad blooms once",
+    "whyHere": "Puya raimondii, the Queen of the Andes, is the largest bromeliad in the world, growing a spiky rosette and, after many decades, a flower spike that can reach about 10 meters tall with thousands of flowers.",
+    "fieldNote": {
+      "binomial": "Puya raimondii",
+      "realm": "Neotropical",
+      "habitat": "High Andean puna grassland",
+      "elevation": "Montane to polar elevations",
+      "evolutionaryStory": "A Century Before the Great Bloom",
+      "body": "Puya raimondii, the Queen of the Andes, is the largest bromeliad in the world, growing a spiky rosette and, after many decades, a flower spike that can reach about 10 meters tall with thousands of flowers. It grows in scattered high-Andean grasslands of Peru and Bolivia, mostly between about 3,200 and 4,800 meters, where cold nights and intense sun shape life on isolated mountain slopes."
+    },
+    "biomeCue": "High Andean puna grassland",
+    "conservation": "Vulnerable",
+    "range": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              -77.9,
+              -8.5
+            ],
+            [
+              -77.6,
+              -8.6
+            ],
+            [
+              -77.7,
+              -10.3
+            ],
+            [
+              -78.1,
+              -10.2
+            ],
+            [
+              -77.9,
+              -8.5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -76.3,
+              -11.3
+            ],
+            [
+              -75.8,
+              -11.5
+            ],
+            [
+              -76,
+              -12.2
+            ],
+            [
+              -76.5,
+              -12
+            ],
+            [
+              -76.3,
+              -11.3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -74.8,
+              -12.8
+            ],
+            [
+              -73.8,
+              -13.3
+            ],
+            [
+              -74.2,
+              -14.3
+            ],
+            [
+              -75.2,
+              -13.8
+            ],
+            [
+              -74.8,
+              -12.8
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -73.2,
+              -13.2
+            ],
+            [
+              -72,
+              -13.4
+            ],
+            [
+              -71.3,
+              -14.2
+            ],
+            [
+              -72.2,
+              -14.6
+            ],
+            [
+              -73.3,
+              -14
+            ],
+            [
+              -73.2,
+              -13.2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -70.4,
+              -15.3
+            ],
+            [
+              -69.2,
+              -15.6
+            ],
+            [
+              -68.8,
+              -16.6
+            ],
+            [
+              -69.8,
+              -16.8
+            ],
+            [
+              -70.6,
+              -16
+            ],
+            [
+              -70.4,
+              -15.3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -69,
+              -17
+            ],
+            [
+              -68.3,
+              -17.8
+            ],
+            [
+              -68.9,
+              -18.3
+            ],
+            [
+              -69.4,
+              -17.6
+            ],
+            [
+              -69,
+              -17
+            ]
+          ]
+        ]
+      ]
+    },
+    "centroid": {
+      "lng": -73.21923937150217,
+      "lat": -13.686562505125703
+    },
+    "media": {
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Puya_raimondii_h%C3%A1bito.jpg/960px-Puya_raimondii_h%C3%A1bito.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Puya_raimondii_h%C3%A1bito.jpg/330px-Puya_raimondii_h%C3%A1bito.jpg",
+      "photoCredit": "Pepe Roque",
+      "photoLicense": "Puya raimondii hábito.jpg · Pepe Roque · CC BY-SA 3.0 · via Wikimedia Commons"
+    },
+    "storyTitle": "A Century Before the Great Bloom",
+    "driverId": "sky-island",
+    "notes": {
+      "family": "Bromeliaceae",
+      "order": "Poales",
+      "biome": "High Andean puna grassland",
+      "climate": "Cold, dry alpine steppe",
+      "fieldCues": "Look to scattered high-Andean grasslands in Peru and Bolivia. Cloud forest and low desert coast sit off the puna."
+    },
+    "biome": "alpine-polar"
+  }
+]

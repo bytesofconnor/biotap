@@ -3,6 +3,7 @@ import { packMetaFor } from "@/data/packMembership";
 import { hashString, mulberry32 } from "@/domain/daily";
 import type { Species } from "@/domain/types";
 import { getBirdCallProfile } from "@/lib/birdAudio";
+import { driverForSpecies, EARTH_FORCES_PACK_DRIVERS } from "@/lib/earthForces/drivers";
 
 export type PackSession = {
   slug: PackSlug;
@@ -30,6 +31,9 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
 export function packPool(pack: PracticePack, corpus: Species[]): Species[] {
   if (pack.slug === "birdsong-masters") {
     return corpus.filter((species) => species.taxon === "Birds");
+  }
+  if (pack.slug === "earth-forces") {
+    return corpus.filter((species) => EARTH_FORCES_PACK_DRIVERS.includes(driverForSpecies(species).driverId));
   }
   return corpus.filter((species) => species.packs?.includes(pack.slug));
 }
@@ -116,6 +120,23 @@ function applyDiversity(slug: PackSlug, chosen: Species[], pool: Species[], rng:
         const block = packMetaFor(species.id, species.difficulty, species.taxon).rainforestBlock;
         return Boolean(block && !blocks.has(block));
       });
+    }
+  }
+
+  if (slug === "earth-forces") {
+    const drivers = () => new Set(next.map((species) => driverForSpecies(species).driverId));
+    while (drivers().size < 3) {
+      const have = drivers();
+      const replacement = unused().find((species) => !have.has(driverForSpecies(species).driverId));
+      if (!replacement) break;
+      const counts = new Map<string, number>();
+      for (const species of next) {
+        const id = driverForSpecies(species).driverId;
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
+      const replaceAt = next.findIndex((species) => (counts.get(driverForSpecies(species).driverId) ?? 0) > 1);
+      if (replaceAt < 0) break;
+      next[replaceAt] = replacement;
     }
   }
 

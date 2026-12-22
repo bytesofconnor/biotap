@@ -1,5 +1,6 @@
 import type { PackSlug } from "@/content/practicePacks";
 import { WAVE4_BIOMES } from "./wave4";
+import { WAVE5_BIOMES } from "./wave5";
 
 export type WallaceaSide = "sunda" | "wallacea" | "sahul";
 export type IslandGroup = "madagascar" | "galapagos" | "new-zealand" | "socotra" | "seychelles" | "other";
@@ -112,6 +113,18 @@ const OVERRIDES: Record<string, Partial<PackMeta> & { packs?: PackSlug[] }> = {
   "socotra-dragon-blood-tree": { packs: ["island-endemics", "desert-rain-shadow"], islandGroup: "socotra" },
   "antarctic-hair-grass": { packs: ["alpine-polar"] },
   "lord-howe-island-stick-insect": { packs: ["island-endemics"], islandGroup: "other" },
+  "galapagos-penguin": { packs: ["island-endemics", "birdsong-masters"], islandGroup: "galapagos" },
+  maleo: { packs: ["wallacea-australasia", "island-endemics", "birdsong-masters"], wallaceaSide: "wallacea" },
+  "andean-flamingo": { packs: ["alpine-polar", "birdsong-masters"] },
+  oilbird: { packs: ["rainforest-canopy", "birdsong-masters"], rainforestBlock: "amazon" },
+  wrybill: { packs: ["island-endemics", "birdsong-masters"], islandGroup: "new-zealand" },
+  "namaqua-sandgrouse": { packs: ["desert-rain-shadow", "birdsong-masters"] },
+  gemsbok: { packs: ["desert-rain-shadow"] },
+  "lowland-anoa": { packs: ["wallacea-australasia", "island-endemics"], wallaceaSide: "wallacea" },
+  quokka: { packs: ["island-endemics", "wallacea-australasia"], islandGroup: "other", wallaceaSide: "sahul" },
+  "saiga-antelope": { packs: ["desert-rain-shadow"] },
+  olm: { packs: ["island-endemics"], islandGroup: "other" },
+  "puya-raimondii": { packs: ["alpine-polar"] },
 };
 
 function difficultyFromTier(tier: number): 1 | 2 | 3 {
@@ -122,7 +135,7 @@ function difficultyFromTier(tier: number): 1 | 2 | 3 {
 
 export function packMetaFor(speciesId: string, difficulty: number, taxon: string): PackMeta {
   const override = OVERRIDES[speciesId];
-  const biome = WAVE4_BIOMES[speciesId];
+  const biome = WAVE4_BIOMES[speciesId] ?? WAVE5_BIOMES[speciesId];
   const seeded = biome ? BIOME_TO_PACK[biome] : undefined;
   const packs = new Set<PackSlug>(override?.packs ?? (seeded ? [seeded] : []));
   if (taxon === "Birds") packs.add("birdsong-masters");

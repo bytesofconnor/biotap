@@ -21,6 +21,13 @@ export function emptyPackStats(): PackStats {
   return stats;
 }
 
+/** Cached server snapshot for useSyncExternalStore. Must keep a stable identity. */
+export const SERVER_PACK_STATS: PackStats = emptyPackStats();
+
+export function getServerPackStats(): PackStats {
+  return SERVER_PACK_STATS;
+}
+
 export function recordPackPlay(stats: PackStats, slug: PackSlug, score: number, dateISO: string): PackStats {
   const current = stats[slug] ?? emptyPackStats()[slug];
   const completedDates = current.completedDates.includes(dateISO)
@@ -41,7 +48,7 @@ export function recordPackPlay(stats: PackStats, slug: PackSlug, score: number, 
 let cachedPackStats: PackStats | null = null;
 
 export function loadPackStats(): PackStats {
-  if (typeof window === "undefined") return emptyPackStats();
+  if (typeof window === "undefined") return SERVER_PACK_STATS;
   if (cachedPackStats) return cachedPackStats;
   try {
     const raw = window.localStorage.getItem(PACK_STATS_KEY);

@@ -1,5 +1,6 @@
 import { enrichCatalog, type RawSpecies } from "./enrich";
 import { WAVE4_RAW_SPECIES } from "./wave4";
+import { WAVE5_RAW_SPECIES } from "./wave5";
 
 const RAW_SPECIES: RawSpecies[] = [
   {
@@ -4864,7 +4865,7 @@ const RAW_SPECIES: RawSpecies[] = [
   }
 ];
 
-export const SPECIES_CATALOG = enrichCatalog([...RAW_SPECIES, ...WAVE4_RAW_SPECIES]);
+export const SPECIES_CATALOG = enrichCatalog([...RAW_SPECIES, ...WAVE4_RAW_SPECIES, ...WAVE5_RAW_SPECIES]);
 
 export const SPECIES_BY_ID: Record<string, (typeof SPECIES_CATALOG)[number]> = Object.fromEntries(
   SPECIES_CATALOG.map((species) => [species.id, species]),

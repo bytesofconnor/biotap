@@ -41,6 +41,12 @@ import {
 import { GLOBE_SKY, GLOBE_STYLE } from "@/lib/globe-style";
 import { arcDurationFor, easeOutCubic, sliceArcByProgress } from "@/lib/geo/arcAnimation";
 import { buildLatitudeGuidesGeoJSON } from "@/lib/geo/latitudeGuides";
+import {
+  EARTH_FORCES_LAYER_IDS,
+  EARTH_FORCES_SOURCE_ID,
+  earthForcesLayerStates,
+  type ForcesFocus,
+} from "@/lib/earthForces/earthForcesLayers";
 import { getStarfieldDataUrl } from "@/lib/starfield";
 
 export type AtlasOverlay = {
@@ -65,6 +71,8 @@ export type GlobeCanvasProps = {
   flyTarget?: { pin: LngLat; range: RangeGeoJSON } | null;
   resetView?: boolean;
   latLines?: boolean;
+  earthForces?: boolean;
+  earthForcesFocus?: ForcesFocus;
   onTap?: (point: LngLat) => void;
 };
 
@@ -162,6 +170,8 @@ export function GlobeCanvas({
   flyTarget = null,
   resetView = false,
   latLines = false,
+  earthForces = false,
+  earthForcesFocus = "all",
   onTap,
 }: GlobeCanvasProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -170,6 +180,7 @@ export function GlobeCanvas({
   const [contextLost, setContextLost] = useState(false);
   const [arcLanded, setArcLanded] = useState(true);
   const latLinesRef = useRef(latLines);
+  const earthForcesLoadedRef = useRef(false);
   const pinMarkerRef = useRef<Marker | null>(null);
   const arcEndMarkerRef = useRef<Marker | null>(null);
   const kmBadgeRef = useRef<HTMLDivElement | null>(null);
@@ -256,6 +267,9 @@ export function GlobeCanvas({
       if (!map.getSource("nearest-point")) {
         map.addSource("nearest-point", { type: "geojson", data: emptyCollection() });
       }
+      if (!map.getSource(EARTH_FORCES_SOURCE_ID)) {
+        map.addSource(EARTH_FORCES_SOURCE_ID, { type: "geojson", data: emptyCollection() });
+      }
       if (map.getLayer("realm-fill")) return;
       if (!map.getLayer("latitude-guides-casing")) {
         map.addLayer(
@@ -286,6 +300,85 @@ export function GlobeCanvas({
             },
           },
         );
+      }
+      if (!map.getLayer("earth-forces-uplift-casing")) {
+        const hidden = { visibility: "none" as const, "line-cap": "round" as const, "line-join": "round" as const };
+        map.addLayer({
+          id: "earth-forces-uplift-casing",
+          type: "line",
+          source: EARTH_FORCES_SOURCE_ID,
+          filter: ["==", ["get", "forceType"], "uplift"],
+          layout: hidden,
+          paint: {
+            "line-color": "#00000f",
+            "line-opacity": 0.35,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 0, 4.5, 4, 6, 8, 7.5],
+          },
+        });
+        map.addLayer({
+          id: "earth-forces-uplift",
+          type: "line",
+          source: EARTH_FORCES_SOURCE_ID,
+          filter: ["==", ["get", "forceType"], "uplift"],
+          layout: hidden,
+          paint: {
+            "line-color": "#d97757",
+            "line-opacity": 0.7,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 0, 2.2, 4, 3.2, 8, 4.2],
+          },
+        });
+        map.addLayer({
+          id: "earth-forces-cold",
+          type: "line",
+          source: EARTH_FORCES_SOURCE_ID,
+          filter: ["==", ["get", "forceType"], "cold_current"],
+          layout: hidden,
+          paint: {
+            "line-color": "#67e8f9",
+            "line-opacity": 0.65,
+            "line-dasharray": [2, 1.6],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 0, 1.6, 4, 2.2, 8, 2.8],
+          },
+        });
+        map.addLayer({
+          id: "earth-forces-warm",
+          type: "line",
+          source: EARTH_FORCES_SOURCE_ID,
+          filter: ["==", ["get", "forceType"], "warm_current"],
+          layout: hidden,
+          paint: {
+            "line-color": "#fb9278",
+            "line-opacity": 0.6,
+            "line-dasharray": [2, 1.6],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 0, 1.6, 4, 2.2, 8, 2.8],
+          },
+        });
+        map.addLayer({
+          id: "earth-forces-trench-casing",
+          type: "line",
+          source: EARTH_FORCES_SOURCE_ID,
+          filter: ["==", ["get", "forceType"], "trench"],
+          layout: { visibility: "none", "line-cap": "butt", "line-join": "round" },
+          paint: {
+            "line-color": "#00000f",
+            "line-opacity": 0.4,
+            "line-dasharray": [3, 2],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 0, 3.4, 4, 4.2, 8, 5],
+          },
+        });
+        map.addLayer({
+          id: "earth-forces-trench",
+          type: "line",
+          source: EARTH_FORCES_SOURCE_ID,
+          filter: ["==", ["get", "forceType"], "trench"],
+          layout: { visibility: "none", "line-cap": "butt", "line-join": "round" },
+          paint: {
+            "line-color": "#f0b35a",
+            "line-opacity": 0.85,
+            "line-dasharray": [3, 2],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 0, 1.8, 4, 2.4, 8, 3],
+          },
+        });
       }
       map.addLayer({
         id: "realm-fill",
@@ -825,6 +918,34 @@ export function GlobeCanvas({
     };
     apply();
   }, [latLines]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => {
+      const source = map.getSource(EARTH_FORCES_SOURCE_ID) as GeoJSONSource | undefined;
+      if (!source || !map.getLayer("earth-forces-trench")) {
+        map.once("idle", apply);
+        return;
+      }
+      if (earthForces && !earthForcesLoadedRef.current) {
+        earthForcesLoadedRef.current = true;
+        void fetch("/data/earth-forces.geojson")
+          .then((response) => response.json())
+          .then((data: GeoJSON.FeatureCollection) => {
+            source.setData(data);
+          })
+          .catch(() => {
+            earthForcesLoadedRef.current = false;
+          });
+      }
+      const states = earthForcesLayerStates({ enabled: earthForces, focus: earthForcesFocus });
+      for (const id of EARTH_FORCES_LAYER_IDS) {
+        map.setLayoutProperty(id, "visibility", states[id]);
+      }
+    };
+    apply();
+  }, [earthForces, earthForcesFocus]);
 
   useEffect(() => {
     const root = rootRef.current;

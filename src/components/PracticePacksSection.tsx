@@ -6,18 +6,30 @@ import { PRACTICE_PACKS, type PracticePack } from "@/content/practicePacks";
 import { SPECIES_CATALOG } from "@/data";
 import { todayIso } from "@/domain/daily";
 import { packIsPlayable } from "@/lib/packs/selectPackRounds";
-import { emptyPackStats, loadPackStats, subscribePackStats } from "@/lib/packs/packStats";
+import { getServerPackStats, loadPackStats, subscribePackStats } from "@/lib/packs/packStats";
 
 function PackIcon({ pack }: { pack: PracticePack }) {
   return (
     <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e6a84c]/35 text-[#e6a84c]">
-      {pack.icon === "song" ? "♪" : pack.icon === "peak" ? "▲" : pack.icon === "dune" ? "◡" : pack.icon === "line" ? "∥" : pack.icon === "canopy" ? "♣" : "◉"}
+      {pack.icon === "song"
+        ? "♪"
+        : pack.icon === "peak"
+          ? "▲"
+          : pack.icon === "dune"
+            ? "◡"
+            : pack.icon === "line"
+              ? "∥"
+              : pack.icon === "canopy"
+                ? "♣"
+                : pack.icon === "forces"
+                  ? "≈"
+                  : "◉"}
     </span>
   );
 }
 
 export function PracticePacksSection() {
-  const stats = useSyncExternalStore(subscribePackStats, loadPackStats, emptyPackStats);
+  const stats = useSyncExternalStore(subscribePackStats, loadPackStats, getServerPackStats);
   const scroller = useRef<HTMLDivElement | null>(null);
   const [active, setActive] = useState(0);
   const today = todayIso();
@@ -44,7 +56,7 @@ export function PracticePacksSection() {
     <section id="practice-packs" className="mt-1">
       <div className="mb-3 flex items-end justify-between gap-3">
         <h2 className="font-serif text-2xl">Practice Packs</h2>
-        <p className="text-xs text-[#9aaba3]">6 packs · practice never affects your streak</p>
+        <p className="text-xs text-[#9aaba3]">7 packs · practice never affects your streak</p>
       </div>
       <div
         ref={scroller}

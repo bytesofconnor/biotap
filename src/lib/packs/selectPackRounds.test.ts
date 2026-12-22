@@ -5,6 +5,7 @@ import { packMetaFor } from "@/data/packMembership";
 import { applyStreak } from "@/domain/daily";
 import { discoverSpecies } from "@/domain/atlas";
 import { getBirdCallProfile } from "@/lib/birdAudio";
+import { driverForSpecies } from "@/lib/earthForces/drivers";
 import { emptyPackStats, recordPackPlay } from "./packStats";
 import { packIsPlayable, packPool, selectPackRounds } from "./selectPackRounds";
 
@@ -95,6 +96,16 @@ describe("practice pack selection", () => {
     );
     expect(blocks.size).toBeGreaterThanOrEqual(3);
 
+    const forces = selectPackRounds({
+      pack: getPack("earth-forces")!,
+      corpus: SPECIES_CATALOG,
+      dateISO: DATE,
+    });
+    const forceDrivers = new Set(
+      forces.speciesIds.map((id) => driverForSpecies(SPECIES_CATALOG.find((species) => species.id === id)!).driverId),
+    );
+    expect(forceDrivers.size).toBeGreaterThanOrEqual(3);
+
     const songs = selectPackRounds({
       pack: getPack("birdsong-masters")!,
       corpus: SPECIES_CATALOG,
@@ -179,7 +190,7 @@ describe("practice pack selection", () => {
   });
 
   it("T16-10 every pack has at least five eligible species", () => {
-    expect(new Set(PRACTICE_PACKS.map((pack) => pack.slug)).size).toBe(6);
+    expect(new Set(PRACTICE_PACKS.map((pack) => pack.slug)).size).toBe(7);
     for (const pack of PRACTICE_PACKS) {
       expect(packIsPlayable(pack, SPECIES_CATALOG), pack.slug).toBe(true);
       expect(packPool(pack, SPECIES_CATALOG).length).toBeGreaterThanOrEqual(5);

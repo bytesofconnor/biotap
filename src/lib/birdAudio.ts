@@ -75,6 +75,12 @@ const PROFILES: Record<string, BirdCallProfile> = {
   kagu: profile("kagu", "trumpet", 1200, [0.92, 1.25, 1.08], 9, 160, [1, 0.42], 0.11, 7, 0.06, 0.44, "Rhynochetidae"),
   "new-caledonian-crow": profile("new-caledonian-crow", "caw", 700, [0.93, 1.09, 0.97], 3, 360, [1, 0.4], 0.13, 4, 0.05, 0.42, "Corvidae"),
   "snow-petrel": profile("snow-petrel", "chatter", 1100, [1, 0.86], 12, 100, [1, 0.3], 0.16, 9, 0.05, 0.4, "Procellariidae"),
+  "galapagos-penguin": profile("galapagos-penguin", "trumpet", 445, [0.9, 1.24, 1.05, 0.88], 4, 505, [1, 0.6, 0.4, 0.25], 0.12, 3.2, 0.08, 0.5, "Spheniscidae"),
+  maleo: profile("maleo", "caw", 910, [0.84, 1.38, 0.91], 4, 455, [1, 0.5, 0.3], 0.11, 9, 0.06, 0.48, "Megapodiidae"),
+  "andean-flamingo": profile("andean-flamingo", "trumpet", 330, [1, 0.92, 1.04], 6, 365, [1, 0.7, 0.5, 0.35], 0.08, 2.4, 0.05, 0.46, "Phoenicopteridae"),
+  oilbird: profile("oilbird", "chatter", 2480, [1, 1.12, 0.78, 1.2], 8, 95, [1, 0.35], 0.2, 11, 0.07, 0.44, "Steatornithidae"),
+  wrybill: profile("wrybill", "whistle", 3380, [0.94, 1.09, 0.97], 5, 245, [1, 0.08], 0.03, 6, 0.03, 0.4, "Charadriidae"),
+  "namaqua-sandgrouse": profile("namaqua-sandgrouse", "whistle", 1520, [1.1, 0.86, 1.22], 6, 275, [1, 0.25, 0.08], 0.05, 7, 0.04, 0.42, "Pteroclidae"),
 };
 
 const FAMILY_BASE: Record<string, { callType: BirdCallType; baseHz: number }> = {

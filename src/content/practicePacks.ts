@@ -4,11 +4,12 @@ export type PackSlug =
   | "alpine-polar"
   | "rainforest-canopy"
   | "desert-rain-shadow"
-  | "birdsong-masters";
+  | "birdsong-masters"
+  | "earth-forces";
 
 export type BarePlanetRule = 1 | 2 | 3;
 
-export type PackIconId = "island" | "line" | "peak" | "canopy" | "dune" | "song";
+export type PackIconId = "island" | "line" | "peak" | "canopy" | "dune" | "song" | "forces";
 
 export type PracticePack = {
   slug: PackSlug;
@@ -88,6 +89,17 @@ export const PRACTICE_PACKS: PracticePack[] = [
     audioFirst: true,
     accent: "brass",
     icon: "song",
+  },
+  {
+    slug: "earth-forces",
+    title: "Earth Forces",
+    eyebrow: "PACK 07 · GEOLOGY & CLIMATE",
+    tagline: "Cold currents, rain shadows, deep trenches, ancient splits, sky islands",
+    lesson: "Life follows Earth's forces: cold currents cool tropical coasts, mountains cast dry shadows, deep seas divide islands, and ancient splits leave living relics.",
+    rule: 2,
+    audioFirst: false,
+    accent: "brass",
+    icon: "forces",
   },
 ];
 

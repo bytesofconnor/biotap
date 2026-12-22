@@ -3,6 +3,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { RealmMasteryCard } from "@/components/MasteryDashboard";
 import { SpecimenImage } from "@/components/SpecimenImage";
@@ -11,8 +12,35 @@ import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { filterCatalog } from "@/domain/atlas";
 import type { BiogeographicRealm, Species, TaxonGroup } from "@/domain/types";
 import { TAXON_GROUPS, WWF_REALMS } from "@/domain/types";
+import {
+  DRIVER_ORDER,
+  DRIVERS,
+  driverForSpecies,
+  forceCategoryForDriver,
+  type DriverId,
+} from "@/lib/earthForces/drivers";
+import {
+  readEarthForcesPreference,
+  subscribeEarthForces,
+  writeEarthForcesPreference,
+} from "@/lib/earthForces/preference";
 import { readLatLinesPreference, subscribeLatLines } from "@/lib/geo/latitudeGuides";
 import { usePlayerStore } from "@/lib/player-store";
+
+const DRIVER_SESSION_KEY = "biotap.atlas.driver";
+
+function readAtlasDriver(): DriverId | "all" {
+  if (typeof window === "undefined") return "all";
+  const stored = window.sessionStorage.getItem(DRIVER_SESSION_KEY);
+  if (stored === "all" || DRIVER_ORDER.includes(stored as DriverId)) return stored as DriverId | "all";
+  return "all";
+}
+
+function subscribeAtlasDriver(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("biotap-atlas-driver", onStoreChange);
+  return () => window.removeEventListener("biotap-atlas-driver", onStoreChange);
+}
 
 export function AtlasView() {
   const params = useSearchParams();
@@ -20,8 +48,10 @@ export function AtlasView() {
   const { atlas } = usePlayerStore();
   const [realm, setRealm] = useState<BiogeographicRealm | "All">("All");
   const [taxon, setTaxon] = useState<TaxonGroup | "All">("All");
+  const driver = useSyncExternalStore(subscribeAtlasDriver, readAtlasDriver, () => "all" as const);
   const [showRealms, setShowRealms] = useState(false);
   const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => false);
+  const earthForces = useSyncExternalStore(subscribeEarthForces, readEarthForcesPreference, () => false);
   const [selected, setSelected] = useState<Species | null>(() => {
     if (!requested) return null;
     try {
@@ -31,10 +61,20 @@ export function AtlasView() {
     }
   });
 
+  const chooseDriver = (next: DriverId | "all") => {
+    window.sessionStorage.setItem(DRIVER_SESSION_KEY, next);
+    window.dispatchEvent(new Event("biotap-atlas-driver"));
+  };
+
   const discoveredIds = useMemo(() => new Set(atlas.map((entry) => entry.speciesId)), [atlas]);
-  const visible = filterCatalog(SPECIES_CATALOG, realm, taxon).filter((species) =>
-    discoveredIds.has(species.id),
-  );
+  const realmTaxon = filterCatalog(SPECIES_CATALOG, realm, taxon);
+  const discoveredVisible = realmTaxon.filter((species) => {
+    if (!discoveredIds.has(species.id)) return false;
+    if (driver === "all") return true;
+    return driverForSpecies(species).driverId === driver;
+  });
+  const silhouettes = realmTaxon.filter((species) => !discoveredIds.has(species.id));
+  const forcesFocus = driver === "all" ? "all" : (forceCategoryForDriver(driver) ?? "all");
 
   return (
     <div className="min-h-[100dvh] overflow-x-hidden">
@@ -46,28 +86,43 @@ export function AtlasView() {
               className="absolute inset-0 h-full w-full"
               framing="atlas"
               latLines={latLines}
+              earthForces={earthForces}
+              earthForcesFocus={forcesFocus}
               showRealms={showRealms}
-              atlasOverlays={visible.map((species) => ({
+              atlasOverlays={discoveredVisible.map((species) => ({
                 id: species.id,
                 range: species.range,
                 centroid: species.centroid,
               }))}
             />
             <div className="absolute bottom-3 left-3 z-10 flex max-w-[min(92%,420px)] flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => setShowRealms((value) => !value)}
-                className={`inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
-                  showRealms ? "bg-[#4ad691] text-[#082016]" : "hud-panel text-[#eef3ee]"
-                }`}
-              >
-                {showRealms ? "Hide Biogeographic Realms" : "Show Biogeographic Realms"}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowRealms((value) => !value)}
+                  className={`inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
+                    showRealms ? "bg-[#4ad691] text-[#082016]" : "hud-panel text-[#eef3ee]"
+                  }`}
+                >
+                  {showRealms ? "Hide Biogeographic Realms" : "Show Biogeographic Realms"}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={earthForces}
+                  onClick={() => writeEarthForcesPreference(!earthForces)}
+                  className={`inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
+                    earthForces ? "bg-[#e6a84c]/15 text-[#e6a84c] border border-[#e6a84c]/55" : "hud-panel text-[#eef3ee]"
+                  }`}
+                >
+                  EARTH FORCES
+                </button>
+              </div>
+              {earthForces && <EarthForcesLegend focus={forcesFocus} />}
               {showRealms && (
                 <div className="hud-panel flex flex-wrap gap-1 rounded-2xl p-2">
-                  {WWF_REALMS.map((realm) => (
-                    <span key={realm} className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#eef3ee]">
-                      {realm}
+                  {WWF_REALMS.map((item) => (
+                    <span key={item} className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#eef3ee]">
+                      {item}
                     </span>
                   ))}
                 </div>
@@ -109,47 +164,100 @@ export function AtlasView() {
                 </button>
               ))}
             </div>
+            <p className="mt-3 text-[11px] tracking-[0.14em] text-[#9aaba3]">EARTH FORCES</p>
+            <div className="mt-2 flex flex-wrap gap-1.5 pb-1">
+              <button
+                type="button"
+                onClick={() => chooseDriver("all")}
+                className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-2 text-[11px] ${
+                  driver === "all" ? "bg-[#e6a84c] text-[#1a1408]" : "bg-white/6 text-[#d5e0da]"
+                }`}
+              >
+                All
+              </button>
+              {DRIVER_ORDER.map((id) => {
+                const meta = DRIVERS[id];
+                const total = SPECIES_CATALOG.filter((species) => driverForSpecies(species).driverId === id).length;
+                const found = SPECIES_CATALOG.filter(
+                  (species) => discoveredIds.has(species.id) && driverForSpecies(species).driverId === id,
+                ).length;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => chooseDriver(id)}
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[11px]"
+                    style={{
+                      color: driver === id ? "#1a1408" : meta.color,
+                      background: driver === id ? meta.color : meta.tint,
+                      borderColor: meta.border,
+                    }}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: driver === id ? "#1a1408" : meta.color }} />
+                    {meta.label} {found}/{total}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <RealmMasteryCard atlas={atlas} />
           <div className="topo-card max-h-[40dvh] overflow-auto rounded-[24px] p-3">
-            {visible.length === 0 ? (
+            {discoveredVisible.length === 0 && silhouettes.length === 0 ? (
               <div className="p-2">
-                <p className="font-serif text-xl text-white">
-                  {atlas.length === 0 ? "No specimens pinned yet." : "No species match these filters."}
-                </p>
+                <p className="font-serif text-xl text-white">No species match these filters.</p>
                 <p className="mt-2 text-sm leading-relaxed text-[#c5d2cb]">
-                  {atlas.length === 0
-                    ? "Each finished round pins a species to this atlas. Read the bare planet, lock a guess, and the first range will appear on the globe."
-                    : "Try another realm or taxon, or clear the filters to see every discovery you have already made."}
+                  Try another realm, taxon, or Earth force, or clear the filters.
                 </p>
-                {atlas.length === 0 && (
-                  <Link
-                    href="/play"
-                    className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
-                  >
-                    Play Today&apos;s Globe
-                  </Link>
-                )}
               </div>
             ) : (
-              visible.map((species) => (
-                <button
-                  key={species.id}
-                  type="button"
-                  onClick={() => setSelected(species)}
-                  className="mb-2 flex min-h-11 w-full items-center gap-3 rounded-xl bg-black/20 p-2 text-left hover:bg-black/30"
-                >
-                  <SpecimenImage
-                    src={species.media.photoThumbUrl}
-                    alt={species.commonName}
-                    className="h-12 w-12 rounded-lg object-cover"
-                  />
-                  <span>
-                    <span className="block font-serif">{species.commonName}</span>
-                    <span className="text-xs italic text-[#9aaba3]">{species.binomial}</span>
-                  </span>
-                </button>
-              ))
+              <>
+                {discoveredVisible.length === 0 && (
+                  <div className="mb-3 p-2">
+                    <p className="font-serif text-xl text-white">No discoveries here yet.</p>
+                    <p className="mt-2 text-sm leading-relaxed text-[#c5d2cb]">
+                      Play Earth Forces to find some →
+                    </p>
+                    <Link
+                      href="/play?pack=earth-forces"
+                      className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+                    >
+                      Play Earth Forces
+                    </Link>
+                  </div>
+                )}
+                {discoveredVisible.map((species) => (
+                  <button
+                    key={species.id}
+                    type="button"
+                    onClick={() => setSelected(species)}
+                    className="mb-2 flex min-h-11 w-full items-center gap-3 rounded-xl bg-black/20 p-2 text-left hover:bg-black/30"
+                  >
+                    <SpecimenImage
+                      src={species.media.photoThumbUrl}
+                      alt={species.commonName}
+                      className="h-12 w-12 rounded-lg object-cover"
+                    />
+                    <span>
+                      <span className="block font-serif">{species.commonName}</span>
+                      <span className="text-xs italic text-[#9aaba3]">{species.binomial}</span>
+                    </span>
+                  </button>
+                ))}
+                {silhouettes.map((species) => (
+                  <div
+                    key={species.id}
+                    className="mb-2 flex min-h-11 w-full items-center gap-3 rounded-xl bg-black/10 p-2 text-left opacity-70"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-black/40 text-lg text-white/30">
+                      ?
+                    </span>
+                    <span>
+                      <span className="block font-serif text-[#9aaba3]">Undiscovered</span>
+                      <span className="text-xs text-[#6d7c76]">Keep exploring to reveal this range</span>
+                    </span>
+                  </div>
+                ))}
+              </>
             )}
           </div>
         </aside>
