@@ -123,3 +123,67 @@ body {
   border: 1px solid #eafff4;
   box-shadow: 0 0 10px rgba(74, 214, 145, 0.8);
 }
+
+.globe-root .maplibregl-marker {
+  opacity: 1 !important;
+}
+
+.km-badge {
+  border-radius: 999px;
+  background: #e6a84c;
+  color: #1a1408;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.km-badge-float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  opacity: 1;
+}
+
+.story-lock-plate {
+  background-color: #0c1412;
+  background-image:
+    radial-gradient(circle at 30% 20%, rgba(74, 214, 145, 0.08), transparent 36%),
+    repeating-radial-gradient(
+      circle at 70% 80%,
+      rgba(230, 168, 76, 0.08) 0 1px,
+      transparent 1px 14px
+    ),
+    repeating-linear-gradient(
+      125deg,
+      transparent 0 12px,
+      rgba(255, 255, 255, 0.02) 12px 13px
+    );
+  border: 1px solid rgba(230, 168, 76, 0.12);
+}
+
+.acoustic-badge.is-playing {
+  box-shadow: 0 0 0 4px rgba(230, 168, 76, 0.16), 0 0 18px rgba(230, 168, 76, 0.35);
+}
+
+.acoustic-badge .wave-bar {
+  transform-origin: center;
+}
+
+.acoustic-badge.is-playing .wave-bar {
+  animation: acoustic-pulse 0.7s ease-in-out infinite;
+}
+
+.acoustic-badge.is-playing .wave-bar-2 { animation-delay: 0.08s; }
+.acoustic-badge.is-playing .wave-bar-3 { animation-delay: 0.16s; }
+.acoustic-badge.is-playing .wave-bar-4 { animation-delay: 0.24s; }
+.acoustic-badge.is-playing .wave-bar-5 { animation-delay: 0.12s; }
+.acoustic-badge.is-playing .wave-bar-6 { animation-delay: 0.2s; }
+
+@keyframes acoustic-pulse {
+  0%, 100% { transform: scaleY(0.72); opacity: 0.7; }
+  50% { transform: scaleY(1.12); opacity: 1; }
+}

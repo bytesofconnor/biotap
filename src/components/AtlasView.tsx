@@ -17,6 +17,7 @@ export function AtlasView() {
   const { atlas } = usePlayerStore();
   const [realm, setRealm] = useState<BiogeographicRealm | "All">("All");
   const [taxon, setTaxon] = useState<TaxonGroup | "All">("All");
+  const [showRealms, setShowRealms] = useState(false);
   const [selected, setSelected] = useState<Species | null>(() => {
     if (!requested) return null;
     try {
@@ -36,16 +37,38 @@ export function AtlasView() {
     <div className="min-h-screen">
       <TopNav />
       <main className="mx-auto grid w-full max-w-6xl gap-4 px-4 pb-10 md:grid-cols-[1.4fr_0.8fr] md:px-6">
-        <section className="topo-card overflow-hidden rounded-[28px]">
-          <div className="h-[52vh] min-h-[360px] overflow-hidden md:h-[70vh]">
+        <section className="topo-card relative overflow-hidden rounded-[28px]">
+          <div className="relative h-[52vh] min-h-[360px] md:h-[70vh]">
             <GlobeCanvas
-              className="h-full w-full"
+              className="absolute inset-0 h-full w-full"
+              framing="atlas"
+              showRealms={showRealms}
               atlasOverlays={visible.map((species) => ({
                 id: species.id,
                 range: species.range,
                 centroid: species.centroid,
               }))}
             />
+            <div className="absolute bottom-3 left-3 z-10 flex max-w-[min(92%,420px)] flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => setShowRealms((value) => !value)}
+                className={`w-fit rounded-full px-3 py-1.5 text-xs ${
+                  showRealms ? "bg-[#4ad691] text-[#082016]" : "border border-white/15 bg-black/45 text-[#eef3ee]"
+                }`}
+              >
+                {showRealms ? "Hide Biogeographic Realms" : "Show Biogeographic Realms"}
+              </button>
+              {showRealms && (
+                <div className="flex flex-wrap gap-1 rounded-2xl bg-black/45 p-2">
+                  {WWF_REALMS.map((realm) => (
+                    <span key={realm} className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#eef3ee]">
+                      {realm}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </section>
         <aside className="flex flex-col gap-3">
@@ -141,13 +164,16 @@ export function AtlasView() {
               <div className="flex-1">
                 <h2 className="font-serif text-2xl">{selected.commonName}</h2>
                 <p className="text-sm italic text-[#c5d2cb]">{selected.binomial}</p>
-                <p className="text-xs tracking-[0.14em] text-[#4ad691]">{selected.realm} · {selected.biomeCue}</p>
+                <p className="text-xs tracking-[0.14em] text-[#4ad691]">
+                  {selected.realm} · {selected.fieldNote.family} · {selected.biomeCue}
+                </p>
               </div>
               <button type="button" onClick={() => setSelected(null)} className="text-sm text-[#9aaba3]">
                 Close
               </button>
             </div>
             <p className="mt-3 text-sm text-[#eef3ee]">{selected.whyHere}</p>
+            <p className="mt-2 text-sm text-[#b7c6be]">{selected.fieldNote.fieldCues}</p>
             <p className="mt-2 text-sm text-[#b7c6be]">{selected.fieldNote.body}</p>
           </div>
         </div>

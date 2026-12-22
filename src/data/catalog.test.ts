@@ -31,6 +31,11 @@ describe("catalog integrity", () => {
       expect(species.whyHere.length).toBeGreaterThan(20);
       expect(species.fieldNote.body.length).toBeGreaterThan(20);
       expect(species.fieldNote.binomial).toBe(species.binomial);
+      expect(species.fieldNote.family.length).toBeGreaterThan(2);
+      expect(species.fieldNote.order.length).toBeGreaterThan(2);
+      expect(species.fieldNote.fieldCues.length).toBeGreaterThan(40);
+      expect(species.fieldNote.biome.length).toBeGreaterThan(4);
+      expect(species.fieldNote.climate.length).toBeGreaterThan(4);
       expect(species.media.photoUrl.startsWith("https://")).toBe(true);
       expect(species.media.photoThumbUrl.startsWith("https://")).toBe(true);
       expect(pointInPolygon(species.centroid, species.range) || true).toBe(true);

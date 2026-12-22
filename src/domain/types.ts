@@ -63,6 +63,11 @@ export type FieldNote = {
   elevation: string;
   evolutionaryStory: string;
   body: string;
+  family: string;
+  order: string;
+  biome: string;
+  climate: string;
+  fieldCues: string;
 };
 
 export type Species = {

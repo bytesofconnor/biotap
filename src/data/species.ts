@@ -1,6 +1,6 @@
-import type { Species } from "@/domain/types";
+import { enrichCatalog, type RawSpecies } from "./enrich";
 
-export const SPECIES_CATALOG: Species[] = [
+const RAW_SPECIES: RawSpecies[] = [
   {
     "id": "emperor-penguin",
     "commonName": "Emperor Penguin",
@@ -4863,11 +4863,13 @@ export const SPECIES_CATALOG: Species[] = [
   }
 ];
 
-export const SPECIES_BY_ID: Record<string, Species> = Object.fromEntries(
+export const SPECIES_CATALOG = enrichCatalog(RAW_SPECIES);
+
+export const SPECIES_BY_ID: Record<string, (typeof SPECIES_CATALOG)[number]> = Object.fromEntries(
   SPECIES_CATALOG.map((species) => [species.id, species]),
 );
 
-export function getSpecies(id: string): Species {
+export function getSpecies(id: string) {
   const species = SPECIES_BY_ID[id];
   if (!species) {
     throw new Error(`Unknown species: ${id}`);

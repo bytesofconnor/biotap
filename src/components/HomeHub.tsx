@@ -7,6 +7,8 @@ import { SpecimenImage } from "@/components/SpecimenImage";
 import { TopNav } from "@/components/TopNav";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { overallMasteryPercent, rankForProgress, realmMastery } from "@/domain/atlas";
+import { communityRoundAverages } from "@/domain/community";
+import { storiesUnlocked, storyCardForRound } from "@/domain/stories";
 import {
   buildDailyPuzzle,
   findRunSafe,
@@ -37,7 +39,7 @@ export function HomeHub() {
         <section className="topo-card overflow-hidden rounded-[28px] p-4 md:p-6">
           <div className="grid items-center gap-5 md:grid-cols-[280px_1fr]">
             <div className="relative mx-auto h-[240px] w-[240px] overflow-hidden rounded-full border border-white/10 shadow-[0_0_40px_rgba(74,214,145,0.12)] md:h-[270px] md:w-[270px]">
-              <GlobeCanvas className="h-full w-full" interactive={false} autoRotate />
+              <GlobeCanvas className="h-full w-full" framing="home" interactive={false} autoRotate />
             </div>
             <div>
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -68,13 +70,18 @@ export function HomeHub() {
                 <div className="grid grid-cols-5 gap-2">
                   {puzzle.rounds.map((round) => {
                     const guess = todayRun?.guesses[round.index];
+                    const averages = communityRoundAverages(today, puzzle.rounds, "daily");
+                    const community = averages[round.index] ?? 0;
                     return (
                       <div
                         key={round.speciesId}
                         className="rounded-xl border border-white/6 bg-black/20 px-2 py-2 text-center"
                       >
-                        <p className="tabular text-lg text-[#4ad691]">{guess ? `${guess.percent}` : "—"}</p>
+                        <p className="tabular text-lg text-[#4ad691]">{community}</p>
                         <p className="text-[10px] tracking-wide text-[#9aaba3]">AVG</p>
+                        {guess && (
+                          <p className="tabular mt-1 text-xs text-[#e6a84c]">YOU {guess.percent}</p>
+                        )}
                       </div>
                     );
                   })}
@@ -108,33 +115,43 @@ export function HomeHub() {
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
             {puzzle.rounds.map((round) => {
               const species = getSpecies(round.speciesId);
-              const unlocked = Boolean(todayRun);
-              const inner = (
-                <>
-                  <div className="relative mb-2 aspect-[4/3] overflow-hidden rounded-xl bg-black/30">
-                    <SpecimenImage
-                      src={species.media.photoThumbUrl}
-                      alt={species.commonName}
-                      className={`h-full w-full object-cover ${unlocked ? "" : "scale-105 blur-[2px] brightness-50"}`}
-                    />
+              const unlocked = storiesUnlocked(todayRun);
+              const card = storyCardForRound(species, round.index, unlocked);
+              if (card.kind === "revealed") {
+                return (
+                  <Link
+                    key={species.id}
+                    href={`/atlas?species=${card.speciesId}`}
+                    className="rounded-2xl border border-white/6 bg-black/15 p-2 hover:border-[#e6a84c]/40"
+                  >
+                    <div className="relative mb-2 aspect-[4/3] overflow-hidden rounded-xl bg-black/30">
+                      <SpecimenImage
+                        src={card.photoUrl}
+                        alt={card.commonName}
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-xs">
+                        {card.roundNumber}
+                      </span>
+                    </div>
+                    <p className="font-serif text-sm leading-snug text-[#eef3ee]">{card.title}</p>
+                  </Link>
+                );
+              }
+              return (
+                <div key={`locked-${round.index}`} className="rounded-2xl border border-white/6 bg-black/15 p-2">
+                  <div className="story-lock-plate relative mb-2 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
                     <span className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-xs">
-                      {round.index + 1}
+                      {card.roundNumber}
+                    </span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e6a84c]/35 bg-black/35 text-[#e6a84c]">
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <rect x="5" y="11" width="14" height="9" rx="2" />
+                        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                      </svg>
                     </span>
                   </div>
-                  <p className="font-serif text-sm leading-snug text-[#eef3ee]">{species.storyTitle}</p>
-                </>
-              );
-              return unlocked ? (
-                <Link
-                  key={species.id}
-                  href={`/atlas?species=${species.id}`}
-                  className="rounded-2xl border border-white/6 bg-black/15 p-2 hover:border-[#e6a84c]/40"
-                >
-                  {inner}
-                </Link>
-              ) : (
-                <div key={species.id} className="rounded-2xl border border-white/6 bg-black/15 p-2 opacity-80">
-                  {inner}
+                  <p className="font-serif text-sm leading-snug text-[#eef3ee]">{card.title}</p>
                 </div>
               );
             })}
@@ -155,7 +172,9 @@ export function HomeHub() {
           <Link href="/play?mode=birds" className="topo-card rounded-[24px] p-4 hover:border-[#e6a84c]/30">
             <p className="text-xs tracking-[0.18em] text-[#e6a84c]">BIRDS MODE</p>
             <h3 className="font-serif mt-1 text-2xl">Birdsong</h3>
-            <p className="mt-1 text-sm text-[#b7c6be]">Adapted to really good listening.</p>
+            <p className="mt-1 text-sm text-[#b7c6be]">
+              Identify 5 birds by song and native range — 5-second field recordings with optional photo hint.
+            </p>
             <div className="mt-4 flex h-10 items-end gap-1">
               {[8, 16, 10, 22, 14, 26, 12, 18, 9, 20, 11, 15].map((h, i) => (
                 <span

@@ -8,13 +8,23 @@ import {
   type GeoJSONSource,
   type MapMouseEvent,
 } from "maplibre-gl";
+import { chooseArcLabelIndex } from "@/domain/arc-label";
 
 if (typeof window !== "undefined") {
   setWorkerUrl("/maplibre-gl-worker.mjs");
 }
-import { GLOBE_STYLE } from "@/lib/globe-style";
-import { geodesicArcPoints, rangeBounds } from "@/domain/geo";
+import { REALM_DEFINITIONS } from "@/data/realms";
+import {
+  globeZoomForSize,
+  playCameraCenter,
+  revealCameraCenter,
+  revealZoomForRange,
+  type GlobeFraming,
+} from "@/domain/framing";
+import { geodesicArcPoints, midpoint, rangeBounds, rangeCentroid } from "@/domain/geo";
+import { splitRangeAtAntimeridian } from "@/domain/range-shape";
 import type { LngLat, RangeGeoJSON } from "@/domain/types";
+import { GLOBE_STYLE } from "@/lib/globe-style";
 
 export type AtlasOverlay = {
   id: string;
@@ -26,11 +36,15 @@ type Props = {
   className?: string;
   interactive?: boolean;
   autoRotate?: boolean;
+  framing?: GlobeFraming;
   pin?: LngLat | null;
   range?: RangeGeoJSON | null;
   arcTo?: LngLat | null;
+  kmLabel?: string | null;
   atlasOverlays?: AtlasOverlay[];
+  showRealms?: boolean;
   flyTarget?: { pin: LngLat; range: RangeGeoJSON } | null;
+  resetView?: boolean;
   onTap?: (point: LngLat) => void;
 };
 
@@ -38,75 +52,117 @@ function emptyCollection(): GeoJSON.FeatureCollection {
   return { type: "FeatureCollection", features: [] };
 }
 
+function rangeFeatures(range: RangeGeoJSON): GeoJSON.FeatureCollection {
+  const split = splitRangeAtAntimeridian(range);
+  const polygons = split.type === "Polygon" ? [split.coordinates] : split.coordinates;
+  return {
+    type: "FeatureCollection",
+    features: polygons.map((coordinates) => ({
+      type: "Feature" as const,
+      properties: {},
+      geometry: { type: "Polygon" as const, coordinates },
+    })),
+  };
+}
+
 function rangeOutline(range: RangeGeoJSON): GeoJSON.FeatureCollection {
-  const polygons = range.type === "Polygon" ? [range.coordinates] : range.coordinates;
+  const split = splitRangeAtAntimeridian(range);
+  const polygons = split.type === "Polygon" ? [split.coordinates] : split.coordinates;
   const features: GeoJSON.Feature[] = [];
   for (const polygon of polygons) {
     for (const ring of polygon) {
-      let current: number[][] = [];
-      for (let i = 0; i < ring.length - 1; i++) {
-        const start = ring[i];
-        const end = ring[i + 1];
-        if (!start || !end) continue;
-        const polar = Math.abs(start[1] ?? 0) >= 89 || Math.abs(end[1] ?? 0) >= 89;
-        const crossesDateLine = Math.abs((start[0] ?? 0) - (end[0] ?? 0)) > 180;
-        if (polar || crossesDateLine) {
-          if (current.length >= 2) {
-            features.push({
-              type: "Feature",
-              properties: {},
-              geometry: { type: "LineString", coordinates: current },
-            });
-          }
-          current = [];
-          continue;
-        }
-        if (current.length === 0) current.push(start);
-        current.push(end);
-      }
-      if (current.length >= 2) {
-        features.push({
-          type: "Feature",
-          properties: {},
-          geometry: { type: "LineString", coordinates: current },
-        });
-      }
+      features.push({
+        type: "Feature",
+        properties: {},
+        geometry: { type: "LineString", coordinates: ring },
+      });
     }
   }
   return { type: "FeatureCollection", features };
 }
 
+function realmCollection(): GeoJSON.FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: REALM_DEFINITIONS.flatMap((realm) => {
+      const split = splitRangeAtAntimeridian(realm.range);
+      const polygons = split.type === "Polygon" ? [split.coordinates] : split.coordinates;
+      return polygons.map((coordinates) => ({
+        type: "Feature" as const,
+        properties: { realm: realm.realm },
+        geometry: { type: "Polygon" as const, coordinates },
+      }));
+    }),
+  };
+}
+
+const REALM_COLORS: Record<string, string> = {
+  Palearctic: "#7eb6d9",
+  Nearctic: "#e6a84c",
+  Neotropical: "#4ad691",
+  Afrotropical: "#d9844a",
+  Indomalayan: "#c9a0dc",
+  Australasian: "#7dcea0",
+  Antarctic: "#d6e4ee",
+  Oceanic: "#5aa7c7",
+};
+
 export function GlobeCanvas({
   className,
   interactive = true,
   autoRotate = false,
+  framing = "play",
   pin = null,
   range = null,
   arcTo = null,
+  kmLabel = null,
   atlasOverlays = [],
+  showRealms = false,
   flyTarget = null,
+  resetView = false,
   onTap,
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const pinMarkerRef = useRef<Marker | null>(null);
+  const kmBadgeRef = useRef<HTMLDivElement | null>(null);
   const atlasMarkersRef = useRef<Marker[]>([]);
   const onTapRef = useRef(onTap);
+  const interactiveRef = useRef(interactive);
+  const autoRotateRef = useRef(autoRotate);
+  const framingRef = useRef(framing);
+  const playZoomRef = useRef(2.1);
+
   useEffect(() => {
     onTapRef.current = onTap;
   }, [onTap]);
+  useEffect(() => {
+    interactiveRef.current = interactive;
+  }, [interactive]);
+  useEffect(() => {
+    autoRotateRef.current = autoRotate;
+  }, [autoRotate]);
+  useEffect(() => {
+    framingRef.current = framing;
+  }, [framing]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
+    const width = containerRef.current.clientWidth || window.innerWidth;
+    const height = containerRef.current.clientHeight || window.innerHeight;
+    const zoom = globeZoomForSize(width, height, framingRef.current);
+    playZoomRef.current = zoom;
+    const center = playCameraCenter();
+
     const map = new MapLibreMap({
       container: containerRef.current,
       style: GLOBE_STYLE,
-      center: [20, 18],
-      zoom: autoRotate ? 1.15 : 1.35,
+      center: [center.lng, center.lat],
+      zoom,
       attributionControl: false,
       canvasContextAttributes: { alpha: true },
-      dragRotate: interactive,
+      dragRotate: interactiveRef.current,
       pitchWithRotate: false,
       cooperativeGestures: false,
       renderWorldCopies: false,
@@ -120,6 +176,42 @@ export function GlobeCanvas({
       map.addSource("range-outline", { type: "geojson", data: emptyCollection() });
       map.addSource("arc", { type: "geojson", data: emptyCollection() });
       map.addSource("atlas-ranges", { type: "geojson", data: emptyCollection() });
+      map.addSource("realms", { type: "geojson", data: emptyCollection() });
+      map.addLayer({
+        id: "realm-fill",
+        type: "fill",
+        source: "realms",
+        paint: {
+          "fill-color": [
+            "match",
+            ["get", "realm"],
+            "Palearctic",
+            REALM_COLORS.Palearctic,
+            "Nearctic",
+            REALM_COLORS.Nearctic,
+            "Neotropical",
+            REALM_COLORS.Neotropical,
+            "Afrotropical",
+            REALM_COLORS.Afrotropical,
+            "Indomalayan",
+            REALM_COLORS.Indomalayan,
+            "Australasian",
+            REALM_COLORS.Australasian,
+            "Antarctic",
+            REALM_COLORS.Antarctic,
+            "Oceanic",
+            REALM_COLORS.Oceanic,
+            "#4ad691",
+          ],
+          "fill-opacity": 0.46,
+        },
+      });
+      map.addLayer({
+        id: "realm-line",
+        type: "line",
+        source: "realms",
+        paint: { "line-color": "#f4fff8", "line-width": 1.4, "line-opacity": 0.7 },
+      });
       map.addLayer({
         id: "atlas-fill",
         type: "fill",
@@ -139,10 +231,21 @@ export function GlobeCanvas({
         paint: { "fill-color": "#4ad691", "fill-opacity": 0.28 },
       });
       map.addLayer({
+        id: "range-halo",
+        type: "line",
+        source: "range-outline",
+        paint: {
+          "line-color": "#4ad691",
+          "line-width": 10,
+          "line-opacity": 0.28,
+          "line-blur": 2.4,
+        },
+      });
+      map.addLayer({
         id: "range-line",
         type: "line",
         source: "range-outline",
-        paint: { "line-color": "#9dffd0", "line-width": 2.2, "line-opacity": 0.95 },
+        paint: { "line-color": "#9dffd0", "line-width": 2.4, "line-opacity": 0.98 },
       });
       map.addLayer({
         id: "arc-glow",
@@ -158,7 +261,7 @@ export function GlobeCanvas({
       });
     });
 
-    if (interactive) {
+    if (interactiveRef.current) {
       map.on("click", (event: MapMouseEvent) => {
         onTapRef.current?.({ lng: event.lngLat.lng, lat: event.lngLat.lat });
       });
@@ -173,27 +276,44 @@ export function GlobeCanvas({
     let frame = 0;
     let last = performance.now();
     const spin = (now: number) => {
-      if (!autoRotate || !mapRef.current) return;
+      if (!autoRotateRef.current || !mapRef.current) return;
       const dt = now - last;
       last = now;
-      const center = map.getCenter();
-      map.setCenter([center.lng + dt * 0.008, center.lat]);
+      const current = map.getCenter();
+      map.setCenter([current.lng + dt * 0.008, current.lat]);
       frame = requestAnimationFrame(spin);
     };
-    if (autoRotate) frame = requestAnimationFrame(spin);
+    if (autoRotateRef.current) frame = requestAnimationFrame(spin);
 
-    const resize = () => map.resize();
+    const resize = () => {
+      map.resize();
+      if (!containerRef.current || flyTarget) return;
+      const nextZoom = globeZoomForSize(
+        containerRef.current.clientWidth,
+        containerRef.current.clientHeight,
+        framingRef.current,
+      );
+      playZoomRef.current = nextZoom;
+      if (!range) {
+        map.jumpTo({ zoom: nextZoom });
+      }
+    };
     window.addEventListener("resize", resize);
+    const observer = new ResizeObserver(resize);
+    observer.observe(containerRef.current);
 
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
+      observer.disconnect();
       pinMarkerRef.current?.remove();
       atlasMarkersRef.current.forEach((marker) => marker.remove());
       map.remove();
       mapRef.current = null;
     };
-  }, [autoRotate, interactive]);
+    // Map instance is created once; overlays update through later effects.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -208,14 +328,7 @@ export function GlobeCanvas({
         return;
       }
 
-      rangeSource.setData(
-        range
-          ? {
-              type: "FeatureCollection",
-              features: [{ type: "Feature", properties: {}, geometry: range }],
-            }
-          : emptyCollection(),
-      );
+      rangeSource.setData(range ? rangeFeatures(range) : emptyCollection());
       outlineSource.setData(range ? rangeOutline(range) : emptyCollection());
 
       if (pin && arcTo) {
@@ -252,6 +365,55 @@ export function GlobeCanvas({
 
   useEffect(() => {
     const map = mapRef.current;
+    const badge = kmBadgeRef.current;
+    if (!map || !badge) return;
+    if (!pin || !arcTo || !kmLabel) {
+      badge.style.visibility = "hidden";
+      return;
+    }
+    const samples = geodesicArcPoints(pin, arcTo, 36);
+    const place = () => {
+      const canvas = map.getCanvas();
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const mobile = width < 640;
+      const screens = samples.map((point) => map.project([point.lng, point.lat]));
+      const index = chooseArcLabelIndex(screens, {
+        minX: 56,
+        maxX: mobile ? width - 72 : width - 400,
+        minY: mobile ? 248 : 176,
+        maxY: mobile ? height * 0.48 : height * 0.7,
+      });
+      const screen =
+        (index == null ? null : screens[index]) ??
+        map.project([midpoint(pin, arcTo).lng, midpoint(pin, arcTo).lat]);
+      const badgeW = badge.offsetWidth || 72;
+      const badgeH = badge.offsetHeight || 26;
+      const safeTop = mobile ? 196 : 150;
+      const safeBottom = mobile ? height * 0.5 : height * 0.78;
+      const safeLeft = 12;
+      const safeRight = mobile ? width - 12 : width - 392;
+      const left = Math.min(
+        Math.max(screen.x - badgeW / 2, safeLeft),
+        safeRight - badgeW,
+      );
+      let top = screen.y - badgeH - 8;
+      if (top < safeTop) top = screen.y + 12;
+      if (top + badgeH > safeBottom) top = Math.max(safeTop, safeBottom - badgeH);
+      badge.style.visibility = "visible";
+      badge.style.transform = `translate(${left}px, ${top}px)`;
+    };
+    place();
+    map.on("move", place);
+    map.on("moveend", place);
+    return () => {
+      map.off("move", place);
+      map.off("moveend", place);
+    };
+  }, [pin, arcTo, kmLabel]);
+
+  useEffect(() => {
+    const map = mapRef.current;
     if (!map) return;
 
     const apply = () => {
@@ -262,11 +424,7 @@ export function GlobeCanvas({
       }
       source.setData({
         type: "FeatureCollection",
-        features: atlasOverlays.map((overlay) => ({
-          type: "Feature" as const,
-          properties: { id: overlay.id },
-          geometry: overlay.range,
-        })),
+        features: atlasOverlays.flatMap((overlay) => rangeFeatures(overlay.range).features),
       });
     };
 
@@ -285,24 +443,66 @@ export function GlobeCanvas({
 
   useEffect(() => {
     const map = mapRef.current;
+    if (!map) return;
+
+    const apply = () => {
+      const source = map.getSource("realms") as GeoJSONSource | undefined;
+      if (!source) {
+        map.once("idle", apply);
+        return;
+      }
+      source.setData(showRealms ? realmCollection() : emptyCollection());
+    };
+
+    if (map.getSource("realms")) apply();
+    else map.once("load", apply);
+  }, [showRealms]);
+
+  useEffect(() => {
+    const map = mapRef.current;
     if (!map || !flyTarget) return;
     const bounds = rangeBounds(flyTarget.range);
-    const west = Math.min(bounds.west, flyTarget.pin.lng);
-    const east = Math.max(bounds.east, flyTarget.pin.lng);
-    const south = Math.min(bounds.south, flyTarget.pin.lat);
-    const north = Math.max(bounds.north, flyTarget.pin.lat);
+    const centroid = rangeCentroid(flyTarget.range);
+    const spanLng = Math.abs(bounds.east - bounds.west);
+    const spanLat = Math.abs(bounds.north - bounds.south);
+    const zoom = revealZoomForRange(playZoomRef.current, spanLng, spanLat);
+    const camera = revealCameraCenter(centroid.lng, centroid.lat);
+    if (spanLng > 90 || spanLat > 50 || Math.abs(centroid.lat) > 58) {
+      map.easeTo({
+        center: [camera.lng, camera.lat],
+        zoom: playZoomRef.current,
+        duration: 1400,
+        essential: true,
+      });
+      return;
+    }
     map.fitBounds(
       [
-        [west, south],
-        [east, north],
+        [Math.min(bounds.west, flyTarget.pin.lng), Math.min(bounds.south, flyTarget.pin.lat)],
+        [Math.max(bounds.east, flyTarget.pin.lng), Math.max(bounds.north, flyTarget.pin.lat)],
       ],
-      { padding: 80, duration: 1400, maxZoom: 3.6, essential: true },
+      { padding: 96, duration: 1400, maxZoom: Math.min(zoom + 0.4, playZoomRef.current + 0.8), essential: true },
     );
   }, [flyTarget]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !resetView || flyTarget) return;
+    const center = playCameraCenter();
+    map.easeTo({
+      center: [center.lng, center.lat],
+      zoom: playZoomRef.current,
+      duration: 900,
+      essential: true,
+    });
+  }, [resetView, flyTarget]);
+
   return (
-    <div className={`globe-root ${className ?? "h-full w-full"}`}>
+    <div className={`globe-root relative ${className ?? "h-full w-full"}`}>
       <div ref={containerRef} className="h-full w-full" />
+      <div ref={kmBadgeRef} className="km-badge km-badge-float" style={{ visibility: "hidden" }}>
+        {kmLabel}
+      </div>
     </div>
   );
 }
