@@ -192,6 +192,101 @@ async function inspectScenario(browser, viewport, route, state) {
   return errors;
 }
 
+async function collectCursorErrors(page) {
+  return page.evaluate(() => {
+    const issues = [];
+    const visible = (el) => {
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+    for (const el of document.querySelectorAll("button, a[href]")) {
+      if (!visible(el)) continue;
+      if (el.matches("button:disabled") || el.getAttribute("aria-disabled") === "true") continue;
+      const cursor = window.getComputedStyle(el).cursor;
+      if (cursor !== "pointer") {
+        const label = (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 48);
+        issues.push(`cursor ${cursor} on ${el.tagName.toLowerCase()} ${label}`);
+      }
+    }
+    return issues;
+  });
+}
+
+async function inspectCursor(browser, viewport, route) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorCollectors(page, errors);
+  await seedStorage(page, { tutorialDone: true });
+  await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.waitForTimeout(800);
+  if (route === "/play") await page.locator("canvas").first().waitFor({ timeout: 30000 });
+  errors.push(...(await collectCursorErrors(page)));
+  if (documentHasOverflow(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1))) {
+    errors.push("horizontal overflow");
+  }
+  await context.close();
+  return errors;
+}
+
+function documentHasOverflow(overflow) {
+  return overflow;
+}
+
+async function inspectFieldGuide(browser, viewport) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorCollectors(page, errors);
+  await seedStorage(page, { tutorialDone: true });
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.getByRole("button", { name: "Field Guide" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.waitFor({ timeout: 10000 });
+  const box = await dialog.boundingBox();
+  if (!box) errors.push("field guide dialog missing");
+  else {
+    if (box.y < 0) errors.push(`field guide top ${Math.round(box.y)} < 0`);
+    if (box.y + box.height > viewport.height + 1) {
+      errors.push(`field guide bottom ${Math.round(box.y + box.height)} > ${viewport.height}`);
+    }
+  }
+  const close = page.getByRole("button", { name: "Close" });
+  const cta = page.getByRole("link", { name: "Play Today's 5" }).last();
+  if (!(await close.isVisible())) errors.push("field guide close button not visible");
+  if (!(await cta.isVisible())) errors.push("field guide primary CTA not visible");
+  try {
+    await close.click({ trial: true });
+    await cta.click({ trial: true });
+  } catch (error) {
+    errors.push(`field guide control not clickable: ${error.message}`);
+  }
+  await context.close();
+  return errors;
+}
+
+async function inspectFooter(browser, viewport) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorCollectors(page, errors);
+  await seedStorage(page, { tutorialDone: true });
+  for (const route of ["/", "/atlas", "/stats", "/groups"]) {
+    await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    const footer = page.locator("footer");
+    if ((await footer.count()) === 0) errors.push(`${route} missing footer`);
+    else if (!(await footer.first().isVisible())) errors.push(`${route} footer not visible`);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    if (overflow) errors.push(`${route} footer viewport horizontal overflow`);
+  }
+  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if ((await page.locator("footer").count()) > 0) errors.push("/play should not render the site footer");
+  await context.close();
+  return errors;
+}
+
 const server = startServer();
 let browser;
 const failures = [];
@@ -214,6 +309,51 @@ try {
           console.log(`ok ${label}`);
         }
       }
+    }
+  }
+
+  const cursorViewports = [
+    { name: "phone-390", width: 390, height: 844 },
+    { name: "desktop-1280", width: 1280, height: 800 },
+  ];
+  for (const viewport of cursorViewports) {
+    for (const route of ["/", "/play", "/atlas", "/stats", "/groups"]) {
+      const errors = await inspectCursor(browser, viewport, route);
+      const label = `${viewport.name} ${viewport.width}x${viewport.height} ${route} cursor`;
+      if (errors.length > 0) failures.push({ label, errors });
+      else {
+        passed += 1;
+        console.log(`ok ${label}`);
+      }
+    }
+  }
+
+  for (const viewport of [
+    { name: "desktop-1280", width: 1280, height: 800 },
+    { name: "desktop-1280-short", width: 1280, height: 720 },
+    { name: "phone-390", width: 390, height: 844 },
+  ]) {
+    const errors = await inspectFieldGuide(browser, viewport);
+    const label = `${viewport.name} ${viewport.width}x${viewport.height} field-guide`;
+    if (errors.length > 0) failures.push({ label, errors });
+    else {
+      passed += 1;
+      console.log(`ok ${label}`);
+    }
+  }
+
+  for (const viewport of [
+    { name: "phone-360", width: 360, height: 780 },
+    { name: "phone-390", width: 390, height: 844 },
+    { name: "tablet-768", width: 768, height: 1024 },
+    { name: "desktop-1280", width: 1280, height: 800 },
+  ]) {
+    const errors = await inspectFooter(browser, viewport);
+    const label = `${viewport.name} ${viewport.width}x${viewport.height} footer`;
+    if (errors.length > 0) failures.push({ label, errors });
+    else {
+      passed += 1;
+      console.log(`ok ${label}`);
     }
   }
 } finally {

@@ -104,8 +104,9 @@ describe("UI craft and accessibility", () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 1280 });
   });
 
-  it("exposes the skip link first and marks Today's Globe as the current page", async () => {
+  it("exposes the skip link first and marks Daily 5 as the current page", async () => {
     const user = userEvent.setup();
+    nav.pathname = "/play";
     render(
       <>
         <a href="#main-content" className="skip-link">
@@ -123,6 +124,7 @@ describe("UI craft and accessibility", () => {
     const current = screen.getByRole("link", { current: "page" });
     expect(current).toHaveAttribute("aria-current", "page");
     expect(current.getAttribute("href")).toBe("/play");
+    expect(current).toHaveTextContent("Daily 5");
   });
 
   it("flips HUD toggle aria-pressed and keeps SCORE off the button tree", async () => {

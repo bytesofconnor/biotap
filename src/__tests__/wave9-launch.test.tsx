@@ -51,7 +51,9 @@ describe("Wave 9 launch polish", () => {
     expect(screen.getByText("SPECIES FOUND")).toBeInTheDocument();
     expect(screen.getByText("TODAY'S 5 ROUNDS")).toBeInTheDocument();
     expect(screen.getAllByText("—").length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /Groups/ })).toHaveAttribute("href", "/groups");
+    expect(screen.getAllByRole("link", { name: /Groups/ }).some((link) => link.getAttribute("href") === "/groups")).toBe(
+      true,
+    );
   });
 
   it("exposes a BioTap PWA manifest and OG preview helpers", () => {

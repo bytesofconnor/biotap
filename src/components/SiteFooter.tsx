@@ -1,0 +1,79 @@
+import Link from "next/link";
+import { BioTapMark } from "@/components/art/BioTapIcons";
+import { SPECIES_CATALOG } from "@/data";
+import { WWF_REALMS } from "@/domain/types";
+
+const MODE_LINKS = [
+  { href: "/play", label: "Daily 5" },
+  { href: "/play?mode=birds", label: "Birds Mode" },
+  { href: "/atlas", label: "Field Atlas" },
+  { href: "/stats", label: "Field Stats" },
+  { href: "/groups", label: "Groups" },
+];
+
+const SOURCE_LINKS = [
+  { href: "https://www.gbif.org", label: "GBIF", detail: "Occurrence records" },
+  { href: "https://www.inaturalist.org", label: "iNaturalist", detail: "Verified ranges and taxonomy" },
+  { href: "https://www.iucnredlist.org", label: "IUCN Red List", detail: "Conservation status" },
+  { href: "https://commons.wikimedia.org", label: "Wikimedia Commons", detail: "CC photography and wild field recordings" },
+];
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-[#e8e3d5]/10 bg-[#070d0a]">
+      <div className="mx-auto grid max-w-[var(--container-max)] gap-8 px-4 py-10 md:grid-cols-3 md:px-8">
+        <div>
+          <Link href="/" className="inline-flex items-center gap-2 font-serif text-2xl tracking-tight text-[var(--ink-primary)]">
+            <BioTapMark size={32} title="BioTap" />
+            <span>BioTap</span>
+          </Link>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Build an intuition for why life lives where it does on Earth.
+          </p>
+          <p className="mt-4 inline-flex rounded-full border border-[#e8e3d5]/15 px-3 py-1 text-xs tracking-[0.04em] text-[var(--accent-brass)]">
+            {SPECIES_CATALOG.length} verified species · {WWF_REALMS.length} biogeographic realms
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-xs font-semibold tracking-[0.12em] text-[var(--ink-muted)]">MODES & EXPLORATION</h2>
+          <ul className="mt-3 flex flex-col gap-2">
+            {MODE_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="text-sm text-[var(--ink-secondary)] hover:text-[#f3ead7]">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="text-xs font-semibold tracking-[0.12em] text-[var(--ink-muted)]">SCIENTIFIC SOURCES</h2>
+          <ul className="mt-3 flex flex-col gap-3">
+            {SOURCE_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-[var(--ink-primary)] hover:text-[#f3ead7]"
+                >
+                  {link.label}
+                </a>
+                <p className="text-xs text-[var(--ink-muted)]">{link.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-[#e8e3d5]/10">
+        <div className="mx-auto flex max-w-[var(--container-max)] flex-col gap-1 px-4 py-4 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between md:px-8">
+          <p>© 2026 BioTap · Modern Field Atlas</p>
+          <p>No political borders. Pure biogeography.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
