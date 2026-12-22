@@ -67,7 +67,36 @@ async function runPool(urls: string[], cacheName: string, onTick: (done: number)
 }
 
 function extractNextStaticUrls(text: string): string[] {
-  return [...text.matchAll(/\/_next\/static\/[^"'\\\s>]+/g)].map((match) => match[0].replace(/\\+$/, ""));
+  const urls = new Set<string>();
+  for (const match of text.matchAll(/\/_next\/static\/[^"'\\\s>]+/g)) {
+    urls.add(match[0].replace(/\\+$/, ""));
+  }
+  for (const match of text.matchAll(/(?:^|["'`])\/?(static\/(?:immutable\/)?(?:chunks|media|css)\/[^"'\\\s>]+)/g)) {
+    urls.add(`/_next/${match[1].replace(/\\+$/, "")}`);
+  }
+  return [...urls];
+}
+
+async function expandNextStaticUrls(seed: string[]): Promise<string[]> {
+  const seen = new Set<string>();
+  const queue = [...seed];
+  while (queue.length > 0) {
+    const url = queue.shift();
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    if (!/\.(js|css)$/.test(url)) continue;
+    try {
+      const response = await fetch(url, { credentials: "same-origin" });
+      if (!response.ok) continue;
+      const text = await response.text();
+      for (const next of extractNextStaticUrls(text)) {
+        if (!seen.has(next)) queue.push(next);
+      }
+    } catch {
+      // Keep expanding the rest of the graph.
+    }
+  }
+  return [...seen];
 }
 
 async function discoverShellAssets(shellUrls: string[]): Promise<string[]> {
@@ -82,18 +111,7 @@ async function discoverShellAssets(shellUrls: string[]): Promise<string[]> {
       // Keep going; the flight pack still caches whatever the manifest listed.
     }
   }
-  const cssUrls = [...found].filter((url) => url.endsWith(".css"));
-  for (const url of cssUrls) {
-    try {
-      const response = await fetch(url, { credentials: "same-origin" });
-      if (!response.ok) continue;
-      const text = await response.text();
-      for (const asset of extractNextStaticUrls(text)) found.add(asset);
-    } catch {
-      // CSS discovery is best-effort.
-    }
-  }
-  return [...found];
+  return expandNextStaticUrls([...found]);
 }
 
 async function loadManifest(): Promise<Manifest> {

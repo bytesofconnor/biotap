@@ -55,11 +55,15 @@ function collectNextStaticUrls() {
       urls.add(`/_next/static/${relative(root, file).split("\\").join("/")}`);
     }
   }
-  for (const file of walk(join(ROOT, ".next", "server"))) {
-    if (!/\.(html|rsc|json|js)$/.test(file)) continue;
+  const scanFiles = [...walk(join(ROOT, ".next", "server")), ...roots.flatMap((root) => walk(root))];
+  for (const file of scanFiles) {
+    if (!/\.(html|rsc|json|js|css)$/.test(file)) continue;
     const text = readFileSync(file, "utf8");
     for (const match of text.matchAll(/\/_next\/static\/[^"'\\\s>]+/g)) {
       urls.add(match[0].replace(/\\+$/, ""));
+    }
+    for (const match of text.matchAll(/static\/(?:immutable\/)?(?:chunks|media|css)\/[^"'\\\s>]+/g)) {
+      urls.add(`/_next/${match[0].replace(/\\+$/, "")}`);
     }
   }
   return [...urls];

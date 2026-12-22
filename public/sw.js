@@ -120,7 +120,36 @@ function cacheable(response) {
 }
 
 function extractNextStaticUrls(text) {
-  return [...text.matchAll(/\/_next\/static\/[^"'\\\s>]+/g)].map((match) => match[0].replace(/\\+$/, ""));
+  const urls = new Set();
+  for (const match of text.matchAll(/\/_next\/static\/[^"'\\\s>]+/g)) {
+    urls.add(match[0].replace(/\\+$/, ""));
+  }
+  for (const match of text.matchAll(/(?:^|["'`])\/?(static\/(?:immutable\/)?(?:chunks|media|css)\/[^"'\\\s>]+)/g)) {
+    urls.add(`/_next/${match[1].replace(/\\+$/, "")}`);
+  }
+  return [...urls];
+}
+
+async function expandNextStaticUrls(seed) {
+  const seen = new Set();
+  const queue = [...seed];
+  while (queue.length > 0) {
+    const url = queue.shift();
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    if (!/\.(js|css)$/.test(url)) continue;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) continue;
+      const text = await response.text();
+      for (const next of extractNextStaticUrls(text)) {
+        if (!seen.has(next)) queue.push(next);
+      }
+    } catch {
+      // Keep expanding the rest of the graph.
+    }
+  }
+  return [...seen];
 }
 
 async function discoverShellAssets(shellCache) {
@@ -150,7 +179,7 @@ async function precache() {
   const assets = await caches.open(ASSETS_CACHE);
   const media = await caches.open(MEDIA_CACHE);
   const tiles = await caches.open(TILES_CACHE);
-  const discovered = await discoverShellAssets(shell);
+  const discovered = await expandNextStaticUrls(await discoverShellAssets(shell));
   await addAll(assets, [...discovered, ...((manifest && manifest.assets) || []), ...((manifest && manifest.nextStatic) || [])]);
   if (!manifest) return;
   await addAll(media, [...(manifest.models ?? []), ...(manifest.audio ?? [])]);
@@ -162,7 +191,7 @@ async function cacheHtmlAssets(response) {
   if (!type.includes("text/html")) return;
   const html = await response.text();
   const cache = await caches.open(ASSETS_CACHE);
-  await addAll(cache, extractNextStaticUrls(html));
+  await addAll(cache, await expandNextStaticUrls(extractNextStaticUrls(html)));
 }
 
 async function putIfOk(cache, url) {

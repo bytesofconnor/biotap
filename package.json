@@ -5,8 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "node scripts/generate-offline-manifest.mjs",
-    "build": "next build",
-    "postbuild": "node scripts/generate-offline-manifest.mjs",
+    "build": "next build && node scripts/generate-offline-manifest.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
