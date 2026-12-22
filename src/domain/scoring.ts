@@ -115,3 +115,8 @@ export function formatKm(distanceKm: number): string {
   if (distanceKm < 10) return `${distanceKm.toFixed(1)} km`;
   return `${Math.round(distanceKm).toLocaleString("en-US")} km`;
 }
+
+export function formatRangeDistance(distanceKm: number): string {
+  if (distanceKm <= 0) return "Inside native range · Direct hit";
+  return `${formatKm(distanceKm)} from nearest native range`;
+}

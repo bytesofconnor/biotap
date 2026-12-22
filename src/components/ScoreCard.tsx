@@ -65,7 +65,7 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
             className="rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
             onClick={async () => {
               await navigator.clipboard.writeText(shareText);
-              onToast("Result copied");
+              onToast("Copied to clipboard");
               window.setTimeout(() => onToast(""), 1800);
             }}
           >

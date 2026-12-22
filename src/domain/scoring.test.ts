@@ -4,6 +4,7 @@ import {
   DAILY_MAX_SCORE,
   PHOTO_HINT_PENALTY,
   REALM_INTUITION_FLOOR,
+  formatRangeDistance,
   outsideRangeBase,
   scoreGuess,
 } from "./scoring";
@@ -84,5 +85,10 @@ describe("scoreGuess", () => {
 
   it("caps a perfect Daily 5 at 1,000", () => {
     expect(DAILY_MAX_SCORE).toBe(100 * (1 + 1 + 2 + 3 + 3));
+  });
+
+  it("describes reveal distance without a second gold pill", () => {
+    expect(formatRangeDistance(0)).toBe("Inside native range · Direct hit");
+    expect(formatRangeDistance(5431)).toBe("5,431 km from nearest native range");
   });
 });

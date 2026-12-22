@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePlayerStore } from "@/lib/player-store";
 import { AcousticBadge } from "@/components/AcousticBadge";
 import { GlobeCanvas } from "@/components/GlobeCanvas";
@@ -20,7 +20,7 @@ import {
   todayIso,
 } from "@/domain/daily";
 import { nearestRangePoint } from "@/domain/geo";
-import { DAILY_MULTIPLIERS, formatKm, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
+import { DAILY_MULTIPLIERS, formatKm, formatRangeDistance, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
 import { playBirdsong, playHit, playMiss, playPin, setMuted } from "@/lib/audio";
 import {
@@ -88,6 +88,8 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   const [playingSong, setPlayingSong] = useState(false);
   const [runStarted, setRunStarted] = useState(false);
   const [hintVisible, setHintVisible] = useState(true);
+  const nextRoundRef = useRef<() => void>(() => {});
+  const playSongRef = useRef<() => void>(() => {});
 
   const round = puzzle.rounds[roundIndex];
   const species = round ? getSpecies(round.speciesId) : null;
@@ -97,6 +99,30 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   useEffect(() => {
     setMuted(muted);
   }, [muted]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+      if ((event.key === "Enter" || event.key === " ") && revealed && !finished) {
+        event.preventDefault();
+        nextRoundRef.current();
+      }
+      if ((event.key === "f" || event.key === "F") && revealed && !finished) {
+        event.preventDefault();
+        setNoteOpen((value) => !value);
+      }
+      if ((event.key === "r" || event.key === "R") && mode === "birds" && !revealed && !finished) {
+        event.preventDefault();
+        playSongRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [revealed, finished, mode]);
 
   useEffect(() => {
     if (!playingSong) return;
@@ -112,14 +138,12 @@ export function PlayGame({ modeParam, dateParam }: Props) {
     return () => cancelAnimationFrame(frame);
   }, [playingSong]);
 
-  if (!round || !species) return null;
-
   const persistSettings = (nextMuted: boolean, nextConfirm: boolean) => {
     saveSettings({ muted: nextMuted, tapToConfirm: nextConfirm });
   };
 
   const commitGuess = (tap: LngLat) => {
-    if (revealed) return;
+    if (revealed || !round || !species) return;
     setRunStarted(true);
     setHintVisible(false);
     void playPin();
@@ -197,10 +221,20 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   };
 
   const playSong = async () => {
+    if (!species) return;
     setPlayingSong(true);
     setWave(0);
     await playBirdsong(species.id, species.media.audioUrl);
   };
+
+  useEffect(() => {
+    nextRoundRef.current = nextRound;
+    playSongRef.current = () => {
+      void playSong();
+    };
+  });
+
+  if (!round || !species) return null;
 
   const arcTarget = currentGuess ? nearestRangePoint(currentGuess.tap, species.range) : null;
   const kmLabel = currentGuess ? formatKm(currentGuess.distanceKm) : null;
@@ -221,6 +255,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
         />
       </div>
 
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-44 bg-gradient-to-b from-[#060b0f]/80 via-[#060b0f]/35 to-transparent md:hidden" />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 p-4 md:p-6">
         <div className="pointer-events-auto max-w-md">
           <div className="mb-2 flex items-center gap-3 text-[11px] tracking-[0.16em] text-[#c5d2cb]">
@@ -357,11 +392,9 @@ export function PlayGame({ modeParam, dateParam }: Props) {
             <p className="mt-1 text-sm italic text-[#f3f7f4] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.binomial}</p>
             <p className="text-xs tracking-[0.16em] text-[#4ad691] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.realm.toUpperCase()} REALM</p>
             <p className="mt-2 text-sm text-[#eef3ee] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.whyHere}</p>
-            {kmLabel && currentGuess.distanceKm > 0 && (
-              <p className="mt-2 inline-flex rounded-full bg-[#e6a84c] px-2 py-0.5 text-xs font-semibold text-[#1a1408]">
-                {kmLabel}
-              </p>
-            )}
+            <p className="mt-2 text-xs tracking-[0.04em] text-[#c5d2cb] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              {formatRangeDistance(currentGuess.distanceKm)}
+            </p>
             <div className="pointer-events-auto mt-4 flex flex-wrap gap-2">
               <button
                 type="button"

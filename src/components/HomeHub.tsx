@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { GlobeCanvas } from "@/components/GlobeCanvas";
+import { PriorDaysModal } from "@/components/PriorDaysModal";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { TopNav } from "@/components/TopNav";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
@@ -23,6 +24,7 @@ export function HomeHub() {
   const { runs, atlas, stats } = usePlayerStore();
   const ready = true;
   const today = todayIso();
+  const [priorOpen, setPriorOpen] = useState(false);
 
   const puzzle = useMemo(() => buildDailyPuzzle(SPECIES_CATALOG, today, "daily"), [today]);
   const todayRun = findRunSafe(runs, today, "daily");
@@ -94,12 +96,13 @@ export function HomeHub() {
                 >
                   Play Today&apos;s Globe →
                 </Link>
-                <Link
-                  href="/archive"
+                <button
+                  type="button"
+                  onClick={() => setPriorOpen(true)}
                   className="rounded-full border border-white/10 px-4 py-2 text-sm text-[#d5e0da] hover:bg-white/5"
                 >
                   Prior Days
-                </Link>
+                </button>
               </div>
             </div>
           </div>
@@ -204,6 +207,7 @@ export function HomeHub() {
           </Link>
         </section>
       </main>
+      <PriorDaysModal open={priorOpen} onClose={() => setPriorOpen(false)} />
     </div>
   );
 }

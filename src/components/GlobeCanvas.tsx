@@ -125,6 +125,7 @@ export function GlobeCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const pinMarkerRef = useRef<Marker | null>(null);
+  const arcEndMarkerRef = useRef<Marker | null>(null);
   const kmBadgeRef = useRef<HTMLDivElement | null>(null);
   const atlasMarkersRef = useRef<Marker[]>([]);
   const onTapRef = useRef(onTap);
@@ -251,18 +252,24 @@ export function GlobeCanvas({
         id: "arc-glow",
         type: "line",
         source: "arc",
-        paint: { "line-color": "#e6a84c", "line-width": 8, "line-opacity": 0.45, "line-blur": 1.2 },
+        paint: { "line-color": "#e6a84c", "line-width": 12, "line-opacity": 0.55, "line-blur": 1.4 },
       });
       map.addLayer({
         id: "arc-line",
         type: "line",
         source: "arc",
-        paint: { "line-color": "#ffd27a", "line-width": 3.2, "line-opacity": 1 },
+        paint: { "line-color": "#ffe29a", "line-width": 4.2, "line-opacity": 1 },
       });
     });
 
     if (interactiveRef.current) {
       map.on("click", (event: MapMouseEvent) => {
+        const ripple = document.createElement("div");
+        ripple.className = "tap-ripple";
+        ripple.style.left = `${event.point.x}px`;
+        ripple.style.top = `${event.point.y}px`;
+        containerRef.current?.appendChild(ripple);
+        window.setTimeout(() => ripple.remove(), 560);
         onTapRef.current?.({ lng: event.lngLat.lng, lat: event.lngLat.lat });
       });
     } else {
@@ -307,6 +314,7 @@ export function GlobeCanvas({
       window.removeEventListener("resize", resize);
       observer.disconnect();
       pinMarkerRef.current?.remove();
+      arcEndMarkerRef.current?.remove();
       atlasMarkersRef.current.forEach((marker) => marker.remove());
       map.remove();
       mapRef.current = null;
@@ -319,7 +327,10 @@ export function GlobeCanvas({
     const map = mapRef.current;
     if (!map) return;
 
+    let cancelled = false;
+    let frame = 0;
     const apply = () => {
+      if (cancelled) return;
       const rangeSource = map.getSource("range") as GeoJSONSource | undefined;
       const outlineSource = map.getSource("range-outline") as GeoJSONSource | undefined;
       const arcSource = map.getSource("arc") as GeoJSONSource | undefined;
@@ -332,17 +343,26 @@ export function GlobeCanvas({
       outlineSource.setData(range ? rangeOutline(range) : emptyCollection());
 
       if (pin && arcTo) {
-        const coords = geodesicArcPoints(pin, arcTo, 72).map((point) => [point.lng, point.lat]);
-        arcSource.setData({
-          type: "FeatureCollection",
-          features: [
-            {
-              type: "Feature",
-              properties: {},
-              geometry: { type: "LineString", coordinates: coords },
-            },
-          ],
-        });
+        const points = geodesicArcPoints(pin, arcTo, 72);
+        const started = performance.now();
+        const draw = (now: number) => {
+          if (cancelled) return;
+          const t = Math.min(1, (now - started) / 720);
+          const count = Math.max(2, Math.round(2 + (points.length - 2) * t));
+          const coords = points.slice(0, count).map((point) => [point.lng, point.lat]);
+          arcSource.setData({
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: {},
+                geometry: { type: "LineString", coordinates: coords },
+              },
+            ],
+          });
+          if (t < 1) frame = requestAnimationFrame(draw);
+        };
+        frame = requestAnimationFrame(draw);
       } else {
         arcSource.setData(emptyCollection());
       }
@@ -350,6 +370,10 @@ export function GlobeCanvas({
 
     if (map.getSource("range")) apply();
     else map.once("load", apply);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
   }, [pin, range, arcTo]);
 
   useEffect(() => {
@@ -362,6 +386,18 @@ export function GlobeCanvas({
     el.className = "globe-pin";
     pinMarkerRef.current = new Marker({ element: el }).setLngLat([pin.lng, pin.lat]).addTo(map);
   }, [pin]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    arcEndMarkerRef.current?.remove();
+    arcEndMarkerRef.current = null;
+    if (!pin || !arcTo) return;
+    if (Math.abs(pin.lng - arcTo.lng) < 1e-6 && Math.abs(pin.lat - arcTo.lat) < 1e-6) return;
+    const el = document.createElement("div");
+    el.className = "arc-end";
+    arcEndMarkerRef.current = new Marker({ element: el }).setLngLat([arcTo.lng, arcTo.lat]).addTo(map);
+  }, [pin, arcTo]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -378,15 +414,22 @@ export function GlobeCanvas({
       const height = canvas.clientHeight;
       const mobile = width < 640;
       const screens = samples.map((point) => map.project([point.lng, point.lat]));
+      const mid = midpoint(pin, arcTo);
+      const midScreen = map.project([mid.lng, mid.lat]);
       const index = chooseArcLabelIndex(screens, {
         minX: 56,
         maxX: mobile ? width - 72 : width - 400,
         minY: mobile ? 248 : 176,
         maxY: mobile ? height * 0.48 : height * 0.7,
       });
-      const screen =
-        (index == null ? null : screens[index]) ??
-        map.project([midpoint(pin, arcTo).lng, midpoint(pin, arcTo).lat]);
+      const midVisible =
+        midScreen.x > 56 &&
+        midScreen.x < (mobile ? width - 72 : width - 400) &&
+        midScreen.y > (mobile ? 248 : 176) &&
+        midScreen.y < (mobile ? height * 0.48 : height * 0.7);
+      const screen = midVisible
+        ? midScreen
+        : (index == null ? null : screens[index]) ?? midScreen;
       const badgeW = badge.offsetWidth || 72;
       const badgeH = badge.offsetHeight || 26;
       const safeTop = mobile ? 196 : 150;

@@ -1,5 +1,6 @@
 import { pointInPolygon, rangeCentroid } from "@/domain/geo";
 import { polygonsOf } from "@/domain/range-shape";
+import { repairRange } from "@/domain/range-geometry";
 import { isOrganicRange, splitRangeAtAntimeridian } from "@/domain/range-shape";
 import type { FieldNote, LngLat, RangeGeoJSON, Species } from "@/domain/types";
 import { NATURALIST_NOTES } from "./naturalist";
@@ -50,7 +51,7 @@ export function enrichSpecies(raw: RawSpecies): Species {
   if (!organic) {
     throw new Error(`Missing organic range for ${raw.id}`);
   }
-  const range = splitRangeAtAntimeridian(organic);
+  const range = repairRange(splitRangeAtAntimeridian(organic));
   if (!isOrganicRange(range, raw.microEndemic)) {
     throw new Error(`Range for ${raw.id} is not organic`);
   }

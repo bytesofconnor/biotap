@@ -36,9 +36,9 @@ export function AtlasView() {
   return (
     <div className="min-h-screen">
       <TopNav />
-      <main className="mx-auto grid w-full max-w-6xl gap-4 px-4 pb-10 md:grid-cols-[1.4fr_0.8fr] md:px-6">
-        <section className="topo-card relative overflow-hidden rounded-[28px]">
-          <div className="relative h-[52vh] min-h-[360px] md:h-[70vh]">
+      <main className="mx-auto grid w-full max-w-6xl gap-4 px-4 pb-10 md:grid-cols-[1.4fr_0.8fr] md:px-6 lg:items-start">
+        <section className="topo-card relative overflow-hidden rounded-[28px] lg:sticky lg:top-20 lg:h-[calc(100vh-6.5rem)]">
+          <div className="relative h-[52vh] min-h-[360px] md:h-[70vh] lg:h-full">
             <GlobeCanvas
               className="absolute inset-0 h-full w-full"
               framing="atlas"
