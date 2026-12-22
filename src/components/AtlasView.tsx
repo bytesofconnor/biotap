@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { GlobeCanvas } from "@/components/GlobeCanvas";
+import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { TopNav } from "@/components/TopNav";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
@@ -54,13 +54,13 @@ export function AtlasView() {
                 type="button"
                 onClick={() => setShowRealms((value) => !value)}
                 className={`inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
-                  showRealms ? "bg-[#4ad691] text-[#082016]" : "border border-white/15 bg-black/45 text-[#eef3ee]"
+                  showRealms ? "bg-[#4ad691] text-[#082016]" : "hud-panel text-[#eef3ee]"
                 }`}
               >
                 {showRealms ? "Hide Biogeographic Realms" : "Show Biogeographic Realms"}
               </button>
               {showRealms && (
-                <div className="flex flex-wrap gap-1 rounded-2xl bg-black/45 p-2">
+                <div className="hud-panel flex flex-wrap gap-1 rounded-2xl p-2">
                   {WWF_REALMS.map((realm) => (
                     <span key={realm} className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#eef3ee]">
                       {realm}

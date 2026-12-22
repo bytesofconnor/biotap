@@ -1,6 +1,23 @@
 import type { StyleSpecification } from "maplibre-gl";
 
-export const SPACE_COLOR = "#081018";
+export const SPACE_COLOR = "#00000f";
+
+export const GLOBE_SKY = {
+  "sky-color": "#00000f",
+  "horizon-color": "#5fa8e6",
+  "fog-color": "#0b1b35",
+  "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.62, 5, 0.34, 7, 0] as [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+};
 
 export const GLOBE_STYLE: StyleSpecification = {
   version: 8,
@@ -41,14 +58,14 @@ export const GLOBE_STYLE: StyleSpecification = {
       id: "satellite",
       type: "raster",
       source: "satellite",
-      paint: { "raster-opacity": 1, "raster-fade-duration": 80 },
+      paint: { "raster-opacity": 1, "raster-fade-duration": 0 },
     },
   ],
-  sky: {
-    "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 5, 1, 7, 0],
-  },
+  sky: GLOBE_SKY,
   light: {
     anchor: "viewport",
-    position: [1.2, 210, 40],
+    position: [1.15, 210, 30],
+    intensity: 0.28,
+    color: "#d7e7f5",
   },
 };

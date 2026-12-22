@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { GlobeCanvas } from "@/components/GlobeCanvas";
+import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { PriorDaysModal } from "@/components/PriorDaysModal";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { TopNav } from "@/components/TopNav";
@@ -25,6 +26,10 @@ export function HomeHub() {
   const ready = true;
   const today = todayIso();
   const [priorOpen, setPriorOpen] = useState(false);
+  const router = useRouter();
+  const warmPlay = () => {
+    router.prefetch("/play");
+  };
 
   const puzzle = useMemo(() => buildDailyPuzzle(SPECIES_CATALOG, today, "daily"), [today]);
   const todayRun = findRunSafe(runs, today, "daily");
@@ -92,6 +97,8 @@ export function HomeHub() {
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Link
                   href="/play"
+                  onPointerEnter={warmPlay}
+                  onTouchStart={warmPlay}
                   className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-5 py-2.5 text-sm font-semibold text-[#1a1408] shadow-[0_8px_24px_rgba(230,168,76,0.28)]"
                 >
                   Play Today&apos;s Globe →
@@ -163,6 +170,8 @@ export function HomeHub() {
             <div className="mt-4 flex justify-center">
               <Link
                 href="/play"
+                onPointerEnter={warmPlay}
+                onTouchStart={warmPlay}
                 className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
               >
                 Play Today&apos;s Globe

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Map as MapLibreMap,
   Marker,
@@ -31,7 +31,15 @@ import {
 import { geodesicArcPoints, haversineKm, midpoint, nearestPointOnRange, rangeBounds, rangeCentroid } from "@/domain/geo";
 import { splitRangeAtAntimeridian } from "@/domain/range-shape";
 import type { LngLat, RangeGeoJSON } from "@/domain/types";
-import { GLOBE_STYLE } from "@/lib/globe-style";
+import {
+  FrameBudgetGovernor,
+  detectDeviceTier,
+  pixelRatioForTier,
+  readDeviceSignals,
+  tileCacheSizeForTier,
+} from "@/lib/globeQuality";
+import { GLOBE_SKY, GLOBE_STYLE } from "@/lib/globe-style";
+import { getStarfieldDataUrl } from "@/lib/starfield";
 
 export type AtlasOverlay = {
   id: string;
@@ -39,7 +47,7 @@ export type AtlasOverlay = {
   centroid: LngLat;
 };
 
-type Props = {
+export type GlobeCanvasProps = {
   className?: string;
   interactive?: boolean;
   autoRotate?: boolean;
@@ -151,9 +159,11 @@ export function GlobeCanvas({
   flyTarget = null,
   resetView = false,
   onTap,
-}: Props) {
+}: GlobeCanvasProps) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const [contextLost, setContextLost] = useState(false);
   const pinMarkerRef = useRef<Marker | null>(null);
   const arcEndMarkerRef = useRef<Marker | null>(null);
   const kmBadgeRef = useRef<HTMLDivElement | null>(null);
@@ -166,6 +176,8 @@ export function GlobeCanvas({
   const revealedRef = useRef(false);
   const framingRef = useRef(framing);
   const playZoomRef = useRef(2.1);
+  const interactingRef = useRef(false);
+  const governorRef = useRef<FrameBudgetGovernor | null>(null);
 
   useEffect(() => {
     onTapRef.current = onTap;
@@ -196,6 +208,11 @@ export function GlobeCanvas({
     playZoomRef.current = zoom;
     const center = playCameraCenter();
 
+    const signals = readDeviceSignals();
+    const tier = detectDeviceTier(signals);
+    const pixelRatio = pixelRatioForTier(tier, signals.devicePixelRatio);
+    governorRef.current = new FrameBudgetGovernor(pixelRatio);
+
     const map = new MapLibreMap({
       container: containerRef.current,
       style: GLOBE_STYLE,
@@ -205,19 +222,29 @@ export function GlobeCanvas({
       canvasContextAttributes: { alpha: true },
       dragRotate: interactiveRef.current,
       pitchWithRotate: false,
+      touchPitch: false,
+      maxPitch: 0,
+      minPitch: 0,
       cooperativeGestures: false,
       renderWorldCopies: false,
+      refreshExpiredTiles: false,
+      maxTileCacheSize: tileCacheSizeForTier(tier),
+      pixelRatio,
     });
 
     mapRef.current = map;
 
-    map.on("load", () => {
+    const installGlobeLayers = () => {
       map.setProjection({ type: "globe" });
-      map.addSource("range", { type: "geojson", data: emptyCollection() });
-      map.addSource("range-outline", { type: "geojson", data: emptyCollection() });
-      map.addSource("arc", { type: "geojson", data: emptyCollection() });
-      map.addSource("atlas-ranges", { type: "geojson", data: emptyCollection() });
-      map.addSource("realms", { type: "geojson", data: emptyCollection() });
+      map.setSky(GLOBE_SKY);
+      if (!map.getSource("range")) {
+        map.addSource("range", { type: "geojson", data: emptyCollection() });
+        map.addSource("range-outline", { type: "geojson", data: emptyCollection() });
+        map.addSource("arc", { type: "geojson", data: emptyCollection() });
+        map.addSource("atlas-ranges", { type: "geojson", data: emptyCollection() });
+        map.addSource("realms", { type: "geojson", data: emptyCollection() });
+      }
+      if (map.getLayer("realm-fill")) return;
       map.addLayer({
         id: "realm-fill",
         type: "fill",
@@ -248,10 +275,16 @@ export function GlobeCanvas({
         },
       });
       map.addLayer({
+        id: "realm-casing",
+        type: "line",
+        source: "realms",
+        paint: { "line-color": "#041016", "line-width": 4.2, "line-opacity": 0.8 },
+      });
+      map.addLayer({
         id: "realm-line",
         type: "line",
         source: "realms",
-        paint: { "line-color": "#f4fff8", "line-width": 1.4, "line-opacity": 0.7 },
+        paint: { "line-color": "#f4fff8", "line-width": 1.8, "line-opacity": 0.92 },
       });
       map.addLayer({
         id: "atlas-fill",
@@ -260,10 +293,16 @@ export function GlobeCanvas({
         paint: { "fill-color": "#4ad691", "fill-opacity": 0.18 },
       });
       map.addLayer({
+        id: "atlas-casing",
+        type: "line",
+        source: "atlas-ranges",
+        paint: { "line-color": "#041016", "line-width": 4.4, "line-opacity": 0.82 },
+      });
+      map.addLayer({
         id: "atlas-line",
         type: "line",
         source: "atlas-ranges",
-        paint: { "line-color": "#4ad691", "line-width": 1.2, "line-opacity": 0.7 },
+        paint: { "line-color": "#4ade80", "line-width": 1.8, "line-opacity": 0.95 },
       });
       map.addLayer({
         id: "range-fill",
@@ -272,21 +311,26 @@ export function GlobeCanvas({
         paint: { "fill-color": "#4ad691", "fill-opacity": 0.28 },
       });
       map.addLayer({
-        id: "range-halo",
+        id: "range-casing",
         type: "line",
         source: "range-outline",
         paint: {
-          "line-color": "#4ad691",
-          "line-width": 10,
-          "line-opacity": 0.28,
-          "line-blur": 2.4,
+          "line-color": "#041016",
+          "line-width": 5.5,
+          "line-opacity": 0.85,
         },
       });
       map.addLayer({
         id: "range-line",
         type: "line",
         source: "range-outline",
-        paint: { "line-color": "#9dffd0", "line-width": 2.4, "line-opacity": 0.98 },
+        paint: { "line-color": "#4ade80", "line-width": 2.5, "line-opacity": 0.98 },
+      });
+      map.addLayer({
+        id: "range-line-bright",
+        type: "line",
+        source: "range-outline",
+        paint: { "line-color": "#6ee7b7", "line-width": 1.15, "line-opacity": 0.9 },
       });
       map.addLayer({
         id: "arc-glow",
@@ -302,6 +346,28 @@ export function GlobeCanvas({
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": "#f5b53a", "line-width": 2.5, "line-opacity": 0.95 },
       });
+    };
+
+    map.on("load", installGlobeLayers);
+    map.on("style.load", installGlobeLayers);
+
+    const canvas = map.getCanvas();
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      setContextLost(true);
+    };
+    const onContextRestored = () => {
+      setContextLost(false);
+      map.setStyle(GLOBE_STYLE);
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
+
+    map.on("movestart", () => {
+      interactingRef.current = true;
+    });
+    map.on("moveend", () => {
+      interactingRef.current = false;
     });
 
     if (interactiveRef.current) {
@@ -339,6 +405,8 @@ export function GlobeCanvas({
         const speed = autoRotateRef.current ? HOME_SPIN_DEG_PER_MS : IDLE_DRIFT_DEG_PER_MS;
         map.setCenter([idleDriftLongitude(current.lng, dt, speed), current.lat]);
       }
+      const nextRatio = governorRef.current?.record(dt, spinning || interactingRef.current);
+      if (nextRatio) map.setPixelRatio(nextRatio);
       frame = requestAnimationFrame(spin);
     };
     frame = requestAnimationFrame(spin);
@@ -370,6 +438,8 @@ export function GlobeCanvas({
 
     return () => {
       cancelAnimationFrame(frame);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       driftTarget?.removeEventListener("pointerdown", pauseDrift);
       driftTarget?.removeEventListener("touchstart", pauseDrift);
       driftTarget?.removeEventListener("wheel", pauseDrift);
@@ -391,6 +461,7 @@ export function GlobeCanvas({
 
     let cancelled = false;
     let frame = 0;
+    let pulseFrame = 0;
     const apply = () => {
       if (cancelled) return;
       const rangeSource = map.getSource("range") as GeoJSONSource | undefined;
@@ -403,6 +474,19 @@ export function GlobeCanvas({
 
       rangeSource.setData(range ? rangeFeatures(range) : emptyCollection());
       outlineSource.setData(range ? rangeOutline(range) : emptyCollection());
+      if (range && map.getLayer("range-line")) {
+        const started = performance.now();
+        const pulse = (now: number) => {
+          if (cancelled || !map.getLayer("range-line")) return;
+          const t = Math.min(1, (now - started) / 700);
+          const ease = 1 - (1 - t) * (1 - t);
+          map.setPaintProperty("range-casing", "line-width", 7.4 - 1.9 * ease);
+          map.setPaintProperty("range-line", "line-width", 3.6 - 1.1 * ease);
+          map.setPaintProperty("range-line-bright", "line-opacity", 0.45 + 0.45 * ease);
+          if (t < 1) pulseFrame = requestAnimationFrame(pulse);
+        };
+        pulseFrame = requestAnimationFrame(pulse);
+      }
 
       if (pin && arcTo) {
         const points = geodesicArcPoints(pin, arcTo, 64);
@@ -429,6 +513,7 @@ export function GlobeCanvas({
     return () => {
       cancelled = true;
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(pulseFrame);
     };
   }, [pin, range, arcTo]);
 
@@ -623,12 +708,26 @@ export function GlobeCanvas({
     });
   }, [resetView, flyTarget]);
 
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const stars = getStarfieldDataUrl();
+    if (stars) root.style.setProperty("--starfield-image", `url(${stars})`);
+  }, []);
+
   return (
-    <div className={`globe-root relative ${className ?? "h-full w-full"}`}>
-      <div ref={containerRef} className="h-full w-full" />
+    <div ref={rootRef} className={`globe-root relative ${className ?? "h-full w-full"}`}>
+      <div className="globe-atmosphere" aria-hidden />
+      <div ref={containerRef} className="relative z-[1] h-full w-full" />
       <div ref={kmBadgeRef} className="km-badge km-badge-float" style={{ visibility: "hidden" }}>
         {kmLabel}
       </div>
+      <p className="globe-attrib">Esri · Maxar · EOX</p>
+      {contextLost && (
+        <div className="globe-recover" role="status">
+          Restoring globe…
+        </div>
+      )}
     </div>
   );
 }

@@ -21,7 +21,7 @@ export function ScoreCard({ result, shareText, onInspect, onToast }: Props) {
   const rank = rankProgress(atlas.length, mastery);
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#081018]/78 p-4 backdrop-blur-sm safe-pad-bottom">
+    <div className="absolute inset-0 z-30 flex items-center justify-center bg-[rgba(8,16,20,0.88)] p-4 safe-pad-bottom">
       <div className="topo-card w-full max-w-xl rounded-[28px] p-5">
         <p className="text-xs tracking-[0.18em] text-[#e6a84c]">DAILY SCORE CARD</p>
         <h2 className="font-serif mt-1 text-5xl text-white">

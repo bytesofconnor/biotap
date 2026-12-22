@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePlayerStore } from "@/lib/player-store";
 import { AcousticBadge } from "@/components/AcousticBadge";
-import { GlobeCanvas } from "@/components/GlobeCanvas";
+import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { ScoreCard } from "@/components/ScoreCard";
 import { ScoreCountUp } from "@/components/ScoreCountUp";
 import { SpecimenImage } from "@/components/SpecimenImage";
@@ -153,6 +153,15 @@ export function PlayGame({ modeParam, dateParam }: Props) {
   useEffect(() => {
     setMuted(muted);
   }, [muted]);
+
+  useEffect(() => {
+    if (!revealed) return;
+    const next = puzzle.rounds[roundIndex + 1];
+    if (!next) return;
+    const upcoming = getSpecies(next.speciesId);
+    const image = new Image();
+    image.src = upcoming.media.photoThumbUrl;
+  }, [revealed, roundIndex, puzzle]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -322,7 +331,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
         : "";
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden overscroll-none bg-[#081018]">
+    <div className="relative h-[100dvh] w-full overflow-hidden overscroll-none bg-[#00000f]">
       <div className="absolute inset-0">
         <GlobeCanvas
           className="h-full w-full"
@@ -394,7 +403,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
           <p className="mt-1 text-[11px] tracking-[0.14em] text-[#9aaba3]">
             {roundIndex + 1}/5 · ×{round.multiplier} · TIER {round.difficulty}
           </p>
-          <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/35 px-2 py-1 text-xs text-[#eef3ee]">
+          <div className="hud-panel mt-2 inline-flex items-center gap-2 rounded-full px-2 py-1 text-xs text-[#eef3ee]">
             <span className="tabular px-1">SCORE {score}</span>
             <button
               type="button"
@@ -416,7 +425,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
             </button>
           </div>
           <p
-            className={`mt-3 w-fit rounded-full border border-white/12 bg-black/45 px-3 py-1.5 text-xs tracking-[0.04em] text-[#eef3ee] transition-opacity duration-500 ${
+            className={`hud-panel mt-3 w-fit rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[#eef3ee] transition-opacity duration-500 ${
               hintVisible && !runStarted && !revealed ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
@@ -426,7 +435,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
       </div>
 
       {mode === "birds" && !revealed && !(tapToConfirm && pending) && (
-        <div className="safe-hud-bottom absolute left-1/2 z-10 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#111917]/80 p-4 backdrop-blur-sm">
+        <div className="hud-panel safe-hud-bottom absolute left-1/2 z-10 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl p-4">
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"
@@ -476,7 +485,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
       {revealed && currentGuess && reveal && (
         <div className="pointer-events-none absolute inset-0 z-10">
           <div
-            className={`absolute inset-x-3 w-auto rounded-2xl bg-[#081018]/72 p-3 text-left shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-[2px] md:inset-x-auto md:bottom-auto md:right-8 md:top-24 md:w-[min(92vw,380px)] md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none ${
+            className={`hud-panel absolute inset-x-3 w-auto rounded-2xl p-3 text-left shadow-[0_12px_40px_rgba(0,0,0,0.45)] md:inset-x-auto md:bottom-auto md:right-8 md:top-24 md:w-[min(92vw,380px)] md:border-transparent md:bg-transparent md:p-0 md:shadow-none ${
               isMobile ? "bottom-[calc(5.75rem+env(safe-area-inset-bottom))]" : "bottom-4"
             }`}
           >
@@ -484,7 +493,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
               <ScoreCountUp value={currentGuess.percent} />
               <span className="ml-2 text-2xl text-[#4ad691]">+{currentGuess.points} pts</span>
             </p>
-            <p className="mt-2 inline-flex rounded-full border border-white/12 bg-black/35 px-2.5 py-1 text-[11px] tracking-[0.14em] text-[#e6a84c]">
+            <p className="hud-panel mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] tracking-[0.14em] text-[#e6a84c]">
               {reveal.badge.toUpperCase()}
             </p>
             <p className="mt-1 text-sm italic text-[#f3f7f4] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{species.binomial}</p>
@@ -497,7 +506,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
               <button
                 type="button"
                 onClick={() => setNoteOpen((value) => !value)}
-                className="inline-flex min-h-11 items-center rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-sm"
+                className="hud-panel inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm"
               >
                 Field Note {noteOpen ? "↓" : "↑"}
               </button>
@@ -510,7 +519,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
               </button>
             </div>
             {noteOpen && !isMobile && (
-              <div className="pointer-events-auto mt-3 max-h-[52vh] overflow-auto rounded-2xl border border-white/10 bg-[#111917]/88 p-3 text-left text-sm text-[#d5e0da]">
+              <div className="hud-panel pointer-events-auto mt-3 max-h-[52vh] overflow-auto rounded-2xl p-3 text-left text-sm text-[#d5e0da]">
                 <FieldNoteBody species={species} />
               </div>
             )}
@@ -523,7 +532,7 @@ export function PlayGame({ modeParam, dateParam }: Props) {
           <button
             type="button"
             onClick={() => setNoteOpen((value) => !value)}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-white/15 bg-black/55 px-3 py-2 text-sm"
+            className="hud-panel inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-3 py-2 text-sm"
           >
             Field Note {noteOpen ? "↓" : "↑"}
           </button>
@@ -539,13 +548,13 @@ export function PlayGame({ modeParam, dateParam }: Props) {
 
       {isMobile && (
         <div
-          className={`field-note-sheet fixed inset-x-0 bottom-0 z-30 flex max-h-[68dvh] flex-col rounded-t-[28px] border border-white/10 bg-[#111917] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
+          className={`field-note-sheet hud-panel fixed inset-x-0 bottom-0 z-30 flex max-h-[68dvh] flex-col rounded-t-[28px] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
             noteOpen && revealed ? "is-open pointer-events-auto" : "pointer-events-none"
           }`}
           style={{ paddingBottom: "calc(4.75rem + env(safe-area-inset-bottom))" }}
           aria-hidden={!(noteOpen && revealed)}
         >
-          <div className="sticky top-0 z-10 rounded-t-[28px] bg-[#111917] px-4 pb-2 pt-3">
+          <div className="sticky top-0 z-10 rounded-t-[28px] bg-[rgba(8,16,20,0.96)] px-4 pb-2 pt-3">
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/20" />
             <div className="flex items-center justify-between gap-3">
               <p className="font-serif text-xl text-white">Field Note</p>
