@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" fill="none">
+<defs>
+  <linearGradient id="fg3-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#111917" />
+    <stop offset="100%" stop-color="#0a1014" />
+  </linearGradient>
+  <linearGradient id="fg3-water" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16" />
+    <stop offset="55%" stop-color="#312e81" stop-opacity="0.42" />
+    <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.72" />
+  </linearGradient>
+  <linearGradient id="fg3-sunda" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#1b3a2d" />
+    <stop offset="100%" stop-color="#274736" />
+  </linearGradient>
+  <linearGradient id="fg3-sahul" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#3b301c" />
+    <stop offset="100%" stop-color="#4a391e" />
+  </linearGradient>
+</defs>
+<rect width="360" height="120" rx="10" fill="url(#fg3-bg)" />
+<rect x="0" y="56" width="360" height="64" fill="url(#fg3-water)" />
+<path d="M0 44C26 40 52 46 78 44C102 42 120 48 134 56L144 68L162 114L0 114Z" fill="url(#fg3-sunda)" stroke="#4ade80" stroke-width="1.35" stroke-opacity="0.75" />
+<path d="M360 44C334 40 306 46 280 44C256 42 238 48 224 56L214 68L198 114L360 114Z" fill="url(#fg3-sahul)" stroke="#f0b35a" stroke-width="1.35" stroke-opacity="0.75" />
+<line x1="138" y1="70" x2="222" y2="70" stroke="#7dd3fc" stroke-width="0.95" stroke-dasharray="3 2.5" stroke-opacity="0.7" />
+<path d="M158 106L173 116H187L202 106" fill="none" stroke="#c4b5fd" stroke-width="1.35" stroke-opacity="0.7" />
+<line x1="180" y1="24" x2="180" y2="91" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="4 3.5" />
+<circle cx="180" cy="56" r="3.4" fill="#c4b5fd" stroke="#111917" stroke-width="1.2" />
+<g transform="translate(46, 18)" stroke="#4ade80" stroke-width="1.35" fill="#4ade80" fill-opacity="0.22" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="12" cy="17" r="6" />
+  <circle cx="22" cy="15" r="7" />
+  <path d="M12 23V26M22 22V26" fill="none" />
+  <path d="M44 21C45 16 49 13 54 14L61 12L56 16C56 19 52 22 48 23L44 25Z" />
+</g>
+<g transform="translate(248, 18)" stroke="#f0b35a" stroke-width="1.35" fill="#f0b35a" fill-opacity="0.22" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M16 24L21 20C22 15 25 12 29 12L31 9L32 12C34 13 34 15 32 16L29 17C29 20 27 22 25 24H29" />
+  <path d="M52 25V16M46 16C46 12 50 9 54 10C58 11 59 15 56 18C52 19 47 18 46 16Z" />
+</g>
+<g font-family="DejaVu Sans, system-ui, sans-serif" font-weight="600" letter-spacing="0.35">
+  <rect x="132" y="7" width="96" height="16" rx="8" fill="#1e1b4b" stroke="#c4b5fd" stroke-width="0.9" stroke-opacity="0.7" />
+  <text x="180" y="18" fill="#c4b5fd" font-size="8" text-anchor="middle">WALLACE&apos;S LINE</text>
+  <text x="180" y="81" fill="#7dd3fc" font-size="6.6" opacity="0.88" text-anchor="middle">-120m SEA</text>
+  <text x="68" y="94" fill="#4ade80" font-size="8.2" text-anchor="middle">ASIAN SHELF</text>
+  <text x="68" y="105" fill="#f5f0e6" font-size="7" opacity="0.72" text-anchor="middle">Placental Fauna</text>
+  <text x="292" y="94" fill="#f0b35a" font-size="8.2" text-anchor="middle">AUSTRALASIAN SHELF</text>
+  <text x="292" y="105" fill="#f5f0e6" font-size="7" opacity="0.72" text-anchor="middle">Marsupials &amp; Monotremes</text>
+  <text x="180" y="105" fill="#c4b5fd" font-size="7.2" text-anchor="middle">TRENCH</text>
+</g>
+</svg>

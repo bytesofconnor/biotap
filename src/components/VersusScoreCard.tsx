@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
+import { artRankId } from "@/components/art/artIds";
 import { getSpecies } from "@/data";
+import { rankForScore } from "@/domain/ranks";
 import type { RunResult } from "@/domain/types";
 import { versusOutcome, type ChallengePayload } from "@/lib/challenge";
 
@@ -16,6 +19,7 @@ type Props = {
 
 export function VersusScoreCard({ result, challenge, onInspect, onRematch, onClose }: Props) {
   const outcome = versusOutcome(result.totalScore, challenge.totalScore);
+  const rank = rankForScore(result.totalScore);
 
   return (
     <AccessibleDialog
@@ -51,6 +55,10 @@ export function VersusScoreCard({ result, challenge, onInspect, onRematch, onClo
         }`}
       >
         {outcome.label}
+      </p>
+      <p className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#1a1408]">
+        <NaturalistRankCrest rankId={artRankId(rank.id)} size={22} />
+        {rank.title}
       </p>
       <p className="mt-2 text-sm text-[var(--ink-secondary)]">
         Head-to-head with {challenge.handle}. Challenge rounds never affect your Daily 5 streak.

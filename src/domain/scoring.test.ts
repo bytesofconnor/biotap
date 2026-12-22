@@ -3,6 +3,7 @@ import { REALM_LOOKUP, getSpecies } from "@/data";
 import {
   DAILY_MAX_SCORE,
   PHOTO_HINT_PENALTY,
+  REALM_BIOME_FLOOR,
   REALM_INTUITION_FLOOR,
   formatRangeDistance,
   outsideRangeBase,
@@ -60,7 +61,7 @@ describe("scoreGuess", () => {
     expect(endemic.baseScore).toBeLessThanOrEqual(wide.baseScore);
   });
 
-  it("floors same-realm misses at 15 base points", () => {
+  it("floors same-realm same-climate misses at 25 base points", () => {
     const result = scoreGuess({
       tap: { lng: 10, lat: 50 },
       species: snowLeopard,
@@ -69,7 +70,23 @@ describe("scoreGuess", () => {
     });
     expect(result.insideRange).toBe(false);
     expect(result.tappedRealm).toBe("Palearctic");
+    expect(result.baseScore).toBeGreaterThanOrEqual(REALM_BIOME_FLOOR);
+    expect(result.ecologyFloor).toBe("realm-biome");
+    expect(result.ecologyFloorNote).toBe("Right realm & habitat — +25% floor");
+  });
+
+  it("floors same-realm different-climate misses at 10 base points", () => {
+    const result = scoreGuess({
+      tap: { lng: 30, lat: 32 },
+      species: snowLeopard,
+      multiplier: 1,
+      realms: REALM_LOOKUP,
+    });
+    expect(result.insideRange).toBe(false);
+    expect(result.tappedRealm).toBe("Palearctic");
     expect(result.baseScore).toBeGreaterThanOrEqual(REALM_INTUITION_FLOOR);
+    expect(result.ecologyFloor).toBe("realm");
+    expect(result.ecologyFloorNote).toBe("Right biogeographic realm — +10% floor");
   });
 
   it("subtracts the birds photo-hint penalty", () => {

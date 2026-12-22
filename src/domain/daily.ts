@@ -1,3 +1,5 @@
+import { rankForScore } from "./ranks";
+import { shareEmojiForPercent } from "./reveal-copy";
 import { DAILY_MULTIPLIERS, scoreTone, totalScore } from "./scoring";
 import type {
   DailyPuzzle,
@@ -166,17 +168,15 @@ export function emojiForGuess(guess: RoundGuess): string {
   return "⬛";
 }
 
-export function formatShareCard(result: RunResult, streak: number): ShareCard {
+export function formatShareCard(result: RunResult): ShareCard {
   const modeLabel = result.mode === "birds" ? "Birds" : "Daily Globe";
   const grid = result.guesses.map(emojiForGuess).join("");
   const title = `BioTap ${modeLabel} #${result.puzzleNumber}`;
-  const text = [
-    title,
-    `${result.totalScore.toLocaleString("en-US")} / ${result.maxScore.toLocaleString("en-US")}`,
-    grid,
-    `Streak ${streak} · Perfects ${result.perfects}`,
-    "biotap · daily natural science",
-  ].join("\n");
+  const compactRounds = result.guesses
+    .map((guess) => `${guess.percent}${shareEmojiForPercent(guess.percent)}`)
+    .join(" ");
+  const rankTitle = rankForScore(result.totalScore).title;
+  const text = `BioTap #${result.puzzleNumber} · ${compactRounds} · ${result.totalScore}/${result.maxScore} · ${rankTitle} · biotap.app`;
   return { title, grid, text };
 }
 

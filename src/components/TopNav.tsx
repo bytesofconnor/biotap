@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { BioTapMark } from "@/components/art/BioTapIcons";
 
 const LINKS = [
   { href: "/play", label: "Today's Globe", shortLabel: "Globe" },
@@ -19,8 +20,9 @@ export function TopNav() {
     <header className="safe-pad-top relative z-20 flex items-center justify-between gap-2 px-3 py-2 md:gap-3 md:px-8 md:py-3">
       <Link
         href="/"
-        className="inline-flex min-h-11 min-w-11 items-center font-serif text-xl tracking-tight text-[var(--ink-primary)] md:text-2xl"
+        className="inline-flex min-h-11 min-w-11 items-center gap-2 font-serif text-xl tracking-tight text-[var(--ink-primary)] md:text-2xl"
       >
+        <BioTapMark size={28} title="BioTap" />
         BioTap
       </Link>
       <nav aria-label="Primary" className="flex min-w-0 flex-nowrap items-center justify-end gap-0.5 text-xs text-[var(--ink-secondary)] md:gap-2 md:text-sm">

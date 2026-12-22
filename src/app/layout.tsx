@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   title: "BioTap · Daily Natural Science",
   description:
     "A daily 3D globe game that trains field-naturalist intuition: where life lives, and why.",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export const viewport: Viewport = {

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
+import { artRankId } from "@/components/art/artIds";
 import { getSpecies } from "@/data";
 import { nextScoreRank, rankForScore } from "@/domain/ranks";
 import { DAILY_MULTIPLIERS, scoreTone } from "@/domain/scoring";
@@ -135,7 +137,8 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
         </button>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex min-h-9 items-center rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#1a1408]">
+          <span className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#1a1408]">
+            <NaturalistRankCrest rankId={artRankId(rank.id)} size={22} />
             {rank.title}
           </span>
           <span className="text-sm text-[#c5d2cb]">Streak {streak}</span>

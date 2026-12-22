@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
+import { artRankId } from "@/components/art/artIds";
 import { FieldLogStrip, RealmMasteryCard } from "@/components/MasteryDashboard";
 import { AppShell } from "@/components/AppShell";
-import { SPECIES_CATALOG } from "@/data";
-import { overallMasteryPercent, rankForProgress } from "@/domain/atlas";
 import { todayIso, visibleStreak } from "@/domain/daily";
 import { rankForScore } from "@/domain/ranks";
 import { usePlayerStore } from "@/lib/player-store";
@@ -13,10 +13,8 @@ export function StatsView() {
   const { runs, atlas, stats } = usePlayerStore();
 
   const today = todayIso();
-  const mastery = overallMasteryPercent(SPECIES_CATALOG, atlas);
-  const rank = rankForProgress(atlas.length, mastery);
   const latestDaily = runs.find((run) => run.mode === "daily");
-  const scoreRank = latestDaily ? rankForScore(latestDaily.totalScore) : null;
+  const scoreRank = latestDaily ? rankForScore(latestDaily.totalScore) : rankForScore(stats.bestDailyScore);
 
   return (
     <AppShell>
@@ -25,7 +23,15 @@ export function StatsView() {
         <Tile label="STREAK" value={String(visibleStreak(stats.streak, today))} />
         <Tile label="BEST DAILY" value={String(stats.bestDailyScore)} />
         <Tile label="PERFECTS" value={String(stats.totalPerfects)} />
-        <Tile label="RANK" value={scoreRank?.title ?? rank.title} />
+        <div className="topo-card flex min-h-[92px] flex-col justify-between rounded-2xl p-4">
+          <div className="flex items-center gap-2">
+            <NaturalistRankCrest rankId={artRankId(scoreRank.id)} size={36} title={scoreRank.title} />
+            <p className={`tnum text-[var(--accent-brass)] ${scoreRank.title.length > 8 ? "text-xl leading-tight" : "text-2xl"}`}>
+              {scoreRank.title}
+            </p>
+          </div>
+          <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">RANK</p>
+        </div>
       </div>
       <div className="mt-5">
         <RealmMasteryCard atlas={atlas} />

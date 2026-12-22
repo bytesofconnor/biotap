@@ -132,9 +132,8 @@ describe("share card", () => {
       perfects: 2,
       completedAt: "2026-12-22T00:00:00.000Z",
     };
-    const card = formatShareCard(result, 3);
+    const card = formatShareCard(result);
     expect(card.grid).toBe("🟩🟨🟧⬛🟩");
-    expect(card.text).toContain("582 / 1,000");
-    expect(card.text).toContain("Streak 3");
+    expect(card.text).toBe("BioTap #356 · 100🎯 72🧭 40🗺️ 10🗺️ 100🎯 · 582/1000 · Ridge Scout · biotap.app");
   });
 });

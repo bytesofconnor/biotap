@@ -5,12 +5,19 @@ import { useEffect, useState } from "react";
 type Props = {
   value: number;
   durationMs?: number;
+  suffix?: string;
 };
 
-export function ScoreCountUp({ value, durationMs = 900 }: Props) {
+export function ScoreCountUp({ value, durationMs = 450, suffix = "%" }: Props) {
   const [shown, setShown] = useState(0);
 
   useEffect(() => {
+    const reduced =
+      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || durationMs <= 0) {
+      const frame = requestAnimationFrame(() => setShown(value));
+      return () => cancelAnimationFrame(frame);
+    }
     const started = performance.now();
     let frame = 0;
     const tick = (now: number) => {
@@ -23,5 +30,10 @@ export function ScoreCountUp({ value, durationMs = 900 }: Props) {
     return () => cancelAnimationFrame(frame);
   }, [value, durationMs]);
 
-  return <span className="tabular">{shown}%</span>;
+  return (
+    <span className="tabular">
+      {shown}
+      {suffix}
+    </span>
+  );
 }

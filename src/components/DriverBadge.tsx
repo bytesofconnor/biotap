@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { DriverIcon } from "@/components/art/BioTapIcons";
+import { artDriverId } from "@/components/art/artIds";
 import type { SpeciesDriver } from "@/lib/earthForces/drivers";
 
 type Props = {
@@ -25,7 +27,7 @@ export function DriverBadge({ driver, showWhy = false, onLearnMore }: Props) {
           borderColor: driver.meta.border,
         }}
       >
-        <span className="h-1.5 w-1.5 rounded-full" style={{ background: driver.meta.color }} />
+        <DriverIcon driverId={artDriverId(driver.driverId)} size={14} />
         {driver.label}
       </button>
       {showWhy && <p className="mt-1.5 text-xs leading-relaxed text-[#c5d2cb]">{driver.why}</p>}

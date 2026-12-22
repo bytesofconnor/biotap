@@ -8,8 +8,12 @@ const PLAYER_KEY = "biotap:v1:player";
 
 export type PlayerSettings = {
   muted: boolean;
-  /** `null` means follow the viewport default: Confirm Pin below 768px, Instant Tap otherwise. */
+  /** `null` means follow the one-tap default. */
   tapToConfirm: boolean | null;
+  holdToPlace: boolean;
+  dragGuardMs: 0 | 300 | 500 | 800;
+  pinchGuardMs: 0 | 300 | 500 | 800;
+  inertiaSensitivity: number;
 };
 
 const DEFAULT_STREAK: StreakState = {
@@ -29,6 +33,10 @@ const DEFAULT_STATS: PlayerStats = {
 const DEFAULT_SETTINGS: PlayerSettings = {
   muted: false,
   tapToConfirm: null,
+  holdToPlace: false,
+  dragGuardMs: 500,
+  pinchGuardMs: 500,
+  inertiaSensitivity: 0.7,
 };
 
 function canUseDom(): boolean {
@@ -100,11 +108,23 @@ export function saveStats(stats: PlayerStats): void {
   writeJson(STATS_KEY, stats);
 }
 
+function asGuardMs(value: unknown): PlayerSettings["dragGuardMs"] {
+  return value === 0 || value === 300 || value === 500 || value === 800 ? value : DEFAULT_SETTINGS.dragGuardMs;
+}
+
 export function loadSettings(): PlayerSettings {
   const stored = readJson<Partial<PlayerSettings>>(SETTINGS_KEY, {});
+  const inertia =
+    typeof stored.inertiaSensitivity === "number" && Number.isFinite(stored.inertiaSensitivity)
+      ? Math.max(0, Math.min(1, stored.inertiaSensitivity))
+      : DEFAULT_SETTINGS.inertiaSensitivity;
   return {
     muted: stored.muted ?? DEFAULT_SETTINGS.muted,
     tapToConfirm: typeof stored.tapToConfirm === "boolean" ? stored.tapToConfirm : null,
+    holdToPlace: stored.holdToPlace === true,
+    dragGuardMs: asGuardMs(stored.dragGuardMs),
+    pinchGuardMs: asGuardMs(stored.pinchGuardMs),
+    inertiaSensitivity: inertia,
   };
 }
 

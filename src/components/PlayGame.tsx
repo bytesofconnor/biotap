@@ -12,6 +12,7 @@ import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
+import { GlobeSettings } from "@/components/GlobeSettings";
 import { PackSummary } from "@/components/PackSummary";
 import { ScoreCard } from "@/components/ScoreCard";
 import { VersusScoreCard } from "@/components/VersusScoreCard";
@@ -32,6 +33,7 @@ import {
 } from "@/domain/daily";
 import { nearestPointOnRange } from "@/domain/geo";
 import { getRevealFeedback } from "@/domain/reveal-feedback";
+import { multiplierMathCopy, naturalistOneLiner } from "@/domain/reveal-copy";
 import { DAILY_MULTIPLIERS, formatKm, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
 import { resolveTapToConfirm } from "@/domain/tap-mode";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
@@ -65,7 +67,9 @@ import {
   saveSettings,
   saveStats,
   upsertRun,
+  type PlayerSettings,
 } from "@/lib/storage";
+import { isTutorialDone, markTutorialDone, TUTORIAL_SPECIES_ID } from "@/lib/tutorial";
 
 type Props = {
   modeParam?: string;
@@ -265,8 +269,10 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
   const { settings } = usePlayerStore();
   const muted = settings.muted;
   const [viewportWidth, setViewportWidth] = useState(1024);
-  const tapToConfirm = resolveTapToConfirm(settings.tapToConfirm, viewportWidth);
+  const tapToConfirm = resolveTapToConfirm(settings.tapToConfirm);
   const isMobile = viewportWidth < 768;
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [tutorialPhase, setTutorialPhase] = useState<"idle" | "offer" | "active">("idle");
   const [finished, setFinished] = useState<RunResult | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [playingSong, setPlayingSong] = useState(false);
@@ -294,7 +300,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
   };
 
   const round = puzzle.rounds[roundIndex];
-  const species = round ? getSpecies(round.speciesId) : null;
+  const tutorialActive = tutorialPhase === "active";
+  const species = tutorialActive ? getSpecies(TUTORIAL_SPECIES_ID) : round ? getSpecies(round.speciesId) : null;
   const currentGuess = guesses[roundIndex] ?? null;
   const score = totalScore(guesses);
   const reveal = currentGuess ? getRevealFeedback(currentGuess.percent, currentGuess.distanceKm) : null;
@@ -305,6 +312,12 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     window.addEventListener("resize", sync);
     return () => window.removeEventListener("resize", sync);
   }, []);
+
+  useEffect(() => {
+    if (mode !== "daily" || isTutorialDone()) return;
+    const frame = window.requestAnimationFrame(() => setTutorialPhase("offer"));
+    return () => window.cancelAnimationFrame(frame);
+  }, [mode]);
 
   useEffect(() => {
     setMuted(muted);
@@ -384,8 +397,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     };
   }, []);
 
-  const persistSettings = (nextMuted: boolean, nextConfirm: boolean) => {
-    saveSettings({ muted: nextMuted, tapToConfirm: nextConfirm });
+  const persistSettings = (patch: Partial<PlayerSettings>) => {
+    saveSettings({ ...settings, ...patch });
   };
 
   const commitGuess = (tap: LngLat, alreadyPinned: boolean) => {
@@ -418,6 +431,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     const feedback = getRevealFeedback(guess.percent, guess.distanceKm);
     void playRevealCue(feedback.sfxCue);
 
+    if (tutorialActive) return;
     const atlas = discoverSpecies(loadAtlas(), guess, mode, new Date().toISOString());
     saveAtlas(atlas);
     const entry = atlas.find((item) => item.speciesId === species.id);
@@ -468,8 +482,25 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setFinished(result);
   };
 
+  const finishTutorial = () => {
+    markTutorialDone();
+    setTutorialPhase("idle");
+    setGuesses([]);
+    setPending(null);
+    setRevealed(false);
+    setPhotoHint(false);
+    setNoteOpen(false);
+    setRunStarted(false);
+    setHintVisible(true);
+    setSheet(INITIAL_SHEET);
+  };
+
   const nextRound = () => {
     void playRoundAdvance();
+    if (tutorialActive) {
+      finishTutorial();
+      return;
+    }
     if (roundIndex >= 4) {
       finishRun(guesses);
       return;
@@ -576,7 +607,9 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       ? ""
       : revealed && currentGuess && reveal
         ? `${currentGuess.percent}% accuracy, ${Math.round(currentGuess.distanceKm).toLocaleString("en-US")} kilometers from nearest native range, plus ${currentGuess.points} points. ${reveal.badge}.`
-        : `Round ${roundIndex + 1} of 5: Find ${species.commonName}. Clues: ${species.fieldHook}.`;
+        : tutorialActive
+          ? `Warm-up: Find Galápagos ${species.commonName}. Clues: ${species.fieldHook}.`
+          : `Round ${roundIndex + 1} of 5: Find ${species.commonName}. Clues: ${species.fieldHook}.`;
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden overscroll-none bg-[#00000f]">
@@ -599,6 +632,10 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           flyTarget={revealed && pending ? { pin: pending, range: species.range } : null}
           resetView={!revealed && roundIndex > 0}
           idleDrift={!revealed && !finished}
+          dragGuardMs={settings.dragGuardMs}
+          pinchGuardMs={settings.pinchGuardMs}
+          holdToPlace={settings.holdToPlace}
+          inertiaSensitivity={settings.inertiaSensitivity}
           onTap={onTap}
         />
       </div>
@@ -656,7 +693,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             )}
             <div>
               <h1 className="hud-float font-serif text-[length:var(--text-xl)] leading-none text-[var(--ink-primary)] md:text-4xl">
-                Find {species.commonName}
+                {tutorialActive ? `Warm-up: Find Galápagos ${species.commonName}` : `Find ${species.commonName}`}
               </h1>
               <p className="hud-float mt-1 text-sm text-[var(--ink-secondary)]">{species.fieldHook}</p>
             </div>
@@ -693,21 +730,27 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               aria-pressed={muted}
               className="btn-toggle touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
               onClick={() => {
-                persistSettings(!muted, tapToConfirm);
+                persistSettings({ muted: !muted });
               }}
             >
               {muted ? "UNMUTE" : "MUTE"}
             </button>
-            <button
-              type="button"
-              aria-pressed={tapToConfirm}
-              className="btn-toggle touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
-              onClick={() => {
-                persistSettings(muted, !tapToConfirm);
-              }}
-            >
-              {tapToConfirm ? "CONFIRM PIN" : "INSTANT TAP"}
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={settingsOpen}
+                className="btn-toggle touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2"
+                onClick={() => setSettingsOpen((value) => !value)}
+              >
+                GLOBE SETTINGS
+              </button>
+              <GlobeSettings
+                open={settingsOpen}
+                settings={settings}
+                onChange={(next) => persistSettings(next)}
+                onClose={() => setSettingsOpen(false)}
+              />
+            </div>
             <button
               type="button"
               aria-pressed={latLines}
@@ -786,8 +829,28 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           >
             <p className={`tnum font-serif text-5xl text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] md:text-6xl ${celebrationClass}`}>
               <ScoreCountUp value={currentGuess.percent} />
-              <span className="ml-2 text-2xl text-[var(--accent-emerald)]">+{currentGuess.points} pts</span>
+              <span className="ml-2 text-2xl text-[var(--accent-emerald)]">
+                +<ScoreCountUp value={currentGuess.points} suffix="" /> pts
+              </span>
             </p>
+            <p className="mt-1 text-sm text-[#eef3ee] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              {multiplierMathCopy(currentGuess.percent, currentGuess.multiplier, currentGuess.points)}
+            </p>
+            <p className="mt-1 text-sm italic text-[var(--accent-brass)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              {naturalistOneLiner(currentGuess.percent)}
+            </p>
+            {(() => {
+              const floorNote = scoreGuess({
+                tap: currentGuess.tap,
+                species,
+                multiplier: currentGuess.multiplier,
+                usedPhotoHint: currentGuess.usedPhotoHint,
+                realms: REALM_LOOKUP,
+              }).ecologyFloorNote;
+              return floorNote ? (
+                <p className="mt-1 text-sm text-[var(--accent-emerald)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{floorNote}</p>
+              ) : null;
+            })()}
             <p className="hud-panel mt-2 inline-flex rounded-full px-2.5 py-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">
               {reveal.badge.toUpperCase()}
             </p>
@@ -815,7 +878,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 onClick={nextRound}
                 className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-sm"
               >
-                {roundIndex >= 4 ? "See Score →" : "Next Round →"}
+                {tutorialActive ? "Start Daily 5 →" : roundIndex >= 4 ? "See Score →" : "Next Round →"}
               </button>
             </div>
           </div>
@@ -888,7 +951,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 onClick={nextRound}
                 className="btn-primary inline-flex min-h-11 min-w-[132px] items-center justify-center rounded-full px-3 text-sm"
               >
-                {roundIndex >= 4 ? "See Score →" : "Next Round →"}
+                {tutorialActive ? "Start Daily 5 →" : roundIndex >= 4 ? "See Score →" : "Next Round →"}
               </button>
             </div>
           ) : (
@@ -925,7 +988,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                   onClick={nextRound}
                   className="btn-primary inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-4 py-2 text-sm"
                 >
-                  {roundIndex >= 4 ? "See Score →" : "Next Round →"}
+                  {tutorialActive ? "Start Daily 5 →" : roundIndex >= 4 ? "See Score →" : "Next Round →"}
                 </button>
               </div>
             </>
@@ -1025,7 +1088,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       {finished && mode !== "pack" && mode !== "challenge" && (
         <ScoreCard
           result={finished}
-          shareText={formatShareCard(finished, loadStats().streak.current).text}
+          shareText={formatShareCard(finished).text}
           onClose={() => router.push("/")}
           onInspect={(index) => {
             setFinished(null);
@@ -1048,6 +1111,41 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       )}
 
       <FieldGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      {tutorialPhase === "offer" && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/55 p-4">
+          <div className="topo-card w-full max-w-md rounded-[28px] p-5">
+            <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">FIRST VISIT</p>
+            <h2 className="font-serif mt-1 text-3xl text-white">Warm-up: Find Galápagos Marine Iguana</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              One unscored round teaches range scoring and Earth Forces in about ten seconds, then Daily 5 begins.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
+                onClick={() => {
+                  setTutorialPhase("active");
+                  setGuesses([]);
+                  setPending(null);
+                  setRevealed(false);
+                }}
+              >
+                Start warm-up
+              </button>
+              <button
+                type="button"
+                className="btn-ghost inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
+                onClick={() => {
+                  markTutorialDone();
+                  setTutorialPhase("idle");
+                }}
+              >
+                Skip
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       </main>
     </div>
   );

@@ -10,7 +10,8 @@ import type {
 export const BASE_MAX = 100;
 export const DEFAULT_DECAY_KM = 1400;
 export const MICRO_ENDEMIC_DECAY_KM = 900;
-export const REALM_INTUITION_FLOOR = 15;
+export const REALM_INTUITION_FLOOR = 10;
+export const REALM_BIOME_FLOOR = 25;
 export const PHOTO_HINT_PENALTY = 15;
 export const DAILY_MULTIPLIERS = [1, 1, 2, 3, 3] as const;
 export const DAILY_MAX_SCORE = 1000;
@@ -31,12 +32,28 @@ export type ScoreBreakdown = {
   tappedRealm: BiogeographicRealm | null;
   rawBase: number;
   realmFloorApplied: boolean;
+  ecologyFloor: "realm-biome" | "realm" | null;
+  ecologyFloorNote: string | null;
   photoHintPenalty: number;
   baseScore: number;
   multiplier: number;
   points: number;
   percent: number;
 };
+
+export type ClimateBelt = "polar" | "temperate" | "arid" | "tropical";
+
+export function climateBeltForLatitude(lat: number): ClimateBelt {
+  const abs = Math.abs(lat);
+  if (abs >= 66.5) return "polar";
+  if (abs >= 35) return "temperate";
+  if (abs >= 23.5) return "arid";
+  return "tropical";
+}
+
+export function sameClimateBelt(tap: LngLat, species: Species): boolean {
+  return climateBeltForLatitude(tap.lat) === climateBeltForLatitude(species.centroid.lat);
+}
 
 export function decayConstantKm(species: Species): number {
   return species.microEndemic ? MICRO_ENDEMIC_DECAY_KM : DEFAULT_DECAY_KM;
@@ -57,9 +74,19 @@ export function scoreGuess(input: ScoreInput): ScoreBreakdown {
 
   let rawBase = insideRange ? BASE_MAX : outsideRangeBase(distanceKm, decayKm);
   let realmFloorApplied = false;
-  if (!insideRange && tappedRealm === species.realm && rawBase < REALM_INTUITION_FLOOR) {
-    rawBase = REALM_INTUITION_FLOOR;
-    realmFloorApplied = true;
+  let ecologyFloor: ScoreBreakdown["ecologyFloor"] = null;
+  let ecologyFloorNote: string | null = null;
+  if (!insideRange && tappedRealm === species.realm) {
+    const biomeMatch = sameClimateBelt(tap, species);
+    const floor = biomeMatch ? REALM_BIOME_FLOOR : REALM_INTUITION_FLOOR;
+    if (rawBase < floor) {
+      rawBase = floor;
+      realmFloorApplied = true;
+      ecologyFloor = biomeMatch ? "realm-biome" : "realm";
+      ecologyFloorNote = biomeMatch
+        ? "Right realm & habitat — +25% floor"
+        : "Right biogeographic realm — +10% floor";
+    }
   }
 
   const photoHintPenalty = usedPhotoHint ? PHOTO_HINT_PENALTY : 0;
@@ -73,6 +100,8 @@ export function scoreGuess(input: ScoreInput): ScoreBreakdown {
     tappedRealm,
     rawBase,
     realmFloorApplied,
+    ecologyFloor,
+    ecologyFloorNote,
     photoHintPenalty,
     baseScore,
     multiplier,

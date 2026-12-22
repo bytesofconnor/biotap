@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { PracticePackIcon } from "@/components/art/BioTapIcons";
 import { PRACTICE_PACKS, type PracticePack } from "@/content/practicePacks";
 import { SPECIES_CATALOG } from "@/data";
 import { todayIso } from "@/domain/daily";
@@ -11,23 +12,7 @@ import { getServerPackStats, loadPackStats, subscribePackStats } from "@/lib/pac
 function PackIcon({ pack }: { pack: PracticePack }) {
   return (
     <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e6a84c]/35 text-[#e6a84c]">
-      {pack.icon === "song"
-        ? "♪"
-        : pack.icon === "peak"
-          ? "▲"
-          : pack.icon === "dune"
-            ? "◡"
-            : pack.icon === "line"
-              ? "∥"
-              : pack.icon === "canopy"
-                ? "♣"
-                : pack.icon === "forces"
-                  ? "≈"
-                  : pack.icon === "flyway"
-                    ? "↝"
-                    : pack.icon === "relic"
-                      ? "◈"
-                      : "◉"}
+      <PracticePackIcon packId={pack.slug} size={28} title={pack.title} />
     </span>
   );
 }

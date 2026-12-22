@@ -48,6 +48,7 @@ import {
   type ForcesFocus,
 } from "@/lib/earthForces/earthForcesLayers";
 import { getStarfieldDataUrl } from "@/lib/starfield";
+import { shouldIgnoreGuessTap } from "@/domain/tap-mode";
 
 export type AtlasOverlay = {
   id: string;
@@ -74,6 +75,10 @@ export type GlobeCanvasProps = {
   earthForces?: boolean;
   earthForcesFocus?: ForcesFocus;
   hideAttribution?: boolean;
+  dragGuardMs?: number;
+  pinchGuardMs?: number;
+  holdToPlace?: boolean;
+  inertiaSensitivity?: number;
   onTap?: (point: LngLat) => void;
 };
 
@@ -174,6 +179,10 @@ export function GlobeCanvas({
   earthForces = false,
   earthForcesFocus = "all",
   hideAttribution = false,
+  dragGuardMs = 500,
+  pinchGuardMs = 500,
+  holdToPlace = false,
+  inertiaSensitivity = 0.7,
   onTap,
 }: GlobeCanvasProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -197,10 +206,30 @@ export function GlobeCanvas({
   const playZoomRef = useRef(2.1);
   const interactingRef = useRef(false);
   const governorRef = useRef<FrameBudgetGovernor | null>(null);
+  const lastDragEndAtRef = useRef(0);
+  const lastPinchEndAtRef = useRef(0);
+  const dragGuardMsRef = useRef(dragGuardMs);
+  const pinchGuardMsRef = useRef(pinchGuardMs);
+  const holdToPlaceRef = useRef(holdToPlace);
+  const inertiaRef = useRef(inertiaSensitivity);
+  const holdTimerRef = useRef<number>(0);
+  const holdStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     onTapRef.current = onTap;
   }, [onTap]);
+  useEffect(() => {
+    dragGuardMsRef.current = dragGuardMs;
+  }, [dragGuardMs]);
+  useEffect(() => {
+    pinchGuardMsRef.current = pinchGuardMs;
+  }, [pinchGuardMs]);
+  useEffect(() => {
+    holdToPlaceRef.current = holdToPlace;
+  }, [holdToPlace]);
+  useEffect(() => {
+    inertiaRef.current = inertiaSensitivity;
+  }, [inertiaSensitivity]);
   useEffect(() => {
     interactiveRef.current = interactive;
   }, [interactive]);
@@ -522,9 +551,72 @@ export function GlobeCanvas({
     map.on("moveend", () => {
       interactingRef.current = false;
     });
+    map.on("dragend", () => {
+      lastDragEndAtRef.current = performance.now();
+      if (inertiaRef.current < 0.35) map.stop();
+    });
+
+    let pinchActive = false;
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length >= 2) pinchActive = true;
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      if (pinchActive && event.touches.length < 2) {
+        lastPinchEndAtRef.current = performance.now();
+        pinchActive = false;
+      }
+    };
+    canvas.addEventListener("touchstart", onTouchStart, { passive: true });
+    canvas.addEventListener("touchend", onTouchEnd, { passive: true });
+    canvas.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
+    const placeFromPoint = (clientX: number, clientY: number) => {
+      const rect = canvas.getBoundingClientRect();
+      const point = map.unproject([clientX - rect.left, clientY - rect.top]);
+      onTapRef.current?.({ lng: point.lng, lat: point.lat });
+    };
+    const onHoldDown = (event: PointerEvent) => {
+      if (!holdToPlaceRef.current) return;
+      holdStartRef.current = { x: event.clientX, y: event.clientY };
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = window.setTimeout(() => {
+        if (!holdStartRef.current) return;
+        placeFromPoint(holdStartRef.current.x, holdStartRef.current.y);
+        holdStartRef.current = null;
+      }, 450);
+    };
+    const onHoldMove = (event: PointerEvent) => {
+      if (!holdStartRef.current) return;
+      const dx = event.clientX - holdStartRef.current.x;
+      const dy = event.clientY - holdStartRef.current.y;
+      if (dx * dx + dy * dy > 64) {
+        window.clearTimeout(holdTimerRef.current);
+        holdStartRef.current = null;
+      }
+    };
+    const onHoldUp = () => {
+      window.clearTimeout(holdTimerRef.current);
+      holdStartRef.current = null;
+    };
+    canvas.addEventListener("pointerdown", onHoldDown);
+    canvas.addEventListener("pointermove", onHoldMove);
+    canvas.addEventListener("pointerup", onHoldUp);
+    canvas.addEventListener("pointercancel", onHoldUp);
 
     if (interactiveRef.current) {
       map.on("click", (event: MapMouseEvent) => {
+        if (holdToPlaceRef.current) return;
+        if (
+          shouldIgnoreGuessTap({
+            now: performance.now(),
+            lastDragEndAt: lastDragEndAtRef.current,
+            lastPinchEndAt: lastPinchEndAtRef.current,
+            dragGuardMs: dragGuardMsRef.current,
+            pinchGuardMs: pinchGuardMsRef.current,
+          })
+        ) {
+          return;
+        }
         const ripple = document.createElement("div");
         ripple.className = "tap-ripple";
         ripple.style.left = `${event.point.x}px`;
@@ -591,6 +683,14 @@ export function GlobeCanvas({
 
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(holdTimerRef.current);
+      canvas.removeEventListener("touchstart", onTouchStart);
+      canvas.removeEventListener("touchend", onTouchEnd);
+      canvas.removeEventListener("touchcancel", onTouchEnd);
+      canvas.removeEventListener("pointerdown", onHoldDown);
+      canvas.removeEventListener("pointermove", onHoldMove);
+      canvas.removeEventListener("pointerup", onHoldUp);
+      canvas.removeEventListener("pointercancel", onHoldUp);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       driftTarget?.removeEventListener("pointerdown", pauseDrift);

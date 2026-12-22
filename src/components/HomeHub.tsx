@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { PracticePacksSection } from "@/components/PracticePacksSection";
-import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
+import { LazyHeroGlobe } from "@/components/art/LazyHeroGlobe";
 import { PriorDaysModal } from "@/components/PriorDaysModal";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { AppShell } from "@/components/AppShell";
@@ -56,7 +56,7 @@ export function HomeHub() {
         <section className="topo-card overflow-hidden rounded-[28px] p-[var(--pad-card)]">
           <div className="grid items-center gap-5 md:grid-cols-[280px_1fr]">
             <div className="relative mx-auto h-[240px] w-[240px] overflow-hidden rounded-full border border-[var(--border-default)] shadow-[0_0_40px_rgba(74,214,145,0.12)] md:h-[270px] md:w-[270px]">
-              <GlobeCanvas className="h-full w-full" framing="home" interactive={false} autoRotate hideAttribution />
+              <LazyHeroGlobe className="h-full w-full" />
             </div>
             <div>
               <div className="flex flex-wrap items-start justify-between gap-3">

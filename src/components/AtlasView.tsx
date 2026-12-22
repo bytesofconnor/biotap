@@ -3,6 +3,8 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { DriverIcon } from "@/components/art/BioTapIcons";
+import { artDriverId } from "@/components/art/artIds";
 import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { RealmMasteryCard } from "@/components/MasteryDashboard";
@@ -205,7 +207,7 @@ export function AtlasView() {
                       borderColor: meta.border,
                     }}
                   >
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: driver === id ? "var(--ink-on-emerald)" : meta.color }} />
+                    <DriverIcon driverId={artDriverId(id)} size={14} />
                     {meta.label} {found}/{total}
                   </button>
                 );

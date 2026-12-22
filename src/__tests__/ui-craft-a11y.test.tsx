@@ -99,6 +99,7 @@ describe("UI craft and accessibility", () => {
     nav.pathname = "/";
     nav.search = "";
     window.localStorage.clear();
+    window.localStorage.setItem("biotap:v1:tutorialDone", "1");
     notifyPlayerStore();
     Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 1280 });
   });

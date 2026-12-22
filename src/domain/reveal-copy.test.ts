@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { multiplierMathCopy, naturalistOneLiner, shareEmojiForPercent } from "./reveal-copy";
+
+describe("reveal copy", () => {
+  it("matches accuracy bands to naturalist one-liners", () => {
+    expect(naturalistOneLiner(100)).toBe("Field-journal perfection — right inside the native range.");
+    expect(naturalistOneLiner(92)).toBe("Sharp ecological eye — practically in the canopy.");
+    expect(naturalistOneLiner(64)).toBe("Warm biome instincts — a quick ridge hop away.");
+    expect(naturalistOneLiner(30)).toBe("Right realm, different niche — check the Earth Forces.");
+    expect(naturalistOneLiner(12)).toBe("Wrong continent, great expedition — read the clues below.");
+  });
+
+  it("formats multiplier math", () => {
+    expect(multiplierMathCopy(84, 2, 168)).toBe("84% × 2 = +168 pts");
+  });
+
+  it("maps compact share emoji by accuracy", () => {
+    expect(shareEmojiForPercent(100)).toBe("🎯");
+    expect(shareEmojiForPercent(92)).toBe("🌿");
+    expect(shareEmojiForPercent(78)).toBe("🧭");
+    expect(shareEmojiForPercent(64)).toBe("🗺️");
+  });
+});
