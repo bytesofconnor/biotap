@@ -103,17 +103,18 @@ export function AtlasView() {
                   type="button"
                   aria-pressed={showRealms}
                   onClick={() => setShowRealms((value) => !value)}
-                  className={`btn-toggle inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
+                  className={`btn-toggle inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs ${
                     showRealms ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "hud-panel text-[var(--ink-primary)]"
                   }`}
                 >
-                  Biogeographic Realms
+                  <span className="max-[379px]:hidden">Biogeographic Realms</span>
+                  <span className="hidden max-[379px]:inline">Realms</span>
                 </button>
                 <button
                   type="button"
                   aria-pressed={earthForces}
                   onClick={() => writeEarthForcesPreference(!earthForces)}
-                  className={`btn-toggle inline-flex min-h-11 w-fit items-center rounded-full px-3 py-1.5 text-xs ${
+                  className={`btn-toggle inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs ${
                     earthForces ? "bg-[var(--accent-brass-tint)] text-[var(--accent-brass)] border border-[var(--border-accent)]" : "hud-panel text-[var(--ink-primary)]"
                   }`}
                 >
@@ -148,7 +149,7 @@ export function AtlasView() {
                   type="button"
                   aria-pressed={realm === item}
                   onClick={() => setRealm(item)}
-                  className={`inline-flex h-8 min-h-8 items-center justify-center rounded-full px-3 text-[length:var(--text-xs)] ${
+                  className={`inline-flex h-8 min-h-8 items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
                     realm === item ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                   }`}
                 >
@@ -166,7 +167,7 @@ export function AtlasView() {
                   type="button"
                   aria-pressed={taxon === item}
                   onClick={() => setTaxon(item)}
-                  className={`inline-flex h-8 min-h-8 items-center justify-center rounded-full px-3 text-[length:var(--text-xs)] ${
+                  className={`inline-flex h-8 min-h-8 items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
                     taxon === item ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                   }`}
                 >
@@ -182,7 +183,7 @@ export function AtlasView() {
                 type="button"
                 aria-pressed={driver === "all"}
                 onClick={() => chooseDriver("all")}
-                className={`inline-flex h-8 min-h-8 shrink-0 items-center rounded-full px-3 text-[length:var(--text-xs)] ${
+                className={`inline-flex h-8 min-h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
                   driver === "all" ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                 }`}
               >
@@ -200,7 +201,7 @@ export function AtlasView() {
                     type="button"
                     aria-pressed={driver === id}
                     onClick={() => chooseDriver(id)}
-                    className="inline-flex h-8 min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[length:var(--text-xs)]"
+                    className="inline-flex h-8 min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[length:var(--text-xs)]"
                     style={{
                       color: driver === id ? "var(--ink-on-emerald)" : meta.color,
                       background: driver === id ? "var(--accent-emerald)" : meta.tint,

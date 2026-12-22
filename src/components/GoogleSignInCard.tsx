@@ -52,7 +52,7 @@ export function GoogleSignInCard({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           onClick={continueWithGoogle}
-          className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
         >
           Continue with Google
         </button>
@@ -62,7 +62,7 @@ export function GoogleSignInCard({ compact = false }: { compact?: boolean }) {
             window.localStorage.setItem(DISMISS_KEY, "1");
             window.dispatchEvent(new Event("biotap-storage"));
           }}
-          className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm"
+          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-white/15 px-4 py-2 text-sm"
         >
           Not now
         </button>

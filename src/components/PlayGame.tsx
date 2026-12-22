@@ -141,6 +141,29 @@ function endlessPuzzle(date: string): DailyPuzzle {
   return { date, puzzleNumber: puzzleNumberForDate(date), mode: "daily", rounds };
 }
 
+function playSpeciesName(species: Species, tutorialActive: boolean): string {
+  if (tutorialActive && species.id === TUTORIAL_SPECIES_ID) return "Galápagos Marine Iguana";
+  return species.commonName;
+}
+
+function MuteGlyph({ muted }: { muted: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <path d="M4 10v4h3l4 3V7L7 10H4z" />
+      {muted ? <path d="M16 9l5 6M21 9l-5 6" /> : <path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />}
+    </svg>
+  );
+}
+
+function SettingsGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3.5v2.2M12 18.3v2.2M4.8 7.2l1.9 1.1M17.3 15.7l1.9 1.1M4.8 16.8l1.9-1.1M17.3 8.3l1.9-1.1" />
+    </svg>
+  );
+}
+
 function compactDailyBadge(puzzleNumber: number, date: string): string {
   const [, month, day] = date.split("-").map(Number);
   const label = new Date(Date.UTC(2026, (month ?? 1) - 1, day ?? 1)).toLocaleDateString("en-US", {
@@ -692,14 +715,16 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       : reveal?.celebration === "gold-shimmer"
         ? "reveal-gold-shimmer"
         : "";
+  const promptName = playSpeciesName(species, tutorialActive);
   const announce =
     finished
       ? ""
       : revealed && currentGuess && reveal
         ? `${currentGuess.percent}% accuracy, ${Math.round(currentGuess.distanceKm).toLocaleString("en-US")} kilometers from nearest native range, plus ${currentGuess.points} points. ${reveal.badge}.`
         : tutorialActive
-          ? `Warm-up: Find Galápagos ${species.commonName}. Clues: ${species.fieldHook}.`
+          ? `Warm-up round: Find ${promptName}. Clues: ${species.fieldHook}.`
           : `Round ${roundIndex + 1} of 5: Find ${species.commonName}. Clues: ${species.fieldHook}.`;
+  const showMobileDock = isMobile && !finished && !(revealed && sheetExpanded);
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden overscroll-none bg-[#00000f]">
@@ -734,45 +759,57 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       </div>
 
       <div className="hud-scrim" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-44 bg-gradient-to-b from-[#060b0f]/80 via-[#060b0f]/35 to-transparent md:hidden" />
-      <header className="pointer-events-none safe-hud-top absolute inset-x-0 top-0 z-10 p-4 md:p-6">
-        <div className="pointer-events-auto max-w-[min(100%,22.5rem)] md:max-w-none">
-          <nav aria-label="Primary" className="mb-2 flex items-center justify-between gap-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]">
-            <div className="flex items-center gap-2">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#060b0f]/80 via-[#060b0f]/35 to-transparent md:hidden" />
+      <header
+        data-testid="play-top-hud"
+        className="pointer-events-none safe-hud-top absolute inset-x-0 top-0 z-10 px-3 pb-1.5 md:p-6"
+      >
+        <div className="pointer-events-auto w-full md:max-w-none">
+          <nav
+            aria-label="Primary"
+            data-testid="play-top-nav"
+            className="mb-1.5 flex flex-nowrap items-center justify-between gap-1.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]"
+          >
+            <div className="flex shrink-0 items-center gap-1.5">
             <Link
               href="/"
-              className="btn-ghost touch-target inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-3 py-2"
+              className="btn-ghost touch-target inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2 md:px-3"
             >
               MENU
             </Link>
             <button
               type="button"
               onClick={() => setGuideOpen(true)}
-              className="btn-ghost touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3 py-2"
+              className="btn-ghost touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2 md:px-3"
             >
-              <span className="max-[399px]:hidden">FIELD GUIDE</span>
-              <span className="hidden max-[399px]:inline">GUIDE</span>
+              <span className="md:hidden">GUIDE</span>
+              <span className="hidden md:inline">FIELD GUIDE</span>
             </button>
             </div>
-            <span className="tnum whitespace-nowrap">
-              {mode === "pack" && pack
-                ? `PACK · ${pack.title.toUpperCase()} · ROUND ${roundIndex + 1}/5`
-                : mode === "challenge"
-                  ? `CHALLENGE · ROUND ${roundIndex + 1}/5`
-                  : compactDailyBadge(puzzle.puzzleNumber, date)}
-            </span>
+            <div className="flex min-w-0 items-center justify-end gap-1.5">
+              <span className="tnum inline-flex min-h-11 items-center whitespace-nowrap">
+                {mode === "pack" && pack
+                  ? isMobile
+                    ? `PACK · ${roundIndex + 1}/5`
+                    : `PACK · ${pack.title.toUpperCase()} · ROUND ${roundIndex + 1}/5`
+                  : mode === "challenge"
+                    ? `CHALLENGE · ${roundIndex + 1}/5`
+                    : compactDailyBadge(puzzle.puzzleNumber, date)}
+              </span>
+              {isMobile && <span className="tnum inline-flex min-h-11 items-center whitespace-nowrap text-[var(--ink-muted)]">SCORE {score}</span>}
+            </div>
           </nav>
           {mode === "challenge" && challenge && (
-            <p className="mb-2 inline-flex rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 py-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">
+            <p className="mb-1.5 inline-flex max-w-full truncate rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 py-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">
               VERSUS · BEAT {challenge.handle.toUpperCase()}&apos;S {challenge.totalScore}
             </p>
           )}
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-2.5 md:gap-3">
             {!audioFirst || photoHint || revealed ? (
               <button
                 type="button"
                 onClick={() => setLightbox(true)}
-                className="h-16 w-16 min-h-11 min-w-11 overflow-hidden rounded-xl border border-white/15 bg-black/30"
+                className="h-10 w-10 min-h-10 min-w-10 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black/30 md:h-16 md:w-16 md:min-h-11 md:min-w-11"
                 aria-label={`Inspect ${species.commonName} photo`}
               >
                 <SpecimenImage
@@ -782,17 +819,22 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 />
               </button>
             ) : (
-              <AcousticBadge playing={playingSong} />
+              <AcousticBadge playing={playingSong} compact={isMobile} />
             )}
-            <div>
-              <h1 className="hud-float font-serif text-[length:var(--text-xl)] leading-none text-[var(--ink-primary)] md:text-4xl">
-                {tutorialActive ? `Warm-up: Find Galápagos ${species.commonName}` : `Find ${species.commonName}`}
+            <div className="min-w-0 flex-1">
+              {tutorialActive && (
+                <p className="mb-0.5 text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
+                  WARM-UP · 1/1
+                </p>
+              )}
+              <h1 className="play-species-name hud-float font-serif text-[var(--ink-primary)]">
+                {promptName}
               </h1>
-              <p className="hud-float mt-1 text-sm text-[var(--ink-secondary)]">{species.fieldHook}</p>
+              <p className="hud-float mt-0.5 line-clamp-1 text-sm text-[var(--ink-secondary)]">{species.fieldHook}</p>
             </div>
           </div>
           <div
-            className="mt-3 flex items-center gap-2"
+            className="mt-1.5 flex items-center gap-1.5 md:mt-3 md:gap-2"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={5}
@@ -802,7 +844,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             {puzzle.rounds.map((item, index) => (
               <span
                 key={item.speciesId}
-                className={`h-1.5 flex-1 rounded-full ${
+                className={`h-1 flex-1 rounded-full md:h-1.5 ${
                   index < roundIndex || (index === roundIndex && revealed)
                     ? "bg-[var(--accent-emerald)]"
                     : index === roundIndex
@@ -812,21 +854,22 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               />
             ))}
           </div>
-          <p className="hud-float tnum mt-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">
+          <p className="hud-float tnum mt-1 hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] md:block">
             {roundIndex + 1}/5 · ×{round.multiplier} · TIER {round.difficulty}
           </p>
+          {!isMobile && (
           <div
             data-testid="hud-pill-bar"
-            className="hud-pill-bar mt-2 flex w-full max-w-full flex-wrap items-center gap-1.5 text-[length:var(--text-xs)] text-[var(--ink-primary)] md:gap-1"
+            className="hud-pill-bar mt-2 flex w-fit max-w-full flex-nowrap items-center gap-1 whitespace-nowrap text-[length:var(--text-xs)] text-[var(--ink-primary)]"
           >
-            <span className="hud-panel hud-pill-item tnum inline-flex min-h-11 cursor-default items-center rounded-full px-2.5 text-[var(--ink-muted)] md:min-h-0 md:px-1">
+            <span className="hud-panel hud-pill-item tnum inline-flex min-h-11 cursor-default items-center whitespace-nowrap rounded-full px-2.5 text-[var(--ink-muted)] md:px-1">
               SCORE {score}
             </span>
             <span className="hidden h-5 w-px bg-[var(--border-subtle)] md:block" aria-hidden />
             <button
               type="button"
               aria-pressed={muted}
-              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 md:px-2"
+              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 md:px-2"
               onClick={() => {
                 persistSettings({ muted: !muted });
               }}
@@ -838,11 +881,10 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
                 type="button"
                 aria-expanded={settingsOpen}
                 aria-label="Globe settings"
-                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 md:px-2"
+                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 md:px-2"
                 onClick={() => setSettingsOpen((value) => !value)}
               >
-                <span className="md:hidden">SETTINGS</span>
-                <span className="hidden md:inline">GLOBE SETTINGS</span>
+                GLOBE SETTINGS
               </button>
               <GlobeSettings
                 open={settingsOpen}
@@ -855,18 +897,17 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               type="button"
               aria-pressed={latLines}
               aria-label="Latitude reference lines"
-              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2.5 md:px-2"
+              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 md:px-2"
               onClick={() => writeLatLinesPreference(!latLines)}
             >
-              <span className="md:hidden">LAT</span>
-              <span className="hidden md:inline">LAT LINES</span>
+              LAT LINES
             </button>
             {revealed && !finished && (
               <button
                 type="button"
                 aria-pressed={earthForcesPref}
                 aria-label="Earth forces overlay"
-                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2.5 md:px-2"
+                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 md:px-2"
                 onClick={cycleEarthForces}
               >
                 FORCES
@@ -876,14 +917,15 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               <button
                 type="button"
                 aria-expanded={hintsOpen}
-                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center rounded-full px-2.5 md:px-2"
+                className="btn-toggle hud-panel hud-pill-item touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 md:px-2"
                 onClick={() => setHintsOpen((value) => !value)}
               >
                 Hint
               </button>
             )}
           </div>
-          {hintsOpen && !revealed && !finished && (
+          )}
+          {!isMobile && hintsOpen && !revealed && !finished && (
             <div className="hud-panel mt-2 w-[min(92vw,320px)] rounded-2xl p-3 text-left">
               <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">DEDUCTION HINTS</p>
               {deductionHints >= 1 && (
@@ -895,16 +937,16 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               {deductionHints < MAX_DEDUCTION_HINTS && (
                 <button
                   type="button"
-                  className="btn-ghost mt-3 inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm"
+                  className="btn-ghost mt-3 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm"
                   onClick={() => setDeductionHints((value) => Math.min(MAX_DEDUCTION_HINTS, value + 1))}
                 >
-                  {deductionHints === 0 ? "Reveal habitat & elevation (−10 pts)" : "Reveal Earth Force (−15 pts)"}
+                  {deductionHints === 0 ? "Habitat hint (−10 pts)" : "Earth Force hint (−15 pts)"}
                 </button>
               )}
             </div>
           )}
-          {revealed && livePeerPins.length === 0 && (
-            <label className="hud-panel mt-2 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-[var(--ink-secondary)]">
+          {!isMobile && revealed && livePeerPins.length === 0 && (
+            <label className="hud-panel mt-2 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-3 text-xs text-[var(--ink-secondary)]">
               <input
                 type="checkbox"
                 checked={showSampleGroupPins}
@@ -913,23 +955,123 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               Show sample group pins
             </label>
           )}
+          {!isMobile && (
           <p
-            className={`hud-panel mt-3 w-fit rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 ${
+            className={`hud-panel mt-3 w-fit whitespace-nowrap rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 ${
               hintVisible && !runStarted && !revealed ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
             {tapToConfirm ? "Drop a pin, then lock in your guess" : "Tap where you think it lives"}
           </p>
+          )}
         </div>
       </header>
 
+      {showMobileDock && (
+        <div
+          data-testid="hud-pill-bar"
+          className="play-bottom-dock hud-pill-bar pointer-events-auto text-[length:var(--text-xs)] text-[var(--ink-primary)]"
+        >
+          <button
+            type="button"
+            aria-pressed={muted}
+            aria-label={muted ? "UNMUTE" : "MUTE"}
+            className="btn-toggle hud-panel hud-pill-item touch-target inline-flex h-11 min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5"
+            onClick={() => {
+              persistSettings({ muted: !muted });
+            }}
+          >
+            <MuteGlyph muted={muted} />
+          </button>
+          <button
+            type="button"
+            aria-pressed={latLines}
+            aria-label="Latitude reference lines"
+            className="btn-toggle hud-panel hud-pill-item touch-target inline-flex h-11 min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3"
+            onClick={() => writeLatLinesPreference(!latLines)}
+          >
+            LAT
+          </button>
+          {revealed && !finished && (
+            <button
+              type="button"
+              aria-pressed={earthForcesPref}
+              aria-label="Earth forces overlay"
+              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex h-11 min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3"
+              onClick={cycleEarthForces}
+            >
+              FORCES
+            </button>
+          )}
+          {!revealed && !finished && (
+            <button
+              type="button"
+              aria-expanded={hintsOpen}
+              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex h-11 min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3"
+              onClick={() => setHintsOpen((value) => !value)}
+            >
+              HINT
+            </button>
+          )}
+          <div className="relative">
+            <button
+              type="button"
+              aria-expanded={settingsOpen}
+              aria-label="Globe settings"
+              className="btn-toggle hud-panel hud-pill-item touch-target inline-flex h-11 min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5"
+              onClick={() => setSettingsOpen((value) => !value)}
+            >
+              <SettingsGlyph />
+            </button>
+            <GlobeSettings
+              open={settingsOpen}
+              settings={settings}
+              onChange={(next) => persistSettings(next)}
+              onClose={() => setSettingsOpen(false)}
+              placement="above"
+            />
+          </div>
+        </div>
+      )}
+
+      {isMobile && hintsOpen && !revealed && !finished && (
+        <div className="hud-panel play-dock-offset absolute left-1/2 z-30 w-[min(92vw,320px)] -translate-x-1/2 rounded-2xl p-3 text-left">
+          <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">DEDUCTION HINTS</p>
+          {deductionHints >= 1 && (
+            <p className="mt-2 text-sm text-[var(--ink-primary)]">{habitatElevationHint(species)}</p>
+          )}
+          {deductionHints >= 2 && (
+            <p className="mt-2 text-sm text-[var(--accent-brass)]">Earth Force · {speciesDriver.label}</p>
+          )}
+          {deductionHints < MAX_DEDUCTION_HINTS && (
+            <button
+              type="button"
+              className="btn-ghost mt-3 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm"
+              onClick={() => setDeductionHints((value) => Math.min(MAX_DEDUCTION_HINTS, value + 1))}
+            >
+              {deductionHints === 0 ? "Habitat hint (−10 pts)" : "Earth Force hint (−15 pts)"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {isMobile && !(audioFirst && !revealed) && (
+        <p
+          className={`hud-panel play-dock-offset pointer-events-none absolute left-1/2 z-20 w-max max-w-[92vw] -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 ${
+            hintVisible && !runStarted && !revealed ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          {tapToConfirm ? "Drop a pin, then lock in your guess" : "Tap where you think it lives"}
+        </p>
+      )}
+
       {audioFirst && !revealed && !(tapToConfirm && pending) && (
-        <div className="hud-panel safe-hud-bottom absolute left-1/2 z-10 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl p-4">
-          <div className="flex items-center justify-between gap-3">
+        <div className={`hud-panel absolute left-1/2 z-20 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl p-3 md:p-4 ${isMobile ? "play-dock-offset" : "safe-hud-bottom"}`}>
+          <div className="flex flex-nowrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => void playSong()}
-              className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
             >
               {playingSong ? "Playing…" : "Play / Replay"}
             </button>
@@ -937,7 +1079,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
               type="button"
               disabled={photoHint}
               onClick={() => setPhotoHint(true)}
-              className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-3 py-2 text-xs text-[#eef3ee] disabled:opacity-50"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-white/15 px-3 py-2 text-xs text-[#eef3ee] disabled:opacity-50"
             >
               Photo Hint (−15 pts)
             </button>
@@ -964,7 +1106,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
         <button
           type="button"
           onClick={() => commitGuess(pending, true)}
-          className="safe-hud-bottom absolute left-1/2 z-10 inline-flex min-h-11 -translate-x-1/2 items-center rounded-full bg-[#e6a84c] px-6 py-3 text-sm font-semibold text-[#1a1408] shadow-[0_10px_28px_rgba(230,168,76,0.35)]"
+          className={`absolute left-1/2 z-10 inline-flex min-h-11 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-[#e6a84c] px-6 py-3 text-sm font-semibold text-[#1a1408] shadow-[0_10px_28px_rgba(230,168,76,0.35)] ${isMobile ? "play-dock-offset" : "safe-hud-bottom"}`}
         >
           Lock In Guess
         </button>
@@ -1066,8 +1208,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       {isMobile && revealed && !finished && currentGuess && reveal && (
         <div
           id="field-note-panel"
-          className={`field-note-sheet hud-panel fixed inset-x-0 bottom-0 z-40 flex flex-col rounded-t-[20px] bg-[var(--surface-hud-mobile)] pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
-            sheetPeek ? "is-peek pointer-events-auto" : sheetExpanded || sheet.state === "dragging" ? "is-open pointer-events-auto max-h-[68dvh]" : "pointer-events-none"
+          className={`field-note-sheet hud-panel fixed inset-x-0 z-40 flex flex-col rounded-t-[20px] bg-[var(--surface-hud-mobile)] pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
+            sheetPeek ? "is-peek play-dock-offset pointer-events-auto" : sheetExpanded || sheet.state === "dragging" ? "is-open bottom-0 pointer-events-auto max-h-[68dvh]" : "pointer-events-none bottom-0"
           }`}
           role={sheetExpanded ? "dialog" : undefined}
           aria-modal={sheetExpanded ? true : undefined}
@@ -1193,13 +1335,13 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       </AccessibleDialog>
 
       {forcesOnReveal && (
-        <div className={`absolute left-14 z-10 md:left-16 ${latLines ? "bottom-16" : "bottom-6"}`}>
+        <div className={`absolute left-3 z-10 md:left-16 ${isMobile ? (sheetPeek ? "bottom-[calc(148px+env(safe-area-inset-bottom))]" : "play-dock-offset") : latLines ? "bottom-16" : "bottom-6"}`}>
           <EarthForcesLegend focus={forcesFocus} onShowAll={() => setForcesFocus("all")} />
         </div>
       )}
 
       {latLines && (
-        <div className="pointer-events-none absolute bottom-6 left-14 z-10 rounded-full bg-[rgba(11,22,27,0.82)] px-3 py-1 text-[11px] text-[#eef3ee] md:left-16">
+        <div className={`pointer-events-none absolute left-3 z-10 max-w-[min(92vw,28rem)] truncate rounded-full bg-[rgba(11,22,27,0.82)] px-3 py-1 text-[11px] text-[#eef3ee] md:left-16 ${isMobile ? "play-dock-offset" : "bottom-6"}`}>
           0° Equator · ±23.5° Tropics · ±66.5° Polar
         </div>
       )}
@@ -1283,8 +1425,8 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
       {tutorialPhase === "offer" && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/55 p-4">
           <div className="topo-card w-full max-w-md rounded-[28px] p-5">
-            <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">FIRST VISIT</p>
-            <h2 className="font-serif mt-1 text-3xl text-white">Warm-up: Find Galápagos Marine Iguana</h2>
+            <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">WARM-UP · 1/1</p>
+            <h2 className="play-species-name font-serif mt-1 text-white">Galápagos Marine Iguana</h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
               One unscored round teaches range scoring and Earth Forces in about ten seconds, then Daily 5 begins.
             </p>

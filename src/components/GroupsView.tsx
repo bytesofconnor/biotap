@@ -90,7 +90,7 @@ export function GroupsView() {
                 className="mt-2 w-full rounded-xl border border-white/15 bg-black/20 px-3 py-2 text-[var(--ink-primary)]"
               />
             </label>
-            <button type="submit" className="btn-primary mt-4 inline-flex min-h-11 items-center rounded-full px-5 py-2 text-sm">
+            <button type="submit" className="btn-primary mt-4 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-5 py-2 text-sm">
               Create free group
             </button>
           </form>
@@ -116,7 +116,7 @@ export function GroupsView() {
                 className="mt-2 w-full rounded-xl border border-white/15 bg-black/20 px-3 py-2 uppercase tracking-[0.16em] text-[var(--ink-primary)]"
               />
             </label>
-            <button type="submit" className="btn-ghost mt-4 inline-flex min-h-11 items-center rounded-full px-5 py-2 text-sm">
+            <button type="submit" className="btn-ghost mt-4 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-5 py-2 text-sm">
               Join group
             </button>
           </form>

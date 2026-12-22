@@ -8,6 +8,7 @@ type Props = {
   settings: PlayerSettings;
   onChange: (next: PlayerSettings) => void;
   onClose: () => void;
+  placement?: "below" | "above";
 };
 
 function TimingRow({
@@ -43,10 +44,14 @@ function TimingRow({
   );
 }
 
-export function GlobeSettings({ open, settings, onChange, onClose }: Props) {
+export function GlobeSettings({ open, settings, onChange, onClose, placement = "below" }: Props) {
   if (!open) return null;
   return (
-    <div className="hud-panel absolute right-0 top-12 z-30 w-[min(92vw,320px)] rounded-2xl p-4 text-left shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+    <div
+      className={`hud-panel absolute z-30 w-[min(92vw,320px)] rounded-2xl p-4 text-left shadow-[0_16px_40px_rgba(0,0,0,0.45)] ${
+        placement === "above" ? "bottom-12 right-0" : "right-0 top-12"
+      }`}
+    >
       <div className="flex items-center justify-between gap-3">
         <p className="font-serif text-lg text-white">Globe Settings</p>
         <button

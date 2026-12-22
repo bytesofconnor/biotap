@@ -149,21 +149,21 @@ export function HomeHub() {
                   href="/play"
                   onPointerEnter={warmPlay}
                   onTouchStart={warmPlay}
-                  className="btn-primary inline-flex min-h-11 items-center rounded-full px-5 py-2.5 text-sm shadow-[0_8px_24px_rgba(230,168,76,0.28)]"
+                  className="btn-primary inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2.5 text-sm shadow-[0_8px_24px_rgba(230,168,76,0.28)] md:px-5"
                 >
                   Play Today&apos;s Globe →
                 </Link>
                 <button
                   type="button"
                   onClick={() => setPriorOpen(true)}
-                  className="btn-ghost inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
+                  className="btn-ghost inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm"
                 >
                   Prior Days
                 </button>
                 <button
                   type="button"
                   onClick={() => setGuideOpen(true)}
-                  className="btn-ghost inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
+                  className="btn-ghost inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm"
                 >
                   Field Guide
                 </button>
@@ -173,7 +173,7 @@ export function HomeHub() {
         </section>
 
         <section className="topo-card rounded-[28px] p-[var(--pad-card)]">
-          <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-serif text-[length:var(--text-lg)]">Today&apos;s Field Stories</h2>
             <p className="text-[length:var(--text-xs)] text-[var(--ink-secondary)]">
               {todayRun ? "Unlocked — tap a story" : "Locked until you finish today's Daily 5"}

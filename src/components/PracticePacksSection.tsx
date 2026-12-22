@@ -43,7 +43,7 @@ export function PracticePacksSection() {
 
   return (
     <section id="practice-packs" className="mt-1">
-      <div className="mb-3 flex items-end justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <h2 className="font-serif text-[length:var(--text-lg)]">Practice Packs</h2>
         <p className="text-[length:var(--text-xs)] text-[var(--ink-muted)]">9 packs · practice never affects your streak</p>
       </div>
