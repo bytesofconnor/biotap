@@ -66,6 +66,36 @@ async function runPool(urls: string[], cacheName: string, onTick: (done: number)
   return cached;
 }
 
+function extractNextStaticUrls(text: string): string[] {
+  return [...text.matchAll(/\/_next\/static\/[^"'\\\s>]+/g)].map((match) => match[0].replace(/\\+$/, ""));
+}
+
+async function discoverShellAssets(shellUrls: string[]): Promise<string[]> {
+  const found = new Set<string>();
+  for (const url of shellUrls) {
+    try {
+      const response = await fetch(url, { credentials: "same-origin" });
+      if (!response.ok) continue;
+      const text = await response.text();
+      for (const asset of extractNextStaticUrls(text)) found.add(asset);
+    } catch {
+      // Keep going; the flight pack still caches whatever the manifest listed.
+    }
+  }
+  const cssUrls = [...found].filter((url) => url.endsWith(".css"));
+  for (const url of cssUrls) {
+    try {
+      const response = await fetch(url, { credentials: "same-origin" });
+      if (!response.ok) continue;
+      const text = await response.text();
+      for (const asset of extractNextStaticUrls(text)) found.add(asset);
+    } catch {
+      // CSS discovery is best-effort.
+    }
+  }
+  return [...found];
+}
+
 async function loadManifest(): Promise<Manifest> {
   try {
     const response = await fetch("/offline-manifest.json", { cache: "no-store" });
@@ -146,7 +176,8 @@ export async function downloadFlightPack(onProgress?: (progress: FlightPackProgr
     "/maplibre-gl-worker.mjs",
     "/offline-manifest.json",
   ];
-  const assets = [...new Set([...(manifest.assets ?? []), ...(manifest.nextStatic ?? []), ...shell])];
+  const discovered = await discoverShellAssets(shell);
+  const assets = [...new Set([...(manifest.assets ?? []), ...(manifest.nextStatic ?? []), ...discovered, ...shell])];
   const tiles = manifest.tiles?.length ? manifest.tiles : fallback.tiles;
   const models = manifest.models?.length ? manifest.models : fallback.models;
   const audio = manifest.audio ?? [];

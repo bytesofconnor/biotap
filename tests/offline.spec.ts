@@ -57,6 +57,11 @@ test("plays Daily 5 offline after Download for Flight", async ({ page, context }
   });
   expect(cached.tile).toBe(true);
   expect(cached.model).toBe(true);
+  const nextChunks = await page.evaluate(async () => {
+    const assets = await caches.open("biotap-assets-v1");
+    return (await assets.keys()).filter((request) => request.url.includes("/_next/static/")).length;
+  });
+  expect(nextChunks).toBeGreaterThan(10);
 
   await context.setOffline(true);
 

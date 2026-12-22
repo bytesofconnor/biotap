@@ -119,6 +119,21 @@ function cacheable(response) {
   return Boolean(response && response.ok && !response.redirected && response.type !== "error");
 }
 
+function extractNextStaticUrls(text) {
+  return [...text.matchAll(/\/_next\/static\/[^"'\\\s>]+/g)].map((match) => match[0].replace(/\\+$/, ""));
+}
+
+async function discoverShellAssets(shellCache) {
+  const found = new Set();
+  for (const route of SHELL_ROUTES) {
+    const cached = await shellCache.match(route, MATCH_IGNORE_SEARCH);
+    if (!cached) continue;
+    const text = await cached.clone().text();
+    for (const asset of extractNextStaticUrls(text)) found.add(asset);
+  }
+  return [...found];
+}
+
 async function precache() {
   const shell = await caches.open(SHELL_CACHE);
   await Promise.allSettled(SHELL_ROUTES.map((route) => putIfOk(shell, route)));
@@ -131,14 +146,23 @@ async function precache() {
   } catch {
     manifest = null;
   }
-  if (!manifest) return;
 
   const assets = await caches.open(ASSETS_CACHE);
   const media = await caches.open(MEDIA_CACHE);
   const tiles = await caches.open(TILES_CACHE);
-  await addAll(assets, [...(manifest.assets ?? []), ...(manifest.nextStatic ?? [])]);
+  const discovered = await discoverShellAssets(shell);
+  await addAll(assets, [...discovered, ...((manifest && manifest.assets) || []), ...((manifest && manifest.nextStatic) || [])]);
+  if (!manifest) return;
   await addAll(media, [...(manifest.models ?? []), ...(manifest.audio ?? [])]);
   await addAll(tiles, manifest.tiles ?? []);
+}
+
+async function cacheHtmlAssets(response) {
+  const type = response.headers.get("content-type") || "";
+  if (!type.includes("text/html")) return;
+  const html = await response.text();
+  const cache = await caches.open(ASSETS_CACHE);
+  await addAll(cache, extractNextStaticUrls(html));
 }
 
 async function putIfOk(cache, url) {
@@ -184,6 +208,7 @@ async function networkFirstNavigation(request) {
     const response = await fetchWithTimeout(request, 2500);
     if (cacheable(response)) {
       cache.put(navigationKey(url), response.clone()).catch(() => undefined);
+      cacheHtmlAssets(response.clone()).catch(() => undefined);
       return response;
     }
     const cached = await matchNavigation(cache, request);

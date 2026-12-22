@@ -20,10 +20,6 @@ function toPublicUrl(file) {
   return `/${relative(PUBLIC, file).split("\\").join("/")}`;
 }
 
-function toNextUrl(file) {
-  return `/_next/static/${relative(NEXT_STATIC, file).split("\\").join("/")}`;
-}
-
 function collectPhotoUrls() {
   const urls = new Set();
   const polishPath = join(ROOT, "src/data/wave18-polish.json");
@@ -50,7 +46,26 @@ const audio = publicFiles.filter((file) => file.includes(`${join("audio")}`) && 
 const icons = publicFiles
   .filter((file) => /(?:^|\/)(?:icons\/|icon-|apple-touch-icon|biotap-mark|favicon)/.test(toPublicUrl(file)))
   .map(toPublicUrl);
-const nextStatic = walk(NEXT_STATIC).map(toNextUrl);
+function collectNextStaticUrls() {
+  const urls = new Set();
+  const roots = [NEXT_STATIC, join(ROOT, ".next", "standalone", ".next", "static")];
+  for (const root of roots) {
+    for (const file of walk(root)) {
+      if (file.endsWith(".map")) continue;
+      urls.add(`/_next/static/${relative(root, file).split("\\").join("/")}`);
+    }
+  }
+  for (const file of walk(join(ROOT, ".next", "server"))) {
+    if (!/\.(html|rsc|json|js)$/.test(file)) continue;
+    const text = readFileSync(file, "utf8");
+    for (const match of text.matchAll(/\/_next\/static\/[^"'\\\s>]+/g)) {
+      urls.add(match[0].replace(/\\+$/, ""));
+    }
+  }
+  return [...urls];
+}
+
+const nextStatic = collectNextStaticUrls();
 const photos = collectPhotoUrls();
 
 const shell = [
