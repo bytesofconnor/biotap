@@ -1,0 +1,140 @@
+import { describe, expect, it } from "vitest";
+import { SPECIES_CATALOG } from "@/data";
+import {
+  applyStreak,
+  buildDailyPuzzle,
+  formatShareCard,
+  priorDates,
+  puzzleNumberForDate,
+  selectDailySpecies,
+  visibleStreak,
+} from "./daily";
+import type { RunResult } from "./types";
+
+describe("daily selection", () => {
+  it("is deterministic for a given date", () => {
+    const a = selectDailySpecies(SPECIES_CATALOG, "2026-12-22", "daily").map((s) => s.id);
+    const b = selectDailySpecies(SPECIES_CATALOG, "2026-12-22", "daily").map((s) => s.id);
+    expect(a).toEqual(b);
+  });
+
+  it("escalates difficulty from tier 1 to 5", () => {
+    const puzzle = buildDailyPuzzle(SPECIES_CATALOG, "2026-12-22", "daily");
+    expect(puzzle.rounds.map((round) => round.difficulty)).toEqual([1, 2, 3, 4, 5]);
+    expect(puzzle.rounds.map((round) => round.multiplier)).toEqual([1, 1, 2, 3, 3]);
+  });
+
+  it("builds a birds puzzle from bird species only", () => {
+    const birds = selectDailySpecies(SPECIES_CATALOG, "2026-12-22", "birds");
+    expect(birds).toHaveLength(5);
+    expect(birds.every((species) => species.taxon === "Birds")).toBe(true);
+  });
+
+  it("changes with the date seed", () => {
+    const a = selectDailySpecies(SPECIES_CATALOG, "2026-12-22", "daily").map((s) => s.id);
+    const b = selectDailySpecies(SPECIES_CATALOG, "2026-12-21", "daily").map((s) => s.id);
+    expect(a).not.toEqual(b);
+  });
+});
+
+describe("streaks and archive", () => {
+  it("starts and continues a streak", () => {
+    const first = applyStreak({ current: 0, best: 0, lastCompletedDate: null }, "2026-12-21");
+    expect(first.current).toBe(1);
+    const second = applyStreak(first, "2026-12-22");
+    expect(second.current).toBe(2);
+    expect(second.best).toBe(2);
+  });
+
+  it("resets after a missed day and hides a stale streak", () => {
+    const stale = applyStreak({ current: 4, best: 4, lastCompletedDate: "2026-12-18" }, "2026-12-22");
+    expect(stale.current).toBe(1);
+    expect(visibleStreak({ current: 4, best: 4, lastCompletedDate: "2026-12-18" }, "2026-12-22")).toBe(0);
+  });
+
+  it("lists prior archive dates", () => {
+    expect(priorDates("2026-12-22", 3)).toEqual(["2026-12-21", "2026-12-20", "2026-12-19"]);
+    expect(puzzleNumberForDate("2026-01-01")).toBe(1);
+  });
+});
+
+describe("share card", () => {
+  it("formats an emoji grid and score", () => {
+    const result: RunResult = {
+      id: "x",
+      date: "2026-12-22",
+      mode: "daily",
+      puzzleNumber: 356,
+      guesses: [
+        {
+          speciesId: "a",
+          tap: { lng: 0, lat: 0 },
+          usedPhotoHint: false,
+          distanceKm: 0,
+          insideRange: true,
+          tappedRealm: "Palearctic",
+          baseScore: 100,
+          multiplier: 1,
+          points: 100,
+          percent: 100,
+        },
+        {
+          speciesId: "b",
+          tap: { lng: 0, lat: 0 },
+          usedPhotoHint: false,
+          distanceKm: 400,
+          insideRange: false,
+          tappedRealm: "Palearctic",
+          baseScore: 72,
+          multiplier: 1,
+          points: 72,
+          percent: 72,
+        },
+        {
+          speciesId: "c",
+          tap: { lng: 0, lat: 0 },
+          usedPhotoHint: false,
+          distanceKm: 900,
+          insideRange: false,
+          tappedRealm: null,
+          baseScore: 40,
+          multiplier: 2,
+          points: 80,
+          percent: 40,
+        },
+        {
+          speciesId: "d",
+          tap: { lng: 0, lat: 0 },
+          usedPhotoHint: false,
+          distanceKm: 2000,
+          insideRange: false,
+          tappedRealm: null,
+          baseScore: 10,
+          multiplier: 3,
+          points: 30,
+          percent: 10,
+        },
+        {
+          speciesId: "e",
+          tap: { lng: 0, lat: 0 },
+          usedPhotoHint: false,
+          distanceKm: 0,
+          insideRange: true,
+          tappedRealm: "Oceanic",
+          baseScore: 100,
+          multiplier: 3,
+          points: 300,
+          percent: 100,
+        },
+      ],
+      totalScore: 582,
+      maxScore: 1000,
+      perfects: 2,
+      completedAt: "2026-12-22T00:00:00.000Z",
+    };
+    const card = formatShareCard(result, 3);
+    expect(card.grid).toBe("🟩🟨🟧⬛🟩");
+    expect(card.text).toContain("582 / 1,000");
+    expect(card.text).toContain("Streak 3");
+  });
+});

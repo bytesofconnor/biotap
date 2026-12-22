@@ -1,0 +1,138 @@
+import type { AtlasEntry, PlayerStats, RunResult, StreakState } from "@/domain/types";
+
+const RUNS_KEY = "biotap:v1:runs";
+const ATLAS_KEY = "biotap:v1:atlas";
+const STATS_KEY = "biotap:v1:stats";
+const SETTINGS_KEY = "biotap:v1:settings";
+const PLAYER_KEY = "biotap:v1:player";
+
+export type PlayerSettings = {
+  muted: boolean;
+  tapToConfirm: boolean;
+};
+
+const DEFAULT_STREAK: StreakState = {
+  current: 0,
+  best: 0,
+  lastCompletedDate: null,
+};
+
+const DEFAULT_STATS: PlayerStats = {
+  streak: DEFAULT_STREAK,
+  totalRuns: 0,
+  totalPerfects: 0,
+  bestDailyScore: 0,
+  birdsRuns: 0,
+};
+
+const DEFAULT_SETTINGS: PlayerSettings = {
+  muted: false,
+  tapToConfirm: false,
+};
+
+function canUseDom(): boolean {
+  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+}
+
+function readJson<T>(key: string, fallback: T): T {
+  if (!canUseDom()) return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(key: string, value: unknown): void {
+  if (!canUseDom()) return;
+  window.localStorage.setItem(key, JSON.stringify(value));
+  window.dispatchEvent(new Event("biotap-storage"));
+}
+
+export function convexConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_CONVEX_URL);
+}
+
+export function getPlayerKey(): string {
+  if (!canUseDom()) return "server";
+  const existing = window.localStorage.getItem(PLAYER_KEY);
+  if (existing) return existing;
+  const created = `local-${crypto.randomUUID()}`;
+  window.localStorage.setItem(PLAYER_KEY, created);
+  return created;
+}
+
+export function loadRuns(): RunResult[] {
+  return readJson<RunResult[]>(RUNS_KEY, []);
+}
+
+export function saveRuns(runs: RunResult[]): void {
+  writeJson(RUNS_KEY, runs);
+}
+
+export function upsertRun(run: RunResult): RunResult[] {
+  const runs = loadRuns();
+  const index = runs.findIndex(
+    (entry) => entry.date === run.date && entry.mode === run.mode && run.mode !== "endless",
+  );
+  if (index >= 0) runs[index] = run;
+  else runs.unshift(run);
+  saveRuns(runs.slice(0, 200));
+  return loadRuns();
+}
+
+export function loadAtlas(): AtlasEntry[] {
+  return readJson<AtlasEntry[]>(ATLAS_KEY, []);
+}
+
+export function saveAtlas(entries: AtlasEntry[]): void {
+  writeJson(ATLAS_KEY, entries);
+}
+
+export function loadStats(): PlayerStats {
+  return readJson<PlayerStats>(STATS_KEY, DEFAULT_STATS);
+}
+
+export function saveStats(stats: PlayerStats): void {
+  writeJson(STATS_KEY, stats);
+}
+
+export function loadSettings(): PlayerSettings {
+  return { ...DEFAULT_SETTINGS, ...readJson<Partial<PlayerSettings>>(SETTINGS_KEY, {}) };
+}
+
+export function saveSettings(settings: PlayerSettings): void {
+  writeJson(SETTINGS_KEY, settings);
+}
+
+export function findRun(date: string, mode: RunResult["mode"]): RunResult | undefined {
+  return loadRuns().find((run) => run.date === date && run.mode === mode);
+}
+
+export async function persistRunRemote(run: RunResult): Promise<void> {
+  if (!convexConfigured()) return;
+  try {
+    await fetch("/api/biotap/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ playerKey: getPlayerKey(), run }),
+    });
+  } catch {
+    // Offline-first: local persistence already succeeded.
+  }
+}
+
+export async function persistAtlasRemote(entry: AtlasEntry): Promise<void> {
+  if (!convexConfigured()) return;
+  try {
+    await fetch("/api/biotap/atlas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ playerKey: getPlayerKey(), entry }),
+    });
+  } catch {
+    // Offline-first: local persistence already succeeded.
+  }
+}

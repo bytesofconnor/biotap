@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+:root {
+  --space: #081018;
+  --card: #111917;
+  --card-2: #16201c;
+  --brass: #e6a84c;
+  --sage: #4ad691;
+  --ink: #eef3ee;
+  --muted: #9aaba3;
+  --line: rgba(230, 168, 76, 0.18);
+}
+
+@theme inline {
+  --color-space: var(--space);
+  --color-card: var(--card);
+  --color-brass: var(--brass);
+  --color-sage: var(--sage);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-plex);
+  --font-serif: var(--font-fraunces);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--space);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-plex), "IBM Plex Sans", sans-serif;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 28% 72%, rgba(255, 255, 255, 0.28), transparent),
+    radial-gradient(1.5px 1.5px at 64% 22%, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1px 1px at 82% 64%, rgba(255, 255, 255, 0.25), transparent),
+    radial-gradient(1px 1px at 46% 40%, rgba(255, 255, 255, 0.2), transparent),
+    radial-gradient(ellipse at 50% 0%, rgba(74, 214, 145, 0.06), transparent 42%),
+    linear-gradient(180deg, #081018 0%, #070d14 100%);
+}
+
+.font-serif {
+  font-family: var(--font-fraunces), "Fraunces", serif;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.topo-card {
+  background-color: var(--card);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(74, 214, 145, 0.05), transparent 28%),
+    repeating-radial-gradient(
+      circle at 80% 10%,
+      rgba(230, 168, 76, 0.05) 0 1px,
+      transparent 1px 18px
+    ),
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 16px,
+      rgba(255, 255, 255, 0.015) 16px 17px
+    );
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-logo {
+  display: none !important;
+}
+
+.maplibregl-canvas {
+  outline: none;
+}
+
+.globe-root {
+  width: 100%;
+  height: 100%;
+  background-color: #081018;
+  background-image:
+    radial-gradient(1px 1px at 8% 14%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 18% 62%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 32% 28%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 47% 81%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 61% 18%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 73% 54%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 86% 33%, rgba(255, 255, 255, 0.42), transparent),
+    radial-gradient(1px 1px at 92% 77%, rgba(255, 255, 255, 0.58), transparent),
+    radial-gradient(1px 1px at 12% 88%, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1px 1px at 54% 46%, rgba(255, 255, 255, 0.3), transparent);
+}
+
+.globe-root .maplibregl-map,
+.globe-root .maplibregl-canvas-container,
+.globe-root .maplibregl-canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.globe-pin {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #e6a84c;
+  border: 2px solid #fff6df;
+  box-shadow: 0 0 0 6px rgba(230, 168, 76, 0.22), 0 0 18px rgba(230, 168, 76, 0.7);
+}
+
+.atlas-pin {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #4ad691;
+  border: 1px solid #eafff4;
+  box-shadow: 0 0 10px rgba(74, 214, 145, 0.8);
+}

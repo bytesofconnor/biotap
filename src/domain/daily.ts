@@ -1,0 +1,203 @@
+import { DAILY_MULTIPLIERS, scoreTone, totalScore } from "./scoring";
+import type {
+  DailyPuzzle,
+  DifficultyTier,
+  GameMode,
+  RoundGuess,
+  RunResult,
+  ShareCard,
+  Species,
+  StreakState,
+} from "./types";
+
+export const BIOTAP_EPOCH = "2026-01-01";
+
+export function parseIsoDate(date: string): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) {
+    throw new Error(`Invalid ISO date: ${date}`);
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+export function formatIsoDate(date: Date): string {
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function todayIso(now = new Date()): string {
+  return formatIsoDate(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+}
+
+export function addDays(date: string, days: number): string {
+  const parsed = parseIsoDate(date);
+  parsed.setUTCDate(parsed.getUTCDate() + days);
+  return formatIsoDate(parsed);
+}
+
+export function daysBetween(start: string, end: string): number {
+  const ms = parseIsoDate(end).getTime() - parseIsoDate(start).getTime();
+  return Math.round(ms / 86_400_000);
+}
+
+export function puzzleNumberForDate(date: string): number {
+  return daysBetween(BIOTAP_EPOCH, date) + 1;
+}
+
+export function hashString(input: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+export function mulberry32(seed: number): () => number {
+  let t = seed >>> 0;
+  return () => {
+    t += 0x6d2b79f5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickFrom<T>(items: T[], rng: () => number): T {
+  return items[Math.floor(rng() * items.length)] as T;
+}
+
+function shuffle<T>(items: T[], rng: () => number): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j] as T, copy[i] as T];
+  }
+  return copy;
+}
+
+export function selectDailySpecies(
+  catalog: Species[],
+  date: string,
+  mode: "daily" | "birds",
+): Species[] {
+  const pool = mode === "birds" ? catalog.filter((species) => species.taxon === "Birds") : catalog;
+  const rng = mulberry32(hashString(`${mode}:${date}:biotap-v1`));
+  const chosen: Species[] = [];
+  const used = new Set<string>();
+
+  for (let tier = 1; tier <= 5; tier++) {
+    const difficulty = tier as DifficultyTier;
+    const candidates = pool.filter(
+      (species) => species.difficulty === difficulty && !used.has(species.id),
+    );
+    const fallback = pool.filter((species) => !used.has(species.id));
+    const pickPool = candidates.length > 0 ? candidates : fallback;
+    if (pickPool.length === 0) {
+      throw new Error(`Not enough species to build a ${mode} puzzle for ${date}`);
+    }
+    const species = pickFrom(shuffle(pickPool, rng), rng);
+    chosen.push(species);
+    used.add(species.id);
+  }
+
+  return chosen;
+}
+
+export function buildDailyPuzzle(
+  catalog: Species[],
+  date: string,
+  mode: "daily" | "birds" = "daily",
+): DailyPuzzle {
+  const species = selectDailySpecies(catalog, date, mode);
+  return {
+    date,
+    puzzleNumber: puzzleNumberForDate(date),
+    mode,
+    rounds: species.map((entry, index) => ({
+      index,
+      speciesId: entry.id,
+      difficulty: entry.difficulty,
+      multiplier: DAILY_MULTIPLIERS[index] ?? 1,
+    })),
+  };
+}
+
+export function priorDates(today: string, count: number): string[] {
+  const dates: string[] = [];
+  for (let i = 1; i <= count; i++) {
+    dates.push(addDays(today, -i));
+  }
+  return dates;
+}
+
+export function applyStreak(previous: StreakState, completedDate: string): StreakState {
+  if (previous.lastCompletedDate === completedDate) {
+    return previous;
+  }
+  const yesterday = addDays(completedDate, -1);
+  const continued = previous.lastCompletedDate === yesterday;
+  const current = continued ? previous.current + 1 : 1;
+  return {
+    current,
+    best: Math.max(previous.best, current),
+    lastCompletedDate: completedDate,
+  };
+}
+
+export function visibleStreak(streak: StreakState, today: string): number {
+  if (!streak.lastCompletedDate) return 0;
+  if (streak.lastCompletedDate === today || streak.lastCompletedDate === addDays(today, -1)) {
+    return streak.current;
+  }
+  return 0;
+}
+
+export function emojiForGuess(guess: RoundGuess): string {
+  const tone = scoreTone(guess.percent);
+  if (tone === "perfect") return "🟩";
+  if (tone === "strong") return "🟨";
+  if (tone === "fair") return "🟧";
+  return "⬛";
+}
+
+export function formatShareCard(result: RunResult, streak: number): ShareCard {
+  const modeLabel = result.mode === "birds" ? "Birds" : "Daily Globe";
+  const grid = result.guesses.map(emojiForGuess).join("");
+  const title = `BioTap ${modeLabel} #${result.puzzleNumber}`;
+  const text = [
+    title,
+    `${result.totalScore.toLocaleString("en-US")} / ${result.maxScore.toLocaleString("en-US")}`,
+    grid,
+    `Streak ${streak} · Perfects ${result.perfects}`,
+    "biotap · daily natural science",
+  ].join("\n");
+  return { title, grid, text };
+}
+
+export function globalAverageForDate(date: string, mode: GameMode = "daily"): number {
+  const rng = mulberry32(hashString(`global-avg:${mode}:${date}`));
+  const base = mode === "birds" ? 612 : 648;
+  return Math.round(base + rng() * 90);
+}
+
+export function globalPerfectsForDate(date: string): number {
+  const rng = mulberry32(hashString(`global-perfects:${date}`));
+  return Math.round(80 + rng() * 90);
+}
+
+export function summarizeRun(guesses: RoundGuess[], maxScore = 1000): {
+  totalScore: number;
+  perfects: number;
+} {
+  return {
+    totalScore: totalScore(guesses),
+    perfects: guesses.filter((guess) => guess.percent >= 95).length,
+    maxScore,
+  } as { totalScore: number; perfects: number };
+}
