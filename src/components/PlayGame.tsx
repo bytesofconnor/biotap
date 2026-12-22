@@ -11,6 +11,7 @@ import { DriverBadge } from "@/components/DriverBadge";
 import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
+import { FieldSpecimenCard } from "@/components/FieldSpecimenCard";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { GlobeSettings } from "@/components/GlobeSettings";
@@ -316,6 +317,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     pins: Array<{ id: string; displayName: string; initials: string; tap: LngLat; distanceKm: number }>;
   } | null>(null);
   const [lightbox, setLightbox] = useState(false);
+  const [specimenSheet, setSpecimenSheet] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const { settings } = usePlayerStore();
   const muted = settings.muted;
@@ -439,6 +441,11 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           setLightbox(false);
           return;
         }
+        if (specimenSheet) {
+          event.preventDefault();
+          setSpecimenSheet(false);
+          return;
+        }
         if (noteOpen) {
           event.preventDefault();
           setNoteOpen(false);
@@ -477,7 +484,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, finished, mode, lightbox, noteOpen, guideOpen, audioFirst, isMobile, latLines, earthForcesPref, forcesFocus, species]);
+  }, [revealed, finished, mode, lightbox, specimenSheet, noteOpen, guideOpen, audioFirst, isMobile, latLines, earthForcesPref, forcesFocus, species]);
 
   useEffect(() => {
     return () => {
@@ -582,6 +589,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setDeductionHints(0);
     setHintsOpen(false);
     setNoteOpen(false);
+    setSpecimenSheet(false);
     setRunStarted(false);
     setHintVisible(true);
     setSheet(INITIAL_SHEET);
@@ -604,6 +612,7 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
     setDeductionHints(0);
     setHintsOpen(false);
     setNoteOpen(false);
+    setSpecimenSheet(false);
     setSheet(reduceSheet(sheet, { type: "NEXT_ROUND" }));
     setForcesFocus("all");
     setPlayingSong(false);
@@ -808,18 +817,33 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
             {!audioFirst || photoHint || revealed ? (
               <button
                 type="button"
-                onClick={() => setLightbox(true)}
-                className="h-10 w-10 min-h-10 min-w-10 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black/30 md:h-16 md:w-16 md:min-h-11 md:min-w-11"
-                aria-label={`Inspect ${species.commonName} photo`}
+                data-testid="specimen-open"
+                onClick={() => setSpecimenSheet(true)}
+                className="relative h-10 w-10 min-h-10 min-w-10 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black/30 md:h-16 md:w-16 md:min-h-11 md:min-w-11 lg:hidden"
+                aria-label={`Open ${species.commonName} field specimen`}
               >
                 <SpecimenImage
                   src={species.media.photoThumbUrl}
                   alt={species.commonName}
                   className="h-full w-full object-cover"
                 />
+                <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
+                  ⌕
+                </span>
               </button>
             ) : (
-              <AcousticBadge playing={playingSong} compact={isMobile} />
+              <button
+                type="button"
+                data-testid="specimen-open"
+                onClick={() => setSpecimenSheet(true)}
+                className="relative shrink-0 lg:hidden"
+                aria-label={`Open ${species.commonName} field specimen`}
+              >
+                <AcousticBadge playing={playingSong} compact={isMobile} />
+                <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
+                  ⌕
+                </span>
+              </button>
             )}
             <div className="min-w-0 flex-1">
               {tutorialActive && (
@@ -966,6 +990,21 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           )}
         </div>
       </header>
+
+      {!revealed && !finished && (
+        <aside
+          data-testid="field-specimen-dock"
+          className="pointer-events-auto absolute left-4 top-[14.75rem] z-20 hidden w-[272px] rounded-2xl border border-[#e8e3d5]/12 bg-[#0a130f]/88 p-3 shadow-[0_18px_40px_rgba(0,0,0,0.35)] backdrop-blur-md lg:block xl:left-6 xl:w-[296px]"
+        >
+          <FieldSpecimenCard
+            species={species}
+            showPhoto={!audioFirst || photoHint || revealed}
+            playingSong={playingSong}
+            onInspectPhoto={() => setLightbox(true)}
+            variant="dock"
+          />
+        </aside>
+      )}
 
       {showMobileDock && (
         <div
@@ -1306,6 +1345,39 @@ export function PlayGame({ modeParam, dateParam, packParam, replayParam, challen
           )}
         </div>
       )}
+
+      <AccessibleDialog
+        open={specimenSheet}
+        onClose={() => setSpecimenSheet(false)}
+        labelledBy="field-specimen-sheet-title"
+        className="relative z-10 w-full max-w-md"
+      >
+        <div
+          data-testid="field-specimen-sheet"
+          className="max-h-[90dvh] w-full overflow-auto rounded-2xl border border-[#e8e3d5]/12 bg-[#0a130f]/88 p-4 backdrop-blur-md"
+        >
+          <h2 id="field-specimen-sheet-title" className="sr-only">
+            {species.commonName} field specimen
+          </h2>
+          <FieldSpecimenCard
+            species={species}
+            showPhoto={!audioFirst || photoHint || revealed}
+            playingSong={playingSong}
+            onInspectPhoto={() => {
+              setSpecimenSheet(false);
+              setLightbox(true);
+            }}
+            variant="sheet"
+          />
+          <button
+            type="button"
+            onClick={() => setSpecimenSheet(false)}
+            className="btn-ghost mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full px-4 text-sm"
+          >
+            Close
+          </button>
+        </div>
+      </AccessibleDialog>
 
       <AccessibleDialog
         open={lightbox}

@@ -5,6 +5,7 @@ import { getBirdAnalyser } from "@/lib/birdAudio";
 
 type Props = {
   playing: boolean;
+  className?: string;
 };
 
 const BARS = 24;
@@ -26,7 +27,7 @@ function logSpacedBins(analyser: AnalyserNode, sampleRate: number): number[] {
   return bins;
 }
 
-export function BirdWaveform({ playing }: Props) {
+export function BirdWaveform({ playing, className }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -80,5 +81,5 @@ export function BirdWaveform({ playing }: Props) {
     return () => cancelAnimationFrame(frame);
   }, [playing]);
 
-  return <canvas ref={canvasRef} className="mt-3 h-10 w-full rounded-lg bg-black/30" aria-hidden />;
+  return <canvas ref={canvasRef} className={className ?? "mt-3 h-10 w-full rounded-lg bg-black/30"} aria-hidden />;
 }

@@ -267,6 +267,86 @@ async function inspectFieldGuide(browser, viewport) {
   return errors;
 }
 
+async function inspectSpecimenCard(browser, viewport) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorCollectors(page, errors);
+  await seedStorage(page, { tutorialDone: true });
+  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const card = page.locator('[data-testid="field-specimen-card"]');
+  await card.waitFor({ timeout: 20000 });
+  if (!(await card.isVisible())) errors.push("desktop specimen card not visible");
+  const dock = page.locator('[data-testid="field-specimen-dock"]');
+  const box = await dock.boundingBox();
+  if (!box) errors.push("desktop specimen dock missing");
+  else {
+    if (box.x < 0) errors.push(`specimen card left ${Math.round(box.x)} < 0`);
+    if (box.y < 0) errors.push(`specimen card top ${Math.round(box.y)} < 0`);
+    if (box.x + box.width > viewport.width + 1) {
+      errors.push(`specimen card right ${Math.round(box.x + box.width)} > ${viewport.width}`);
+    }
+    if (box.y + box.height > viewport.height + 1) {
+      errors.push(`specimen card bottom ${Math.round(box.y + box.height)} > ${viewport.height}`);
+    }
+    if (box.x > viewport.width * 0.28) errors.push("specimen card is not docked on the left");
+    const pills = await page.locator('[data-testid="hud-pill-bar"]').boundingBox();
+    if (pills && box.y < pills.y + pills.height - 1) {
+      errors.push(`specimen card overlaps HUD pills (card top ${Math.round(box.y)} < pills bottom ${Math.round(pills.y + pills.height)})`);
+    }
+  }
+  const image = card.locator("img").first();
+  try {
+    await image.waitFor({ timeout: 15000 });
+    const naturalWidth = await image.evaluate((img) => img.naturalWidth);
+    if (!(naturalWidth > 0)) errors.push(`specimen photo naturalWidth ${naturalWidth}`);
+  } catch (error) {
+    errors.push(`specimen photo missing: ${error.message}`);
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  if (overflow) errors.push("desktop specimen card horizontal overflow");
+  await card.getByRole("button", { name: /Inspect .* photo/ }).click();
+  const lightbox = page.getByRole("dialog");
+  await lightbox.waitFor({ timeout: 10000 });
+  if (!(await lightbox.isVisible())) errors.push("specimen lightbox did not open");
+  await page.getByRole("button", { name: "Close" }).click();
+  await lightbox.waitFor({ state: "hidden", timeout: 10000 });
+  if (await page.getByRole("dialog").count()) errors.push("specimen lightbox did not close");
+  await context.close();
+  return errors;
+}
+
+async function inspectSpecimenSheet(browser, viewport) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorCollectors(page, errors);
+  await seedStorage(page, { tutorialDone: true });
+  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const open = page.locator('[data-testid="specimen-open"]');
+  await open.waitFor({ timeout: 20000 });
+  await open.click();
+  const sheet = page.locator('[data-testid="field-specimen-sheet"]');
+  await sheet.waitFor({ timeout: 10000 });
+  if (!(await sheet.isVisible())) errors.push("mobile specimen sheet not visible");
+  const box = await sheet.boundingBox();
+  if (!box) errors.push("mobile specimen sheet missing");
+  else {
+    if (box.x < 0) errors.push(`specimen sheet left ${Math.round(box.x)} < 0`);
+    if (box.y < 0) errors.push(`specimen sheet top ${Math.round(box.y)} < 0`);
+    if (box.x + box.width > viewport.width + 1) {
+      errors.push(`specimen sheet right ${Math.round(box.x + box.width)} > ${viewport.width}`);
+    }
+    if (box.y + box.height > viewport.height + 1) {
+      errors.push(`specimen sheet bottom ${Math.round(box.y + box.height)} > ${viewport.height}`);
+    }
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  if (overflow) errors.push("mobile specimen sheet horizontal overflow");
+  await context.close();
+  return errors;
+}
+
 async function inspectFooter(browser, viewport) {
   const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
@@ -335,6 +415,25 @@ try {
   ]) {
     const errors = await inspectFieldGuide(browser, viewport);
     const label = `${viewport.name} ${viewport.width}x${viewport.height} field-guide`;
+    if (errors.length > 0) failures.push({ label, errors });
+    else {
+      passed += 1;
+      console.log(`ok ${label}`);
+    }
+  }
+
+  {
+    const errors = await inspectSpecimenCard(browser, { name: "desktop-1280", width: 1280, height: 800 });
+    const label = "desktop-1280 1280x800 /play specimen-card";
+    if (errors.length > 0) failures.push({ label, errors });
+    else {
+      passed += 1;
+      console.log(`ok ${label}`);
+    }
+  }
+  {
+    const errors = await inspectSpecimenSheet(browser, { name: "phone-390", width: 390, height: 844 });
+    const label = "phone-390 390x844 /play specimen-sheet";
     if (errors.length > 0) failures.push({ label, errors });
     else {
       passed += 1;

@@ -5183,7 +5183,7 @@
    "photoLicense": "iNaturalist photo 71657019 · (c) Sergey Gabdurakhmanov, some rights reserved (CC BY) · CC BY · via iNaturalist"
   },
   "storyTitle": "A Seal Far from the Sea",
-  "driverId": "deep-trench",
+  "driverId": "temperate-forest",
   "notes": {
    "family": "Phocidae",
    "order": "Carnivora",
@@ -5194,7 +5194,7 @@
   "biome": "temperate-boreal",
   "clue": "The only seal living entirely in freshwater",
   "habitatHint": "Deep freshwater lake and its winter ice · Lake surface to dives of hundreds of meters",
-  "earthForce": "Ice Age Refuge",
+  "earthForce": "Temperate & Boreal",
   "fieldNoteText": "The Baikal seal is the only seal that lives entirely in fresh water, and it raises its pups on the lake's winter ice. It is found only in Lake Baikal in southern Siberia, an ancient rift lake whose great depth and isolation let a seal lineage persist far inland.",
   "tier": 3,
   "provenance": "GBIF · iNaturalist · IUCN verified · GBIF taxonKey 5219368 · iNat taxon 41689 · 115 cleaned occurrence points (122 open research-grade iNat + 129 country-stratified GBIF)",
@@ -18773,7 +18773,7 @@
    "photoLicense": "iNaturalist photo 183449 · (c) Juan Emilio, some rights reserved (CC BY-SA) · CC BY-SA · via iNaturalist"
   },
   "storyTitle": "An Island Giant Under Threat",
-  "driverId": "gondwana-relic",
+  "driverId": "arid-belt",
   "notes": {
    "family": "Lacertidae",
    "order": "Squamata",
@@ -18784,7 +18784,7 @@
   "biome": "island-endemic",
   "clue": "Big island lizard that eats fruit",
   "habitatHint": "Rocky slopes, scrub, and dry ravines · Sea level to about 1,800 m",
-  "earthForce": "Island Isolation",
+  "earthForce": "30° Arid Belt",
   "fieldNoteText": "The Gran Canaria giant lizard is a large, heavy-bodied lizard that eats plants and fruit as well as small animals. It is native to the island of Gran Canaria, and it is threatened by the invasive California kingsnake that preys on it.",
   "tier": 4,
   "provenance": "GBIF · iNaturalist · IUCN verified · GBIF taxonKey 2468651 · iNat taxon 35990 · 769 cleaned occurrence points (0 open research-grade iNat + 1202 country-stratified GBIF)",
@@ -19367,7 +19367,7 @@
    "photoLicense": "iNaturalist photo 59268546 · (c) Daval Davis, some rights reserved (CC BY) · CC BY · via iNaturalist"
   },
   "storyTitle": "The Goose That Walks on Lava",
-  "driverId": "gondwana-relic",
+  "driverId": "sky-island",
   "notes": {
    "family": "Anatidae",
    "order": "Anseriformes",
@@ -19378,7 +19378,7 @@
   "biome": "island-endemic",
   "clue": "Goose that walks on lava with padded feet",
   "habitatHint": "Volcanic slopes, shrubland, grassland, and bogs · Sea level to about 2,500 m",
-  "earthForce": "Island Isolation",
+  "earthForce": "Sky Island",
   "fieldNoteText": "The nēnē has reduced webbing and sturdy padded feet that suit walking on rough lava. It is native only to the Hawaiian Islands, where it nearly went extinct before captive breeding and reintroduction rebuilt populations on Hawaiʻi, Maui, Kauaʻi, and Molokaʻi.",
   "tier": 3,
   "provenance": "GBIF · iNaturalist · IUCN verified · GBIF taxonKey 5232445 · iNat taxon 7104 · 1010 cleaned occurrence points (1928 open research-grade iNat + 1740 country-stratified GBIF)",
@@ -21189,7 +21189,7 @@
    "photoLicense": "iNaturalist photo 63631495 · (c) Matthias Liffers, some rights reserved (CC BY) · CC BY · via iNaturalist"
   },
   "storyTitle": "A Crested Iguana on Remote Islands",
-  "driverId": "deep-trench",
+  "driverId": "rain-shadow",
   "notes": {
    "family": "Iguanidae",
    "order": "Squamata",
@@ -21200,7 +21200,7 @@
   "biome": "island-endemic",
   "clue": "Banded iguana with three pale crests",
   "habitatHint": "Dry tropical forest on small islands · Lowland island forest",
-  "earthForce": "Island Isolation",
+  "earthForce": "Rain Shadow",
   "fieldNoteText": "The Fiji crested iguana is a banded green iguana with a row of pale spines along its back. It survives on a few small, mostly dry-forest islands in Fiji, where introduced predators and habitat loss threaten it.",
   "tier": 5,
   "provenance": "GBIF · iNaturalist · IUCN verified · GBIF taxonKey 5224624 · iNat taxon 35327 · 48 cleaned occurrence points (0 open research-grade iNat + 63 country-stratified GBIF)",
@@ -26029,7 +26029,7 @@
    "photoLicense": "iNaturalist photo 246166503 · (c) BrokenSphere, some rights reserved (CC BY-SA) · CC BY-SA · via iNaturalist"
   },
   "storyTitle": "A Fish from the Age of Dinosaurs",
-  "driverId": "deep-trench",
+  "driverId": "gondwana-relic",
   "notes": {
    "family": "Latimeriidae",
    "order": "Coelacanthiformes",
@@ -26040,7 +26040,7 @@
   "biome": "marine-coastal",
   "clue": "Lobed-fin fish once thought long extinct",
   "habitatHint": "Deep rocky slopes and submarine lava caves · About 150 to 700 m depth",
-  "earthForce": "Deep Trench",
+  "earthForce": "Gondwana Relic",
   "fieldNoteText": "The coelacanth is a lobe-finned fish whose relatives were thought to have died out with the dinosaurs until one was found in 1938. It lives in deep, dark rocky habitats in the western Indian Ocean, around the Comoros, and off Tanzania, South Africa, and Madagascar.",
   "tier": 5,
   "provenance": "GBIF · iNaturalist · IUCN verified · GBIF taxonKey 2441273 · iNat taxon 104109 · 40 cleaned occurrence points (0 open research-grade iNat + 73 country-stratified GBIF)",

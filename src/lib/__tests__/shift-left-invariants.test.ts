@@ -13,6 +13,12 @@ import { addDays, buildDailyPuzzle } from "@/domain/daily";
 import { habitatElevationHint } from "@/domain/hints";
 import { isCleanRangeGeometry, rangeGeometryIssues } from "@/domain/range-geometry";
 import { findSpoilerTokens } from "@/domain/spoiler";
+import {
+  LATIN_GEOGRAPHIC_EPITHETS,
+  preGuessSpecimenCardText,
+  specimenCardSpoilerIssues,
+  specimenEcologicalTrait,
+} from "@/domain/specimenCard";
 import { fieldRecordingCreditForReveal } from "@/lib/birdCredit";
 import { driverForSpecies } from "@/lib/earthForces/drivers";
 import { isDriverId } from "@/lib/earthForces/drivers";
@@ -41,6 +47,35 @@ describe("shift-left data and gameplay invariants", () => {
         expect(masked.startsWith("Field recording · "), `${bird.id} masked prefix`).toBe(true);
       }
     }
+  });
+
+  it("keeps the pre-guess Field Specimen Card free of geographic spoilers for all 150 species", () => {
+    expect(SPECIES_CATALOG).toHaveLength(150);
+    for (const species of SPECIES_CATALOG) {
+      const trait = specimenEcologicalTrait(species);
+      const dossier = [species.fieldHook, trait, species.conservation].join(" · ");
+      const card = preGuessSpecimenCardText(species);
+      expect(findSpoilerTokens(dossier), `${species.id} specimen dossier`).toEqual([]);
+      expect(specimenCardSpoilerIssues(species), `${species.id} specimen card`).toEqual([]);
+      expect(card.toLowerCase()).not.toContain(species.binomial.toLowerCase());
+      for (const epithet of LATIN_GEOGRAPHIC_EPITHETS) {
+        expect(card.toLowerCase(), `${species.id} latin epithet`).not.toContain(epithet);
+      }
+      const cardSpoilers = findSpoilerTokens(card);
+      const promptSpoilers = new Set(findSpoilerTokens(species.commonName));
+      expect(
+        cardSpoilers.filter((token) => !promptSpoilers.has(token)),
+        `${species.id} card introduced a place spoiler beyond the species prompt`,
+      ).toEqual([]);
+    }
+  });
+
+  it("retags the five audited Earth Force drivers to scientifically accurate labels", () => {
+    expect(driverForSpecies(SPECIES_CATALOG.find((species) => species.id === "gran-canaria-giant-lizard")!).driverId).toBe("arid-belt");
+    expect(driverForSpecies(SPECIES_CATALOG.find((species) => species.id === "hawaiian-goose")!).driverId).toBe("sky-island");
+    expect(driverForSpecies(SPECIES_CATALOG.find((species) => species.id === "baikal-seal")!).driverId).toBe("temperate-forest");
+    expect(driverForSpecies(SPECIES_CATALOG.find((species) => species.id === "coelacanth")!).driverId).toBe("gondwana-relic");
+    expect(driverForSpecies(SPECIES_CATALOG.find((species) => species.id === "fiji-crested-iguana")!).driverId).toBe("rain-shadow");
   });
 
   it("keeps every species range a closed, bounded, simple, non-zero GeoJSON polygon", () => {
