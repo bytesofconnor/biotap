@@ -83,3 +83,23 @@ export function sessionMatches(
   if ((session.challenge ?? "") !== (identity.challenge ?? "")) return false;
   return true;
 }
+
+/** True when every saved guess belongs to the same round species as the current puzzle. */
+export function guessesMatchRounds(
+  guesses: Array<{ speciesId: string }>,
+  rounds: Array<{ speciesId: string }>,
+): boolean {
+  return guesses.every((guess, index) => rounds[index]?.speciesId === guess.speciesId);
+}
+
+/**
+ * In-progress Daily saves from before the 3D-only pool switch can name species
+ * that are no longer in today's rounds. Those sessions must start fresh.
+ */
+export function sessionFitsRounds(
+  session: PlaySession,
+  rounds: Array<{ speciesId: string }>,
+): boolean {
+  if (session.guesses.length === 0) return true;
+  return guessesMatchRounds(session.guesses, rounds);
+}

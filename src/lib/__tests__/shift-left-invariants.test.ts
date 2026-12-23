@@ -272,6 +272,10 @@ describe("shift-left data and gameplay invariants", () => {
         expect(new Set(ids).size, `${mode} ${date} unique`).toBe(5);
         expect(difficulties.every((tier, index) => index === 0 || tier >= difficulties[index - 1]!)).toBe(true);
         expect(new Set(species.map((entry) => entry.realm)).size, `${mode} ${date} realms`).toBeGreaterThanOrEqual(3);
+        if (mode === "daily") {
+          // Daily 5 is 3D-only so every round can show an interactive specimen model.
+          expect(ids.every((id) => Boolean(SPECIMEN_MODELS[id])), `${date} daily 3d`).toBe(true);
+        }
         if (mode === "birds") {
           expect(species.every((entry) => hasBirdModeRecording(entry.id)), `${date} birds mp3`).toBe(true);
         }

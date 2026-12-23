@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { SPECIES_CATALOG } from "@/data";
+import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import {
   applyStreak,
   buildDailyPuzzle,
+  daily3dSpeciesPool,
   formatShareCard,
   priorDates,
   puzzleNumberForDate,
@@ -35,6 +37,35 @@ describe("daily selection", () => {
     const a = selectDailySpecies(SPECIES_CATALOG, "2026-12-22", "daily").map((s) => s.id);
     const b = selectDailySpecies(SPECIES_CATALOG, "2026-12-21", "daily").map((s) => s.id);
     expect(a).not.toEqual(b);
+  });
+
+  it("limits Daily 5 to catalog species with a registered 3D model", () => {
+    const pool = daily3dSpeciesPool(SPECIES_CATALOG);
+    expect(pool.length).toBe(Object.keys(SPECIMEN_MODELS).length);
+    expect(pool.every((species) => Boolean(SPECIMEN_MODELS[species.id]))).toBe(true);
+    expect(SPECIES_CATALOG).toHaveLength(150);
+    expect(SPECIES_CATALOG.some((species) => species.id === "whale-shark")).toBe(true);
+    expect(pool.some((species) => species.id === "whale-shark")).toBe(false);
+
+    for (const date of ["2026-12-21", "2026-12-22", "2026-12-23"]) {
+      const daily = selectDailySpecies(SPECIES_CATALOG, date, "daily");
+      expect(daily).toHaveLength(5);
+      expect(new Set(daily.map((species) => species.id)).size).toBe(5);
+      expect(daily.every((species) => Boolean(SPECIMEN_MODELS[species.id]))).toBe(true);
+    }
+  });
+
+  it("keeps Birds Mode on recorded birds even when they lack a 3D model", () => {
+    const birds = selectDailySpecies(SPECIES_CATALOG, "2026-12-22", "birds");
+    expect(birds.some((species) => !SPECIMEN_MODELS[species.id])).toBe(true);
+  });
+
+  it("still builds a Daily 5 when the 3D pool is only five species", () => {
+    const tiny = daily3dSpeciesPool(SPECIES_CATALOG).slice(0, 5);
+    expect(() => selectDailySpecies(tiny, "2026-12-23", "daily")).not.toThrow();
+    const chosen = selectDailySpecies(tiny, "2026-12-23", "daily");
+    expect(chosen).toHaveLength(5);
+    expect(new Set(chosen.map((species) => species.id)).size).toBe(5);
   });
 });
 

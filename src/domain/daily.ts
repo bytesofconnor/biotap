@@ -1,3 +1,4 @@
+import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { rankForScore } from "./ranks";
 import { shareEmojiForPercent } from "./reveal-copy";
@@ -84,15 +85,33 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
   return copy;
 }
 
+/**
+ * Daily 5 draws only from catalog species that have a registered interactive
+ * 3D model. Birds Mode, Practice Packs, Learning Paths, and Field Atlas keep
+ * using the full catalog / their own pools.
+ */
+export function daily3dSpeciesPool(catalog: Species[]): Species[] {
+  return catalog.filter((species) => Boolean(SPECIMEN_MODELS[species.id]));
+}
+
 export function selectDailySpecies(
   catalog: Species[],
   date: string,
   mode: "daily" | "birds",
 ): Species[] {
+  let best: Species[] | null = null;
+  let bestRealms = 0;
   for (let attempt = 0; attempt < 48; attempt++) {
     const chosen = selectDailySpeciesAttempt(catalog, date, mode, attempt);
-    if (realmCount(chosen) >= 3) return chosen;
+    const realms = realmCount(chosen);
+    if (realms >= 3) return chosen;
+    if (realms > bestRealms) {
+      best = chosen;
+      bestRealms = realms;
+    }
   }
+  // A small 3D-only pool may not cover 3 realms; keep a valid 5-species day.
+  if (best && best.length === 5) return best;
   throw new Error(`Could not build a ${mode} puzzle with 3 realms for ${date}`);
 }
 
@@ -110,7 +129,7 @@ function selectDailySpeciesAttempt(
   const pool =
     mode === "birds"
       ? catalog.filter((species) => species.taxon === "Birds" && hasBirdModeRecording(species.id))
-      : catalog;
+      : daily3dSpeciesPool(catalog);
   const rng = mulberry32(hashString(seed));
   const chosen: Species[] = [];
   const used = new Set<string>();

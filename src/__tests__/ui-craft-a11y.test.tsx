@@ -50,6 +50,12 @@ vi.mock("@/components/LazyGlobeCanvas", () => ({
   ),
 }));
 
+vi.mock("@/components/LazySpecimenViewer3D", () => ({
+  LazySpecimenViewer3D: ({ commonName }: { commonName: string }) => (
+    <canvas data-testid="specimen-3d-canvas" aria-label={`3D specimen of ${commonName}`} />
+  ),
+}));
+
 vi.mock("@/lib/audio", () => ({
   setMuted: vi.fn(),
   unlockAudioFromGesture: vi.fn(),

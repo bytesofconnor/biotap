@@ -36,6 +36,12 @@ vi.mock("@/components/LazyGlobeCanvas", () => ({
   ),
 }));
 
+vi.mock("@/components/LazySpecimenViewer3D", () => ({
+  LazySpecimenViewer3D: ({ commonName }: { commonName: string }) => (
+    <canvas data-testid="specimen-3d-canvas" aria-label={`3D specimen of ${commonName}`} />
+  ),
+}));
+
 vi.mock("@/lib/audio", () => ({
   setMuted: vi.fn(),
   unlockAudioFromGesture: vi.fn(),
@@ -175,5 +181,83 @@ describe("mobile play specimen card", () => {
     await user.click(screen.getByTestId("view-score-card"));
     expect(await screen.findByText("DAILY SCORE CARD")).toBeInTheDocument();
     expect(screen.getByText("640")).toBeInTheDocument();
+  });
+
+  it("starts a fresh Daily 5 when an in-progress save still names a pre-switch species", async () => {
+    const { todayIso } = await import("@/domain/daily");
+    const date = todayIso();
+    window.localStorage.setItem(
+      "biotap:v1:playSession",
+      JSON.stringify({
+        date,
+        mode: "daily",
+        roundIndex: 0,
+        guesses: [
+          {
+            speciesId: "whale-shark",
+            tap: { lng: 120, lat: 10 },
+            usedPhotoHint: false,
+            distanceKm: 40,
+            insideRange: true,
+            tappedRealm: "Oceanic",
+            baseScore: 90,
+            multiplier: 1,
+            points: 90,
+            percent: 90,
+          },
+        ],
+        pending: null,
+        revealed: true,
+        photoHint: false,
+        deductionHints: 0,
+        mobilePhase: "globe",
+        runStarted: true,
+      }),
+    );
+    notifyPlayerStore();
+    render(<PlayGame />);
+    expect(await screen.findByTestId("mobile-species-dossier")).toBeInTheDocument();
+    expect(screen.queryByText("Whale Shark")).not.toBeInTheDocument();
+    expect(screen.getByTestId("place-pin-cta")).toBeInTheDocument();
+  });
+
+  it("keeps a completed pre-switch Daily summary instead of restarting the new puzzle", async () => {
+    const { todayIso, puzzleNumberForDate } = await import("@/domain/daily");
+    const date = todayIso();
+    window.localStorage.setItem(
+      "biotap:v1:runs",
+      JSON.stringify([
+        {
+          id: "legacy-daily-done",
+          date,
+          mode: "daily",
+          puzzleNumber: puzzleNumberForDate(date),
+          guesses: ["whale-shark", "california-condor", "hoatzin", "keel-billed-toucan", "andean-cock-of-the-rock"].map(
+            (speciesId, index) => ({
+              speciesId,
+              tap: { lng: 0, lat: 0 },
+              usedPhotoHint: false,
+              distanceKm: 100,
+              insideRange: false,
+              tappedRealm: null,
+              baseScore: 80,
+              multiplier: index + 1,
+              points: 80,
+              percent: 80,
+            }),
+          ),
+          totalScore: 640,
+          maxScore: 1000,
+          perfects: 0,
+          completedAt: new Date().toISOString(),
+        },
+      ]),
+    );
+    notifyPlayerStore();
+    render(<PlayGame />);
+    expect(await screen.findByText("DAILY SCORE CARD")).toBeInTheDocument();
+    expect(screen.getByText("640")).toBeInTheDocument();
+    expect(screen.getByText("Whale Shark")).toBeInTheDocument();
+    expect(screen.queryByTestId("place-pin-cta")).not.toBeInTheDocument();
   });
 });
