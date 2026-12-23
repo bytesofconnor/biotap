@@ -40,7 +40,11 @@ vi.mock("@/components/LazyGlobeCanvas", () => ({
   ),
 }));
 
-vi.mock("@/lib/audio", () => ({ setMuted: vi.fn() }));
+vi.mock("@/lib/audio", () => ({
+  setMuted: vi.fn(),
+  unlockAudioFromGesture: vi.fn(),
+  playSoundToggleChime: vi.fn(),
+}));
 vi.mock("@/lib/birdAudio", () => ({
   playBirdsong: vi.fn(async () => ({
     caption: getVerifiedBirdAudio("wrybill")?.creditLine ?? "",

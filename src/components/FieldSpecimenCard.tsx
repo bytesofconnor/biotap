@@ -26,6 +26,7 @@ type Props = {
   hideInspectBadge?: boolean;
   compact?: boolean;
   hideTitle?: boolean;
+  layout?: "default" | "mobile" | "dossier";
 };
 
 export function FieldSpecimenCard({
@@ -41,7 +42,11 @@ export function FieldSpecimenCard({
   hideInspectBadge = false,
   compact = false,
   hideTitle = false,
+  layout = "default",
 }: Props) {
+  const dossier = layout === "dossier";
+  const mobile = layout === "mobile" || dossier;
+  const stacked = compact || mobile;
   const trait = specimenEcologicalTrait(species);
   const modelUrl = species.media.model3dUrl;
   const lowTier = typeof window !== "undefined" && detectDeviceTier(readDeviceSignals()) === "low";
@@ -56,12 +61,20 @@ export function FieldSpecimenCard({
   return (
     <article
       data-testid={variant === "dock" ? "field-specimen-card" : "field-specimen-sheet-card"}
-      className={compact ? "flex h-full min-h-0 w-full flex-col" : "w-full"}
+      className={stacked ? "flex h-full min-h-0 w-full flex-col" : "w-full"}
     >
       <div
         data-testid="specimen-media-slot"
         data-model-slot={modelUrl ? "ready" : "photo"}
-        className={`relative overflow-hidden rounded-xl border border-[#e8e3d5]/12 bg-black/30 ${compact ? "min-h-0 flex-1" : ""}`}
+        className={`relative overflow-hidden rounded-xl border border-[#e8e3d5]/12 bg-black/30 ${
+          dossier
+            ? "h-[clamp(240px,42dvh,380px)] shrink-0"
+            : mobile
+              ? "h-[clamp(170px,24dvh,210px)] shrink-0"
+              : compact
+                ? "min-h-0 flex-1"
+                : ""
+        }`}
       >
         {showPhoto ? (
           canShow3d && modelUrl ? (
@@ -73,19 +86,19 @@ export function FieldSpecimenCard({
               enabled
               onInspect={onInspectPhoto}
               hideInspectBadge={hideInspectBadge}
-              fill={compact}
+              fill={stacked}
             />
           ) : (
             <button
               type="button"
               onClick={onInspectPhoto}
               aria-label={`Inspect ${species.commonName} photo`}
-              className={`group relative block w-full ${compact ? "h-full" : "aspect-[4/3]"}`}
+              className={`group relative block w-full ${stacked ? "h-full" : "aspect-[4/3]"}`}
             >
               <SpecimenImage
                 src={cardPhotoUrl}
                 alt={species.commonName}
-                className={`h-full w-full object-cover ${compact ? "" : "aspect-[4/3]"}`}
+                className={`h-full w-full object-cover ${stacked ? "" : "aspect-[4/3]"}`}
               />
               {!hideInspectBadge && (
                 <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
@@ -95,12 +108,12 @@ export function FieldSpecimenCard({
             </button>
           )
         ) : (
-          <div className={`flex w-full flex-col items-center justify-center gap-2 px-4 ${compact ? "h-full" : "aspect-[4/3]"}`}>
+          <div className={`flex w-full flex-col items-center justify-center gap-2 px-4 ${stacked ? "h-full" : "aspect-[4/3]"}`}>
             <BirdWaveform playing={playingSong} className="h-24 w-full rounded-lg bg-black/30" />
             <p className="text-xs tracking-[0.08em] text-[var(--ink-secondary)]">Listen, then place the singer</p>
           </div>
         )}
-        {compact && showPhoto && modelUrl && specimens3d && (
+        {stacked && showPhoto && modelUrl && specimens3d && (
           <div
             className="absolute bottom-2 left-2 z-[3] inline-flex rounded-full border border-white/10 bg-black/55 p-1"
             data-testid="specimen-view-toggle"
@@ -111,7 +124,7 @@ export function FieldSpecimenCard({
               type="button"
               aria-pressed={prefer3d}
               onClick={() => setPrefer3d(true)}
-              className={`inline-flex h-10 items-center rounded-full px-3 text-xs ${
+              className={`inline-flex h-11 min-h-11 items-center rounded-full px-3 text-xs ${
                 prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
               }`}
             >
@@ -121,7 +134,7 @@ export function FieldSpecimenCard({
               type="button"
               aria-pressed={!prefer3d}
               onClick={() => setPrefer3d(false)}
-              className={`inline-flex h-10 items-center rounded-full px-3 text-xs ${
+              className={`inline-flex h-11 min-h-11 items-center rounded-full px-3 text-xs ${
                 !prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
               }`}
             >
@@ -131,7 +144,7 @@ export function FieldSpecimenCard({
         )}
       </div>
 
-      {showPhoto && modelUrl && specimens3d && !compact && (
+      {showPhoto && modelUrl && specimens3d && !stacked && (
         <div
           className="mt-2 inline-flex rounded-full border border-white/10 bg-white/5 p-1"
           data-testid="specimen-view-toggle"
@@ -176,12 +189,38 @@ export function FieldSpecimenCard({
         <span className={`rounded-full border px-2 py-0.5 text-[11px] tracking-[0.04em] ${conservationTone(species.conservation)}`}>
           {species.conservation}
         </span>
-        {compact && (
-          <p className="min-w-0 flex-1 truncate text-sm leading-relaxed text-[var(--ink-primary)]">{species.fieldHook}</p>
-        )}
       </div>
-      {!compact && <p className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">{species.fieldHook}</p>}
-      {!compact && <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">{trait}</p>}
+      {dossier ? (
+        <>
+          <p
+            data-testid="specimen-clue"
+            className="specimen-clue mt-3 text-base leading-relaxed text-[var(--ink-primary)]"
+          >
+            {species.fieldHook}
+          </p>
+          <p data-testid="specimen-habitat" className="specimen-clue mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            {trait}
+          </p>
+        </>
+      ) : mobile ? (
+        <p
+          data-testid="specimen-clue"
+          className="specimen-clue mt-2 text-sm leading-snug text-[var(--ink-primary)]"
+        >
+          {species.fieldHook}
+        </p>
+      ) : compact ? (
+        <p data-testid="specimen-clue" className="specimen-clue mt-2 text-sm leading-snug text-[var(--ink-primary)]">
+          {species.fieldHook}
+        </p>
+      ) : (
+        <>
+          <p data-testid="specimen-clue" className="specimen-clue mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">
+            {species.fieldHook}
+          </p>
+          <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">{trait}</p>
+        </>
+      )}
     </article>
   );
 }

@@ -48,7 +48,7 @@ import {
 import { DAILY_MULTIPLIERS, formatKm, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
 import { resolveTapToConfirm } from "@/domain/tap-mode";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
-import { setMuted } from "@/lib/audio";
+import { playSoundToggleChime, setMuted, unlockAudioFromGesture } from "@/lib/audio";
 import { playBirdsong, stopBirdsong, syncBirdMute } from "@/lib/birdAudio";
 import { fieldRecordingCreditForReveal } from "@/lib/birdCredit";
 import { EMPTY_LOCAL_GROUPS, loadLocalGroups } from "@/lib/localGroups";
@@ -85,6 +85,13 @@ import {
   upsertRun,
   type PlayerSettings,
 } from "@/lib/storage";
+import {
+  clearPlaySession,
+  loadPlaySession,
+  savePlaySession,
+  sessionMatches,
+  type MobilePlayPhase,
+} from "@/lib/playSession";
 import { isTutorialDone, markTutorialDone, TUTORIAL_SPECIES_ID } from "@/lib/tutorial";
 
 type Props = {
@@ -244,7 +251,27 @@ function readSearchServerSnapshot() {
   return "";
 }
 
+function subscribeClient() {
+  return () => {};
+}
+
+function clientReadySnapshot() {
+  return true;
+}
+
+function serverReadySnapshot() {
+  return false;
+}
+
 export function PlayGame(props: Props) {
+  const clientReady = useSyncExternalStore(subscribeClient, clientReadySnapshot, serverReadySnapshot);
+  if (!clientReady) {
+    return <div className="h-[100dvh] w-full bg-[#00000f]" data-testid="play-hydrating" />;
+  }
+  return <PlayGameReady {...props} />;
+}
+
+function PlayGameReady(props: Props) {
   const router = useRouter();
   const search = useSyncExternalStore(subscribeSearch, readSearchSnapshot, readSearchServerSnapshot);
   const query = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
@@ -326,12 +353,74 @@ export function PlayGame(props: Props) {
     return buildDailyPuzzle(SPECIES_CATALOG, date, mode === "birds" ? "birds" : "daily");
   }, [challenge, date, mode, pack, replayParam, replayNonce, specimenParam, specimenPreview]);
 
-  const [roundIndex, setRoundIndex] = useState(0);
-  const [guesses, setGuesses] = useState<RoundGuess[]>([]);
-  const [pending, setPending] = useState<LngLat | null>(null);
-  const [revealed, setRevealed] = useState(false);
-  const [photoHint, setPhotoHint] = useState(false);
-  const [deductionHints, setDeductionHints] = useState(0);
+  const boot = useMemo(() => {
+    const replay = replayParam === "1";
+    if (!specimenPreview && (mode === "daily" || mode === "birds") && !replay) {
+      const existing = findRunSafe(date, mode);
+      if (existing && existing.guesses.length >= puzzle.rounds.length) {
+        return {
+          finished: existing,
+          roundIndex: Math.max(0, existing.guesses.length - 1),
+          guesses: existing.guesses,
+          pending: null as LngLat | null,
+          revealed: false,
+          photoHint: false,
+          deductionHints: 0,
+          mobilePhase: "dossier" as MobilePlayPhase,
+          runStarted: false,
+        };
+      }
+    }
+    const session = loadPlaySession();
+    if (
+      sessionMatches(session, {
+        date,
+        mode,
+        packSlug: pack?.slug,
+        specimenId: specimenPreview ? specimenParam : undefined,
+        challenge: challengeParam,
+      })
+    ) {
+      return {
+        finished: null,
+        roundIndex: Math.min(session.roundIndex, Math.max(0, puzzle.rounds.length - 1)),
+        guesses: session.guesses,
+        pending: session.pending,
+        revealed: session.revealed,
+        photoHint: session.photoHint,
+        deductionHints: session.deductionHints,
+        mobilePhase: (session.revealed ? "globe" : session.mobilePhase) as MobilePlayPhase,
+        runStarted: session.runStarted,
+      };
+    }
+    return {
+      finished: null,
+      roundIndex: 0,
+      guesses: [] as RoundGuess[],
+      pending: null as LngLat | null,
+      revealed: false,
+      photoHint: false,
+      deductionHints: 0,
+      mobilePhase: "dossier" as MobilePlayPhase,
+      runStarted: false,
+    };
+  }, [
+    challengeParam,
+    date,
+    mode,
+    pack?.slug,
+    puzzle.rounds.length,
+    replayParam,
+    specimenParam,
+    specimenPreview,
+  ]);
+
+  const [roundIndex, setRoundIndex] = useState(boot.roundIndex);
+  const [guesses, setGuesses] = useState<RoundGuess[]>(boot.guesses);
+  const [pending, setPending] = useState<LngLat | null>(boot.pending);
+  const [revealed, setRevealed] = useState(boot.revealed);
+  const [photoHint, setPhotoHint] = useState(boot.photoHint);
+  const [deductionHints, setDeductionHints] = useState(boot.deductionHints);
   const [hintsOpen, setHintsOpen] = useState(false);
   const [showSampleGroupPins, setShowSampleGroupPins] = useState(false);
   const [livePeerState, setLivePeerState] = useState<{
@@ -343,17 +432,17 @@ export function PlayGame(props: Props) {
   const [noteOpen, setNoteOpen] = useState(false);
   const { settings } = usePlayerStore();
   const muted = settings.muted;
-  const [viewportWidth, setViewportWidth] = useState(1024);
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
   const tapToConfirm = resolveTapToConfirm(settings.tapToConfirm);
   const isMobile = viewportWidth < 768;
   const isWideDesktop = viewportWidth >= 1180;
   const isMedium = viewportWidth >= 768 && viewportWidth < 1180;
   const [specimenPanelOpen, setSpecimenPanelOpen] = useState(true);
   const [specimenDrawerOpen, setSpecimenDrawerOpen] = useState(false);
-  const [mobileSpecimenOpen, setMobileSpecimenOpen] = useState(true);
+  const [mobilePhase, setMobilePhase] = useState<MobilePlayPhase>(boot.mobilePhase);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tutorialPhase, setTutorialPhase] = useState<"idle" | "offer" | "active">("idle");
-  const [finished, setFinished] = useState<RunResult | null>(null);
+  const [finished, setFinished] = useState<RunResult | null>(boot.finished);
   const [toast, setToast] = useState<string | null>(null);
   const [playingSong, setPlayingSong] = useState(false);
   const [songCaption, setSongCaption] = useState<string | null>(null);
@@ -363,13 +452,15 @@ export function PlayGame(props: Props) {
   const earthForcesPref = useSyncExternalStore(subscribeEarthForces, readEarthForcesPreference, () => false);
   const [forcesFocus, setForcesFocus] = useState<ForcesFocus>("all");
   const [forcesScope, setForcesScope] = useState<"species" | "all">("species");
-  const [sheet, setSheet] = useState<SheetMachine>(INITIAL_SHEET);
+  const [sheet, setSheet] = useState<SheetMachine>(() =>
+    boot.revealed ? reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek: true }) : INITIAL_SHEET,
+  );
   const lastSheetRef = useRef<"expanded" | "peek">("expanded");
   const dragStartY = useRef(0);
   const dragStartT = useRef(0);
   const songTimerRef = useRef<number>(0);
-  const [runStarted, setRunStarted] = useState(false);
-  const [hintVisible, setHintVisible] = useState(true);
+  const [runStarted, setRunStarted] = useState(boot.runStarted);
+  const [hintVisible, setHintVisible] = useState(!boot.runStarted);
   const nextRoundRef = useRef<() => void>(() => {});
   const playSongRef = useRef<() => void>(() => {});
 
@@ -433,10 +524,48 @@ export function PlayGame(props: Props) {
   }, []);
 
   useEffect(() => {
-    if (mode !== "daily" || isTutorialDone() || specimenPreview) return;
+    if (finished || tutorialActive || tutorialPhase === "offer") return;
+    if (mode === "challenge") return;
+    savePlaySession({
+      date,
+      mode,
+      packSlug: pack?.slug,
+      specimenId: specimenPreview ? specimenParam : undefined,
+      challenge: challengeParam,
+      roundIndex,
+      guesses,
+      pending,
+      revealed,
+      photoHint,
+      deductionHints,
+      mobilePhase,
+      runStarted,
+    });
+  }, [
+    challengeParam,
+    date,
+    deductionHints,
+    finished,
+    guesses,
+    mobilePhase,
+    mode,
+    pack?.slug,
+    pending,
+    photoHint,
+    revealed,
+    roundIndex,
+    runStarted,
+    specimenParam,
+    specimenPreview,
+    tutorialActive,
+    tutorialPhase,
+  ]);
+
+  useEffect(() => {
+    if (mode !== "daily" || isTutorialDone() || specimenPreview || finished) return;
     const frame = window.requestAnimationFrame(() => setTutorialPhase("offer"));
     return () => window.cancelAnimationFrame(frame);
-  }, [mode, specimenPreview]);
+  }, [finished, mode, specimenPreview]);
 
   useEffect(() => {
     setMuted(muted);
@@ -444,12 +573,35 @@ export function PlayGame(props: Props) {
   }, [muted]);
 
   useEffect(() => {
+    const unlock = () => {
+      unlockAudioFromGesture();
+    };
+    window.addEventListener("pointerdown", unlock, { capture: true });
+    window.addEventListener("touchstart", unlock, { capture: true, passive: true });
+    window.addEventListener("keydown", unlock, { capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock, { capture: true });
+      window.removeEventListener("touchstart", unlock, { capture: true });
+      window.removeEventListener("keydown", unlock, { capture: true });
+    };
+  }, []);
+
+  const toggleSound = () => {
+    unlockAudioFromGesture();
+    const nextMuted = !muted;
+    persistSettings({ muted: nextMuted });
+    setMuted(nextMuted);
+    syncBirdMute();
+    if (!nextMuted) playSoundToggleChime();
+  };
+
+  useEffect(() => {
     if (!settingsOpen && !hintsOpen) return;
     const onPointer = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
       if (
         target?.closest(
-          "[data-testid='globe-settings-panel'], [data-testid='hint-panel'], [aria-label='Globe settings'], [aria-expanded='true']",
+          "[data-testid='globe-settings-panel'], [data-testid='globe-settings-sheet-root'], [data-testid='hint-panel'], [aria-label='Globe settings'], [aria-label='Close globe settings'], [aria-expanded='true']",
         )
       ) {
         return;
@@ -571,7 +723,7 @@ export function PlayGame(props: Props) {
     setGuesses(nextGuesses);
     setPending(tap);
     setRevealed(true);
-    setMobileSpecimenOpen(false);
+    setMobilePhase("globe");
     const preferPeek =
       viewportWidth < 768 && !(roundIndex > 0 && lastSheetRef.current === "expanded");
     const nextSheet = reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek });
@@ -634,6 +786,7 @@ export function PlayGame(props: Props) {
     if (mode === "pack" && pack) {
       savePackStats(recordPackPlay(loadPackStats(), pack.slug, result.totalScore, date));
     }
+    clearPlaySession();
     setFinished(result);
   };
 
@@ -648,7 +801,7 @@ export function PlayGame(props: Props) {
     setHintsOpen(false);
     setNoteOpen(false);
     setSpecimenSheet(false);
-    setMobileSpecimenOpen(true);
+    setMobilePhase("dossier");
     setRunStarted(false);
     setHintVisible(true);
     setSheet(INITIAL_SHEET);
@@ -672,7 +825,7 @@ export function PlayGame(props: Props) {
     setHintsOpen(false);
     setNoteOpen(false);
     setSpecimenSheet(false);
-    setMobileSpecimenOpen(true);
+    setMobilePhase("dossier");
     setSheet(reduceSheet(sheet, { type: "NEXT_ROUND" }));
     setForcesFocus("all");
     setPlayingSong(false);
@@ -796,23 +949,30 @@ export function PlayGame(props: Props) {
         : tutorialActive
           ? `Warm-up round: Find ${promptName}. Clues: ${species.fieldHook}.`
           : `Round ${roundIndex + 1} of 5: Find ${species.commonName}. Clues: ${species.fieldHook}.`;
-  const showFieldDock = !finished && !(isMobile && revealed && (sheetExpanded || sheetPeek));
+  const mobileDossier = isMobile && !finished && mobilePhase === "dossier";
+  const mobileGlobeStep = isMobile && !finished && !mobileDossier;
+  const showFieldDock =
+    !finished && !mobileDossier && !(isMobile && revealed && (sheetExpanded || sheetPeek));
   const speciesForce = species ? primaryForceForSpecies(species) : null;
   const showWideSpecimenPanel = isWideDesktop && specimenPanelOpen && !revealed && !finished;
   const showInspectChip = !showWideSpecimenPanel && !isMobile;
   const dockBtn =
-    "btn-toggle inline-flex h-10 min-h-10 items-center justify-center whitespace-nowrap rounded-xl border border-white/12 px-3 text-xs text-[var(--ink-primary)]";
+    "btn-toggle inline-flex h-11 min-h-11 items-center justify-center whitespace-nowrap rounded-xl border border-white/12 px-3 text-xs text-[var(--ink-primary)]";
 
   return (
     <div className={`flex h-[100dvh] w-full overflow-hidden overscroll-none bg-[#00000f] ${isMobile ? "flex-col" : ""}`}>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {announce}
       </div>
-      {isMobile && !finished && (
-        <>
+      {isMobile && !finished && mobileDossier && (
+        <section
+          data-testid="mobile-species-dossier"
+          data-specimen-state="expanded"
+          className="flex min-h-0 flex-1 flex-col bg-[#07110d]"
+        >
           <header
             data-testid="play-top-hud"
-            className="relative z-20 shrink-0 px-3 pb-1 pt-[max(8px,env(safe-area-inset-top))]"
+            className="relative z-20 shrink-0 px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))]"
           >
             <nav
               aria-label="Primary"
@@ -834,65 +994,86 @@ export function PlayGame(props: Props) {
                   GUIDE
                 </button>
               </div>
-              <div className="flex min-w-0 items-center justify-end gap-1.5">
-                <span className="tnum inline-flex min-h-11 items-center whitespace-nowrap">
-                  {mode === "pack" && pack
-                    ? `PACK · ${roundIndex + 1}/5`
-                    : mode === "challenge"
-                      ? `CHALLENGE · ${roundIndex + 1}/5`
-                      : compactDailyBadge(puzzle.puzzleNumber, date)}
-                </span>
-                <span className="tnum inline-flex min-h-11 items-center whitespace-nowrap text-[var(--ink-muted)]">SCORE {score}</span>
-              </div>
+              <p className="tnum min-w-0 truncate text-right text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
+                {tutorialActive
+                  ? `Warm-up · Score ${score}`
+                  : `Round ${roundIndex + 1} of 5 · #${puzzle.puzzleNumber} · Score ${score}`}
+              </p>
             </nav>
           </header>
-          {mobileSpecimenOpen ? (
-            <section
-              data-testid="mobile-specimen-stage"
-              className={`mx-3 mb-2 flex shrink-0 flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#0a130f]/94 p-3 ${
-                audioFirst && !photoHint && !revealed ? "h-[24dvh]" : "h-[46dvh]"
-              }`}
-            >
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <h1 className="play-species-name min-w-0 font-serif text-[var(--ink-primary)]">{promptName}</h1>
-                <button
-                  type="button"
-                  data-testid="mobile-specimen-toggle"
-                  onClick={() => setMobileSpecimenOpen(false)}
-                  className="inline-flex h-10 shrink-0 items-center rounded-xl border border-white/12 px-3 text-xs text-[var(--ink-primary)]"
-                >
-                  Hide
-                </button>
-              </div>
-              <div className="min-h-0 flex-1 overflow-hidden">
-                <FieldSpecimenCard
-                  species={species}
-                  showPhoto={!audioFirst || photoHint || revealed}
-                  playingSong={playingSong}
-                  onInspectPhoto={() => setLightbox(true)}
-                  variant="dock"
-                  specimens3d={settings.specimens3d !== false}
-                  stageActive={!lightbox}
-                  eyebrow={tutorialActive ? "WARM-UP · 1/1" : undefined}
-                  title={promptName}
-                  hideInspectBadge
-                  compact
-                  hideTitle
-                />
-              </div>
-            </section>
-          ) : (
+          <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+            <h1 className="play-species-name font-serif text-[var(--ink-primary)]">{promptName}</h1>
+            <FieldSpecimenCard
+              species={species}
+              showPhoto={!audioFirst || photoHint || revealed}
+              playingSong={playingSong}
+              onInspectPhoto={() => setLightbox(true)}
+              variant="dock"
+              specimens3d={settings.specimens3d !== false}
+              stageActive={!lightbox}
+              eyebrow={tutorialActive ? "WARM-UP · 1/1" : undefined}
+              title={promptName}
+              hideInspectBadge
+              hideTitle
+              layout="dossier"
+            />
+            {audioFirst && !revealed && (
+              <button
+                type="button"
+                onClick={() => {
+                  unlockAudioFromGesture();
+                  void playSong();
+                }}
+                className="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+              >
+                {playingSong ? "Playing…" : "Play / Replay"}
+              </button>
+            )}
+          </div>
+          <div className="shrink-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-2">
             <button
               type="button"
-              data-testid="mobile-specimen-toggle"
-              onClick={() => setMobileSpecimenOpen(true)}
-              className="mx-3 mb-2 flex h-11 shrink-0 items-center justify-between rounded-xl border border-white/12 bg-[#0a130f]/92 px-3 text-left"
+              data-testid="place-pin-cta"
+              onClick={() => setMobilePhase("globe")}
+              className="place-pin-cta inline-flex h-[50px] min-h-[48px] w-full cursor-pointer items-center justify-center rounded-2xl bg-[#e6a84c] px-4 text-base font-semibold text-[#1a1408] shadow-[0_10px_28px_rgba(230,168,76,0.35)]"
             >
-              <span className="truncate font-serif text-sm text-[var(--ink-primary)]">{promptName}</span>
-              <span className="text-xs text-[var(--accent-brass)]">Show Specimen</span>
+              {revealed ? "Back to Globe →" : "Place Pin on Globe →"}
             </button>
-          )}
-        </>
+          </div>
+        </section>
+      )}
+      {isMobile && !finished && mobileGlobeStep && (
+        <header
+          data-testid="play-top-hud"
+          className="relative z-20 shrink-0 px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))]"
+        >
+          <nav
+            aria-label="Primary"
+            data-testid="play-top-nav"
+            className="flex flex-nowrap items-center justify-between gap-1.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]"
+          >
+            <button
+              type="button"
+              data-testid="mobile-species-pill"
+              data-specimen-state="compact"
+              aria-label={`Review ${promptName} species card`}
+              onClick={() => setMobilePhase("dossier")}
+              className="flex h-11 min-h-11 min-w-0 max-w-[68%] cursor-pointer items-center gap-2 rounded-full border border-white/12 bg-[#0a130f]/92 px-2 text-left"
+            >
+              <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/12 bg-black/30">
+                <SpecimenImage src={species.media.photoThumbUrl} alt="" className="h-full w-full object-cover" />
+              </span>
+              <span className="min-w-0 truncate font-serif text-sm text-[var(--ink-primary)]">{promptName}</span>
+              <span className="inline-flex shrink-0 items-center gap-0.5 text-[length:var(--text-2xs)] text-[var(--accent-brass)]">
+                Card
+                <span aria-hidden>‹</span>
+              </span>
+            </button>
+            <p className="tnum shrink-0 text-right text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
+              {roundIndex + 1}/5 · {score}
+            </p>
+          </nav>
+        </header>
       )}
       {showWideSpecimenPanel && species && (
         <aside
@@ -925,7 +1106,17 @@ export function PlayGame(props: Props) {
           </div>
         </aside>
       )}
-      <main id="main-content" tabIndex={-1} data-testid="play-globe-stage" className="relative min-h-0 min-w-0 flex-1">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        data-testid="play-globe-stage"
+        className={`relative min-h-0 min-w-0 flex-1 ${isMobile ? "flex flex-col" : ""} ${mobileDossier ? "hidden" : ""}`}
+        hidden={mobileDossier}
+      >
+      <div
+        data-testid="play-globe-frame"
+        className={isMobile ? "relative min-h-0 w-full flex-1" : "absolute inset-0"}
+      >
       <div className="absolute inset-0">
         <GlobeErrorBoundary>
         <GlobeCanvas
@@ -952,6 +1143,7 @@ export function PlayGame(props: Props) {
           onTap={onTap}
         />
         </GlobeErrorBoundary>
+      </div>
       </div>
 
       <div className="hud-scrim" />
@@ -1185,7 +1377,9 @@ export function PlayGame(props: Props) {
       {showFieldDock && (
         <div
           data-testid="field-dock"
-          className="play-bottom-dock pointer-events-auto text-[length:var(--text-xs)] text-[var(--ink-primary)]"
+          className={`play-bottom-dock pointer-events-auto text-[length:var(--text-xs)] text-[var(--ink-primary)] ${
+            isMobile ? "play-bottom-dock-mobile" : ""
+          }`}
         >
           {revealed && currentGuess && reveal && !isMobile && (
             <div className="text-left">
@@ -1258,9 +1452,7 @@ export function PlayGame(props: Props) {
               aria-pressed={muted}
               aria-label={muted ? "UNMUTE" : "MUTE"}
               className={dockBtn}
-              onClick={() => {
-                persistSettings({ muted: !muted });
-              }}
+              onClick={toggleSound}
             >
               Sound
             </button>
@@ -1313,6 +1505,7 @@ export function PlayGame(props: Props) {
             onChange={(next) => persistSettings(next)}
             onClose={() => setSettingsOpen(false)}
             placement="above"
+            variant={isMobile ? "sheet" : "popover"}
           />
         </div>
       )}
@@ -1359,9 +1552,9 @@ export function PlayGame(props: Props) {
         </div>
       )}
 
-      {isMobile && !(audioFirst && !revealed) && (
+      {isMobile && mobileGlobeStep && !(audioFirst && !revealed) && (
         <p
-          className={`hud-panel play-dock-offset pointer-events-none absolute left-1/2 z-20 w-max max-w-[92vw] -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 ${
+          className={`hud-panel play-prompt-pill pointer-events-none absolute left-1/2 z-20 w-max max-w-[92vw] -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 ${
             hintVisible && !runStarted && !revealed ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -1374,7 +1567,10 @@ export function PlayGame(props: Props) {
           <div className="flex flex-nowrap items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => void playSong()}
+              onClick={() => {
+                unlockAudioFromGesture();
+                void playSong();
+              }}
               className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
             >
               {playingSong ? "Playing…" : "Play / Replay"}
@@ -1505,7 +1701,7 @@ export function PlayGame(props: Props) {
                   aria-pressed={muted}
                   aria-label={muted ? "UNMUTE" : "MUTE"}
                   className={dockBtn}
-                  onClick={() => persistSettings({ muted: !muted })}
+                  onClick={toggleSound}
                 >
                   Sound
                 </button>
@@ -1545,6 +1741,7 @@ export function PlayGame(props: Props) {
                 onChange={(next) => persistSettings(next)}
                 onClose={() => setSettingsOpen(false)}
                 placement="above"
+                variant="sheet"
               />
             </div>
           ) : (
@@ -1666,11 +1863,18 @@ export function PlayGame(props: Props) {
           </figure>
       </AccessibleDialog>
 
-      {latLines && (
-        <div className="pointer-events-none absolute left-3 z-10 max-w-[min(92vw,28rem)] truncate rounded-full bg-[rgba(11,22,27,0.82)] px-3 py-1 text-[11px] text-[#eef3ee] play-dock-offset">
-          0° Equator · ±23.5° Tropics · ±66.5° Polar
+      {latLines && !mobileDossier && (
+        <div
+          data-testid="lat-guide-chip"
+          className={`pointer-events-none absolute z-10 max-w-[min(70vw,16rem)] truncate rounded-full bg-[rgba(11,22,27,0.82)] px-3 py-1 text-[11px] text-[#eef3ee] ${
+            isMobile ? "left-3 top-2" : "left-3 play-dock-offset"
+          }`}
+        >
+          0° Equator
         </div>
       )}
+
+      </main>
 
       {finished && mode === "pack" && pack && (
         <PackSummary
@@ -1783,7 +1987,6 @@ export function PlayGame(props: Props) {
           </div>
         </div>
       )}
-      </main>
     </div>
   );
 }

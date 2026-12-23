@@ -1,5 +1,5 @@
 import { playbackCandidates } from "@/data/verifiedBirdAudio";
-import { isMuted } from "@/lib/audio";
+import { getAudioContext, isMuted, readyAudio, unlockAudioFromGesture } from "@/lib/audio";
 
 export type BirdCallType =
   | "whistle"
@@ -181,34 +181,63 @@ export function getBirdAnalyser(): AnalyserNode | null {
 
 let activeElement: HTMLAudioElement | null = null;
 
+async function playViaWebAudio(audioUrl: string, capMs: number): Promise<{ stop: () => void; durationMs: number }> {
+  const audio = (await readyAudio()) ?? unlockAudioFromGesture() ?? getAudioContext();
+  if (!audio) throw new Error("Web Audio is unavailable");
+  const response = await fetch(audioUrl);
+  if (!response.ok) throw new Error("audio clip failed");
+  const buffer = await audio.decodeAudioData(await response.arrayBuffer());
+  const source = audio.createBufferSource();
+  const gain = audio.createGain();
+  gain.gain.value = isMuted() ? 0 : 1;
+  source.buffer = buffer;
+  source.connect(gain);
+  gain.connect(audio.destination);
+  source.start(0);
+  const durationMs = Math.min(capMs, Math.max(250, buffer.duration * 1000));
+  const stopAt = window.setTimeout(() => {
+    try {
+      source.stop();
+    } catch {
+      // Already stopped.
+    }
+  }, durationMs);
+  return {
+    durationMs,
+    stop: () => {
+      window.clearTimeout(stopAt);
+      try {
+        source.stop();
+      } catch {
+        // Already stopped.
+      }
+    },
+  };
+}
+
 async function playLocalMp3(
   audioUrl: string,
   capMs: number,
 ): Promise<{ stop: () => void; durationMs: number }> {
   if (typeof Audio === "undefined") {
-    throw new Error("HTML audio is unavailable");
+    return playViaWebAudio(audioUrl, capMs);
   }
 
+  unlockAudioFromGesture();
   const element = new Audio();
   element.preload = "auto";
+  element.setAttribute("playsinline", "true");
+  element.setAttribute("webkit-playsinline", "true");
   element.src = audioUrl;
   element.muted = isMuted();
   activeElement = element;
 
-  const ready = new Promise<void>((resolve, reject) => {
-    if (element.readyState >= 2) {
-      resolve();
-      return;
-    }
-    element.addEventListener("canplay", () => resolve(), { once: true });
-    element.addEventListener("error", () => reject(new Error("audio clip failed")), { once: true });
-  });
-  const timeout = new Promise<never>((_, reject) => {
-    window.setTimeout(() => reject(new Error("audio clip timed out")), CLIP_READY_TIMEOUT_MS);
-  });
-
-  await Promise.race([ready, timeout]);
-  await element.play();
+  try {
+    await element.play();
+  } catch {
+    if (activeElement === element) activeElement = null;
+    return playViaWebAudio(audioUrl, capMs);
+  }
 
   const naturalMs =
     Number.isFinite(element.duration) && element.duration > 0 ? element.duration * 1000 : Math.min(capMs, 8000);
@@ -229,6 +258,7 @@ async function playLocalMp3(
 }
 
 export async function playBirdsong(speciesId: string): Promise<PlaybackHandle> {
+  unlockAudioFromGesture();
   activeStop?.();
   const candidate = playbackCandidates(speciesId)[0];
   if (!candidate || !candidate.url.startsWith("/audio/birds/") || !candidate.url.endsWith(".mp3")) {

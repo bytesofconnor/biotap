@@ -50,7 +50,11 @@ vi.mock("@/components/LazyGlobeCanvas", () => ({
   ),
 }));
 
-vi.mock("@/lib/audio", () => ({ setMuted: vi.fn() }));
+vi.mock("@/lib/audio", () => ({
+  setMuted: vi.fn(),
+  unlockAudioFromGesture: vi.fn(),
+  playSoundToggleChime: vi.fn(),
+}));
 vi.mock("@/lib/birdAudio", () => ({
   playBirdsong: vi.fn(async () => ({ caption: "", durationMs: 0 })),
   stopBirdsong: vi.fn(),
@@ -174,6 +178,7 @@ describe("UI craft and accessibility", () => {
     await waitFor(() => {
       expect(window.innerWidth).toBe(390);
     });
+    await user.click(await screen.findByTestId("place-pin-cta"));
     await user.click(screen.getByTestId("globe"));
     const lock = screen.queryByRole("button", { name: "Lock In Guess" });
     if (lock) await user.click(lock);
