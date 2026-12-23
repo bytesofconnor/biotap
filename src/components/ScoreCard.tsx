@@ -145,8 +145,10 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#1a1408]">
-            <NaturalistRankCrest rankId={artRankId(rank.id)} size={22} />
+          <span className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#102016]">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#102016]">
+              <NaturalistRankCrest rankId={artRankId(rank.id)} size={20} />
+            </span>
             {rank.title}
           </span>
           <span className="text-sm text-[#c5d2cb]">Streak {streak}</span>

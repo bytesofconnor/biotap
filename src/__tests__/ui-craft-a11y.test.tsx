@@ -137,8 +137,8 @@ describe("UI craft and accessibility", () => {
     const user = userEvent.setup();
     nav.pathname = "/play";
     render(<PlayGame />);
-    expect(screen.getByText(/SCORE/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /SCORE/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/PTS/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /PTS|SCORE/ })).not.toBeInTheDocument();
 
     expect(screen.queryByRole("button", { name: "MUTE" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sound" })).not.toBeInTheDocument();

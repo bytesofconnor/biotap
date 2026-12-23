@@ -70,14 +70,14 @@ export function FieldSpecimenCard({
       <div
         data-testid="specimen-media-slot"
         data-model-slot={modelUrl ? "ready" : "photo"}
-        className={`relative overflow-hidden rounded-xl border border-[#e8e3d5]/12 bg-black/30 ${
+        className={`relative overflow-hidden bg-black/30 ${
           dossier
-            ? "h-[clamp(240px,42dvh,380px)] shrink-0"
+            ? "specimen-museum-plate h-[clamp(240px,42dvh,380px)] shrink-0"
             : mobile
-              ? "h-[clamp(170px,24dvh,210px)] shrink-0"
+              ? "h-[clamp(170px,24dvh,210px)] shrink-0 rounded-xl border border-[#e8e3d5]/12"
               : compact
-                ? "min-h-0 flex-1"
-                : ""
+                ? "min-h-0 flex-1 rounded-xl border border-[#e8e3d5]/12"
+                : "rounded-xl border border-[#e8e3d5]/12"
         }`}
       >
         {showPhoto ? (
@@ -186,11 +186,16 @@ export function FieldSpecimenCard({
           {title ?? species.commonName}
         </h2>
       )}
-      <div className={`flex flex-wrap items-center gap-1.5 ${compact ? "mt-2" : "mt-2"}`}>
-        <span className="rounded-full border border-[#e8e3d5]/15 px-2 py-0.5 text-[11px] tracking-[0.04em] text-[var(--ink-secondary)]">
+      {species.binomial ? (
+        <p className={`font-serif italic text-[var(--ink-secondary)] ${hideTitle ? "mt-3 text-sm" : "mt-1 text-sm"}`}>
+          {species.binomial}
+        </p>
+      ) : null}
+      <div className={`flex flex-wrap items-center gap-1.5 ${compact ? "mt-2" : "mt-2.5"}`}>
+        <span className="rounded-full border border-[#e8e3d5]/15 px-2.5 py-1 text-[11px] tracking-[0.04em] text-[var(--ink-secondary)]">
           {taxonBadgeLabel(species)}
         </span>
-        <span className={`rounded-full border px-2 py-0.5 text-[11px] tracking-[0.04em] ${conservationTone(species.conservation)}`}>
+        <span className={`rounded-full border px-2.5 py-1 text-[11px] tracking-[0.04em] ${conservationTone(species.conservation)}`}>
           {species.conservation}
         </span>
         {canPlayCall && onPlayCall ? (
