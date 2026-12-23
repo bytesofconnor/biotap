@@ -92,6 +92,7 @@ import {
   clearPlaySession,
   loadPlaySession,
   savePlaySession,
+  sessionFitsRounds,
   sessionMatches,
   type MobilePlayPhase,
 } from "@/lib/playSession";
@@ -372,7 +373,8 @@ function PlayGameReady(props: Props) {
         packSlug: pack?.slug,
         specimenId: specimenPreview ? specimenParam : undefined,
         challenge: challengeParam,
-      })
+      }) &&
+      sessionFitsRounds(session, puzzle.rounds)
     ) {
       return {
         finished: null,
@@ -402,7 +404,7 @@ function PlayGameReady(props: Props) {
     date,
     mode,
     pack?.slug,
-    puzzle.rounds.length,
+    puzzle.rounds,
     replayParam,
     specimenParam,
     specimenPreview,
@@ -507,7 +509,16 @@ function PlayGameReady(props: Props) {
 
   const round = puzzle.rounds[roundIndex];
   const tutorialActive = tutorialPhase === "active";
-  const species = tutorialActive ? getSpecies(TUTORIAL_SPECIES_ID) : round ? getSpecies(round.speciesId) : null;
+  // Prefer a saved guess species so a completed pre-switch Daily can still be
+  // inspected without mixing old rounds with today's 3D-only puzzle.
+  const guessedSpeciesId = !tutorialActive ? guesses[roundIndex]?.speciesId : undefined;
+  const species = tutorialActive
+    ? getSpecies(TUTORIAL_SPECIES_ID)
+    : guessedSpeciesId
+      ? getSpecies(guessedSpeciesId)
+      : round
+        ? getSpecies(round.speciesId)
+        : null;
   const currentGuess = guesses[roundIndex] ?? null;
   const score = totalScore(guesses);
   const reveal = currentGuess ? getRevealFeedback(currentGuess.percent, currentGuess.distanceKm) : null;

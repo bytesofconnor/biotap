@@ -73,6 +73,11 @@ export function HomeHub() {
 
   const puzzle = useMemo(() => buildDailyPuzzle(SPECIES_CATALOG, today, "daily"), [today]);
   const todayRun = findRunSafe(runs, today, "daily");
+  // Completed Daily summaries keep the species the player actually guessed,
+  // even if today's 3D-only puzzle was rebuilt after that run.
+  const storyRounds = todayRun
+    ? todayRun.guesses.map((guess, index) => ({ index, speciesId: guess.speciesId }))
+    : puzzle.rounds;
   const streak = visibleStreak(stats.streak, today);
   const mastery = overallMasteryPercent(SPECIES_CATALOG, atlas);
   const rank = rankForProgress(atlas.length, mastery);
@@ -206,7 +211,7 @@ export function HomeHub() {
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-            {puzzle.rounds.map((round) => {
+            {storyRounds.map((round) => {
               const species = getSpecies(round.speciesId);
               const unlocked = storiesUnlocked(todayRun);
               const card = storyCardForRound(species, round.index, unlocked);

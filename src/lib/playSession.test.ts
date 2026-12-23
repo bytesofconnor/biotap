@@ -5,6 +5,7 @@ import {
   loadPlaySession,
   PLAY_SESSION_KEY,
   savePlaySession,
+  sessionFitsRounds,
   sessionMatches,
   type PlaySession,
 } from "./playSession";
@@ -67,5 +68,26 @@ describe("play session persistence", () => {
     savePlaySession(sample);
     clearPlaySession();
     expect(loadPlaySession()).toBeNull();
+  });
+
+  it("rejects an in-progress Daily save whose species no longer match today's rounds", () => {
+    const rounds = [
+      { speciesId: "polar-bear" },
+      { speciesId: "bald-eagle" },
+      { speciesId: "snow-leopard" },
+      { speciesId: "arctic-fox" },
+      { speciesId: "axolotl" },
+    ];
+    expect(sessionFitsRounds(sample, rounds)).toBe(false);
+    expect(
+      sessionFitsRounds(
+        {
+          ...sample,
+          guesses: [{ ...sample.guesses[0]!, speciesId: "polar-bear" }],
+        },
+        rounds,
+      ),
+    ).toBe(true);
+    expect(sessionFitsRounds({ ...sample, guesses: [] }, rounds)).toBe(true);
   });
 });
