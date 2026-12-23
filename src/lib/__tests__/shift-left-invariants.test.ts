@@ -110,11 +110,16 @@ describe("shift-left data and gameplay invariants", () => {
       expect(stat.size, `${species.id} glb empty`).toBeGreaterThan(10 * 1024);
       expect(SPECIMEN_MODELS[species.id]?.file, `${species.id} manifest`).toBe(file);
     }
-    expect(SPECIES_CATALOG.find((species) => species.id === "leatherback-sea-turtle")?.media.model3dUrl).toBeUndefined();
+    expect(SPECIES_CATALOG.find((species) => species.id === "leatherback-sea-turtle")?.media.model3dUrl).toBe(
+      "/models/leatherback-sea-turtle.ae98bf38.glb",
+    );
     expect(SPECIES_CATALOG.find((species) => species.id === "stellers-sea-eagle")?.media.model3dUrl).toBeUndefined();
-    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(18);
+    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(67);
     expect(SPECIES_CATALOG.find((species) => species.id === "saltwater-crocodile")?.media.model3dUrl).toBe(
       "/models/saltwater-crocodile.829e5bd6.glb",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "whale-shark")?.media.model3dUrl).toBe(
+      "/models/whale-shark.da9bf331.glb",
     );
   });
 
