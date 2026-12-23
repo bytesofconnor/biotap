@@ -103,8 +103,47 @@ body {
   }
 }
 
+.play-bottom-dock-mobile {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  z-index: 30;
+  flex-shrink: 0;
+  gap: 0.4rem;
+  margin: 0 0.5rem max(6px, env(safe-area-inset-bottom));
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.9rem;
+}
+
 .play-dock-offset {
   bottom: calc(7.75rem + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767px) {
+  .play-dock-offset {
+    bottom: calc(5.85rem + env(safe-area-inset-bottom));
+  }
+}
+
+.specimen-clue {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.place-pin-cta {
+  cursor: pointer;
+}
+
+.play-prompt-pill {
+  bottom: calc(5.85rem + env(safe-area-inset-bottom));
+}
+
+.globe-settings-sheet,
+.play-hints-sheet {
+  background: var(--surface-card);
+  bottom: calc(5.35rem + env(safe-area-inset-bottom));
 }
 
 .safe-hud-bottom {
@@ -207,6 +246,12 @@ body {
 
 .globe-attrib-play {
   bottom: calc(5.85rem + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767px) {
+  .globe-attrib-play {
+    bottom: 6px;
+  }
 }
 
 .globe-recover {

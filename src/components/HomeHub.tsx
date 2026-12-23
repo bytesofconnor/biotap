@@ -147,6 +147,27 @@ export function HomeHub() {
                 </div>
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-3">
+                {todayRun ? (
+                  <>
+                    <p className="inline-flex min-h-11 items-center text-sm font-semibold tracking-[0.04em] text-[var(--accent-emerald)]">
+                      Completed Today
+                    </p>
+                    <Link
+                      href="/play"
+                      onPointerEnter={warmPlay}
+                      onTouchStart={warmPlay}
+                      className="btn-primary inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2.5 text-sm shadow-[0_8px_24px_rgba(230,168,76,0.28)] md:px-5"
+                    >
+                      View Summary
+                    </Link>
+                    <Link
+                      href="/play?mode=endless"
+                      className="btn-ghost inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm"
+                    >
+                      Practice
+                    </Link>
+                  </>
+                ) : (
                 <Link
                   href="/play"
                   onPointerEnter={warmPlay}
@@ -155,6 +176,7 @@ export function HomeHub() {
                 >
                   Play Today&apos;s 5 →
                 </Link>
+                )}
                 <button
                   type="button"
                   onClick={() => setPriorOpen(true)}

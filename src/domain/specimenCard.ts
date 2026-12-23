@@ -18,12 +18,74 @@ export const LATIN_GEOGRAPHIC_EPITHETS = [
 const TAXON_LABEL: Record<TaxonGroup, string> = {
   Mammals: "Mammal",
   Birds: "Bird",
-  "Reptiles & Amphibians": "Reptile & Amphibian",
-  "Marine & Plants": "Marine & Plant",
+  "Reptiles & Amphibians": "Reptile",
+  "Marine & Plants": "Marine",
 };
 
-export function taxonBadgeLabel(taxon: TaxonGroup): string {
-  return TAXON_LABEL[taxon];
+const AMPHIBIAN_ORDERS = new Set(["Urodela", "Anura", "Caudata", "Gymnophiona"]);
+const MAMMAL_ORDERS = new Set(["Artiodactyla", "Carnivora", "Cetacea", "Sirenia", "Primates", "Rodentia"]);
+const SHARK_ORDERS = new Set([
+  "Orectolobiformes",
+  "Lamniformes",
+  "Carcharhiniformes",
+  "Heterodontiformes",
+  "Squaliformes",
+  "Squatiniformes",
+  "Pristiophoriformes",
+  "Hexanchiformes",
+]);
+const FISH_ORDERS = new Set([
+  "Tetraodontiformes",
+  "Coelacanthiformes",
+  "Perciformes",
+  "Cypriniformes",
+  "Salmoniformes",
+  "Anguilliformes",
+  "Syngnathiformes",
+  "Lophiiformes",
+]);
+const PLANT_ORDERS = new Set([
+  "Cupressales",
+  "Malvales",
+  "Welwitschiales",
+  "Malpighiales",
+  "Asparagales",
+  "Poales",
+  "Arecales",
+  "Fabales",
+  "Rosales",
+  "Ericales",
+  "Lamiales",
+  "Asterales",
+  "Saxifragales",
+  "Pinales",
+]);
+const INSECT_ORDERS = new Set(["Phasmida", "Lepidoptera", "Coleoptera", "Hymenoptera", "Odonata", "Orthoptera"]);
+
+export function taxonBadgeLabel(species: Species): string {
+  if (species.taxon === "Mammals") return "Mammal";
+  if (species.taxon === "Birds") return "Bird";
+
+  const order = species.fieldNote.order;
+  const name = species.commonName.toLowerCase();
+
+  if (species.taxon === "Reptiles & Amphibians") {
+    if (AMPHIBIAN_ORDERS.has(order) || /\b(axolotl|olm|salamander|newt|frog|toad|caecilian)\b/.test(name)) {
+      return "Amphibian";
+    }
+    return "Reptile";
+  }
+
+  if (SHARK_ORDERS.has(order) || /\b(shark|ray)\b/.test(name)) return "Shark";
+  if (FISH_ORDERS.has(order) || /\b(fish|coelacanth)\b/.test(name)) return "Fish";
+  if (MAMMAL_ORDERS.has(order) || /\b(whale|seal|narwhal|dolphin|manatee|walrus|sea lion)\b/.test(name)) {
+    return "Mammal";
+  }
+  if (PLANT_ORDERS.has(order) || /\b(tree|grass|sequoia|baobab|welwitschia|rafflesia|puya)\b/.test(name)) {
+    return "Plant";
+  }
+  if (INSECT_ORDERS.has(order) || /\binsect\b/.test(name)) return "Insect";
+  return TAXON_LABEL[species.taxon];
 }
 
 export function specimenEcologicalTrait(species: Species): string {
@@ -37,7 +99,7 @@ export function specimenEcologicalTrait(species: Species): string {
 export function preGuessSpecimenCardText(species: Species): string {
   return [
     species.commonName,
-    taxonBadgeLabel(species.taxon),
+    taxonBadgeLabel(species),
     species.conservation,
     species.fieldHook,
     specimenEcologicalTrait(species),
@@ -47,7 +109,7 @@ export function preGuessSpecimenCardText(species: Species): string {
 export function specimenCardSpoilerIssues(species: Species): string[] {
   const issues: string[] = [];
   const trait = specimenEcologicalTrait(species);
-  const dossier = [species.fieldHook, trait, taxonBadgeLabel(species.taxon), species.conservation].join(" · ");
+  const dossier = [species.fieldHook, trait, taxonBadgeLabel(species), species.conservation].join(" · ");
   for (const token of findSpoilerTokens(dossier)) {
     issues.push(`dossier spoiler: ${token}`);
   }

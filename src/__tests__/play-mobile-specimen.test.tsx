@@ -1,0 +1,134 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { FieldSpecimenCard } from "@/components/FieldSpecimenCard";
+import { PlayGame } from "@/components/PlayGame";
+import { getSpecies } from "@/data";
+import { notifyPlayerStore } from "@/lib/player-store";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/play",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ replace: vi.fn(), prefetch: vi.fn(), push: vi.fn() }),
+}));
+
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    ...props
+  }: {
+    href: string;
+    children: React.ReactNode;
+    [key: string]: unknown;
+  }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
+vi.mock("@/components/LazyGlobeCanvas", () => ({
+  GlobeCanvas: ({ onTap }: { onTap?: (tap: { lng: number; lat: number }) => void }) => (
+    <button type="button" data-testid="globe" className="globe-root" onClick={() => onTap?.({ lng: -90, lat: 0 })}>
+      globe
+    </button>
+  ),
+}));
+
+vi.mock("@/lib/audio", () => ({
+  setMuted: vi.fn(),
+  unlockAudioFromGesture: vi.fn(),
+  playSoundToggleChime: vi.fn(),
+}));
+vi.mock("@/lib/birdAudio", () => ({
+  playBirdsong: vi.fn(async () => ({ caption: "", durationMs: 0 })),
+  stopBirdsong: vi.fn(),
+  syncBirdMute: vi.fn(),
+}));
+vi.mock("@/lib/sfx", () => ({
+  playPinDrop: vi.fn(async () => undefined),
+  playRevealCue: vi.fn(async () => undefined),
+  playRoundAdvance: vi.fn(async () => undefined),
+}));
+
+describe("mobile play specimen card", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.localStorage.setItem("biotap:v1:tutorialDone", "1");
+    notifyPlayerStore();
+    Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 390 });
+  });
+
+  it("renders the full specimen clue without ellipsis truncation", () => {
+    const species = getSpecies("african-grey-parrot");
+    render(
+      <FieldSpecimenCard
+        species={species}
+        showPhoto
+        playingSong={false}
+        onInspectPhoto={() => undefined}
+        variant="dock"
+        hideTitle
+        layout="mobile"
+      />,
+    );
+    const clue = screen.getByTestId("specimen-clue");
+    expect(clue).toHaveTextContent("Grey parrot famous for mimicking speech");
+    expect(clue.className).not.toMatch(/truncate|line-clamp-1/);
+  });
+
+  it("starts on the full-screen species dossier and opens the globe from Place Pin", async () => {
+    const user = userEvent.setup();
+    render(<PlayGame />);
+    expect(await screen.findByTestId("mobile-species-dossier")).toBeInTheDocument();
+    expect(screen.getByTestId("specimen-clue").textContent).toBeTruthy();
+    expect(screen.queryByText("Marine & Plant")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sound" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("play-globe-stage")).not.toBeVisible();
+    await user.click(screen.getByTestId("place-pin-cta"));
+    expect(await screen.findByTestId("globe")).toBeInTheDocument();
+    expect(screen.getByTestId("mobile-species-pill")).toBeInTheDocument();
+    await user.click(screen.getByTestId("mobile-species-pill"));
+    expect(await screen.findByTestId("mobile-species-dossier")).toBeInTheDocument();
+  });
+
+  it("restores a completed Daily 5 instead of restarting at round 1", async () => {
+    const { buildDailyPuzzle, todayIso } = await import("@/domain/daily");
+    const { SPECIES_CATALOG } = await import("@/data");
+    const date = todayIso();
+    const puzzle = buildDailyPuzzle(SPECIES_CATALOG, date, "daily");
+    window.localStorage.setItem(
+      "biotap:v1:runs",
+      JSON.stringify([
+        {
+          id: "daily-done",
+          date,
+          mode: "daily",
+          puzzleNumber: puzzle.puzzleNumber,
+          guesses: puzzle.rounds.map((round) => ({
+            speciesId: round.speciesId,
+            tap: { lng: 0, lat: 0 },
+            usedPhotoHint: false,
+            distanceKm: 100,
+            insideRange: false,
+            tappedRealm: null,
+            baseScore: 80,
+            multiplier: round.multiplier,
+            points: 80,
+            percent: 80,
+          })),
+          totalScore: 640,
+          maxScore: 1000,
+          perfects: 0,
+          completedAt: new Date().toISOString(),
+        },
+      ]),
+    );
+    notifyPlayerStore();
+    render(<PlayGame />);
+    expect(await screen.findByText("DAILY SCORE CARD")).toBeInTheDocument();
+    expect(screen.getByText("640")).toBeInTheDocument();
+    expect(screen.queryByTestId("place-pin-cta")).not.toBeInTheDocument();
+  });
+});

@@ -50,7 +50,11 @@ vi.mock("@/components/LazyGlobeCanvas", () => ({
   ),
 }));
 
-vi.mock("@/lib/audio", () => ({ setMuted: vi.fn() }));
+vi.mock("@/lib/audio", () => ({
+  setMuted: vi.fn(),
+  unlockAudioFromGesture: vi.fn(),
+  playSoundToggleChime: vi.fn(),
+}));
 vi.mock("@/lib/birdAudio", () => ({
   playBirdsong: vi.fn(async () => ({ caption: "", durationMs: 0 })),
   stopBirdsong: vi.fn(),
@@ -136,12 +140,17 @@ describe("UI craft and accessibility", () => {
     expect(screen.getByText(/SCORE/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /SCORE/ })).not.toBeInTheDocument();
 
-    const mute = screen.getByRole("button", { name: "MUTE" });
-    expect(mute).toHaveAttribute("aria-pressed", "false");
-    await user.click(mute);
-    expect(screen.getByRole("button", { name: "UNMUTE" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: "MUTE" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sound" })).not.toBeInTheDocument();
 
-    const lat = screen.getByRole("button", { name: "Latitude reference lines" });
+    const hints = screen.getByRole("button", { name: "Hints" });
+    expect(hints).toHaveAttribute("aria-expanded", "false");
+    await user.click(hints);
+    expect(hints).toHaveAttribute("aria-expanded", "true");
+    await user.click(hints);
+    expect(hints).toHaveAttribute("aria-expanded", "false");
+
+    const lat = screen.getByRole("button", { name: "Latitude" });
     expect(lat).toHaveAttribute("aria-pressed", "false");
     await user.click(lat);
     expect(lat).toHaveAttribute("aria-pressed", "true");
@@ -174,6 +183,7 @@ describe("UI craft and accessibility", () => {
     await waitFor(() => {
       expect(window.innerWidth).toBe(390);
     });
+    await user.click(await screen.findByTestId("place-pin-cta"));
     await user.click(screen.getByTestId("globe"));
     const lock = screen.queryByRole("button", { name: "Lock In Guess" });
     if (lock) await user.click(lock);

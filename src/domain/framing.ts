@@ -6,7 +6,7 @@ export function isMobileViewport(width: number): boolean {
 
 export function globeFillRatio(width: number, _height: number, framing: GlobeFraming): number {
   const mobile = isMobileViewport(width);
-  if (framing === "play") return mobile ? 0.63 : 0.76;
+  if (framing === "play") return mobile ? 0.88 : 0.76;
   if (framing === "atlas") return mobile ? 0.78 : 0.86;
   if (framing === "home") return 0.9;
   return mobile ? 0.7 : 0.8;
@@ -15,6 +15,9 @@ export function globeFillRatio(width: number, _height: number, framing: GlobeFra
 export function globeDiameterPx(width: number, height: number, framing: GlobeFraming): number {
   const fill = globeFillRatio(width, height, framing);
   if (framing === "home" || framing === "preview") {
+    return Math.min(width, height) * fill;
+  }
+  if (framing === "play" && isMobileViewport(width)) {
     return Math.min(width, height) * fill;
   }
   return height * fill;

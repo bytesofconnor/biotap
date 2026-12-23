@@ -34,7 +34,11 @@ vi.mock("@/components/LazyGlobeCanvas", () => ({
   ),
 }));
 
-vi.mock("@/lib/audio", () => ({ setMuted: vi.fn() }));
+vi.mock("@/lib/audio", () => ({
+  setMuted: vi.fn(),
+  unlockAudioFromGesture: vi.fn(),
+  playSoundToggleChime: vi.fn(),
+}));
 vi.mock("@/lib/birdAudio", () => ({
   playBirdsong: vi.fn(async () => ({ caption: "", durationMs: 0 })),
   stopBirdsong: vi.fn(),
@@ -62,10 +66,13 @@ describe("Wave 12 responsive HUD", () => {
     expect(heading.textContent).not.toMatch(/Warm-up: Find/);
     expect(screen.getAllByText("WARM-UP · 1/1").length).toBeGreaterThan(0);
     expect(screen.getByTestId("play-top-hud")).toBeInTheDocument();
+    await user.click(screen.getByTestId("place-pin-cta"));
     expect(screen.getByTestId("hud-pill-bar")).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "MUTE" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "HINT" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "MUTE" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Sound" })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Hints" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Latitude" })).toBeInTheDocument();
     });
   });
 });

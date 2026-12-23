@@ -1,5 +1,6 @@
 let context: AudioContext | null = null;
 let muted = false;
+let unlocked = false;
 
 function ctx(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -23,11 +24,39 @@ export function getAudioContext(): AudioContext | null {
   return ctx();
 }
 
+export function isAudioUnlocked(): boolean {
+  return unlocked && ctx()?.state === "running";
+}
+
+/** Must run synchronously inside a user gesture on iOS Safari. */
+export function unlockAudioFromGesture(): AudioContext | null {
+  const audio = ctx();
+  if (!audio) return null;
+  if (audio.state === "suspended") {
+    void audio.resume();
+  }
+  try {
+    const buffer = audio.createBuffer(1, 1, 22050);
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audio.destination);
+    source.start(0);
+  } catch {
+    // Some engines reject a second silent start; resume() is the important part.
+  }
+  unlocked = audio.state === "running" || audio.state === "suspended";
+  return audio;
+}
+
 export async function readyAudio(): Promise<AudioContext | null> {
   const audio = ctx();
   if (!audio) return null;
   if (audio.state === "suspended") {
-    await audio.resume();
+    try {
+      await audio.resume();
+    } catch {
+      return audio;
+    }
   }
   return audio;
 }
@@ -57,6 +86,14 @@ function tone(
   osc.stop(audio.currentTime + delay + duration + 0.02);
 }
 
+export function playSoundToggleChime(): void {
+  if (muted) return;
+  const audio = unlockAudioFromGesture();
+  if (!audio) return;
+  tone(audio, 880, 0.07, "triangle", 0.045);
+  tone(audio, 1174.7, 0.09, "sine", 0.03, 0.05);
+}
+
 export async function playPin(): Promise<void> {
   if (muted) return;
   const audio = await ready();
@@ -83,4 +120,10 @@ export async function playMiss(): Promise<void> {
 export async function playBirdCall(speciesId: string): Promise<void> {
   const { playBirdsong } = await import("@/lib/birdAudio");
   await playBirdsong(speciesId);
+}
+
+export function resetAudioEngineForTests(): void {
+  context = null;
+  muted = false;
+  unlocked = false;
 }

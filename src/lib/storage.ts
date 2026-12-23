@@ -65,8 +65,12 @@ function readJson<T>(key: string, fallback: T): T {
 
 function writeJson(key: string, value: unknown): void {
   if (!canUseDom()) return;
-  window.localStorage.setItem(key, JSON.stringify(value));
-  window.dispatchEvent(new Event("biotap-storage"));
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event("biotap-storage"));
+  } catch {
+    // iOS Safari private mode and QuotaExceededError must not crash a finished Daily 5.
+  }
 }
 
 export function convexConfigured(): boolean {
