@@ -65,7 +65,7 @@ test("plays Daily 5 offline after Download for Flight", async ({ page, context }
 
   await context.setOffline(true);
 
-  for (const path of ["/play", "/play?specimen=snow-leopard", "/atlas", "/stats", "/archive"]) {
+  for (const path of ["/play", "/play?specimen=snow-leopard", "/atlas", "/profile", "/stats", "/archive"]) {
     const response = await page.goto(path, { waitUntil: "domcontentloaded" });
     expect(response, path).toBeTruthy();
     expect(response?.ok() || response?.status() === 200 || response?.fromServiceWorker()).toBeTruthy();

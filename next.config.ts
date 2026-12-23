@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/stats",
+        destination: "/profile",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

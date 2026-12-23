@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
 
 const PORT = Number(process.env.E2E_PORT ?? 3001);
 const BASE = `http://127.0.0.1:${PORT}`;
-const ROUTES = ["/", "/play", "/birds", "/atlas", "/stats", "/groups"];
+const ROUTES = ["/", "/play", "/birds", "/atlas", "/profile", "/groups"];
 const VIEWPORTS = [
   { name: "phone-360", width: 360, height: 780 },
   { name: "phone-390", width: 390, height: 844 },
@@ -789,12 +789,13 @@ async function inspectWave18(browser, viewport) {
   }
 
   await page.goto(`${BASE}/stats`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  await page.getByRole("heading", { name: "Field Stats" }).waitFor({ timeout: 15000 });
+  await page.waitForURL((url) => url.pathname === "/profile", { timeout: 15000 });
+  await page.getByText("FIELD NATURALIST").waitFor({ timeout: 15000 });
   const statsTitle = await page.title();
-  if (statsTitle !== "Field Stats · BioTap") errors.push(`/stats title ${statsTitle}`);
-  if (!(await page.getByText("No plays yet").count())) errors.push("/stats missing No plays yet");
-  if (await page.getByText("avg —").count()) errors.push("/stats still shows avg —");
-  if (!(await page.getByRole("link", { name: "Play Today's 5" }).count())) errors.push("/stats missing Play Today's 5");
+  if (statsTitle !== "Naturalist Profile · BioTap") errors.push(`/profile title ${statsTitle}`);
+  if (!(await page.getByText("No plays yet").count())) errors.push("/profile missing No plays yet");
+  if (await page.getByText("avg —").count()) errors.push("/profile still shows avg —");
+  if (!(await page.getByRole("link", { name: "Play Today's 5" }).count())) errors.push("/profile missing Play Today's 5");
 
   await page.goto(`${BASE}/archive`, { waitUntil: "domcontentloaded", timeout: 30000 });
   const archiveTitle = await page.title();
@@ -804,8 +805,8 @@ async function inspectWave18(browser, viewport) {
   if (!(await page.getByRole("link", { name: /Play Today's 5/ }).count())) errors.push("home missing Play Today's 5");
   const footerBirds = page.locator("footer").getByRole("link", { name: "Birds", exact: true });
   const footerAtlas = page.locator("footer").getByRole("link", { name: "Atlas", exact: true });
-  const footerStats = page.locator("footer").getByRole("link", { name: "Stats", exact: true });
-  if (!(await footerBirds.count()) || !(await footerAtlas.count()) || !(await footerStats.count())) {
+  const footerProfile = page.locator("footer").getByRole("link", { name: "Profile", exact: true });
+  if (!(await footerBirds.count()) || !(await footerAtlas.count()) || !(await footerProfile.count())) {
     errors.push("footer destination labels do not match nav");
   }
   for (const link of await page.locator("footer a").all()) {
@@ -814,12 +815,83 @@ async function inspectWave18(browser, viewport) {
   }
 
   if (viewport.width < 768) {
-    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("button", { name: "Open menu" }).click();
     if (!(await page.locator("#mobile-primary-nav").count())) errors.push("mobile menu did not open");
     await page.keyboard.press("Escape");
     if (await page.locator("#mobile-primary-nav").count()) errors.push("Escape did not close the mobile menu");
-    const focused = await page.evaluate(() => document.activeElement?.textContent?.trim());
-    if (focused !== "Menu") errors.push(`Escape did not restore Menu focus (${focused})`);
+    const focused = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
+    if (focused !== "Open menu") errors.push(`Escape did not restore menu focus (${focused})`);
+  }
+
+  await context.close();
+  return errors;
+}
+
+function boxesOverlap(a, b) {
+  return !(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
+}
+
+async function inspectWave20(browser, viewport) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorCollectors(page, errors);
+  await seedStorage(page, { tutorialDone: true });
+
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const play = page.getByTestId("header-play");
+  const playBox = await play.boundingBox();
+  if (!playBox) errors.push("header Play missing");
+  else if (viewport.width < 768 && (playBox.height < 36 || playBox.height > 38)) {
+    errors.push(`mobile Play height ${Math.round(playBox.height)} not in 36-38`);
+  }
+  if (viewport.width < 768) {
+    const menu = page.getByRole("button", { name: "Open menu" });
+    const menuBox = await menu.boundingBox();
+    if (!menuBox) errors.push("hamburger missing");
+    else {
+      if (menuBox.width < 40 || menuBox.height < 40) errors.push(`hamburger ${Math.round(menuBox.width)}x${Math.round(menuBox.height)} < 40`);
+      if (await menu.textContent() && /menu/i.test((await menu.textContent()) ?? "")) {
+        errors.push("hamburger still shows Menu text");
+      }
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    if (overflow) errors.push("home header horizontal overflow");
+  }
+
+  await page.goto(`${BASE}/profile`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.getByText("FIELD NATURALIST").waitFor({ timeout: 15000 });
+  if (!(await page.getByText("No plays yet").count())) errors.push("empty /profile missing No plays yet");
+  if (!(await page.getByRole("button", { name: "Copy Profile Summary" }).count())) {
+    errors.push("/profile missing Copy Profile Summary");
+  }
+
+  await page.goto(`${BASE}/atlas?species=snow-leopard`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const close = page.getByTestId("atlas-species-close");
+  await close.waitFor({ timeout: 15000 });
+  const closeBox = await close.boundingBox();
+  if (!closeBox) errors.push("atlas close missing");
+  else if (closeBox.height > 48) errors.push(`atlas close height ${Math.round(closeBox.height)} > 48`);
+  await close.click();
+
+  if (viewport.width <= 430) {
+    await page.goto(`${BASE}/atlas`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await page.locator("canvas").first().waitFor({ timeout: 30000 });
+    await page.getByRole("button", { name: "Biogeographic Realms" }).click();
+    await page.getByRole("button", { name: "Earth Forces" }).click();
+    const stage = await page.getByTestId("atlas-globe-stage").boundingBox();
+    const controls = await page.getByTestId("atlas-globe-controls").boundingBox();
+    const attrib = await page.locator(".globe-attrib").boundingBox();
+    if (!stage || !controls) errors.push("atlas globe stage or controls missing");
+    else {
+      if (controls.y + 1 < stage.y + stage.height) errors.push("atlas controls overlap the globe canvas");
+      if (attrib && boxesOverlap(controls, attrib)) errors.push("atlas controls overlap map attribution");
+    }
+    await page.getByRole("button", { name: /Key/ }).click();
+    const key = await page.getByTestId("atlas-globe-key").boundingBox();
+    if (!key) errors.push("atlas key drawer missing");
+    else if (stage && boxesOverlap(key, stage)) errors.push("atlas key overlaps the globe canvas");
+    else if (attrib && boxesOverlap(key, attrib)) errors.push("atlas key overlaps map attribution");
   }
 
   await context.close();
@@ -832,9 +904,10 @@ async function inspectFooter(browser, viewport) {
   const errors = [];
   attachErrorCollectors(page, errors);
   await seedStorage(page, { tutorialDone: true });
-  for (const route of ["/", "/atlas", "/stats", "/groups"]) {
+  for (const route of ["/", "/atlas", "/profile", "/groups"]) {
     await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
     const footer = page.locator("footer");
+    await footer.first().waitFor({ timeout: 15000 }).catch(() => undefined);
     if ((await footer.count()) === 0) errors.push(`${route} missing footer`);
     else if (!(await footer.first().isVisible())) errors.push(`${route} footer not visible`);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
@@ -876,7 +949,7 @@ try {
     { name: "desktop-1280", width: 1280, height: 800 },
   ];
   for (const viewport of cursorViewports) {
-    for (const route of ["/", "/play", "/atlas", "/stats", "/groups"]) {
+    for (const route of ["/", "/play", "/atlas", "/profile", "/groups"]) {
       const errors = await inspectCursor(browser, viewport, route);
       const label = `${viewport.name} ${viewport.width}x${viewport.height} ${route} cursor`;
       if (errors.length > 0) failures.push({ label, errors });
@@ -982,6 +1055,21 @@ try {
   ]) {
     const errors = await inspectWave18(browser, viewport);
     const label = `${viewport.name} ${viewport.width}x${viewport.height} wave18`;
+    if (errors.length > 0) failures.push({ label, errors });
+    else {
+      passed += 1;
+      console.log(`ok ${label}`);
+    }
+  }
+
+  for (const viewport of [
+    { name: "phone-360", width: 360, height: 780 },
+    { name: "phone-390", width: 390, height: 844 },
+    { name: "phone-430", width: 430, height: 932 },
+    { name: "desktop-1440", width: 1440, height: 900 },
+  ]) {
+    const errors = await inspectWave20(browser, viewport);
+    const label = `${viewport.name} ${viewport.width}x${viewport.height} wave20`;
     if (errors.length > 0) failures.push({ label, errors });
     else {
       passed += 1;

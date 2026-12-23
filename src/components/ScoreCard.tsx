@@ -133,7 +133,7 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
           <span className="text-2xl text-[var(--ink-muted)]"> / {result.maxScore}</span>
         </h2>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close Daily Score Card" className="btn-icon rounded-full text-lg">
+        <button type="button" onClick={onClose} aria-label="Close Daily Score Card" className="btn-icon h-11 w-11 shrink-0 self-start rounded-full text-lg">
           ×
         </button>
         </div>

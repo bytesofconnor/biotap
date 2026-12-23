@@ -4,6 +4,7 @@ import { useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { FlightDownload } from "@/components/FlightDownload";
 import { GUARD_TIMING_OPTIONS, type GuardTimingMs } from "@/domain/tap-mode";
+import { ModalCloseButton } from "@/components/ModalCloseButton";
 import type { PlayerSettings } from "@/lib/storage";
 
 type Props = {
@@ -217,16 +218,9 @@ export function GlobeSettings({
         placement === "above" ? "bottom-[calc(100%+0.5rem)] right-0" : "right-0 top-12"
       }`}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <p className="font-serif text-lg text-white">Globe Settings</p>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close globe settings"
-          className="btn-ghost inline-flex min-h-11 items-center rounded-full px-3 text-sm"
-        >
-          Close
-        </button>
+        <ModalCloseButton onClick={onClose} />
       </div>
       <SettingsBody settings={settings} onChange={onChange} />
     </div>

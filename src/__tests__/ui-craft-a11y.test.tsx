@@ -315,12 +315,13 @@ describe("UI craft and accessibility", () => {
     );
   });
 
-  it("closes the mobile menu with Escape and restores focus to Menu", async () => {
+  it("closes the mobile menu with Escape and restores focus to the menu button", async () => {
     const user = userEvent.setup();
     render(<TopNav />);
-    const menu = screen.getByRole("button", { name: "Menu" });
+    const menu = screen.getByRole("button", { name: "Open menu" });
     await user.click(menu);
     expect(document.getElementById("mobile-primary-nav")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Close menu" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(document.getElementById("mobile-primary-nav")).toBeNull();
     expect(menu).toHaveFocus();

@@ -76,6 +76,7 @@ const shell = [
   "/",
   "/play",
   "/atlas",
+  "/profile",
   "/stats",
   "/archive",
   "/groups",

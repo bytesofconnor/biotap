@@ -99,7 +99,7 @@ export function HomeHub() {
                 </div>
                 <p className="font-serif text-lg text-[var(--ink-secondary)]">{formatDisplayDate(today)}</p>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <Link href="/profile" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Open naturalist profile">
                 <StatTile label="STREAK" value={ready ? String(streak) : "—"} tone="brass" />
                 <StatTile
                   label={scoreRank ? scoreRank.title.toUpperCase() : "SCORE"}
@@ -120,7 +120,7 @@ export function HomeHub() {
                   value={ready ? String(atlas.length) : "—"}
                   tone="sage"
                 />
-              </div>
+              </Link>
               {liveStats && todayRun && liveStats.percentile != null && (
                 <p className="mt-3 text-sm text-[var(--accent-emerald)]">
                   Better than {liveStats.percentile}% of naturalists today
@@ -276,9 +276,9 @@ export function HomeHub() {
               ))}
             </div>
           </Link>
-          <Link href="/atlas" className="card-interactive topo-card flex min-h-[156px] flex-col justify-between rounded-[24px] p-4">
+          <Link href="/profile" className="card-interactive topo-card flex min-h-[156px] flex-col justify-between rounded-[24px] p-4">
             <div>
-              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-emerald)]">FIELD ATLAS</p>
+              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-emerald)]">NATURALIST RANK</p>
               <h3 className="font-serif mt-1 text-2xl">{rank.title}</h3>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
                 {atlas.length} species discovered · {avgMastery}% realm mastery

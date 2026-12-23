@@ -6,6 +6,10 @@ const STATS_KEY = "biotap:v1:stats";
 const SETTINGS_KEY = "biotap:v1:settings";
 const PLAYER_KEY = "biotap:v1:player";
 const RUN_RETRY_KEY = "biotap:v1:runRetry";
+const DISPLAY_NAME_KEY = "biotap:v1:displayName";
+
+export const DEFAULT_DISPLAY_NAME = "Naturalist";
+export const DISPLAY_NAME_MAX = 32;
 
 export type PlayerSettings = {
   muted: boolean;
@@ -141,6 +145,27 @@ export function loadSettings(): PlayerSettings {
 
 export function saveSettings(settings: PlayerSettings): void {
   writeJson(SETTINGS_KEY, settings);
+}
+
+export function sanitizeDisplayName(value: string): string {
+  return value.replace(/\s+/g, " ").trim().slice(0, DISPLAY_NAME_MAX);
+}
+
+export function loadDisplayName(): string {
+  if (!canUseDom()) return DEFAULT_DISPLAY_NAME;
+  const stored = window.localStorage.getItem(DISPLAY_NAME_KEY);
+  if (!stored) return DEFAULT_DISPLAY_NAME;
+  const cleaned = sanitizeDisplayName(stored);
+  return cleaned || DEFAULT_DISPLAY_NAME;
+}
+
+export function saveDisplayName(name: string): string {
+  const cleaned = sanitizeDisplayName(name) || DEFAULT_DISPLAY_NAME;
+  if (canUseDom()) {
+    window.localStorage.setItem(DISPLAY_NAME_KEY, cleaned);
+    window.dispatchEvent(new Event("biotap-storage"));
+  }
+  return cleaned;
 }
 
 export function findRun(date: string, mode: RunResult["mode"]): RunResult | undefined {

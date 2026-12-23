@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { FieldGuideDiagram } from "@/components/art/BioTapIcons";
+import { ModalCloseButton } from "@/components/ModalCloseButton";
 
 type Props = {
   open: boolean;
@@ -49,14 +50,7 @@ export function FieldGuideModal({ open, onClose }: Props) {
             Three rules that turn climate, relief, and isolation into a guess.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="btn-ghost inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-xl leading-none"
-        >
-          ×
-        </button>
+        <ModalCloseButton onClick={onClose} />
       </div>
       <ol className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {CARDS.map((card) => (

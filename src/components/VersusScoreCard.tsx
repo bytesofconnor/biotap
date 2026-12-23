@@ -40,7 +40,7 @@ export function VersusScoreCard({ result, challenge, onInspect, onRematch, onClo
           type="button"
           onClick={onClose}
           aria-label="Close Versus Score Card"
-          className="btn-icon rounded-full text-lg"
+          className="btn-icon h-11 w-11 shrink-0 self-start rounded-full text-lg"
         >
           ×
         </button>

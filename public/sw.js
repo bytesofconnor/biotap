@@ -8,7 +8,7 @@ const CACHE_NAMES = [SHELL_CACHE, ASSETS_CACHE, MEDIA_CACHE, TILES_CACHE];
 const MATCH_OPTS = { ignoreSearch: false, ignoreVary: true };
 const MATCH_IGNORE_SEARCH = { ignoreSearch: true, ignoreVary: true };
 
-const SHELL_ROUTES = ["/", "/play", "/play?specimen=snow-leopard", "/atlas", "/stats", "/archive", "/groups", "/birds"];
+const SHELL_ROUTES = ["/", "/play", "/play?specimen=snow-leopard", "/atlas", "/profile", "/stats", "/archive", "/groups", "/birds"];
 const PHOTO_HOSTS = [
   "upload.wikimedia.org",
   "thumb.wikimedia.org",
@@ -236,11 +236,23 @@ async function matchNavigation(cache, request) {
   );
 }
 
+function navigationRedirect(response, url) {
+  if (response.redirected && response.url) {
+    return Response.redirect(response.url, 307);
+  }
+  if (url.pathname === "/stats") {
+    return Response.redirect(new URL("/profile", url.origin).href, 307);
+  }
+  return null;
+}
+
 async function networkFirstNavigation(request) {
   const cache = await caches.open(SHELL_CACHE);
   const url = new URL(request.url);
   try {
     const response = await fetchWithTimeout(request, 2500);
+    const redirected = navigationRedirect(response, url);
+    if (redirected) return redirected;
     if (cacheable(response)) {
       cache.put(navigationKey(url), response.clone()).catch(() => undefined);
       cacheHtmlAssets(response.clone()).catch(() => undefined);
@@ -250,6 +262,9 @@ async function networkFirstNavigation(request) {
     if (cached) return cached;
     return response;
   } catch {
+    if (url.pathname === "/stats") {
+      return Response.redirect(new URL("/profile", url.origin).href, 307);
+    }
     const cached = await matchNavigation(cache, request);
     if (cached) return cached;
     return new Response("BioTap is offline. Reconnect once to refresh the flight pack.", {

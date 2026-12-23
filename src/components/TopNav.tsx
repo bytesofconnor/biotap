@@ -10,7 +10,7 @@ const LINKS = [
   { href: "/play", label: "Daily 5" },
   { href: "/play?mode=birds", label: "Birds" },
   { href: "/atlas", label: "Atlas" },
-  { href: "/stats", label: "Stats" },
+  { href: "/profile", label: "Profile" },
   { href: "/groups", label: "Groups" },
 ];
 
@@ -84,7 +84,8 @@ export function TopNav() {
         <div className="flex items-center gap-2">
           <Link
             href="/play"
-            className="btn-primary inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm md:px-4"
+            data-testid="header-play"
+            className="btn-primary inline-flex h-[37px] min-h-[37px] items-center whitespace-nowrap rounded-full px-3.5 text-sm shadow-[0_4px_14px_rgba(229,179,92,0.22)] md:h-11 md:min-h-11 md:px-4"
           >
             <span className="md:hidden">Play</span>
             <span className="hidden md:inline">{onPlay ? "Playing" : "Play Today's 5"}</span>
@@ -92,12 +93,14 @@ export function TopNav() {
           <button
             ref={menuButtonRef}
             type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#e8e3d5]/15 text-sm text-[var(--ink-primary)] md:hidden"
+            data-testid="header-menu"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#e8e3d5]/15 text-[var(--ink-primary)] md:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-primary-nav"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            {menuOpen ? "Close" : "Menu"}
+            {menuOpen ? <CloseGlyph /> : <HamburgerGlyph />}
           </button>
         </div>
       </div>
@@ -133,5 +136,21 @@ export function TopNav() {
         </nav>
       ) : null}
     </header>
+  );
+}
+
+function HamburgerGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M5 7h14M5 12h14M5 17h14" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CloseGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M7 7l10 10M17 7L7 17" strokeLinecap="round" />
+    </svg>
   );
 }

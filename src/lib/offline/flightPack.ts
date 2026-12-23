@@ -43,7 +43,7 @@ async function cacheOne(url: string, cacheName: string): Promise<boolean> {
   try {
     const request = isCrossOrigin(url) ? new Request(url, { mode: "no-cors", credentials: "omit" }) : url;
     const response = await fetch(request);
-    if (!response || (!response.ok && response.type !== "opaque")) return false;
+    if (!response || response.redirected || (!response.ok && response.type !== "opaque")) return false;
     await cache.put(url, response);
     return true;
   } catch {

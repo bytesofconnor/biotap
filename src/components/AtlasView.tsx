@@ -11,6 +11,7 @@ import { RealmMasteryCard } from "@/components/MasteryDashboard";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { AppShell } from "@/components/AppShell";
+import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { filterCatalog } from "@/domain/atlas";
 import type { BiogeographicRealm, Species, TaxonGroup } from "@/domain/types";
@@ -53,6 +54,7 @@ export function AtlasView() {
   const [taxon, setTaxon] = useState<TaxonGroup | "All">("All");
   const driver = useSyncExternalStore(subscribeAtlasDriver, readAtlasDriver, () => "all" as const);
   const [showRealms, setShowRealms] = useState(false);
+  const [keyOpen, setKeyOpen] = useState(false);
   const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => false);
   const earthForces = useSyncExternalStore(subscribeEarthForces, readEarthForcesPreference, () => false);
   const [selected, setSelected] = useState<Species | null>(() => {
@@ -82,8 +84,11 @@ export function AtlasView() {
   return (
     <AppShell>
       <div className="grid gap-4 md:grid-cols-[1.4fr_0.8fr] lg:items-start">
-        <section className="topo-card relative overflow-hidden rounded-[28px] lg:sticky lg:top-20 lg:h-[calc(100dvh-6.5rem)]">
-          <div className="relative h-[52dvh] min-h-[360px] md:h-[70dvh] lg:h-full">
+        <section className="topo-card relative flex flex-col overflow-hidden rounded-[28px] lg:sticky lg:top-20 lg:h-[calc(100dvh-6.5rem)]">
+          <div
+            data-testid="atlas-globe-stage"
+            className="relative h-[52dvh] min-h-[360px] md:h-[70dvh] lg:min-h-0 lg:flex-1"
+          >
             <GlobeCanvas
               className="absolute inset-0 h-full w-full"
               framing="atlas"
@@ -97,42 +102,59 @@ export function AtlasView() {
                 centroid: species.centroid,
               }))}
             />
-            <div className="absolute bottom-3 left-3 z-10 flex max-w-[min(92%,420px)] flex-col gap-2">
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  aria-pressed={showRealms}
-                  onClick={() => setShowRealms((value) => !value)}
-                  className={`btn-toggle inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs ${
-                    showRealms ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "hud-panel text-[var(--ink-primary)]"
-                  }`}
-                >
-                  <span className="max-[379px]:hidden">Biogeographic Realms</span>
-                  <span className="hidden max-[379px]:inline">Realms</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={earthForces}
-                  onClick={() => writeEarthForcesPreference(!earthForces)}
-                  className={`btn-toggle inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs ${
-                    earthForces ? "bg-[var(--accent-brass-tint)] text-[var(--accent-brass)] border border-[var(--border-accent)]" : "hud-panel text-[var(--ink-primary)]"
-                  }`}
-                >
-                  Earth Forces
-                </button>
-              </div>
-              {earthForces && <EarthForcesLegend focus={forcesFocus} />}
-              {showRealms && (
-                <div className="hud-panel flex flex-wrap gap-1 rounded-2xl p-2">
-                  {WWF_REALMS.map((item) => (
-                    <span key={item} className="rounded-full bg-white/10 px-2 py-0.5 text-[length:var(--text-xs)] text-[#eef3ee]">
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
+          <div
+            data-testid="atlas-globe-controls"
+            className="flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-[var(--border-subtle)] px-3 py-2"
+          >
+            <button
+              type="button"
+              aria-pressed={showRealms}
+              aria-label="Biogeographic Realms"
+              onClick={() => setShowRealms((value) => !value)}
+              className={`btn-toggle inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs ${
+                showRealms ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "hud-panel text-[var(--ink-primary)]"
+              }`}
+            >
+              Realms
+            </button>
+            <button
+              type="button"
+              aria-pressed={earthForces}
+              aria-label="Earth Forces"
+              onClick={() => writeEarthForcesPreference(!earthForces)}
+              className={`btn-toggle inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs ${
+                earthForces ? "bg-[var(--accent-brass-tint)] text-[var(--accent-brass)] border border-[var(--border-accent)]" : "hud-panel text-[var(--ink-primary)]"
+              }`}
+            >
+              Forces
+            </button>
+            <button
+              type="button"
+              aria-expanded={keyOpen}
+              aria-controls="atlas-globe-key"
+              onClick={() => setKeyOpen((value) => !value)}
+              className="btn-toggle hud-panel inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs text-[var(--ink-primary)]"
+            >
+              Key {keyOpen ? "▴" : "▾"}
+            </button>
+          </div>
+          {keyOpen ? (
+            <div
+              id="atlas-globe-key"
+              data-testid="atlas-globe-key"
+              className="flex flex-col gap-2 border-t border-[var(--border-subtle)] px-3 py-3"
+            >
+              <EarthForcesLegend focus={forcesFocus} className="max-w-none rounded-2xl" />
+              <div className="flex flex-wrap gap-1">
+                {WWF_REALMS.map((item) => (
+                  <span key={item} className="rounded-full bg-white/10 px-2 py-0.5 text-[length:var(--text-xs)] text-[#eef3ee]">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </section>
         <aside className="flex flex-col gap-3">
           <div className="topo-card rounded-[24px] p-4">
@@ -302,26 +324,20 @@ export function AtlasView() {
       >
         {selected && (
           <>
-            <div className="flex gap-3">
+            <div className="flex items-start gap-3">
               <SpecimenImage
                 src={selected.media.photoThumbUrl}
                 alt={selected.commonName}
-                className="h-20 w-20 rounded-xl object-cover"
+                className="h-20 w-20 shrink-0 rounded-xl object-cover"
               />
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <h2 id="atlas-species-title" className="font-serif text-2xl">{selected.commonName}</h2>
                 <p className="text-sm italic text-[var(--ink-secondary)]">{selected.binomial}</p>
                 <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)]">
                   {selected.realm} · {selected.fieldNote.family} · {selected.biomeCue}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="btn-ghost inline-flex min-h-11 min-w-11 items-center justify-center text-sm"
-              >
-                Close
-              </button>
+              <ModalCloseButton onClick={() => setSelected(null)} testId="atlas-species-close" />
             </div>
             <p className="mt-3 text-sm text-[var(--ink-primary)]">{selected.whyHere}</p>
             <p className="mt-2 text-sm text-[var(--ink-secondary)]">{selected.fieldNote.fieldCues}</p>
