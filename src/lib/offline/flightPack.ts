@@ -21,6 +21,7 @@ type Manifest = {
   assets?: string[];
   tiles?: string[];
   models?: string[];
+  modelsAvailable?: string[];
   audio?: string[];
   photos?: string[];
   nextStatic?: string[];
@@ -197,7 +198,10 @@ export async function downloadFlightPack(onProgress?: (progress: FlightPackProgr
   const discovered = await discoverShellAssets(shell);
   const assets = [...new Set([...(manifest.assets ?? []), ...(manifest.nextStatic ?? []), ...discovered, ...shell])];
   const tiles = manifest.tiles?.length ? manifest.tiles : fallback.tiles;
-  const models = manifest.models?.length ? manifest.models : fallback.models;
+  // Install precache stays small; flight pack pulls the full live roster.
+  const models = [
+    ...new Set([...(manifest.modelsAvailable ?? []), ...(manifest.models ?? []), ...fallback.models]),
+  ];
   const audio = manifest.audio ?? [];
   const photos = manifest.photos?.length ? manifest.photos : fallback.photos;
 
