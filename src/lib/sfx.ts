@@ -1,32 +1,10 @@
 import { HAPTIC_DIRECT_HIT, HAPTIC_PIN_DROP } from "@/domain/haptics";
 import type { RevealSfxCue } from "@/domain/reveal-feedback";
-import { isMuted } from "@/lib/audio";
-
-let context: AudioContext | null = null;
-
-function audioContext(): AudioContext | null {
-  if (typeof window === "undefined") return null;
-  if (!context) {
-    const Ctor =
-      window.AudioContext ||
-      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctor) return null;
-    context = new Ctor();
-  }
-  return context;
-}
+import { isMuted, readyAudio, unlockAudioFromGesture } from "@/lib/audio";
 
 async function ready(): Promise<AudioContext | null> {
-  const audio = audioContext();
-  if (!audio) return null;
-  if (audio.state === "suspended") {
-    try {
-      await audio.resume();
-    } catch {
-      return audio;
-    }
-  }
-  return audio;
+  unlockAudioFromGesture();
+  return readyAudio();
 }
 
 function tone(

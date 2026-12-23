@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useId } from "react";
+import { createPortal } from "react-dom";
 import { FlightDownload } from "@/components/FlightDownload";
 import { GUARD_TIMING_OPTIONS, type GuardTimingMs } from "@/domain/tap-mode";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
@@ -11,6 +13,7 @@ type Props = {
   onChange: (next: PlayerSettings) => void;
   onClose: () => void;
   placement?: "below" | "above";
+  variant?: "popover" | "sheet";
 };
 
 function TimingRow({
@@ -32,7 +35,7 @@ function TimingRow({
             type="button"
             aria-pressed={value === option}
             onClick={() => onChange(option)}
-            className={`inline-flex h-10 items-center rounded-xl px-3 text-xs ${
+            className={`inline-flex h-11 min-h-11 items-center rounded-xl px-3 text-xs ${
               value === option
                 ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]"
                 : "border border-white/15 text-[var(--ink-secondary)]"
@@ -78,20 +81,16 @@ function ToggleRow({
   );
 }
 
-export function GlobeSettings({ open, settings, onChange, onClose, placement = "below" }: Props) {
-  if (!open) return null;
+function SettingsBody({
+  settings,
+  onChange,
+}: {
+  settings: PlayerSettings;
+  onChange: (next: PlayerSettings) => void;
+}) {
   const inertia = Math.round(settings.inertiaSensitivity * 100);
   return (
-    <div
-      data-testid="globe-settings-panel"
-      className={`hud-panel absolute z-50 max-h-[min(72dvh,calc(100dvh-6.5rem))] w-[min(calc(100vw-2rem),320px)] overflow-x-hidden overflow-y-auto rounded-2xl p-4 text-left shadow-[0_16px_40px_rgba(0,0,0,0.45)] ${
-        placement === "above" ? "bottom-[calc(100%+0.5rem)] right-0" : "right-0 top-12"
-      }`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <p className="font-serif text-lg text-white">Globe Settings</p>
-        <ModalCloseButton onClick={onClose} />
-      </div>
+    <>
       <ToggleRow
         label="Start on Today's Globe"
         checked={settings.startOnTodaysGlobe}
@@ -141,6 +140,89 @@ export function GlobeSettings({ open, settings, onChange, onClose, placement = "
       <div className="mt-4 border-t border-white/10 pt-3">
         <FlightDownload variant="compact" />
       </div>
+    </>
+  );
+}
+
+export function GlobeSettings({
+  open,
+  settings,
+  onChange,
+  onClose,
+  placement = "below",
+  variant = "popover",
+}: Props) {
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!open || variant !== "sheet") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose, variant]);
+
+  if (!open) return null;
+
+  if (variant === "sheet") {
+    if (typeof document === "undefined") return null;
+    return createPortal(
+      <div className="pointer-events-none fixed inset-0 z-[80]" data-testid="globe-settings-sheet-root">
+        <button
+          type="button"
+          data-testid="globe-settings-backdrop"
+          aria-label="Close globe settings"
+          className="pointer-events-auto absolute inset-x-0 top-0 bottom-[calc(5.35rem+env(safe-area-inset-bottom))] cursor-pointer bg-[rgba(0,0,0,0.6)]"
+          onClick={onClose}
+        />
+        <div
+          data-testid="globe-settings-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          className="globe-settings-sheet pointer-events-auto absolute inset-x-0 z-[81] flex max-h-[min(78dvh,calc(100dvh-6.5rem))] flex-col overflow-hidden rounded-t-[20px] border border-white/12 bg-[var(--surface-card)] pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-18px_50px_rgba(0,0,0,0.5)]"
+        >
+          <div className="flex shrink-0 flex-col items-center pt-2">
+            <span className="h-1 w-9 rounded-full bg-white/30" aria-hidden />
+          </div>
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/12 bg-[var(--surface-card)] px-4 pb-2 pt-2">
+            <p id={titleId} className="font-serif text-lg text-white">
+              Globe Settings
+            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close globe settings"
+              className="btn-ghost inline-flex h-11 min-h-11 w-11 min-w-11 items-center justify-center rounded-full text-lg text-[var(--ink-primary)]"
+            >
+              ×
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+            <SettingsBody settings={settings} onChange={onChange} />
+          </div>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
+
+  return (
+    <div
+      data-testid="globe-settings-panel"
+      className={`absolute z-50 max-h-[min(72dvh,calc(100dvh-6.5rem))] w-[min(calc(100vw-2rem),320px)] overflow-x-hidden overflow-y-auto rounded-2xl border border-white/12 bg-[var(--surface-card)] p-4 text-left shadow-[0_16px_40px_rgba(0,0,0,0.45)] ${
+        placement === "above" ? "bottom-[calc(100%+0.5rem)] right-0" : "right-0 top-12"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p className="font-serif text-lg text-white">Globe Settings</p>
+        <ModalCloseButton onClick={onClose} />
+      </div>
+      <SettingsBody settings={settings} onChange={onChange} />
     </div>
   );
 }

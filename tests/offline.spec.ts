@@ -80,6 +80,10 @@ test("plays Daily 5 offline after Download for Flight", async ({ page, context }
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("offline-flight-pill")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Snow Leopard" })).toBeVisible();
+  await expect(page.locator('[data-testid="specimen-3d-canvas"], [data-testid="specimen-3d-host"]').first()).toBeVisible({
+    timeout: 20_000,
+  });
+  await page.getByTestId("place-pin-cta").click();
   const canvas = page.locator(".maplibregl-canvas").first();
   await expect(canvas).toBeVisible({ timeout: 20_000 });
   const box = await canvas.boundingBox();
@@ -108,9 +112,6 @@ test("plays Daily 5 offline after Download for Flight", async ({ page, context }
   expect(usedOfflineTiles.parentOk).toBe(true);
   expect(usedOfflineTiles.parentBytes).toBeGreaterThan(100);
 
-  await expect(page.locator('[data-testid="specimen-3d-canvas"], [data-testid="specimen-3d-host"]').first()).toBeVisible({
-    timeout: 20_000,
-  });
   const modelOk = await page.evaluate(async () => {
     const response = await fetch("/models/snow-leopard.b5bf423f.glb");
     return response.ok && (await response.arrayBuffer()).byteLength > 1000;
@@ -139,5 +140,6 @@ test("opens /play?specimen=snow-leopard offline from a cached /play shell", asyn
   await expect(page.getByRole("heading", { name: "Snow Leopard" })).toBeVisible({ timeout: 15_000 });
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Snow Leopard" })).toBeVisible({ timeout: 15_000 });
+  await page.getByTestId("place-pin-cta").click();
   await expect(page.locator(".maplibregl-canvas").first()).toBeVisible({ timeout: 20_000 });
 });

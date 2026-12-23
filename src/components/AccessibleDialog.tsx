@@ -13,6 +13,7 @@ type Props = {
   children: ReactNode;
   className?: string;
   closeOnBackdrop?: boolean;
+  mobileFullscreen?: boolean;
 };
 
 export function AccessibleDialog({
@@ -23,6 +24,7 @@ export function AccessibleDialog({
   children,
   className,
   closeOnBackdrop = true,
+  mobileFullscreen = false,
 }: Props) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
@@ -73,7 +75,13 @@ export function AccessibleDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-[var(--surface-backdrop)] p-4 sm:items-center">
+    <div
+      className={
+        mobileFullscreen
+          ? "fixed inset-0 z-40 flex items-stretch justify-center bg-[var(--surface-backdrop)] p-0 md:items-center md:p-4"
+          : "fixed inset-0 z-40 flex items-end justify-center bg-[var(--surface-backdrop)] p-4 sm:items-center"
+      }
+    >
       {closeOnBackdrop && (
         <div className="absolute inset-0 cursor-default" aria-hidden="true" onClick={onClose} />
       )}

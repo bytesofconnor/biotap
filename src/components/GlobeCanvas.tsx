@@ -629,9 +629,29 @@ export function GlobeCanvas({
     canvas.addEventListener("pointerup", onHoldUp);
     canvas.addEventListener("pointercancel", onHoldUp);
 
+    let pointerDownAt: { x: number; y: number } | null = null;
+    let pointerDragged = false;
+    const onGuessPointerDown = (event: PointerEvent) => {
+      pointerDownAt = { x: event.clientX, y: event.clientY };
+      pointerDragged = false;
+    };
+    const onGuessPointerMove = (event: PointerEvent) => {
+      if (!pointerDownAt) return;
+      const dx = event.clientX - pointerDownAt.x;
+      const dy = event.clientY - pointerDownAt.y;
+      if (dx * dx + dy * dy > 64) pointerDragged = true;
+    };
+    canvas.addEventListener("pointerdown", onGuessPointerDown);
+    canvas.addEventListener("pointermove", onGuessPointerMove);
+
     if (interactiveRef.current) {
       map.on("click", (event: MapMouseEvent) => {
         if (holdToPlaceRef.current) return;
+        if (pointerDragged) {
+          pointerDragged = false;
+          pointerDownAt = null;
+          return;
+        }
         if (
           shouldIgnoreGuessTap({
             now: performance.now(),
@@ -717,6 +737,8 @@ export function GlobeCanvas({
       canvas.removeEventListener("pointermove", onHoldMove);
       canvas.removeEventListener("pointerup", onHoldUp);
       canvas.removeEventListener("pointercancel", onHoldUp);
+      canvas.removeEventListener("pointerdown", onGuessPointerDown);
+      canvas.removeEventListener("pointermove", onGuessPointerMove);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       driftTarget?.removeEventListener("pointerdown", pauseDrift);

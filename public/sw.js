@@ -1,4 +1,5 @@
 /* BioTap flight-mode service worker. Keep cache names in sync with src/lib/offline/caches.ts */
+importScripts("/sw-range.js");
 const SHELL_CACHE = "biotap-shell-v1";
 const ASSETS_CACHE = "biotap-assets-v1";
 const MEDIA_CACHE = "biotap-media-v1";
@@ -58,6 +59,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (url.origin === self.location.origin && url.pathname.startsWith("/audio/")) {
+    event.respondWith(cacheFirstAudio(request));
+    return;
+  }
+
   if (url.origin === self.location.origin && isStaticAsset(url.pathname)) {
     event.respondWith(cacheFirst(request, cacheNameForPath(url.pathname)));
     return;
@@ -90,11 +96,11 @@ function isStaticAsset(pathname) {
   return (
     pathname.startsWith("/_next/static/") ||
     pathname.startsWith("/models/") ||
-    pathname.startsWith("/audio/") ||
     pathname.startsWith("/offline-tiles/") ||
     pathname.startsWith("/icons/") ||
     pathname.startsWith("/data/") ||
     pathname === "/maplibre-gl-worker.mjs" ||
+    pathname === "/sw-range.js" ||
     pathname === "/manifest.webmanifest" ||
     pathname === "/offline-manifest.json" ||
     pathname.endsWith(".png") ||
@@ -166,7 +172,7 @@ async function discoverShellAssets(shellCache) {
 async function precache() {
   const shell = await caches.open(SHELL_CACHE);
   await Promise.allSettled(SHELL_ROUTES.map((route) => putIfOk(shell, route)));
-  await Promise.allSettled(["/manifest.webmanifest", "/maplibre-gl-worker.mjs", "/offline-manifest.json"].map((url) => putIfOk(shell, url)));
+  await Promise.allSettled(["/manifest.webmanifest", "/maplibre-gl-worker.mjs", "/offline-manifest.json", "/sw-range.js"].map((url) => putIfOk(shell, url)));
 
   let manifest = null;
   try {
@@ -301,6 +307,30 @@ async function networkFirstRsc(request) {
     if (cached) return cached;
     return new Response("", { status: 503, statusText: "Offline" });
   }
+}
+
+async function cacheFirstAudio(request) {
+  const cache = await caches.open(MEDIA_CACHE);
+  const url = new URL(request.url);
+  let cached = (await cache.match(url.pathname, MATCH_OPTS)) || (await cache.match(request.url, MATCH_IGNORE_SEARCH));
+  if (!cached) {
+    try {
+      const response = await fetch(url.pathname, { credentials: "same-origin" });
+      if (response && response.ok) {
+        cache.put(url.pathname, response.clone()).catch(() => undefined);
+        cached = response;
+      } else {
+        return response;
+      }
+    } catch {
+      const fallback = await cache.match(url.pathname, MATCH_IGNORE_SEARCH);
+      if (!fallback) return new Response("", { status: 504, statusText: "Offline" });
+      cached = fallback;
+    }
+  }
+  const buffer = await cached.arrayBuffer();
+  const type = self.audioContentType(url.pathname, cached.headers.get("content-type") || "audio/mpeg");
+  return self.buildAudioRangeResponse(buffer, request.headers.get("Range"), type);
 }
 
 async function cacheFirst(request, cacheName, opaque) {
