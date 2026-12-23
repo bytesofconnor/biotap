@@ -325,10 +325,35 @@ async function inspectSpecimenCard(browser, viewport) {
   const image = card.locator("img").first();
   try {
     await image.waitFor({ timeout: 15000 });
-    const naturalWidth = await image.evaluate((img) => img.naturalWidth);
-    if (!(naturalWidth > 0)) errors.push(`specimen photo naturalWidth ${naturalWidth}`);
+    await page.waitForFunction(
+      () => {
+        const img = document.querySelector('[data-testid="field-specimen-card"] img');
+        return Boolean(img && img.complete && img.naturalWidth > 0);
+      },
+      null,
+      { timeout: 20000 },
+    );
+    const photo = await image.evaluate((img) => ({
+      naturalWidth: img.naturalWidth,
+      complete: img.complete,
+      src: img.currentSrc || img.src,
+    }));
+    if (!(photo.complete && photo.naturalWidth > 0)) {
+      errors.push(`specimen photo naturalWidth ${photo.naturalWidth} complete=${photo.complete} src=${photo.src}`);
+    }
   } catch (error) {
-    errors.push(`specimen photo missing: ${error.message}`);
+    const photo = await image
+      .evaluate((img) => ({
+        naturalWidth: img.naturalWidth,
+        complete: img.complete,
+        src: img.currentSrc || img.src,
+      }))
+      .catch(() => null);
+    errors.push(
+      photo
+        ? `specimen photo did not finish loading: naturalWidth ${photo.naturalWidth} complete=${photo.complete} src=${photo.src}`
+        : `specimen photo missing: ${error.message}`,
+    );
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   if (overflow) errors.push("desktop specimen card horizontal overflow");
