@@ -123,9 +123,9 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
       open
       onClose={onClose}
       labelledBy="daily-score-title"
-      className="topo-card relative z-10 w-full max-w-xl rounded-[28px] p-5"
+      className="topo-card relative z-10 flex max-h-[min(100dvh-1.5rem,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.5rem))] w-full max-w-xl flex-col overflow-hidden rounded-[28px]"
     >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5">
         <div>
         <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">DAILY SCORE CARD</p>
         <h2 id="daily-score-title" className="font-serif tnum mt-1 text-5xl text-white">
@@ -133,10 +133,17 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
           <span className="text-2xl text-[var(--ink-muted)]"> / {result.maxScore}</span>
         </h2>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close Daily Score Card" className="btn-icon h-11 w-11 shrink-0 self-start rounded-full text-lg">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close Daily Score Card"
+          data-testid="daily-score-close"
+          className="btn-icon h-11 w-11 shrink-0 self-start rounded-full text-lg"
+        >
           ×
         </button>
         </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#1a1408]">
             <NaturalistRankCrest rankId={artRankId(rank.id)} size={22} />
@@ -223,6 +230,7 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
         </div>
         <div className="mt-4">
           <GoogleSignInCard compact />
+        </div>
         </div>
     </AccessibleDialog>
   );

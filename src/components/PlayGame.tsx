@@ -446,6 +446,7 @@ function PlayGameReady(props: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [tutorialPhase, setTutorialPhase] = useState<"idle" | "offer" | "active">("idle");
   const [finished, setFinished] = useState<RunResult | null>(boot.finished);
+  const [scorecardOpen, setScorecardOpen] = useState(Boolean(boot.finished));
   const [toast, setToast] = useState<string | null>(null);
   const [playingSong, setPlayingSong] = useState(false);
   const [songCaption, setSongCaption] = useState<string | null>(null);
@@ -789,6 +790,21 @@ function PlayGameReady(props: Props) {
     }
     clearPlaySession();
     setFinished(result);
+    setScorecardOpen(true);
+  };
+
+  const dismissScorecard = () => {
+    setScorecardOpen(false);
+    if (!finished?.guesses.length) return;
+    const index = finished.guesses.length - 1;
+    const guess = finished.guesses[index];
+    setRoundIndex(index);
+    setGuesses(finished.guesses);
+    if (!guess) return;
+    setPending(guess.tap);
+    setRevealed(true);
+    setNoteOpen(false);
+    setMobilePhase("globe");
   };
 
   const finishTutorial = () => {
@@ -945,15 +961,19 @@ function PlayGameReady(props: Props) {
         : "";
   const promptName = playSpeciesName(species, tutorialActive);
   const announce =
-    finished
+    finished && scorecardOpen
       ? ""
+      : finished
+        ? `Daily complete. Score ${finished.totalScore} of ${finished.maxScore}.`
       : revealed && currentGuess && reveal
         ? `${currentGuess.percent}% accuracy, ${Math.round(currentGuess.distanceKm).toLocaleString("en-US")} kilometers from nearest native range, plus ${currentGuess.points} points. ${reveal.badge}.`
         : tutorialActive
           ? `Warm-up round: Find ${promptName}. Clues: ${species.fieldHook}.`
           : `Round ${roundIndex + 1} of 5: Find ${species.commonName}. Clues: ${species.fieldHook}.`;
+  const scorecardVisible = Boolean(finished && scorecardOpen);
+  const reviewingComplete = Boolean(finished && !scorecardOpen);
   const mobileDossier = isMobile && !finished && mobilePhase === "dossier";
-  const mobileGlobeStep = isMobile && !finished && !mobileDossier;
+  const mobileGlobeStep = isMobile && ((!finished && !mobileDossier) || reviewingComplete);
   const showFieldDock =
     !finished && !mobileDossier && !(isMobile && revealed && (sheetExpanded || sheetPeek));
   const speciesForce = species ? primaryForceForSpecies(species) : null;
@@ -1062,7 +1082,7 @@ function PlayGameReady(props: Props) {
           </div>
         </section>
       )}
-      {isMobile && !finished && mobileGlobeStep && (
+      {isMobile && mobileGlobeStep && (
         <header
           data-testid="play-top-hud"
           className={`relative shrink-0 px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))] ${menuOpen ? "z-[95]" : "z-20"}`}
@@ -1089,20 +1109,25 @@ function PlayGameReady(props: Props) {
               data-testid="mobile-species-pill"
               data-specimen-state="compact"
               aria-label={`Review ${promptName} species card`}
-              onClick={() => setMobilePhase("dossier")}
+              onClick={() => {
+                if (reviewingComplete) return;
+                setMobilePhase("dossier");
+              }}
               className="flex h-11 min-h-11 min-w-0 max-w-[58%] cursor-pointer items-center gap-2 rounded-full border border-white/12 bg-[#0a130f]/92 px-2 text-left"
             >
               <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/12 bg-black/30">
                 <SpecimenImage src={species.media.photoThumbUrl} alt="" className="h-full w-full object-cover" />
               </span>
               <span className="min-w-0 truncate font-serif text-sm text-[var(--ink-primary)]">{promptName}</span>
-              <span className="inline-flex shrink-0 items-center gap-0.5 text-[length:var(--text-2xs)] text-[var(--accent-brass)]">
-                Card
-                <span aria-hidden>‹</span>
-              </span>
+              {!reviewingComplete && (
+                <span className="inline-flex shrink-0 items-center gap-0.5 text-[length:var(--text-2xs)] text-[var(--accent-brass)]">
+                  Card
+                  <span aria-hidden>‹</span>
+                </span>
+              )}
             </button>
             <p className="tnum inline-flex min-h-11 shrink-0 items-center text-right text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
-              {roundIndex + 1}/5 · {score}
+              {reviewingComplete ? `${finished?.totalScore ?? score}` : `${roundIndex + 1}/5 · ${score}`}
             </p>
           </nav>
         </header>
@@ -1326,7 +1351,7 @@ function PlayGameReady(props: Props) {
           </span>
           {!isMobile && (
             <span className="tnum ml-auto hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] md:inline">
-              SCORE {score}
+              SCORE {reviewingComplete ? (finished?.totalScore ?? score) : score}
             </span>
           )}
           {!isMobile && revealed && livePeerPins.length === 0 && (
@@ -1897,7 +1922,30 @@ function PlayGameReady(props: Props) {
 
       </main>
 
-      {finished && mode === "pack" && pack && (
+      {reviewingComplete && (
+        <div
+          data-testid="completed-run-bar"
+          className="safe-hud-bottom pointer-events-auto absolute inset-x-3 z-30 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/12 bg-[rgba(11,22,27,0.92)] px-3 py-3 text-sm text-[var(--ink-primary)] shadow-[0_12px_40px_rgba(0,0,0,0.45)] md:inset-x-auto md:left-1/2 md:w-[min(92vw,28rem)] md:-translate-x-1/2"
+        >
+          <p className="min-w-0 flex-1 text-center text-[var(--ink-secondary)] md:text-left">
+            {mode === "pack" ? "Pack saved" : mode === "challenge" ? "Challenge saved" : "Daily 5 saved"}
+            {finished ? ` · ${finished.totalScore}` : ""}
+          </p>
+          <button
+            type="button"
+            data-testid="view-score-card"
+            className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
+            onClick={() => setScorecardOpen(true)}
+          >
+            View Score Card
+          </button>
+          <Link href="/" className="btn-ghost inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm">
+            Home
+          </Link>
+        </div>
+      )}
+
+      {scorecardVisible && mode === "pack" && pack && finished && (
         <PackSummary
           result={finished}
           slug={pack.slug as PackSlug}
@@ -1906,17 +1954,18 @@ function PlayGameReady(props: Props) {
             .filter(([, stat]) => stat.completedDates.includes(date))
             .map(([slug]) => slug as PackSlug)}
           onToast={setToast}
-          onClose={() => router.push("/")}
+          onClose={dismissScorecard}
         />
       )}
 
-      {finished && mode === "challenge" && challenge && (
+      {scorecardVisible && mode === "challenge" && challenge && finished && (
         <VersusScoreCard
           result={finished}
           challenge={challenge}
-          onClose={() => router.push("/")}
+          onClose={dismissScorecard}
           onInspect={(index) => {
             setFinished(null);
+            setScorecardOpen(false);
             setRoundIndex(index);
             const guess = finished.guesses[index];
             if (!guess) return;
@@ -1947,13 +1996,14 @@ function PlayGameReady(props: Props) {
         />
       )}
 
-      {finished && mode !== "pack" && mode !== "challenge" && (
+      {scorecardVisible && mode !== "pack" && mode !== "challenge" && finished && (
         <ScoreCard
           result={finished}
           shareText={formatShareCard(finished).text}
-          onClose={() => router.push("/")}
+          onClose={dismissScorecard}
           onInspect={(index) => {
             setFinished(null);
+            setScorecardOpen(false);
             setRoundIndex(index);
             const guess = finished.guesses[index];
             if (!guess) return;

@@ -131,4 +131,49 @@ describe("mobile play specimen card", () => {
     expect(screen.getByText("640")).toBeInTheDocument();
     expect(screen.queryByTestId("place-pin-cta")).not.toBeInTheDocument();
   });
+
+  it("closes a completed Daily scorecard in place and can reopen it", async () => {
+    const user = userEvent.setup();
+    const { buildDailyPuzzle, todayIso } = await import("@/domain/daily");
+    const { SPECIES_CATALOG } = await import("@/data");
+    const date = todayIso();
+    const puzzle = buildDailyPuzzle(SPECIES_CATALOG, date, "daily");
+    window.localStorage.setItem(
+      "biotap:v1:runs",
+      JSON.stringify([
+        {
+          id: "daily-done",
+          date,
+          mode: "daily",
+          puzzleNumber: puzzle.puzzleNumber,
+          guesses: puzzle.rounds.map((round) => ({
+            speciesId: round.speciesId,
+            tap: { lng: 0, lat: 0 },
+            usedPhotoHint: false,
+            distanceKm: 100,
+            insideRange: false,
+            tappedRealm: null,
+            baseScore: 80,
+            multiplier: round.multiplier,
+            points: 80,
+            percent: 80,
+          })),
+          totalScore: 640,
+          maxScore: 1000,
+          perfects: 0,
+          completedAt: new Date().toISOString(),
+        },
+      ]),
+    );
+    notifyPlayerStore();
+    render(<PlayGame />);
+    expect(await screen.findByText("DAILY SCORE CARD")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Close Daily Score Card" }));
+    expect(screen.queryByText("DAILY SCORE CARD")).not.toBeInTheDocument();
+    expect(screen.getByTestId("completed-run-bar")).toBeInTheDocument();
+    expect(screen.queryByTestId("place-pin-cta")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("view-score-card"));
+    expect(await screen.findByText("DAILY SCORE CARD")).toBeInTheDocument();
+    expect(screen.getByText("640")).toBeInTheDocument();
+  });
 });

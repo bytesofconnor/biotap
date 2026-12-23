@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { getPack, type PackSlug } from "@/content/practicePacks";
 import { getSpecies } from "@/data";
 import { rankForScore } from "@/domain/ranks";
@@ -48,13 +49,19 @@ export function PackSummary({ result, slug, stats, completedToday, onToast, onCl
       open
       onClose={onClose}
       labelledBy="pack-summary-title"
-      className="topo-card relative z-10 w-full max-w-[480px] rounded-[28px] p-5"
+      className="topo-card relative z-10 flex max-h-[min(100dvh-1.5rem,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.5rem))] w-full max-w-[480px] flex-col overflow-hidden rounded-[28px]"
     >
+        <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5">
+        <div>
         <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">PACK COMPLETE · {pack.title.toUpperCase()}</p>
         <h2 id="pack-summary-title" className="font-serif tnum mt-1 text-5xl text-white">
           {result.totalScore}
           <span className="text-2xl text-[#9aaba3]"> / {result.maxScore}</span>
         </h2>
+        </div>
+        <ModalCloseButton onClick={onClose} label="Close Pack Summary" testId="pack-summary-close" />
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
         <span className="mt-3 inline-flex rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#1a1408]">
           {rank.title}
         </span>
@@ -99,6 +106,7 @@ export function PackSummary({ result, slug, stats, completedToday, onToast, onCl
           <Link href="/" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
             Back to Home
           </Link>
+        </div>
         </div>
     </AccessibleDialog>
   );
