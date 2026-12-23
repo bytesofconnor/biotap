@@ -1,0 +1,12 @@
+import { ProfileView } from "@/components/ProfileView";
+import { biotapShareMetadata } from "@/lib/og";
+
+export const metadata = biotapShareMetadata({
+  title: "Naturalist Profile · BioTap",
+  description: "Career rank, streaks, realm mastery, and field highlights from your local notebook.",
+  path: "/profile",
+});
+
+export default function ProfilePage() {
+  return <ProfileView />;
+}

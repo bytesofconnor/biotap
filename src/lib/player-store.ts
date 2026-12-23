@@ -2,13 +2,22 @@
 
 import { useSyncExternalStore } from "react";
 import type { AtlasEntry, PlayerStats, RunResult } from "@/domain/types";
-import { loadAtlas, loadRuns, loadSettings, loadStats, type PlayerSettings } from "./storage";
+import {
+  DEFAULT_DISPLAY_NAME,
+  loadAtlas,
+  loadDisplayName,
+  loadRuns,
+  loadSettings,
+  loadStats,
+  type PlayerSettings,
+} from "./storage";
 
 type Snapshot = {
   runs: RunResult[];
   atlas: AtlasEntry[];
   stats: PlayerStats;
   settings: PlayerSettings;
+  displayName: string;
 };
 
 const SERVER_SNAPSHOT: Snapshot = {
@@ -31,6 +40,7 @@ const SERVER_SNAPSHOT: Snapshot = {
     startOnTodaysGlobe: false,
     specimens3d: true,
   },
+  displayName: DEFAULT_DISPLAY_NAME,
 };
 
 let cached: Snapshot | null = null;
@@ -43,6 +53,7 @@ function readSnapshot(): Snapshot {
       atlas: loadAtlas(),
       stats: loadStats(),
       settings: loadSettings(),
+      displayName: loadDisplayName(),
     };
   }
   return cached;
