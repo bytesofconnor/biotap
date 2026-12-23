@@ -111,8 +111,11 @@ describe("shift-left data and gameplay invariants", () => {
       expect(SPECIMEN_MODELS[species.id]?.file, `${species.id} manifest`).toBe(file);
     }
     expect(SPECIES_CATALOG.find((species) => species.id === "leatherback-sea-turtle")?.media.model3dUrl).toBeUndefined();
-    expect(SPECIES_CATALOG.find((species) => species.id === "saltwater-crocodile")?.media.model3dUrl).toBeUndefined();
     expect(SPECIES_CATALOG.find((species) => species.id === "stellers-sea-eagle")?.media.model3dUrl).toBeUndefined();
+    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(18);
+    expect(SPECIES_CATALOG.find((species) => species.id === "saltwater-crocodile")?.media.model3dUrl).toBe(
+      "/models/saltwater-crocodile.829e5bd6.glb",
+    );
   });
 
   it("keeps every species range a closed, bounded, simple, non-zero GeoJSON polygon", () => {
