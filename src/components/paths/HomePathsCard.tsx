@@ -30,7 +30,7 @@ export function HomePathsCard() {
             <h2 id="home-paths-heading" className="font-serif mt-1 text-2xl text-[var(--ink-primary)]">
               Easy · Medium · Hard
             </h2>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+            <p className="mt-1 line-clamp-2 text-sm leading-snug text-[var(--ink-secondary)]">
               {target?.label ?? "Guided trails that never touch your Daily streak."}
             </p>
           </div>

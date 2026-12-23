@@ -473,12 +473,15 @@ export function PathSession(props: PathSessionProps) {
         </div>
 
         {revealed && currentGuess && reveal ? (
-          <div className="pointer-events-auto absolute inset-x-3 bottom-[max(5.5rem,env(safe-area-inset-bottom))] z-30 max-h-[42dvh] overflow-auto md:inset-x-auto md:bottom-6 md:left-6 md:w-[min(92vw,380px)]">
-            <div className="rounded-[20px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-4 shadow-[0_18px_50px_rgba(0,0,0,0.45)]">
+          <div
+            data-testid="path-reveal-sheet"
+            className="pointer-events-auto absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex max-h-[min(62dvh,calc(100dvh-10.5rem))] flex-col overflow-hidden rounded-[20px] border border-[var(--border-default)] bg-[var(--surface-elevated)] shadow-[0_18px_50px_rgba(0,0,0,0.45)] md:inset-x-auto md:bottom-6 md:left-6 md:w-[min(92vw,380px)] md:max-h-[min(70dvh,520px)]"
+          >
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2 pt-4">
               <p className="text-[length:var(--text-2xs)] tracking-[0.08em] text-[var(--accent-brass)]">
                 {reveal.badge.toUpperCase()} · ×{multiplier}
               </p>
-              <p className="font-serif mt-1 text-2xl text-[var(--ink-primary)]">
+              <p className="font-serif mt-1 text-base leading-snug text-[var(--ink-primary)] sm:text-lg md:text-xl md:leading-tight">
                 {naturalistOneLiner(currentGuess.percent)}
               </p>
               <WhyHerePanel
@@ -501,11 +504,13 @@ export function PathSession(props: PathSessionProps) {
                   />
                 </div>
               ) : null}
+            </div>
+            <div className="shrink-0 border-t border-[var(--border-default)] bg-[var(--surface-elevated)] px-4 py-3">
               <button
                 type="button"
                 data-testid="path-next-round"
                 onClick={nextRound}
-                className="btn-primary mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full px-4 text-sm font-semibold"
+                className="btn-primary inline-flex min-h-11 w-full items-center justify-center rounded-full px-4 text-sm font-semibold"
               >
                 {roundIndex >= totalRounds - 1 ? "See result →" : "Next round →"}
               </button>

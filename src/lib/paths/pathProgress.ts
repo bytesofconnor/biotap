@@ -281,7 +281,7 @@ export function continueTarget(store: PathProgressStore): { href: string; label:
     if (!row || row.status !== "complete") {
       return {
         href: `/paths/${pathSlug}/${unitSlug}`,
-        label: `Resume ${titleFor(pathSlug, unitSlug)}`,
+        label: titleFor(pathSlug, unitSlug),
       };
     }
   }
@@ -292,7 +292,8 @@ export function continueTarget(store: PathProgressStore): { href: string; label:
       if (!row || row.status !== "complete") {
         return {
           href: `/paths/${path.slug}/${unit.slug}`,
-          label: `Start ${unit.title}`,
+          // Prefer the unit title alone — CONTINUE + Resume already imply start/resume.
+          label: unit.title,
         };
       }
     }
@@ -300,7 +301,7 @@ export function continueTarget(store: PathProgressStore): { href: string; label:
     if (store.units[checkKey]?.status !== "complete") {
       return {
         href: `/paths/${path.slug}/check`,
-        label: `Field Check · ${path.title}`,
+        label: `${path.shortTitle} Field Check`,
       };
     }
   }

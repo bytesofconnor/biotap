@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   PATH_PROGRESS_KEY,
+  continueTarget,
   emptyPathProgress,
   loadPathProgress,
   recordExamAttempt,
@@ -61,6 +62,26 @@ describe("pathProgress store", () => {
     store = recordExamAttempt(store, "easy", 88, true);
     expect(store.exams.easy?.passed).toBe(true);
     expect(store.certifications.easy?.percent).toBe(88);
+  });
+
+  it("continue labels stay concise without Start/Resume prefixes", () => {
+    const fresh = continueTarget(emptyPathProgress());
+    expect(fresh?.label).toBe("The green belt at the equator");
+    expect(fresh?.label.startsWith("Start ")).toBe(false);
+
+    let store = emptyPathProgress();
+    store = {
+      ...store,
+      lastActive: {
+        pathSlug: "wallaces-line",
+        unitSlug: "unit-2",
+        tier: "medium",
+        updatedAt: "2026-12-22T12:00:00.000Z",
+      },
+    };
+    const resume = continueTarget(store);
+    expect(resume?.label).toBe("Wallacea: the in-between islands");
+    expect(resume?.label.startsWith("Resume ")).toBe(false);
   });
 });
 

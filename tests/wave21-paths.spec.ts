@@ -119,6 +119,12 @@ test.describe("Wave 21 Learning Paths", () => {
     await expect(page.getByTestId("paths-hub")).toBeVisible();
     await expect(page.getByText("MENU")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Sound/i })).toHaveCount(0);
+    const continueCard = page.getByTestId("paths-continue");
+    await expect(continueCard).toBeVisible();
+    await expect(continueCard).toContainText("The green belt at the equator");
+    const continueText = (await continueCard.innerText()).replace(/\s+/g, " ");
+    expect(continueText).not.toMatch(/Start The g\.\.\./i);
+    expect(continueText).not.toMatch(/\bStart The green\b/i);
     await assertNoHOverflow(page);
     await shot(page, "wave21-paths-hub-fresh-390.png");
 
@@ -176,6 +182,16 @@ test.describe("Wave 21 Learning Paths", () => {
     await expect(confirm).toBeVisible({ timeout: 10_000 });
     await confirm.click();
     await expect(page.getByTestId("path-why-here")).toBeVisible({ timeout: 15_000 });
+    const revealSheet = page.getByTestId("path-reveal-sheet");
+    await expect(revealSheet).toBeVisible();
+    const nextRound = page.getByTestId("path-next-round");
+    await expect(nextRound).toBeVisible();
+    const nextBox = await nextRound.boundingBox();
+    expect(nextBox).toBeTruthy();
+    // Sticky Next CTA stays fully inside the 390×844 viewport.
+    expect(nextBox!.y + nextBox!.height).toBeLessThanOrEqual(844);
+    const whyText = (await page.getByTestId("path-why-here").innerText()).replace(/\s+/g, " ");
+    expect(whyText.length).toBeGreaterThan(40);
     await shot(page, "wave21-why-here-390.png");
 
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -257,10 +273,15 @@ test.describe("Wave 21 Learning Paths", () => {
     await page.goto("/paths", { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("paths-hub")).toBeVisible();
 
+    const plateShell = (body: string) =>
+      `<div style="width:min(100%,28rem);max-height:min(90dvh,40rem);display:flex;flex-direction:column;overflow:hidden;border-radius:28px;border:1px solid #597063;background:#13221B;text-align:center;color:#F2F5F0"><div style="padding:24px 24px 12px;overflow:auto">${body}</div><div style="border-top:1px solid #597063;padding:16px 24px;background:#13221B"><button style="min-height:44px;width:100%;border-radius:999px;background:#E5B35C;color:#081018;font-weight:600">Continue →</button><button style="min-height:44px;width:100%;margin-top:8px;border-radius:999px;background:transparent;color:#B8C7BC">Back to path</button></div></div>`;
+
     await mountOverlay(
       page,
       "path-exam-result",
-      `<div style="width:min(100%,28rem);border-radius:28px;border:1px solid #597063;background:#13221B;padding:24px;text-align:center;color:#F2F5F0"><p style="font-size:11px;letter-spacing:0.08em;color:#E5B35C">CERTIFIED</p><h2 style="font-family:serif;margin-top:8px;font-size:28px">Field Foundations</h2><p style="margin-top:16px;font-size:48px;color:#4CD68A">88%</p><p style="margin-top:12px;color:#B8C7BC">Certified — Field Foundations</p></div>`,
+      plateShell(
+        `<p style="font-size:11px;letter-spacing:0.08em;color:#E5B35C">CERTIFIED</p><h2 style="font-family:serif;margin-top:8px;font-size:22px;line-height:1.25;text-wrap:balance">Field Foundations</h2><p style="margin-top:16px;font-size:48px;color:#4CD68A">88%</p><p style="margin-top:12px;color:#B8C7BC">Certified — Field Foundations</p>`,
+      ),
     );
     await expect(page.getByTestId("path-exam-result")).toContainText("Certified");
     await shot(page, "wave21-exam-passed-390.png");
@@ -268,7 +289,9 @@ test.describe("Wave 21 Learning Paths", () => {
     await mountOverlay(
       page,
       "path-exam-result",
-      `<div style="width:min(100%,28rem);border-radius:28px;border:1px solid #597063;background:#13221B;padding:24px;text-align:center;color:#F2F5F0"><p style="font-size:11px;letter-spacing:0.08em;color:#E5B35C">FIELD EXAM</p><h2 style="font-family:serif;margin-top:8px;font-size:28px">Master Field Naturalist</h2><p style="margin-top:16px;font-size:48px;color:#4CD68A">55%</p><p style="margin-top:12px;color:#B8C7BC">Not yet — you scored 55, 80 passes. Review Cold Currents & Fog Deserts.</p></div>`,
+      plateShell(
+        `<p style="font-size:11px;letter-spacing:0.08em;color:#E5B35C">FIELD EXAM</p><h2 style="font-family:serif;margin-top:8px;font-size:22px;line-height:1.25;text-wrap:balance">Master Field Naturalist</h2><p style="margin-top:16px;font-size:48px;color:#4CD68A">55%</p><p style="margin-top:12px;color:#B8C7BC;text-wrap:pretty">Not yet — you scored 55, 80 passes. Review Cold Currents & Fog Deserts.</p>`,
+      ),
     );
     await expect(page.getByText(/Not yet/i)).toBeVisible();
     await expect(page.getByText(/\bFAIL\b/)).toHaveCount(0);
@@ -280,7 +303,9 @@ test.describe("Wave 21 Learning Paths", () => {
     await mountOverlay(
       page,
       "path-unit-complete",
-      `<div style="width:min(100%,28rem);border-radius:28px;border:1px solid #597063;background:#13221B;padding:24px;text-align:center;color:#F2F5F0"><p style="font-size:11px;letter-spacing:0.08em;color:#E5B35C">UNIT COMPLETE</p><h2 style="font-family:serif;margin-top:8px;font-size:28px">Madagascar</h2><p style="margin-top:16px;font-size:48px;color:#4CD68A">84%</p><p style="margin-top:12px;color:#B8C7BC">Silver plate</p></div>`,
+      plateShell(
+        `<p style="font-size:11px;letter-spacing:0.08em;color:#E5B35C">UNIT COMPLETE</p><h2 style="font-family:serif;margin-top:8px;font-size:22px;line-height:1.25;text-wrap:balance">Madagascar</h2><p style="margin-top:16px;font-size:48px;color:#4CD68A">84%</p><p style="margin-top:12px;color:#B8C7BC">Silver plate</p>`,
+      ),
     );
     await shot(page, "wave21-unit-complete-390.png");
     await page.setViewportSize({ width: 1280, height: 800 });
