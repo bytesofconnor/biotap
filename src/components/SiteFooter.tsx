@@ -7,7 +7,7 @@ const MODE_LINKS = [
   { href: "/play", label: "Daily 5" },
   { href: "/play?mode=birds", label: "Birds" },
   { href: "/atlas", label: "Atlas" },
-  { href: "/stats", label: "Stats" },
+  { href: "/profile", label: "Profile" },
   { href: "/groups", label: "Groups" },
 ];
 

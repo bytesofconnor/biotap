@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { archiveDays } from "@/domain/archive";
 import { todayIso } from "@/domain/daily";
 import { formatDisplayDate } from "@/lib/hub";
@@ -25,7 +26,7 @@ export function PriorDaysModal({ open, onClose }: Props) {
       className="topo-card relative z-10 w-full max-w-lg rounded-[28px] p-5"
     >
       <div className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">ARCHIVE</p>
           <h2 id="prior-days-title" className="font-serif mt-1 text-3xl text-white">
             Prior Days
@@ -34,13 +35,7 @@ export function PriorDaysModal({ open, onClose }: Props) {
             Play any of the last 7 Daily 5 globes.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="btn-ghost inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 py-1 text-sm"
-        >
-          Close
-        </button>
+        <ModalCloseButton onClick={onClose} />
       </div>
       <div className="mt-4 space-y-2">
         {days.map((day) => (

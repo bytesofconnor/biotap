@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
     "test:e2e": "node scripts/verify-ui-invariants.mjs",
-    "test:offline": "playwright test tests/offline.spec.ts"
+    "test:offline": "playwright test tests/offline.spec.ts",
+    "test:wave20": "playwright test tests/wave20.spec.ts"
   },
   "dependencies": {
     "convex": "^1.52.0",

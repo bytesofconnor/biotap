@@ -1151,15 +1151,16 @@ export function PlayGame(props: Props) {
             data-testid="field-specimen-dock"
             className="absolute inset-y-0 left-0 flex w-[min(92vw,340px)] flex-col border-r border-white/12 bg-[#0a130f]/96 p-4 shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
           >
-            <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="mb-3 flex items-start justify-between gap-2">
               <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">FIELD SPECIMEN</p>
               <button
                 type="button"
                 data-testid="specimen-drawer-toggle"
+                aria-label="Close"
                 onClick={() => setSpecimenDrawerOpen(false)}
-                className="inline-flex h-10 items-center rounded-xl border border-white/12 px-3 text-xs"
+                className="btn-icon h-11 w-11 shrink-0 self-start rounded-full text-xl leading-none"
               >
-                Close
+                ×
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-auto">
@@ -1658,6 +1659,7 @@ export function PlayGame(props: Props) {
             </figcaption>
             <button
               type="button"
+              aria-label="Close"
               onClick={() => setLightbox(false)}
               className="btn-ghost mt-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-4 text-sm"
             >
