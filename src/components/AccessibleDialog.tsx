@@ -78,8 +78,8 @@ export function AccessibleDialog({
     <div
       className={
         mobileFullscreen
-          ? "fixed inset-0 z-40 flex items-stretch justify-center bg-[var(--surface-backdrop)] p-0 md:items-center md:p-4"
-          : "fixed inset-0 z-40 flex items-end justify-center bg-[var(--surface-backdrop)] p-4 sm:items-center"
+          ? "fixed inset-0 z-40 flex max-h-[100dvh] items-stretch justify-center overflow-y-auto overscroll-contain bg-[var(--surface-backdrop)] p-0 md:items-center md:p-4"
+          : "fixed inset-0 z-40 flex max-h-[100dvh] items-end justify-center overflow-y-auto overscroll-contain bg-[var(--surface-backdrop)] p-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
       }
     >
       {closeOnBackdrop && (

@@ -517,6 +517,83 @@ async function inspectMobilePlayUx(browser, viewport) {
   return errors;
 }
 
+async function inspectDailyScorecardClose(browser, viewport) {
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    isMobile: viewport.width < 768,
+    hasTouch: viewport.width < 768,
+  });
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorCollectors(page, errors);
+  await seedStorage(page, { tutorialDone: true });
+  await page.addInitScript(() => {
+    const now = new Date();
+    const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const speciesIds = [
+      "snow-leopard",
+      "california-condor",
+      "hoatzin",
+      "keel-billed-toucan",
+      "andean-cock-of-the-rock",
+    ];
+    window.localStorage.setItem(
+      "biotap:v1:runs",
+      JSON.stringify([
+        {
+          id: "daily-done",
+          date,
+          mode: "daily",
+          puzzleNumber: 1,
+          guesses: speciesIds.map((speciesId, index) => ({
+            speciesId,
+            tap: { lng: 0, lat: 0 },
+            usedPhotoHint: false,
+            distanceKm: 100,
+            insideRange: false,
+            tappedRealm: null,
+            baseScore: 80,
+            multiplier: index + 1,
+            points: 80,
+            percent: 80,
+          })),
+          totalScore: 640,
+          maxScore: 1000,
+          perfects: 0,
+          completedAt: new Date().toISOString(),
+        },
+      ]),
+    );
+  });
+  try {
+    await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await page.getByText("DAILY SCORE CARD").waitFor({ timeout: 15000 });
+    const close = page.getByRole("button", { name: "Close Daily Score Card" });
+    await close.waitFor({ timeout: 10000 });
+    const box = await close.boundingBox();
+    if (!box || box.y < 0 || box.y + box.height > viewport.height + 1) {
+      errors.push(`close button outside viewport: ${JSON.stringify(box)}`);
+    }
+    if (viewport.width < 768) await close.tap();
+    else await close.click();
+    await delay(1500);
+    if (await page.getByText("DAILY SCORE CARD").isVisible().catch(() => false)) {
+      errors.push("Daily scorecard reopened after close");
+    }
+    if (!page.url().includes("/play")) {
+      errors.push(`expected to stay on /play after close, got ${page.url()}`);
+    }
+    if (!(await page.getByTestId("completed-run-bar").isVisible().catch(() => false))) {
+      errors.push("completed run bar missing after closing scorecard");
+    }
+  } catch (error) {
+    errors.push(error instanceof Error ? error.message : String(error));
+  } finally {
+    await context.close();
+  }
+  return errors;
+}
+
 async function inspectMobileSettingsSheet(browser, viewport) {
   const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
@@ -1080,6 +1157,19 @@ try {
   {
     const errors = await inspectMobileSettingsSheet(browser, { name: "phone-390", width: 390, height: 844 });
     const label = "phone-390 390x844 /play settings-sheet";
+    if (errors.length > 0) failures.push({ label, errors });
+    else {
+      passed += 1;
+      console.log(`ok ${label}`);
+    }
+  }
+
+  for (const viewport of [
+    { name: "phone-390", width: 390, height: 844 },
+    { name: "desktop-1280", width: 1280, height: 800 },
+  ]) {
+    const errors = await inspectDailyScorecardClose(browser, viewport);
+    const label = `${viewport.name} ${viewport.width}x${viewport.height} daily-scorecard-close`;
     if (errors.length > 0) failures.push({ label, errors });
     else {
       passed += 1;
