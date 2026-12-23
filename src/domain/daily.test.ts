@@ -45,7 +45,9 @@ describe("daily selection", () => {
     expect(pool.every((species) => Boolean(SPECIMEN_MODELS[species.id]))).toBe(true);
     expect(SPECIES_CATALOG).toHaveLength(150);
     expect(SPECIES_CATALOG.some((species) => species.id === "whale-shark")).toBe(true);
-    expect(pool.some((species) => species.id === "whale-shark")).toBe(false);
+    expect(pool.some((species) => species.id === "whale-shark")).toBe(true);
+    expect(SPECIES_CATALOG.some((species) => species.id === "california-condor")).toBe(true);
+    expect(pool.some((species) => species.id === "california-condor")).toBe(false);
 
     for (const date of ["2026-12-21", "2026-12-22", "2026-12-23"]) {
       const daily = selectDailySpecies(SPECIES_CATALOG, date, "daily");

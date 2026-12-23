@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FieldSpecimenCard } from "@/components/FieldSpecimenCard";
 import { PlayGame } from "@/components/PlayGame";
 import { getSpecies } from "@/data";
+import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { notifyPlayerStore } from "@/lib/player-store";
 
 vi.mock("next/navigation", () => ({
@@ -184,8 +185,15 @@ describe("mobile play specimen card", () => {
   });
 
   it("starts a fresh Daily 5 when an in-progress save still names a pre-switch species", async () => {
-    const { todayIso } = await import("@/domain/daily");
+    const { todayIso, buildDailyPuzzle } = await import("@/domain/daily");
+    const { SPECIES_CATALOG } = await import("@/data");
     const date = todayIso();
+    const puzzle = buildDailyPuzzle(SPECIES_CATALOG, date, "daily");
+    const round1 = getSpecies(puzzle.rounds[0]!.speciesId);
+    const stale = SPECIES_CATALOG.find(
+      (species) =>
+        !SPECIMEN_MODELS[species.id] && !puzzle.rounds.some((round) => round.speciesId === species.id),
+    )!;
     window.localStorage.setItem(
       "biotap:v1:playSession",
       JSON.stringify({
@@ -194,7 +202,7 @@ describe("mobile play specimen card", () => {
         roundIndex: 0,
         guesses: [
           {
-            speciesId: "whale-shark",
+            speciesId: stale.id,
             tap: { lng: 120, lat: 10 },
             usedPhotoHint: false,
             distanceKm: 40,
@@ -217,7 +225,8 @@ describe("mobile play specimen card", () => {
     notifyPlayerStore();
     render(<PlayGame />);
     expect(await screen.findByTestId("mobile-species-dossier")).toBeInTheDocument();
-    expect(screen.queryByText("Whale Shark")).not.toBeInTheDocument();
+    expect(screen.queryByText(stale.commonName)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: round1.commonName })).toBeInTheDocument();
     expect(screen.getByTestId("place-pin-cta")).toBeInTheDocument();
   });
 
