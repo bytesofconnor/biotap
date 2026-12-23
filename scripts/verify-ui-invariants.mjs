@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
 
 const PORT = Number(process.env.E2E_PORT ?? 3001);
 const BASE = `http://127.0.0.1:${PORT}`;
-const ROUTES = ["/", "/play", "/birds", "/atlas", "/profile", "/groups"];
+const ROUTES = ["/", "/play", "/birds", "/atlas", "/profile", "/groups", "/paths"];
 const VIEWPORTS = [
   { name: "phone-360", width: 360, height: 780 },
   { name: "phone-390", width: 390, height: 844 },
@@ -52,9 +52,20 @@ function isHydrationMessage(text) {
   return /Hydration failed|did not match|hydrating/i.test(text);
 }
 
+function isFlakyTileConsole(text) {
+  if (/tiles\.maps\.eox\.at|arcgisonline\.com|server\.arcgisonline\.com/i.test(text)) {
+    return /CORS policy|Access-Control-Allow-Origin|net::ERR_FAILED|Failed to load resource/i.test(text);
+  }
+  // Chromium often emits the hostless follow-up after a CORS tile block.
+  return /^console\.(?:error|warning):\s*Failed to load resource: net::ERR_FAILED$/.test(
+    `console.error: ${text}`,
+  ) || text === "Failed to load resource: net::ERR_FAILED";
+}
+
 function attachErrorCollectors(page, errors) {
   page.on("console", (msg) => {
     const text = msg.text();
+    if (isFlakyTileConsole(text)) return;
     if (msg.type() === "error" || isHydrationMessage(text)) {
       errors.push(`console.${msg.type()}: ${text}`);
     }
@@ -818,7 +829,7 @@ async function inspectWave18(browser, viewport) {
 
   await page.goto(`${BASE}/stats`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.waitForURL((url) => url.pathname === "/profile", { timeout: 15000 });
-  await page.getByText("FIELD NATURALIST").waitFor({ timeout: 15000 });
+  await page.getByText("FIELD NATURALIST", { exact: true }).first().waitFor({ timeout: 15000 });
   const statsTitle = await page.title();
   if (statsTitle !== "Naturalist Profile · BioTap") errors.push(`/profile title ${statsTitle}`);
   if (!(await page.getByText("No plays yet").count())) errors.push("/profile missing No plays yet");
@@ -888,7 +899,7 @@ async function inspectWave20(browser, viewport) {
   }
 
   await page.goto(`${BASE}/profile`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  await page.getByText("FIELD NATURALIST").waitFor({ timeout: 15000 });
+  await page.getByText("FIELD NATURALIST", { exact: true }).first().waitFor({ timeout: 15000 });
   if (!(await page.getByText("No plays yet").count())) errors.push("empty /profile missing No plays yet");
   if (!(await page.getByRole("button", { name: "Copy Profile Summary" }).count())) {
     errors.push("/profile missing Copy Profile Summary");

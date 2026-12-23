@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
 import { careerRankCrestId } from "@/components/art/artIds";
 import { FieldLogStrip } from "@/components/MasteryDashboard";
+import { ProfilePathsSection } from "@/components/paths/ProfilePathsSection";
 import { AppShell } from "@/components/AppShell";
 import { buildNaturalistProfile, formatProfileShare } from "@/lib/progress/profile";
 import { usePlayerStore } from "@/lib/player-store";
@@ -262,6 +263,8 @@ export function ProfileView() {
         </section>
 
         <FieldLogStrip runs={runs} />
+
+        <ProfilePathsSection />
 
         <section className="topo-card rounded-[24px] p-4">
           <h2 className="font-serif text-[length:var(--text-lg)]">Shareable field card</h2>

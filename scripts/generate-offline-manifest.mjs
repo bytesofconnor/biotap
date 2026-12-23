@@ -87,6 +87,9 @@ const photos = collectPhotoUrls();
 const shell = [
   "/",
   "/play",
+  "/paths",
+  "/paths/islands-life-cut-off-by-sea",
+  "/paths/exam/easy",
   "/atlas",
   "/profile",
   "/stats",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
+import { HomePathsCard } from "@/components/paths/HomePathsCard";
 import { PracticePacksSection } from "@/components/PracticePacksSection";
 import { LazyHeroGlobe } from "@/components/art/LazyHeroGlobe";
 import { PriorDaysModal } from "@/components/PriorDaysModal";
@@ -300,6 +301,7 @@ export function HomeHub() {
           </Link>
         </section>
 
+        <HomePathsCard />
         <PracticePacksSection />
       </div>
       <PriorDaysModal open={priorOpen} onClose={() => setPriorOpen(false)} />
