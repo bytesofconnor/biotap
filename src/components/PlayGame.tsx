@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePlayerStore } from "@/lib/player-store";
 import { AcousticBadge } from "@/components/AcousticBadge";
-import { BirdWaveform } from "@/components/BirdWaveform";
 import { ChallengeError } from "@/components/ChallengeError";
 import { DriverBadge } from "@/components/DriverBadge";
 import { EarthForceCallout } from "@/components/EarthForceCallout";
@@ -18,6 +17,8 @@ import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { GlobeSettings } from "@/components/GlobeSettings";
 import { PackSummary } from "@/components/PackSummary";
+import { PlayHintsSheet } from "@/components/PlayHintsSheet";
+import { PlayNavMenu } from "@/components/PlayNavMenu";
 import { ScoreCard } from "@/components/ScoreCard";
 import { VersusScoreCard } from "@/components/VersusScoreCard";
 import { INITIAL_SHEET, reduceSheet, type SheetMachine } from "@/components/fieldNoteSheet.machine";
@@ -48,8 +49,9 @@ import {
 import { DAILY_MULTIPLIERS, formatKm, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
 import { resolveTapToConfirm } from "@/domain/tap-mode";
 import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
-import { playSoundToggleChime, setMuted, unlockAudioFromGesture } from "@/lib/audio";
+import { setMuted, unlockAudioFromGesture } from "@/lib/audio";
 import { playBirdsong, stopBirdsong, syncBirdMute } from "@/lib/birdAudio";
+import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { fieldRecordingCreditForReveal } from "@/lib/birdCredit";
 import { EMPTY_LOCAL_GROUPS, loadLocalGroups } from "@/lib/localGroups";
 import {
@@ -441,12 +443,14 @@ function PlayGameReady(props: Props) {
   const [specimenDrawerOpen, setSpecimenDrawerOpen] = useState(false);
   const [mobilePhase, setMobilePhase] = useState<MobilePlayPhase>(boot.mobilePhase);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [tutorialPhase, setTutorialPhase] = useState<"idle" | "offer" | "active">("idle");
   const [finished, setFinished] = useState<RunResult | null>(boot.finished);
   const [toast, setToast] = useState<string | null>(null);
   const [playingSong, setPlayingSong] = useState(false);
   const [songCaption, setSongCaption] = useState<string | null>(null);
   const [songAttributionUrl, setSongAttributionUrl] = useState<string | null>(null);
+  const [songFailed, setSongFailed] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => false);
   const earthForcesPref = useSyncExternalStore(subscribeEarthForces, readEarthForcesPreference, () => false);
@@ -586,22 +590,14 @@ function PlayGameReady(props: Props) {
     };
   }, []);
 
-  const toggleSound = () => {
-    unlockAudioFromGesture();
-    const nextMuted = !muted;
-    persistSettings({ muted: nextMuted });
-    setMuted(nextMuted);
-    syncBirdMute();
-    if (!nextMuted) playSoundToggleChime();
-  };
-
   useEffect(() => {
+    if (isMobile) return;
     if (!settingsOpen && !hintsOpen) return;
     const onPointer = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
       if (
         target?.closest(
-          "[data-testid='globe-settings-panel'], [data-testid='globe-settings-sheet-root'], [data-testid='hint-panel'], [aria-label='Globe settings'], [aria-label='Close globe settings'], [aria-expanded='true']",
+          "[data-testid='globe-settings-panel'], [data-testid='hint-panel'], [data-play-overlay-toggle]",
         )
       ) {
         return;
@@ -609,9 +605,14 @@ function PlayGameReady(props: Props) {
       setSettingsOpen(false);
       setHintsOpen(false);
     };
-    window.addEventListener("pointerdown", onPointer);
-    return () => window.removeEventListener("pointerdown", onPointer);
-  }, [settingsOpen, hintsOpen]);
+    const frame = window.requestAnimationFrame(() => {
+      window.addEventListener("pointerdown", onPointer);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, [settingsOpen, hintsOpen, isMobile]);
 
   useEffect(() => {
     if (packParam && !isPackSlug(packParam)) router.replace("/?packs=open");
@@ -831,6 +832,7 @@ function PlayGameReady(props: Props) {
     setPlayingSong(false);
     setSongCaption(null);
     setSongAttributionUrl(null);
+    setSongFailed(false);
     stopBirdsong();
   };
 
@@ -849,6 +851,7 @@ function PlayGameReady(props: Props) {
       }, playback.durationMs);
     } catch {
       setPlayingSong(false);
+      setSongFailed(true);
     }
   };
 
@@ -956,8 +959,29 @@ function PlayGameReady(props: Props) {
   const speciesForce = species ? primaryForceForSpecies(species) : null;
   const showWideSpecimenPanel = isWideDesktop && specimenPanelOpen && !revealed && !finished;
   const showInspectChip = !showWideSpecimenPanel && !isMobile;
+  const canPlayCall =
+    species.taxon === "Birds" && hasBirdModeRecording(species.id) && !songFailed && !revealed && !finished;
+  const playCall = () => {
+    unlockAudioFromGesture();
+    void playSong();
+  };
   const dockBtn =
-    "btn-toggle inline-flex h-11 min-h-11 items-center justify-center whitespace-nowrap rounded-xl border border-white/12 px-3 text-xs text-[var(--ink-primary)]";
+    "btn-toggle inline-flex h-11 min-h-11 min-w-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl border border-white/12 px-3 text-xs text-[var(--ink-primary)]";
+  const toggleMenu = () => {
+    setMenuOpen((value) => !value);
+    setHintsOpen(false);
+    setSettingsOpen(false);
+  };
+  const toggleHints = () => {
+    setHintsOpen((value) => !value);
+    setSettingsOpen(false);
+    setMenuOpen(false);
+  };
+  const toggleSettings = () => {
+    setSettingsOpen((value) => !value);
+    setHintsOpen(false);
+    setMenuOpen(false);
+  };
 
   return (
     <div className={`flex h-[100dvh] w-full overflow-hidden overscroll-none bg-[#00000f] ${isMobile ? "flex-col" : ""}`}>
@@ -972,7 +996,7 @@ function PlayGameReady(props: Props) {
         >
           <header
             data-testid="play-top-hud"
-            className="relative z-20 shrink-0 px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))]"
+            className={`relative shrink-0 px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))] ${menuOpen ? "z-[95]" : "z-20"}`}
           >
             <nav
               aria-label="Primary"
@@ -980,12 +1004,18 @@ function PlayGameReady(props: Props) {
               className="flex flex-nowrap items-center justify-between gap-1.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]"
             >
               <div className="flex shrink-0 items-center gap-1.5">
-                <Link
-                  href="/"
-                  className="btn-ghost touch-target inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2"
+                <button
+                  type="button"
+                  data-testid="play-menu-button"
+                  data-play-overlay-toggle="menu"
+                  aria-expanded={menuOpen}
+                  aria-controls="play-nav-menu"
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={toggleMenu}
+                  className="btn-ghost touch-target inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2"
                 >
                   MENU
-                </Link>
+                </button>
                 <button
                   type="button"
                   onClick={() => setGuideOpen(true)}
@@ -994,7 +1024,7 @@ function PlayGameReady(props: Props) {
                   GUIDE
                 </button>
               </div>
-              <p className="tnum min-w-0 truncate text-right text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
+              <p className="tnum inline-flex min-h-11 min-w-0 items-center truncate text-right text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
                 {tutorialActive
                   ? `Warm-up · Score ${score}`
                   : `Round ${roundIndex + 1} of 5 · #${puzzle.puzzleNumber} · Score ${score}`}
@@ -1016,19 +1046,9 @@ function PlayGameReady(props: Props) {
               hideInspectBadge
               hideTitle
               layout="dossier"
+              canPlayCall={canPlayCall}
+              onPlayCall={playCall}
             />
-            {audioFirst && !revealed && (
-              <button
-                type="button"
-                onClick={() => {
-                  unlockAudioFromGesture();
-                  void playSong();
-                }}
-                className="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
-              >
-                {playingSong ? "Playing…" : "Play / Replay"}
-              </button>
-            )}
           </div>
           <div className="shrink-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-2">
             <button
@@ -1045,7 +1065,7 @@ function PlayGameReady(props: Props) {
       {isMobile && !finished && mobileGlobeStep && (
         <header
           data-testid="play-top-hud"
-          className="relative z-20 shrink-0 px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))]"
+          className={`relative shrink-0 px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))] ${menuOpen ? "z-[95]" : "z-20"}`}
         >
           <nav
             aria-label="Primary"
@@ -1054,11 +1074,23 @@ function PlayGameReady(props: Props) {
           >
             <button
               type="button"
+              data-testid="play-menu-button"
+              data-play-overlay-toggle="menu"
+              aria-expanded={menuOpen}
+              aria-controls="play-nav-menu"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={toggleMenu}
+              className="btn-ghost touch-target inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2"
+            >
+              MENU
+            </button>
+            <button
+              type="button"
               data-testid="mobile-species-pill"
               data-specimen-state="compact"
               aria-label={`Review ${promptName} species card`}
               onClick={() => setMobilePhase("dossier")}
-              className="flex h-11 min-h-11 min-w-0 max-w-[68%] cursor-pointer items-center gap-2 rounded-full border border-white/12 bg-[#0a130f]/92 px-2 text-left"
+              className="flex h-11 min-h-11 min-w-0 max-w-[58%] cursor-pointer items-center gap-2 rounded-full border border-white/12 bg-[#0a130f]/92 px-2 text-left"
             >
               <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/12 bg-black/30">
                 <SpecimenImage src={species.media.photoThumbUrl} alt="" className="h-full w-full object-cover" />
@@ -1069,7 +1101,7 @@ function PlayGameReady(props: Props) {
                 <span aria-hidden>‹</span>
               </span>
             </button>
-            <p className="tnum shrink-0 text-right text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
+            <p className="tnum inline-flex min-h-11 shrink-0 items-center text-right text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
               {roundIndex + 1}/5 · {score}
             </p>
           </nav>
@@ -1102,6 +1134,8 @@ function PlayGameReady(props: Props) {
               stageActive={!lightbox}
               eyebrow={tutorialActive ? "WARM-UP · 1/1" : undefined}
               title={promptName}
+              canPlayCall={canPlayCall}
+              onPlayCall={playCall}
             />
           </div>
         </aside>
@@ -1369,6 +1403,8 @@ function PlayGameReady(props: Props) {
                 stageActive={!lightbox}
                 eyebrow={tutorialActive ? "WARM-UP · 1/1" : undefined}
                 title={promptName}
+                canPlayCall={canPlayCall}
+                onPlayCall={playCall}
               />
             </div>
           </aside>
@@ -1448,23 +1484,28 @@ function PlayGameReady(props: Props) {
             data-testid="hud-pill-bar"
             className="hud-pill-bar flex w-full flex-nowrap items-center justify-center gap-2"
           >
-            <button
-              type="button"
-              aria-pressed={muted}
-              aria-label={muted ? "UNMUTE" : "MUTE"}
-              className={dockBtn}
-              onClick={toggleSound}
-            >
-              Sound
-            </button>
+            {!revealed && !finished && (
+              <button
+                type="button"
+                data-testid="play-hints-button"
+                data-play-overlay-toggle="hints"
+                aria-expanded={hintsOpen}
+                aria-label="Hints"
+                className={dockBtn}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={toggleHints}
+              >
+                Hints
+              </button>
+            )}
             <button
               type="button"
               aria-pressed={latLines}
-              aria-label="Latitude reference lines"
+              aria-label="Latitude"
               className={dockBtn}
               onClick={() => writeLatLinesPreference(!latLines)}
             >
-              Lat
+              Latitude
             </button>
             {revealed && !finished && (
               <button
@@ -1477,24 +1518,16 @@ function PlayGameReady(props: Props) {
                 Forces
               </button>
             )}
-            {!revealed && !finished && (
-              <button
-                type="button"
-                aria-expanded={hintsOpen}
-                aria-label={isMobile ? "HINT" : "Hint"}
-                className={dockBtn}
-                onClick={() => setHintsOpen((value) => !value)}
-              >
-                {isMobile ? "HINT" : "Hint"}
-              </button>
-            )}
             <div className="relative">
               <button
                 type="button"
+                data-testid="play-settings-button"
+                data-play-overlay-toggle="settings"
                 aria-expanded={settingsOpen}
                 aria-label="Globe settings"
                 className={dockBtn}
-                onClick={() => setSettingsOpen((value) => !value)}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={toggleSettings}
               >
                 Settings
               </button>
@@ -1513,7 +1546,17 @@ function PlayGameReady(props: Props) {
 
       {!isMobile && hintsOpen && !revealed && !finished && (
         <div data-testid="hint-panel" className="hud-panel play-dock-offset absolute right-4 z-50 w-[min(92vw,320px)] rounded-2xl p-3 text-left">
-          <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">DEDUCTION HINTS</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-serif text-lg text-white">Hints</p>
+            <button
+              type="button"
+              aria-label="Close hints"
+              onClick={() => setHintsOpen(false)}
+              className="btn-ghost inline-flex h-11 min-h-11 w-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-lg"
+            >
+              ×
+            </button>
+          </div>
           {deductionHints >= 1 && (
             <p className="mt-2 text-sm text-[var(--ink-primary)]">{habitatElevationHint(species)}</p>
           )}
@@ -1523,7 +1566,7 @@ function PlayGameReady(props: Props) {
           {deductionHints < MAX_DEDUCTION_HINTS && (
             <button
               type="button"
-              className="btn-ghost mt-3 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm"
+              className="btn-ghost mt-3 inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm"
               onClick={() => setDeductionHints((value) => Math.min(MAX_DEDUCTION_HINTS, value + 1))}
             >
               {deductionHints === 0 ? "Habitat hint (−10 pts)" : "Earth Force hint (−15 pts)"}
@@ -1532,25 +1575,16 @@ function PlayGameReady(props: Props) {
         </div>
       )}
 
-      {isMobile && hintsOpen && !revealed && !finished && (
-        <div className="hud-panel play-dock-offset absolute left-1/2 z-30 w-[min(92vw,320px)] -translate-x-1/2 rounded-2xl p-3 text-left">
-          <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">DEDUCTION HINTS</p>
-          {deductionHints >= 1 && (
-            <p className="mt-2 text-sm text-[var(--ink-primary)]">{habitatElevationHint(species)}</p>
-          )}
-          {deductionHints >= 2 && (
-            <p className="mt-2 text-sm text-[var(--accent-brass)]">Earth Force · {speciesDriver.label}</p>
-          )}
-          {deductionHints < MAX_DEDUCTION_HINTS && (
-            <button
-              type="button"
-              className="btn-ghost mt-3 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm"
-              onClick={() => setDeductionHints((value) => Math.min(MAX_DEDUCTION_HINTS, value + 1))}
-            >
-              {deductionHints === 0 ? "Habitat hint (−10 pts)" : "Earth Force hint (−15 pts)"}
-            </button>
-          )}
-        </div>
+      {isMobile && !revealed && !finished && (
+        <PlayHintsSheet
+          open={hintsOpen}
+          deductionHints={deductionHints}
+          maxHints={MAX_DEDUCTION_HINTS}
+          habitatHint={habitatElevationHint(species)}
+          earthForceLabel={speciesDriver.label}
+          onRevealHint={() => setDeductionHints((value) => Math.min(MAX_DEDUCTION_HINTS, value + 1))}
+          onClose={() => setHintsOpen(false)}
+        />
       )}
 
       {isMobile && mobileGlobeStep && !(audioFirst && !revealed) && (
@@ -1568,24 +1602,13 @@ function PlayGameReady(props: Props) {
           <div className="flex flex-nowrap items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => {
-                unlockAudioFromGesture();
-                void playSong();
-              }}
-              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
-            >
-              {playingSong ? "Playing…" : "Play / Replay"}
-            </button>
-            <button
-              type="button"
               disabled={photoHint}
               onClick={() => setPhotoHint(true)}
-              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-white/15 px-3 py-2 text-xs text-[#eef3ee] disabled:opacity-50"
+              className="inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-full border border-white/15 px-3 py-2 text-xs text-[#eef3ee] disabled:opacity-50"
             >
               Photo Hint (−15 pts)
             </button>
           </div>
-          <BirdWaveform playing={playingSong} />
           {displaySongCredit && songAttributionUrl ? (
             <a
               href={songAttributionUrl}
@@ -1617,7 +1640,7 @@ function PlayGameReady(props: Props) {
       {isMobile && revealed && !finished && currentGuess && reveal && (
         <div
           id="field-note-panel"
-          className={`field-note-sheet hud-panel fixed z-40 flex flex-col bg-[var(--surface-hud-mobile)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
+          className={`field-note-sheet hud-panel fixed z-40 flex flex-col bg-[var(--surface-card)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
             sheetPeek
               ? "is-peek pointer-events-auto inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-2xl border border-white/12 p-4"
               : sheetExpanded || sheet.state === "dragging"
@@ -1699,21 +1722,12 @@ function PlayGameReady(props: Props) {
               >
                 <button
                   type="button"
-                  aria-pressed={muted}
-                  aria-label={muted ? "UNMUTE" : "MUTE"}
-                  className={dockBtn}
-                  onClick={toggleSound}
-                >
-                  Sound
-                </button>
-                <button
-                  type="button"
                   aria-pressed={latLines}
-                  aria-label="Latitude reference lines"
+                  aria-label="Latitude"
                   className={dockBtn}
                   onClick={() => writeLatLinesPreference(!latLines)}
                 >
-                  Lat
+                  Latitude
                 </button>
                 <button
                   type="button"
@@ -1727,10 +1741,13 @@ function PlayGameReady(props: Props) {
                 <div className="relative">
                   <button
                     type="button"
+                    data-testid="play-settings-button"
+                    data-play-overlay-toggle="settings"
                     aria-expanded={settingsOpen}
                     aria-label="Globe settings"
                     className={dockBtn}
-                    onClick={() => setSettingsOpen((value) => !value)}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={toggleSettings}
                   >
                     Settings
                   </button>
@@ -1795,7 +1812,7 @@ function PlayGameReady(props: Props) {
       >
         <div
           data-testid="field-specimen-sheet"
-          className="max-h-[90dvh] w-full overflow-auto rounded-2xl border border-[#e8e3d5]/12 bg-[#0a130f]/88 p-4 backdrop-blur-md"
+          className="max-h-[90dvh] w-full overflow-auto rounded-2xl border border-[#e8e3d5]/12 bg-[var(--surface-card)] p-4"
         >
           <h2 id="field-specimen-sheet-title" className="sr-only">
             {species.commonName} field specimen
@@ -1812,6 +1829,8 @@ function PlayGameReady(props: Props) {
             specimens3d={settings.specimens3d !== false}
             stageActive={!lightbox}
             hideInspectBadge
+            canPlayCall={canPlayCall}
+            onPlayCall={playCall}
           />
           <button
             type="button"
@@ -1865,7 +1884,7 @@ function PlayGameReady(props: Props) {
           </figure>
       </AccessibleDialog>
 
-      {latLines && !mobileDossier && (
+      {latLines && !mobileDossier && !isMobile && (
         <div
           data-testid="lat-guide-chip"
           className={`pointer-events-none absolute z-10 max-w-[min(70vw,16rem)] truncate rounded-full bg-[rgba(11,22,27,0.82)] px-3 py-1 text-[11px] text-[#eef3ee] ${
@@ -1953,6 +1972,7 @@ function PlayGameReady(props: Props) {
         </div>
       )}
 
+      <PlayNavMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
       <FieldGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
       {tutorialPhase === "offer" && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/55 p-4">

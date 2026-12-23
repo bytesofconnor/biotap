@@ -171,12 +171,12 @@ export function GlobeSettings({
   if (variant === "sheet") {
     if (typeof document === "undefined") return null;
     return createPortal(
-      <div className="fixed inset-0 z-[80]" data-testid="globe-settings-sheet-root">
+      <div className="pointer-events-none fixed inset-0 z-[80]" data-testid="globe-settings-sheet-root">
         <button
           type="button"
           data-testid="globe-settings-backdrop"
           aria-label="Close globe settings"
-          className="absolute inset-0 cursor-pointer bg-[rgba(0,0,0,0.6)]"
+          className="pointer-events-auto absolute inset-x-0 top-0 bottom-[calc(5.35rem+env(safe-area-inset-bottom))] cursor-pointer bg-[rgba(0,0,0,0.6)]"
           onClick={onClose}
         />
         <div
@@ -184,12 +184,12 @@ export function GlobeSettings({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="globe-settings-sheet absolute inset-x-0 bottom-0 z-[81] flex max-h-[78dvh] flex-col overflow-hidden rounded-t-[20px] border border-white/12 bg-[var(--surface-card)] pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-18px_50px_rgba(0,0,0,0.5)]"
+          className="globe-settings-sheet pointer-events-auto absolute inset-x-0 z-[81] flex max-h-[min(78dvh,calc(100dvh-6.5rem))] flex-col overflow-hidden rounded-t-[20px] border border-white/12 bg-[var(--surface-card)] pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-18px_50px_rgba(0,0,0,0.5)]"
         >
           <div className="flex shrink-0 flex-col items-center pt-2">
             <span className="h-1 w-9 rounded-full bg-white/30" aria-hidden />
           </div>
-          <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-2 pt-2">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/12 bg-[var(--surface-card)] px-4 pb-2 pt-2">
             <p id={titleId} className="font-serif text-lg text-white">
               Globe Settings
             </p>

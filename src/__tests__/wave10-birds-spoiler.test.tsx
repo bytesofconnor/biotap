@@ -71,13 +71,13 @@ describe("Birds Mode credit spoiler", () => {
   it("never leaks the recording location before the guess is submitted", async () => {
     const user = userEvent.setup();
     render(<PlayGame modeParam="birds" />);
-    await user.click(screen.getByRole("button", { name: "Play / Replay" }));
+    await user.click(screen.getByRole("button", { name: "Play Call" }));
     const masked = await screen.findByText(/Field recording ·/);
     expect(masked.textContent).not.toContain("New Zealand");
     expect(masked.getAttribute("title") ?? "").not.toContain("New Zealand");
     expect(masked.getAttribute("aria-label") ?? "").not.toContain("New Zealand");
     expect(document.body.textContent).not.toContain("Manawatū");
-    expect(screen.getByRole("button", { name: "Hint" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hints" })).toBeInTheDocument();
 
     await user.click(screen.getByTestId("globe"));
     expect(await screen.findByText(/Manawatū Estuary, Foxton Beach, New Zealand/)).toBeInTheDocument();

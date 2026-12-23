@@ -155,10 +155,13 @@ async function collectLayoutErrors(page, viewport, route, state) {
 
 async function enterMobileGlobe(page, viewport) {
   if (viewport.width >= 768) return;
+  const dossier = page.getByTestId("mobile-species-dossier");
+  await dossier.waitFor({ timeout: 20000 }).catch(() => undefined);
   const cta = page.getByTestId("place-pin-cta");
   if (await cta.count()) {
     await cta.click();
   }
+  await page.locator('[data-testid="play-globe-frame"] canvas').first().waitFor({ state: "visible", timeout: 30000 });
 }
 
 async function revealRound(page) {
@@ -486,7 +489,7 @@ async function inspectMobileSettingsSheet(browser, viewport) {
   await seedStorage(page, { tutorialDone: true });
   await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await enterMobileGlobe(page, viewport);
-  await page.locator('[data-testid="play-globe-frame"] canvas, canvas').first().waitFor({ timeout: 30000 });
+  await page.locator('[data-testid="play-globe-frame"] canvas').first().waitFor({ state: "visible", timeout: 30000 });
 
   async function assertSheet(label) {
     const panel = page.locator('[data-testid="globe-settings-panel"]');
@@ -696,7 +699,7 @@ async function inspectPlayPopovers(browser, viewport) {
   await page.keyboard.press("Escape");
   await settings.waitFor({ state: "hidden", timeout: 5000 }).catch(() => errors.push("Escape did not close globe settings"));
 
-  await page.getByRole("button", { name: "Hint" }).click();
+  await page.getByRole("button", { name: "Hints" }).click();
   const hint = page.locator('[data-testid="hint-panel"]');
   await hint.waitFor({ timeout: 10000 });
   const hintBox = await hint.boundingBox();

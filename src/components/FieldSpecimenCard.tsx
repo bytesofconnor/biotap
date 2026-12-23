@@ -27,6 +27,8 @@ type Props = {
   compact?: boolean;
   hideTitle?: boolean;
   layout?: "default" | "mobile" | "dossier";
+  canPlayCall?: boolean;
+  onPlayCall?: () => void;
 };
 
 export function FieldSpecimenCard({
@@ -43,6 +45,8 @@ export function FieldSpecimenCard({
   compact = false,
   hideTitle = false,
   layout = "default",
+  canPlayCall = false,
+  onPlayCall,
 }: Props) {
   const dossier = layout === "dossier";
   const mobile = layout === "mobile" || dossier;
@@ -184,11 +188,21 @@ export function FieldSpecimenCard({
       )}
       <div className={`flex flex-wrap items-center gap-1.5 ${compact ? "mt-2" : "mt-2"}`}>
         <span className="rounded-full border border-[#e8e3d5]/15 px-2 py-0.5 text-[11px] tracking-[0.04em] text-[var(--ink-secondary)]">
-          {taxonBadgeLabel(species.taxon)}
+          {taxonBadgeLabel(species)}
         </span>
         <span className={`rounded-full border px-2 py-0.5 text-[11px] tracking-[0.04em] ${conservationTone(species.conservation)}`}>
           {species.conservation}
         </span>
+        {canPlayCall && onPlayCall ? (
+          <button
+            type="button"
+            data-testid="play-call-button"
+            onClick={onPlayCall}
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[#e6a84c] px-3 py-1.5 text-xs font-semibold text-[#1a1408]"
+          >
+            {playingSong ? "Playing…" : "Play Call"}
+          </button>
+        ) : null}
       </div>
       {dossier ? (
         <>

@@ -75,25 +75,82 @@ test.describe("mobile /play UX", () => {
     await expect(page.getByTestId("place-pin-cta")).toBeVisible();
   });
 
-  test("latitude chip does not overlap the drop-pin prompt", async ({ page }) => {
+  test("clean dock keeps one unobstructed prompt above Hints Latitude Settings", async ({ page }) => {
     await seedPlay(page);
     await page.goto("/play");
+    await expect(page.getByText("Marine & Plant")).toHaveCount(0);
     await openGlobe(page);
-    await page.getByRole("button", { name: "Latitude reference lines" }).click();
-    const chip = page.getByTestId("lat-guide-chip");
+    await expect(page.getByRole("button", { name: "Sound" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "MUTE" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Hints" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Latitude" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Globe settings" })).toBeVisible();
+    await page.getByRole("button", { name: "Latitude" }).click();
+    await expect(page.getByTestId("lat-guide-chip")).toHaveCount(0);
     const prompt = page.getByText("Tap where you think it lives");
-    await expect(chip).toBeVisible();
     await expect(prompt).toBeVisible();
-    const chipBox = await chip.boundingBox();
     const promptBox = await prompt.boundingBox();
-    expect(chipBox).toBeTruthy();
+    const dock = await page.getByTestId("field-dock").boundingBox();
     expect(promptBox).toBeTruthy();
-    const overlap =
-      chipBox!.x < promptBox!.x + promptBox!.width &&
-      chipBox!.x + chipBox!.width > promptBox!.x &&
-      chipBox!.y < promptBox!.y + promptBox!.height &&
-      chipBox!.y + chipBox!.height > promptBox!.y;
-    expect(overlap).toBeFalsy();
+    expect(dock).toBeTruthy();
+    expect(promptBox!.y + promptBox!.height).toBeLessThanOrEqual(dock!.y + 1);
+  });
+
+  test("MENU opens an opaque drawer that stays open and closes cleanly", async ({ page }) => {
+    await seedPlay(page);
+    await page.goto("/play");
+    await expect(page.getByTestId("mobile-species-dossier")).toBeVisible();
+
+    async function assertMenuOpen() {
+      const menu = page.getByTestId("play-nav-menu");
+      await expect(menu).toBeVisible();
+      await page.waitForTimeout(400);
+      await expect(menu).toBeVisible();
+      for (const label of ["Home", "Play", "Atlas", "Profile", "Groups", "Practice"]) {
+        await expect(menu.getByRole("link", { name: label, exact: true })).toBeVisible();
+      }
+      const home = menu.getByRole("link", { name: "Home", exact: true });
+      const box = await home.boundingBox();
+      expect(box).toBeTruthy();
+      const hit = await page.evaluate(({ x, y }) => {
+        const el = document.elementFromPoint(x, y);
+        if (!el) return { tag: "", inMenu: false, canvas: false };
+        return {
+          tag: el.tagName,
+          inMenu: Boolean(el.closest("[data-testid='play-nav-menu']")),
+          canvas: Boolean(el.closest("canvas, .maplibregl-canvas, [data-testid='play-top-hud']")),
+          text: (el.textContent || "").trim().slice(0, 40),
+        };
+      }, { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 });
+      expect(hit.inMenu).toBeTruthy();
+      expect(hit.canvas).toBeFalsy();
+    }
+
+    await page.getByTestId("play-menu-button").click();
+    await assertMenuOpen();
+    await page.getByTestId("play-menu-button").click();
+    await expect(page.getByTestId("play-nav-menu")).toHaveCount(0);
+
+    await page.getByTestId("play-menu-button").click();
+    await assertMenuOpen();
+    await page.getByTestId("play-nav-menu").getByRole("button", { name: "Close menu" }).last().click();
+    await expect(page.getByTestId("play-nav-menu")).toHaveCount(0);
+
+    await page.getByTestId("play-menu-button").click();
+    await assertMenuOpen();
+    await page.getByTestId("play-nav-backdrop").click({ position: { x: 360, y: 420 } });
+    await expect(page.getByTestId("play-nav-menu")).toHaveCount(0);
+
+    await page.getByTestId("play-menu-button").click();
+    await expect(page.getByTestId("play-nav-menu")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("play-nav-menu")).toHaveCount(0);
+
+    await openGlobe(page);
+    await page.getByTestId("play-menu-button").click();
+    await assertMenuOpen();
+    await page.getByTestId("play-nav-menu").getByRole("link", { name: "Home", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test("globe settings opens as an in-viewport opaque sheet", async ({ page }) => {
@@ -118,16 +175,35 @@ test.describe("mobile /play UX", () => {
       await expect(page.getByText("Globe Settings", { exact: true })).toBeVisible();
     }
 
-    await page.getByRole("button", { name: "Globe settings" }).click();
+    await page.getByTestId("play-settings-button").click();
     await assertSheet();
-    await page.getByRole("button", { name: "Close globe settings" }).last().click();
+    await page.waitForTimeout(400);
+    await expect(page.getByTestId("globe-settings-panel")).toBeVisible();
+    const settingsTitle = page.getByText("Globe Settings", { exact: true });
+    const settingsBox = await settingsTitle.boundingBox();
+    expect(settingsBox).toBeTruthy();
+    const settingsHit = await page.evaluate(({ x, y }) => {
+      const el = document.elementFromPoint(x, y);
+      return {
+        inSheet: Boolean(el?.closest("[data-testid='globe-settings-panel']")),
+        canvas: Boolean(el?.closest("canvas, .maplibregl-canvas, [data-testid='play-top-hud']")),
+      };
+    }, { x: settingsBox!.x + settingsBox!.width / 2, y: settingsBox!.y + settingsBox!.height / 2 });
+    expect(settingsHit.inSheet).toBeTruthy();
+    expect(settingsHit.canvas).toBeFalsy();
+    await page.getByTestId("play-settings-button").click();
     await expect(page.getByTestId("globe-settings-panel")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Globe settings" }).click();
+    await page.getByTestId("play-settings-button").click();
+    await assertSheet();
+    await page.getByTestId("globe-settings-panel").getByRole("button", { name: "Close globe settings" }).click();
+    await expect(page.getByTestId("globe-settings-panel")).toHaveCount(0);
+
+    await page.getByTestId("play-settings-button").click();
     await page.getByTestId("globe-settings-backdrop").click({ position: { x: 16, y: 16 } });
     await expect(page.getByTestId("globe-settings-panel")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Globe settings" }).click();
+    await page.getByTestId("play-settings-button").click();
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("globe-settings-panel")).toHaveCount(0);
 
@@ -135,8 +211,118 @@ test.describe("mobile /play UX", () => {
     const box = await canvas.boundingBox();
     await page.mouse.click(box!.x + box!.width * 0.52, box!.y + box!.height * 0.42);
     await page.getByRole("button", { name: "Earth forces overlay" }).waitFor();
-    await page.getByRole("button", { name: "Globe settings" }).click();
+    await page.getByTestId("play-settings-button").click();
     await assertSheet();
+  });
+
+  test("Hints opens an opaque sheet that stays open and toggles closed", async ({ page }) => {
+    await seedPlay(page);
+    await page.goto("/play");
+    await openGlobe(page);
+
+    async function assertHintsOpen() {
+      const panel = page.getByTestId("hint-panel");
+      await expect(panel).toBeVisible();
+      await page.waitForTimeout(400);
+      await expect(panel).toBeVisible();
+      await expect(panel.getByText("Hints", { exact: true })).toBeVisible();
+      const alpha = await panel.evaluate((el) => {
+        const bg = window.getComputedStyle(el).backgroundColor;
+        const match = bg.match(/rgba?\(([^)]+)\)/);
+        const parts = match ? match[1].split(",").map((part) => Number(part.trim())) : [];
+        return parts.length === 4 ? parts[3] : 1;
+      });
+      expect(alpha).toBeGreaterThanOrEqual(0.99);
+      const title = page.getByRole("dialog", { name: "Hints" }).getByText("Hints", { exact: true });
+      const box = await title.boundingBox();
+      expect(box).toBeTruthy();
+      const hit = await page.evaluate(({ x, y }) => {
+        const el = document.elementFromPoint(x, y);
+        return {
+          inSheet: Boolean(el?.closest("[data-testid='hint-panel']")),
+          canvas: Boolean(el?.closest("canvas, .maplibregl-canvas, [data-testid='play-top-hud']")),
+        };
+      }, { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 });
+      expect(hit.inSheet).toBeTruthy();
+      expect(hit.canvas).toBeFalsy();
+    }
+
+    await page.getByTestId("play-hints-button").click();
+    await assertHintsOpen();
+    await page.getByTestId("play-hints-button").click();
+    await expect(page.getByTestId("hint-panel")).toHaveCount(0);
+
+    await page.getByTestId("play-hints-button").click();
+    await assertHintsOpen();
+    await page.getByTestId("hint-panel").getByRole("button", { name: "Close hints" }).click();
+    await expect(page.getByTestId("hint-panel")).toHaveCount(0);
+
+    await page.getByTestId("play-hints-button").click();
+    await page.getByTestId("play-hints-backdrop").click({ position: { x: 16, y: 16 } });
+    await expect(page.getByTestId("hint-panel")).toHaveCount(0);
+
+    await page.getByTestId("play-hints-button").click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("hint-panel")).toHaveCount(0);
+  });
+
+  test("Field Guide uses opaque header and footer that never cover scrolled rules", async ({ page }) => {
+    await seedPlay(page);
+    await page.goto("/play");
+    await expect(page.getByTestId("mobile-species-dossier")).toBeVisible();
+    await page.getByRole("button", { name: "GUIDE" }).click();
+
+    const header = page.getByTestId("field-guide-header");
+    const scroll = page.getByTestId("field-guide-scroll");
+    const footer = page.getByTestId("field-guide-footer");
+    await expect(header).toBeVisible();
+    await expect(scroll).toBeVisible();
+    await expect(footer).toBeVisible();
+    await expect(page.getByRole("heading", { name: "How to Read the Bare Planet" })).toBeVisible();
+
+    async function assertBands(label: string) {
+      const metrics = await page.evaluate(() => {
+        const headerEl = document.querySelector("[data-testid='field-guide-header']");
+        const scrollEl = document.querySelector("[data-testid='field-guide-scroll']");
+        const footerEl = document.querySelector("[data-testid='field-guide-footer']");
+        if (!headerEl || !scrollEl || !footerEl) return null;
+        const alpha = (el: Element) => {
+          const bg = window.getComputedStyle(el).backgroundColor;
+          const match = bg.match(/rgba?\(([^)]+)\)/);
+          const parts = match ? match[1].split(",").map((part) => Number(part.trim())) : [];
+          return parts.length === 4 ? parts[3] : 1;
+        };
+        const headerBox = headerEl.getBoundingClientRect();
+        const scrollBox = scrollEl.getBoundingClientRect();
+        const footerBox = footerEl.getBoundingClientRect();
+        return {
+          headerAlpha: alpha(headerEl),
+          footerAlpha: alpha(footerEl),
+          headerBottom: headerBox.bottom,
+          scrollTop: scrollBox.top,
+          scrollBottom: scrollBox.bottom,
+          footerTop: footerBox.top,
+        };
+      });
+      expect(metrics, label).toBeTruthy();
+      expect(metrics!.headerAlpha).toBeGreaterThanOrEqual(0.99);
+      expect(metrics!.footerAlpha).toBeGreaterThanOrEqual(0.99);
+      expect(metrics!.headerBottom).toBeLessThanOrEqual(metrics!.scrollTop + 1);
+      expect(metrics!.footerTop).toBeGreaterThanOrEqual(metrics!.scrollBottom - 1);
+    }
+
+    await assertBands("open");
+    await scroll.evaluate((el) => {
+      el.scrollTop = Math.round((el.scrollHeight - el.clientHeight) / 2);
+    });
+    await assertBands("mid");
+    await expect(page.getByRole("heading", { name: "Read Earth's clues" })).toBeVisible();
+    await scroll.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await assertBands("bottom");
+    await expect(page.getByRole("heading", { name: "Earn your rank" })).toBeVisible();
+    await page.screenshot({ path: "/opt/cursor/artifacts/bio42-field-guide-scrolled-390.png" });
   });
 });
 
@@ -182,7 +368,7 @@ test.describe("mobile /play audio", () => {
     expect(swRange.length).toBe(2);
   });
 
-  test("Sound toggle and pin drop run without rejected play promises", async ({ page }) => {
+  test("pin drop runs without rejected play promises and Sound stays hidden", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (msg) => {
@@ -217,8 +403,8 @@ test.describe("mobile /play audio", () => {
     });
     await page.goto("/play");
     await openGlobe(page);
-    await page.getByRole("button", { name: "UNMUTE" }).click();
-    await expect(page.getByRole("button", { name: "MUTE" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sound" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "UNMUTE" })).toHaveCount(0);
     const canvas = page.locator('[data-testid="play-globe-frame"] canvas').first();
     const box = await canvas.boundingBox();
     await page.mouse.click(box!.x + box!.width * 0.52, box!.y + box!.height * 0.42);
@@ -228,7 +414,7 @@ test.describe("mobile /play audio", () => {
     expect(errors.filter((text) => /play\(\)|AudioContext|NotAllowedError/i.test(text))).toEqual([]);
   });
 
-  test("Birds mode Play / Replay starts without a rejected play promise", async ({ page }) => {
+  test("Birds mode Play Call starts without a rejected play promise", async ({ page }) => {
     await page.addInitScript(() => {
       window.localStorage.setItem("biotap:v1:tutorialDone", "1");
       window.localStorage.setItem(
@@ -245,10 +431,10 @@ test.describe("mobile /play audio", () => {
       );
     });
     await page.goto("/play?mode=birds");
-    const play = page.getByRole("button", { name: "Play / Replay" });
+    const play = page.getByRole("button", { name: "Play Call" });
     await play.waitFor();
     await play.click();
-    await expect(page.getByRole("button", { name: /Playing|Play \/ Replay/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Playing|Play Call/ })).toBeVisible();
   });
 });
 

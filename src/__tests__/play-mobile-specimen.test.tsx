@@ -83,6 +83,8 @@ describe("mobile play specimen card", () => {
     render(<PlayGame />);
     expect(await screen.findByTestId("mobile-species-dossier")).toBeInTheDocument();
     expect(screen.getByTestId("specimen-clue").textContent).toBeTruthy();
+    expect(screen.queryByText("Marine & Plant")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sound" })).not.toBeInTheDocument();
     expect(screen.getByTestId("play-globe-stage")).not.toBeVisible();
     await user.click(screen.getByTestId("place-pin-cta"));
     expect(await screen.findByTestId("globe")).toBeInTheDocument();

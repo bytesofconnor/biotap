@@ -140,12 +140,17 @@ describe("UI craft and accessibility", () => {
     expect(screen.getByText(/SCORE/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /SCORE/ })).not.toBeInTheDocument();
 
-    const mute = screen.getByRole("button", { name: "MUTE" });
-    expect(mute).toHaveAttribute("aria-pressed", "false");
-    await user.click(mute);
-    expect(screen.getByRole("button", { name: "UNMUTE" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: "MUTE" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sound" })).not.toBeInTheDocument();
 
-    const lat = screen.getByRole("button", { name: "Latitude reference lines" });
+    const hints = screen.getByRole("button", { name: "Hints" });
+    expect(hints).toHaveAttribute("aria-expanded", "false");
+    await user.click(hints);
+    expect(hints).toHaveAttribute("aria-expanded", "true");
+    await user.click(hints);
+    expect(hints).toHaveAttribute("aria-expanded", "false");
+
+    const lat = screen.getByRole("button", { name: "Latitude" });
     expect(lat).toHaveAttribute("aria-pressed", "false");
     await user.click(lat);
     expect(lat).toHaveAttribute("aria-pressed", "true");

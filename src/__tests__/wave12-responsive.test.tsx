@@ -69,8 +69,10 @@ describe("Wave 12 responsive HUD", () => {
     await user.click(screen.getByTestId("place-pin-cta"));
     expect(screen.getByTestId("hud-pill-bar")).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "MUTE" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "HINT" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "MUTE" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Sound" })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Hints" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Latitude" })).toBeInTheDocument();
     });
   });
 });
