@@ -7,7 +7,20 @@ const CACHE_NAMES = [SHELL_CACHE, ASSETS_CACHE, MEDIA_CACHE, TILES_CACHE];
 const MATCH_OPTS = { ignoreSearch: false, ignoreVary: true };
 const MATCH_IGNORE_SEARCH = { ignoreSearch: true, ignoreVary: true };
 
-const SHELL_ROUTES = ["/", "/play", "/play?specimen=snow-leopard", "/atlas", "/profile", "/stats", "/archive", "/groups", "/birds"];
+const SHELL_ROUTES = [
+  "/",
+  "/play",
+  "/play?specimen=snow-leopard",
+  "/paths",
+  "/paths/islands-life-cut-off-by-sea",
+  "/paths/exam/easy",
+  "/atlas",
+  "/profile",
+  "/stats",
+  "/archive",
+  "/groups",
+  "/birds",
+];
 const PHOTO_HOSTS = [
   "upload.wikimedia.org",
   "thumb.wikimedia.org",
@@ -220,11 +233,16 @@ async function addAll(cache, urls) {
 async function matchNavigation(cache, request) {
   const url = new URL(request.url);
   const exact = navigationKey(url);
+  const pathsFallback =
+    url.pathname === "/paths" || url.pathname.startsWith("/paths/")
+      ? (await cache.match("/paths", MATCH_IGNORE_SEARCH))
+      : null;
   return (
     (await cache.match(exact, MATCH_OPTS)) ||
     (await cache.match(request.url, MATCH_OPTS)) ||
     (await cache.match(url.pathname, MATCH_OPTS)) ||
     (await cache.match(url.pathname, MATCH_IGNORE_SEARCH)) ||
+    pathsFallback ||
     (await cache.match("/play", MATCH_IGNORE_SEARCH)) ||
     (await cache.match("/", MATCH_IGNORE_SEARCH))
   );
