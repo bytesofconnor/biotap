@@ -19,6 +19,7 @@ import { GlobeSettings } from "@/components/GlobeSettings";
 import { PackSummary } from "@/components/PackSummary";
 import { PlayHintsSheet } from "@/components/PlayHintsSheet";
 import { PlayNavMenu } from "@/components/PlayNavMenu";
+import { PlayTopBar } from "@/components/PlayTopBar";
 import { ScoreCard } from "@/components/ScoreCard";
 import { VersusScoreCard } from "@/components/VersusScoreCard";
 import { INITIAL_SHEET, reduceSheet, type SheetMachine } from "@/components/fieldNoteSheet.machine";
@@ -158,16 +159,6 @@ function endlessPuzzle(date: string): DailyPuzzle {
 function playSpeciesName(species: Species, tutorialActive: boolean): string {
   if (tutorialActive && species.id === TUTORIAL_SPECIES_ID) return "Galápagos Marine Iguana";
   return species.commonName;
-}
-
-function compactDailyBadge(puzzleNumber: number, date: string): string {
-  const [, month, day] = date.split("-").map(Number);
-  const label = new Date(Date.UTC(2026, (month ?? 1) - 1, day ?? 1)).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-  return `#${puzzleNumber} · ${label}`;
 }
 
 function FieldNoteBody({
@@ -1003,55 +994,71 @@ function PlayGameReady(props: Props) {
     setMenuOpen(false);
   };
 
+  const playScore = reviewingComplete ? (finished?.totalScore ?? score) : score;
+  const playModeLabel =
+    mode === "pack" && pack
+      ? pack.title
+      : mode === "challenge"
+        ? "Challenge"
+        : null;
+  const mobileSpeciesPill =
+    isMobile && mobileGlobeStep ? (
+      <button
+        type="button"
+        data-testid="mobile-species-pill"
+        data-specimen-state="compact"
+        aria-label={`Review ${promptName} species card`}
+        onClick={() => {
+          if (reviewingComplete) return;
+          setMobilePhase("dossier");
+        }}
+        className="flex h-10 min-h-10 w-full min-w-0 cursor-pointer items-center gap-2 rounded-[10px] border border-white/[0.12] bg-white/[0.06] px-2 text-left"
+      >
+        <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-md border border-white/12 bg-black/30">
+          <SpecimenImage src={species.media.photoThumbUrl} alt="" className="h-full w-full object-cover" />
+        </span>
+        <span className="min-w-0 truncate font-serif text-sm text-[var(--ink-primary)]">{promptName}</span>
+        {!reviewingComplete && (
+          <span className="hidden shrink-0 items-center gap-0.5 text-[length:var(--text-2xs)] text-[var(--accent-brass)] min-[400px]:inline-flex">
+            Card
+            <span aria-hidden>‹</span>
+          </span>
+        )}
+      </button>
+    ) : null;
+
   return (
-    <div className={`flex h-[100dvh] w-full overflow-hidden overscroll-none bg-[#00000f] ${isMobile ? "flex-col" : ""}`}>
+    <div className="flex h-[100dvh] w-full flex-col overflow-hidden overscroll-none bg-[#0b1612]">
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {announce}
       </div>
+      <PlayTopBar
+        menuOpen={menuOpen}
+        menuMode={isMobile ? "drawer" : "link"}
+        onToggleMenu={toggleMenu}
+        showGuide={!isMobile || !mobileGlobeStep}
+        compactGuide={false}
+        compactHud={Boolean(isMobile && mobileGlobeStep)}
+        onOpenGuide={() => setGuideOpen(true)}
+        center={mobileSpeciesPill}
+        tutorialActive={tutorialActive}
+        reviewingComplete={reviewingComplete}
+        roundIndex={roundIndex}
+        roundCount={puzzle.rounds.length}
+        revealed={revealed}
+        score={playScore}
+        puzzleNumber={puzzle.puzzleNumber}
+        modeLabel={playModeLabel}
+        raiseForMenu={menuOpen}
+      />
+      <div className={`flex min-h-0 min-w-0 flex-1 ${isMobile ? "flex-col" : ""}`}>
       {isMobile && !finished && mobileDossier && (
         <section
           data-testid="mobile-species-dossier"
           data-specimen-state="expanded"
-          className="flex min-h-0 flex-1 flex-col bg-[#07110d]"
+          className="flex min-h-0 flex-1 flex-col bg-[#0b1612]"
         >
-          <header
-            data-testid="play-top-hud"
-            className={`relative shrink-0 px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))] ${menuOpen ? "z-[95]" : "z-20"}`}
-          >
-            <nav
-              aria-label="Primary"
-              data-testid="play-top-nav"
-              className="flex flex-nowrap items-center justify-between gap-1.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]"
-            >
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  data-testid="play-menu-button"
-                  data-play-overlay-toggle="menu"
-                  aria-expanded={menuOpen}
-                  aria-controls="play-nav-menu"
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onClick={toggleMenu}
-                  className="btn-ghost touch-target inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2"
-                >
-                  MENU
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGuideOpen(true)}
-                  className="btn-ghost touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2"
-                >
-                  GUIDE
-                </button>
-              </div>
-              <p className="tnum inline-flex min-h-11 min-w-0 items-center truncate text-right text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
-                {tutorialActive
-                  ? `Warm-up · Score ${score}`
-                  : `Round ${roundIndex + 1} of 5 · #${puzzle.puzzleNumber} · Score ${score}`}
-              </p>
-            </nav>
-          </header>
-          <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+          <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-3 pt-5">
             <h1 className="play-species-name font-serif text-[var(--ink-primary)]">{promptName}</h1>
             <FieldSpecimenCard
               species={species}
@@ -1070,7 +1077,7 @@ function PlayGameReady(props: Props) {
               onPlayCall={playCall}
             />
           </div>
-          <div className="shrink-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-2">
+          <div className="play-bottom-chrome shrink-0 px-3.5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
             <button
               type="button"
               data-testid="place-pin-cta"
@@ -1081,56 +1088,6 @@ function PlayGameReady(props: Props) {
             </button>
           </div>
         </section>
-      )}
-      {isMobile && mobileGlobeStep && (
-        <header
-          data-testid="play-top-hud"
-          className={`relative shrink-0 px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))] ${menuOpen ? "z-[95]" : "z-20"}`}
-        >
-          <nav
-            aria-label="Primary"
-            data-testid="play-top-nav"
-            className="flex flex-nowrap items-center justify-between gap-1.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]"
-          >
-            <button
-              type="button"
-              data-testid="play-menu-button"
-              data-play-overlay-toggle="menu"
-              aria-expanded={menuOpen}
-              aria-controls="play-nav-menu"
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={toggleMenu}
-              className="btn-ghost touch-target inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2"
-            >
-              MENU
-            </button>
-            <button
-              type="button"
-              data-testid="mobile-species-pill"
-              data-specimen-state="compact"
-              aria-label={`Review ${promptName} species card`}
-              onClick={() => {
-                if (reviewingComplete) return;
-                setMobilePhase("dossier");
-              }}
-              className="flex h-11 min-h-11 min-w-0 max-w-[58%] cursor-pointer items-center gap-2 rounded-full border border-white/12 bg-[#0a130f]/92 px-2 text-left"
-            >
-              <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/12 bg-black/30">
-                <SpecimenImage src={species.media.photoThumbUrl} alt="" className="h-full w-full object-cover" />
-              </span>
-              <span className="min-w-0 truncate font-serif text-sm text-[var(--ink-primary)]">{promptName}</span>
-              {!reviewingComplete && (
-                <span className="inline-flex shrink-0 items-center gap-0.5 text-[length:var(--text-2xs)] text-[var(--accent-brass)]">
-                  Card
-                  <span aria-hidden>‹</span>
-                </span>
-              )}
-            </button>
-            <p className="tnum inline-flex min-h-11 shrink-0 items-center text-right text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
-              {reviewingComplete ? `${finished?.totalScore ?? score}` : `${roundIndex + 1}/5 · ${score}`}
-            </p>
-          </nav>
-        </header>
       )}
       {showWideSpecimenPanel && species && (
         <aside
@@ -1207,166 +1164,89 @@ function PlayGameReady(props: Props) {
 
       <div className="hud-scrim" />
       {!isMobile && (
-      <>
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#060b0f]/80 via-[#060b0f]/35 to-transparent md:hidden" />
-      <header
-        data-testid="play-top-hud"
-        className={`pointer-events-none safe-hud-top absolute inset-x-0 top-0 px-3 pb-1.5 md:p-6 lg:px-5 lg:pb-2 lg:pt-4 ${
-          settingsOpen || hintsOpen ? "z-50" : "z-10"
-        }`}
-      >
-        <div className="pointer-events-auto w-full md:max-w-none lg:flex lg:flex-nowrap lg:items-center lg:gap-x-3">
-          <nav
-            aria-label="Primary"
-            data-testid="play-top-nav"
-            className="mb-1.5 flex flex-nowrap items-center justify-between gap-1.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)] lg:mb-0 lg:shrink-0"
-          >
-            <div className="flex shrink-0 items-center gap-1.5">
-            <Link
-              href="/"
-              className="btn-ghost touch-target inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2 md:px-3"
-            >
-              MENU
-            </Link>
-            <button
-              type="button"
-              onClick={() => setGuideOpen(true)}
-              className="btn-ghost touch-target inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2 md:px-3"
-            >
-              <span className="md:hidden">GUIDE</span>
-              <span className="hidden md:inline">FIELD GUIDE</span>
-            </button>
-            </div>
-            <div className="flex min-w-0 items-center justify-end gap-1.5 lg:hidden">
-              <span className="tnum inline-flex min-h-11 items-center whitespace-nowrap">
-                {mode === "pack" && pack
-                  ? isMobile
-                    ? `PACK · ${roundIndex + 1}/5`
-                    : `PACK · ${pack.title.toUpperCase()} · ROUND ${roundIndex + 1}/5`
-                  : mode === "challenge"
-                    ? `CHALLENGE · ${roundIndex + 1}/5`
-                    : compactDailyBadge(puzzle.puzzleNumber, date)}
-              </span>
-              {isMobile && <span className="tnum inline-flex min-h-11 items-center whitespace-nowrap text-[var(--ink-muted)]">SCORE {score}</span>}
-            </div>
-          </nav>
-          {mode === "challenge" && challenge && (
-            <p className="mb-1.5 inline-flex max-w-full truncate rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 py-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">
-              VERSUS · BEAT {challenge.handle.toUpperCase()}&apos;S {challenge.totalScore}
-            </p>
-          )}
-          <div className={`flex items-start gap-2.5 md:gap-3 ${!revealed && !finished ? "" : "lg:w-full"}`}>
-            {!audioFirst || photoHint || revealed ? (
-              <button
-                type="button"
-                data-testid="specimen-open"
-                onClick={() => {
-                  if (isMedium) setSpecimenDrawerOpen(true);
-                  else setSpecimenSheet(true);
-                }}
-                className={`flex shrink-0 cursor-pointer items-center gap-1.5 ${showInspectChip ? "" : "hidden"}`}
-                aria-label={`Open ${species.commonName} field specimen`}
-              >
-                <span className="relative h-10 w-10 min-h-10 min-w-10 overflow-hidden rounded-xl border border-white/15 bg-black/30 md:h-16 md:w-16 md:min-h-11 md:min-w-11">
-                  <SpecimenImage
-                    src={species.media.photoThumbUrl}
-                    alt={species.commonName}
-                    className="h-full w-full object-cover"
-                  />
-                  <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
-                    ⌕
-                  </span>
-                </span>
-                <span className="inline-flex min-h-11 items-center rounded-full border border-[#e8e3d5]/20 bg-black/35 px-2 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
-                  Inspect
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                data-testid="specimen-open"
-                onClick={() => {
-                  if (isMedium) setSpecimenDrawerOpen(true);
-                  else setSpecimenSheet(true);
-                }}
-                className={`flex shrink-0 cursor-pointer items-center gap-1.5 ${showInspectChip ? "" : "hidden"}`}
-                aria-label={`Open ${species.commonName} field specimen`}
-              >
-                <span className="relative">
-                  <AcousticBadge playing={playingSong} compact={isMobile} />
-                  <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
-                    ⌕
-                  </span>
-                </span>
-                <span className="inline-flex min-h-11 items-center rounded-full border border-[#e8e3d5]/20 bg-black/35 px-2 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
-                  Inspect
-                </span>
-              </button>
+        <div
+          className={`pointer-events-none absolute inset-x-0 top-0 px-4 pb-2 pt-3 ${
+            settingsOpen || hintsOpen ? "z-50" : "z-10"
+          }`}
+        >
+          <div className="pointer-events-auto w-full">
+            {mode === "challenge" && challenge && (
+              <p className="mb-1.5 inline-flex max-w-full truncate rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 py-1 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">
+                VERSUS · BEAT {challenge.handle.toUpperCase()}&apos;S {challenge.totalScore}
+              </p>
             )}
-            <div className={`min-w-0 flex-1 ${!revealed && !finished && showWideSpecimenPanel ? "sr-only" : ""}`}>
-              {tutorialActive && (
-                <p className="mb-0.5 text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
-                  WARM-UP · 1/1
-                </p>
+            <div className={`flex items-start gap-2.5 md:gap-3 ${!revealed && !finished ? "" : "lg:w-full"}`}>
+              {!audioFirst || photoHint || revealed ? (
+                <button
+                  type="button"
+                  data-testid="specimen-open"
+                  onClick={() => {
+                    if (isMedium) setSpecimenDrawerOpen(true);
+                    else setSpecimenSheet(true);
+                  }}
+                  className={`flex shrink-0 cursor-pointer items-center gap-1.5 ${showInspectChip ? "" : "hidden"}`}
+                  aria-label={`Open ${species.commonName} field specimen`}
+                >
+                  <span className="relative h-10 w-10 min-h-10 min-w-10 overflow-hidden rounded-xl border border-white/15 bg-black/30 md:h-16 md:w-16 md:min-h-11 md:min-w-11">
+                    <SpecimenImage
+                      src={species.media.photoThumbUrl}
+                      alt={species.commonName}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
+                      ⌕
+                    </span>
+                  </span>
+                  <span className="inline-flex min-h-11 items-center rounded-full border border-[#e8e3d5]/20 bg-black/35 px-2 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
+                    Inspect
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  data-testid="specimen-open"
+                  onClick={() => {
+                    if (isMedium) setSpecimenDrawerOpen(true);
+                    else setSpecimenSheet(true);
+                  }}
+                  className={`flex shrink-0 cursor-pointer items-center gap-1.5 ${showInspectChip ? "" : "hidden"}`}
+                  aria-label={`Open ${species.commonName} field specimen`}
+                >
+                  <span className="relative">
+                    <AcousticBadge playing={playingSong} compact={isMobile} />
+                    <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
+                      ⌕
+                    </span>
+                  </span>
+                  <span className="inline-flex min-h-11 items-center rounded-full border border-[#e8e3d5]/20 bg-black/35 px-2 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
+                    Inspect
+                  </span>
+                </button>
               )}
-              <h1 className="play-species-name hud-float font-serif text-[var(--ink-primary)]">
-                {promptName}
-              </h1>
-              <p className="hud-float mt-0.5 line-clamp-1 text-sm text-[var(--ink-secondary)]">{species.fieldHook}</p>
+              <div className={`min-w-0 flex-1 ${!revealed && !finished && showWideSpecimenPanel ? "sr-only" : ""}`}>
+                {tutorialActive && (
+                  <p className="mb-0.5 text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
+                    WARM-UP · 1/1
+                  </p>
+                )}
+                <h1 className="play-species-name hud-float font-serif text-[var(--ink-primary)]">
+                  {promptName}
+                </h1>
+                <p className="hud-float mt-0.5 line-clamp-1 text-sm text-[var(--ink-secondary)]">{species.fieldHook}</p>
+              </div>
             </div>
+            {!isMobile && revealed && livePeerPins.length === 0 && (
+              <label className="hud-panel mt-2 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-3 text-xs text-[var(--ink-secondary)]">
+                <input
+                  type="checkbox"
+                  checked={showSampleGroupPins}
+                  onChange={(event) => setShowSampleGroupPins(event.target.checked)}
+                />
+                Show sample group pins
+              </label>
+            )}
           </div>
-          <div
-            className={`mt-1.5 flex items-center gap-1.5 md:mt-3 md:gap-2 ${isWideDesktop ? "hidden" : ""}`}
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={puzzle.rounds.length}
-            aria-valuenow={roundIndex + (revealed ? 1 : 0)}
-            aria-label={`Round ${roundIndex + 1} of ${puzzle.rounds.length}`}
-          >
-            {puzzle.rounds.map((item, index) => (
-              <span
-                key={item.speciesId}
-                className={`h-1 flex-1 rounded-full md:h-1.5 ${
-                  index < roundIndex || (index === roundIndex && revealed)
-                    ? "bg-[var(--accent-emerald)]"
-                    : index === roundIndex
-                      ? "bg-[var(--accent-brass)]"
-                      : "bg-white/15"
-                }`}
-              />
-            ))}
-          </div>
-          <p className={`hud-float tnum mt-1 hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] md:block ${isWideDesktop ? "md:hidden" : ""}`}>
-            {roundIndex + 1}/{puzzle.rounds.length} · ×{round.multiplier} · TIER {round.difficulty}
-          </p>
-          <p className={`tnum text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] ${isWideDesktop ? "block" : "hidden"}`}>
-            {roundIndex + 1}/{puzzle.rounds.length} · TIER {round.difficulty}
-          </p>
-          <span className={`tnum whitespace-nowrap text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)] ${isWideDesktop ? "ml-auto inline" : "hidden"}`}>
-            {mode === "pack" && pack
-              ? `PACK · ${pack.title.toUpperCase()} · ROUND ${roundIndex + 1}/5`
-              : mode === "challenge"
-                ? `CHALLENGE · ${roundIndex + 1}/5`
-                : compactDailyBadge(puzzle.puzzleNumber, date)}
-          </span>
-          {!isMobile && (
-            <span className="tnum ml-auto hidden text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)] md:inline">
-              SCORE {reviewingComplete ? (finished?.totalScore ?? score) : score}
-            </span>
-          )}
-          {!isMobile && revealed && livePeerPins.length === 0 && (
-            <label className="hud-panel mt-2 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-3 text-xs text-[var(--ink-secondary)]">
-              <input
-                type="checkbox"
-                checked={showSampleGroupPins}
-                onChange={(event) => setShowSampleGroupPins(event.target.checked)}
-              />
-              Show sample group pins
-            </label>
-          )}
         </div>
-      </header>
-      </>
       )}
 
       {!isMobile && (
@@ -1384,7 +1264,7 @@ function PlayGameReady(props: Props) {
           type="button"
           data-testid="specimen-panel-toggle"
           onClick={() => setSpecimenPanelOpen(true)}
-          className="absolute left-4 top-24 z-20 inline-flex h-10 items-center rounded-xl border border-white/12 bg-[#0a130f]/92 px-3 text-xs text-[var(--ink-primary)]"
+          className="absolute left-4 top-4 z-20 inline-flex h-10 items-center rounded-xl border border-white/12 bg-[#0a130f]/92 px-3 text-xs text-[var(--ink-primary)]"
         >
           Split View
         </button>
@@ -1921,15 +1801,22 @@ function PlayGameReady(props: Props) {
       )}
 
       </main>
+      </div>
 
       {reviewingComplete && (
         <div
           data-testid="completed-run-bar"
-          className="safe-hud-bottom pointer-events-auto absolute inset-x-3 z-30 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/12 bg-[rgba(11,22,27,0.92)] px-3 py-3 text-sm text-[var(--ink-primary)] shadow-[0_12px_40px_rgba(0,0,0,0.45)] md:inset-x-auto md:left-1/2 md:w-[min(92vw,28rem)] md:-translate-x-1/2"
+          className="safe-hud-bottom pointer-events-auto absolute inset-x-3 z-30 flex flex-nowrap items-center justify-center gap-2 rounded-2xl border border-[#e5d5ad]/14 bg-[rgba(13,25,20,0.96)] px-3 py-2.5 text-sm text-[var(--ink-primary)] shadow-[0_12px_40px_rgba(0,0,0,0.45)] md:inset-x-auto md:left-1/2 md:w-[min(92vw,28rem)] md:-translate-x-1/2"
         >
-          <p className="min-w-0 flex-1 text-center text-[var(--ink-secondary)] md:text-left">
-            {mode === "pack" ? "Pack saved" : mode === "challenge" ? "Challenge saved" : "Daily 5 saved"}
-            {finished ? ` · ${finished.totalScore}` : ""}
+          <p className="min-w-0 shrink whitespace-nowrap text-[var(--ink-secondary)]">
+            <span className="sm:hidden">
+              {mode === "pack" ? "Saved" : mode === "challenge" ? "Saved" : "Saved"}
+              {finished ? ` · ${finished.totalScore}` : ""}
+            </span>
+            <span className="hidden sm:inline">
+              {mode === "pack" ? "Pack saved" : mode === "challenge" ? "Challenge saved" : "Daily 5 saved"}
+              {finished ? ` · ${finished.totalScore}` : ""}
+            </span>
           </p>
           <button
             type="button"

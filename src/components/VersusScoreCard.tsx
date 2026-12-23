@@ -58,8 +58,10 @@ export function VersusScoreCard({ result, challenge, onInspect, onRematch, onClo
       >
         {outcome.label}
       </p>
-      <p className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#1a1408]">
-        <NaturalistRankCrest rankId={artRankId(rank.id)} size={22} />
+      <p className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#102016]">
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#102016]">
+          <NaturalistRankCrest rankId={artRankId(rank.id)} size={20} />
+        </span>
         {rank.title}
       </p>
       <p className="mt-2 text-sm text-[var(--ink-secondary)]">
