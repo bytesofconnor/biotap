@@ -1640,7 +1640,7 @@ function PlayGameReady(props: Props) {
       {isMobile && revealed && !finished && currentGuess && reveal && (
         <div
           id="field-note-panel"
-          className={`field-note-sheet hud-panel fixed z-40 flex flex-col bg-[var(--surface-card)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
+          className={`field-note-sheet fixed z-40 flex flex-col border border-white/12 bg-[var(--surface-card)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
             sheetPeek
               ? "is-peek pointer-events-auto inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-2xl border border-white/12 p-4"
               : sheetExpanded || sheet.state === "dragging"
