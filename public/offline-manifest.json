@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T18:45:30.648Z",
+  "generatedAt": "2026-12-23T19:12:30.938Z",
   "version": "v1",
   "shell": [
     "/",
@@ -474,6 +474,26 @@
     "/models/capybara.2c89541f.glb",
     "/models/snow-leopard.b5bf423f.glb"
   ],
+  "modelsAvailable": [
+    "/models/african-bush-elephant.609983a9.glb",
+    "/models/arctic-fox.4b671ab5.glb",
+    "/models/axolotl.fd6ef3be.glb",
+    "/models/bald-eagle.feee6331.glb",
+    "/models/bengal-tiger.08be28c3.glb",
+    "/models/capybara.2c89541f.glb",
+    "/models/emperor-penguin.4c4424ba.glb",
+    "/models/giant-panda.0fc9f46c.glb",
+    "/models/grizzly-bear.ea8548ca.glb",
+    "/models/jaguar.134bf2f9.glb",
+    "/models/mountain-gorilla.562b14c1.glb",
+    "/models/polar-bear.9b309e89.glb",
+    "/models/red-kangaroo.b73002e2.glb",
+    "/models/red-panda.2b42cbf9.glb",
+    "/models/saltwater-crocodile.829e5bd6.glb",
+    "/models/scarlet-macaw.913ac18e.glb",
+    "/models/snow-leopard.b5bf423f.glb",
+    "/models/snowy-owl.1da3d300.glb"
+  ],
   "audio": [
     "/audio/birds/andean-cock-of-the-rock.mp3",
     "/audio/birds/atlantic-puffin.mp3",
@@ -821,6 +841,7 @@
     "assets": 109,
     "tiles": 341,
     "models": 4,
+    "modelsAvailable": 18,
     "audio": 33,
     "photos": 250,
     "nextStatic": 53,

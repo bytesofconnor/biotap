@@ -39,9 +39,21 @@ function collectPhotoUrls() {
   return [...urls];
 }
 
+/** Keep SW install fast: only precache the original pilot GLBs. Runtime cache-first covers the rest. */
+const INSTALL_MODEL_FILES = new Set([
+  "snow-leopard.b5bf423f.glb",
+  "arctic-fox.4b671ab5.glb",
+  "capybara.2c89541f.glb",
+  "bald-eagle.feee6331.glb",
+]);
+
 const publicFiles = walk(PUBLIC).filter((file) => !file.endsWith(".map"));
 const tiles = publicFiles.filter((file) => file.includes(`${join("offline-tiles")}`)).map(toPublicUrl);
-const models = publicFiles.filter((file) => file.includes(`${join("models")}`) && file.endsWith(".glb")).map(toPublicUrl);
+const allModels = publicFiles
+  .filter((file) => file.includes(`${join("models")}`) && file.endsWith(".glb"))
+  .map(toPublicUrl)
+  .sort();
+const models = allModels.filter((url) => INSTALL_MODEL_FILES.has(url.slice("/models/".length)));
 const audio = publicFiles.filter((file) => file.includes(`${join("audio")}`) && file.endsWith(".mp3")).map(toPublicUrl);
 const icons = publicFiles
   .filter((file) => /(?:^|\/)(?:icons\/|icon-|apple-touch-icon|biotap-mark|favicon)/.test(toPublicUrl(file)))
@@ -95,6 +107,8 @@ const manifest = {
   assets,
   tiles,
   models,
+  /** Full on-disk roster for intentional flight-pack downloads (not SW install). */
+  modelsAvailable: allModels,
   audio,
   photos,
   nextStatic,
@@ -103,6 +117,7 @@ const manifest = {
     assets: assets.length,
     tiles: tiles.length,
     models: models.length,
+    modelsAvailable: allModels.length,
     audio: audio.length,
     photos: photos.length,
     nextStatic: nextStatic.length,
@@ -113,5 +128,5 @@ const manifest = {
 mkdirSync(PUBLIC, { recursive: true });
 writeFileSync(join(PUBLIC, "offline-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(
-  `offline-manifest: ${manifest.counts.total} urls (${manifest.counts.tiles} tiles, ${manifest.counts.models} models, ${manifest.counts.photos} photos, ${manifest.counts.nextStatic} chunks)`,
+  `offline-manifest: ${manifest.counts.total} urls (${manifest.counts.tiles} tiles, ${manifest.counts.models} install models / ${manifest.counts.modelsAvailable} available, ${manifest.counts.photos} photos, ${manifest.counts.nextStatic} chunks)`,
 );
