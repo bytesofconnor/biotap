@@ -10,6 +10,7 @@ export type PlaySession = {
   packSlug?: string;
   specimenId?: string;
   challenge?: string;
+  replay?: boolean;
   roundIndex: number;
   guesses: RoundGuess[];
   pending: LngLat | null;
@@ -40,6 +41,7 @@ export function loadPlaySession(): PlaySession | null {
       deductionHints: Number(parsed.deductionHints) || 0,
       mobilePhase: parsed.mobilePhase === "globe" ? "globe" : "dossier",
       runStarted: Boolean(parsed.runStarted),
+      ...(parsed.replay ? { replay: true } : {}),
     };
   } catch {
     return null;
@@ -74,6 +76,7 @@ export function sessionMatches(
     packSlug?: string;
     specimenId?: string;
     challenge?: string;
+    replay?: boolean;
   },
 ): session is PlaySession {
   if (!session) return false;
@@ -81,6 +84,7 @@ export function sessionMatches(
   if ((session.packSlug ?? "") !== (identity.packSlug ?? "")) return false;
   if ((session.specimenId ?? "") !== (identity.specimenId ?? "")) return false;
   if ((session.challenge ?? "") !== (identity.challenge ?? "")) return false;
+  if (Boolean(session.replay) !== Boolean(identity.replay)) return false;
   return true;
 }
 

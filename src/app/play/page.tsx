@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { PlayGame } from "@/components/PlayGame";
-import { puzzleNumberForDate, todayIso } from "@/domain/daily";
+import { isIsoDate, puzzleNumberForDate, todayIso } from "@/domain/daily";
 import { biotapShareMetadata } from "@/lib/og";
 
 export async function generateMetadata({
@@ -9,7 +9,7 @@ export async function generateMetadata({
   searchParams: Promise<{ mode?: string; date?: string; challenge?: string }>;
 }) {
   const params = await searchParams;
-  const date = params.date ?? todayIso();
+  const date = params.date && isIsoDate(params.date) ? params.date : todayIso();
   const puzzleNumber = puzzleNumberForDate(date);
   if (params.challenge) {
     return biotapShareMetadata({

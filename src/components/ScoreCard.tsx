@@ -7,6 +7,8 @@ import { GoogleSignInCard } from "@/components/GoogleSignInCard";
 import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
 import { artRankId } from "@/components/art/artIds";
 import { getSpecies } from "@/data";
+import { formatArchiveDayLabel, isCaughtUpLater, playHrefForDate } from "@/domain/archive";
+import { todayIso } from "@/domain/daily";
 import { nextScoreRank, rankForScore } from "@/domain/ranks";
 import { DAILY_MULTIPLIERS, scoreTone } from "@/domain/scoring";
 import type { RunResult } from "@/domain/types";
@@ -26,9 +28,10 @@ type Props = {
   onInspect: (index: number) => void;
   onToast: (message: string) => void;
   onClose: () => void;
+  practiceReplay?: boolean;
 };
 
-export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Props) {
+export function ScoreCard({ result, shareText, onInspect, onToast, onClose, practiceReplay = false }: Props) {
   const stats = loadStats();
   const streak = stats.streak.current;
   const rank = rankForScore(result.totalScore);
@@ -127,7 +130,13 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
     >
         <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5">
         <div>
-        <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">DAILY SCORE CARD</p>
+        <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">
+          {practiceReplay
+            ? "PRACTICE REPLAY"
+            : result.mode === "archive"
+              ? `ARCHIVE · ${formatArchiveDayLabel(result.date).toUpperCase()} · #${result.puzzleNumber}`
+              : "DAILY SCORE CARD"}
+        </p>
         <h2 id="daily-score-title" className="font-serif tnum mt-1 text-5xl text-white">
           {result.totalScore}
           <span className="text-2xl text-[var(--ink-muted)]"> / {result.maxScore}</span>
@@ -151,7 +160,15 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
             </span>
             {rank.title}
           </span>
-          <span className="text-sm text-[#c5d2cb]">Streak {streak}</span>
+          {practiceReplay ? (
+            <span className="text-sm text-[#c5d2cb]">Practice replay · saved score unchanged</span>
+          ) : isCaughtUpLater(result) ? (
+            <span className="rounded-full bg-[var(--accent-brass-tint)] px-2.5 py-1 text-sm text-[var(--accent-brass)]">
+              Caught up later
+            </span>
+          ) : (
+            <span className="text-sm text-[#c5d2cb]">Streak {streak}</span>
+          )}
         </div>
         <p className="mt-2 text-sm leading-relaxed text-[#d5e0da]">{rank.tip}</p>
         {upcoming && (
@@ -222,6 +239,14 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
             >
               Save Card PNG
             </button>
+          )}
+          {(result.mode === "daily" || result.mode === "archive") && !practiceReplay && (
+            <Link
+              href={playHrefForDate(result.date, todayIso(), true)}
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-white/15 px-4 py-2 text-sm"
+            >
+              Replay (practice)
+            </Link>
           )}
           <Link href="/play?mode=birds" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
             Play Birds Mode

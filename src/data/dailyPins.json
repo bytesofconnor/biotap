@@ -1,0 +1,3415 @@
+{
+  "start": "2026-09-01",
+  "through": "2027-12-31",
+  "days": {
+    "2026-09-01": [
+      "american-bison",
+      "magellanic-penguin",
+      "muskox",
+      "platypus",
+      "wandering-albatross"
+    ],
+    "2026-09-02": [
+      "red-kangaroo",
+      "leatherback-sea-turtle",
+      "przewalskis-horse",
+      "aye-aye",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-09-03": [
+      "greater-roadrunner",
+      "magellanic-penguin",
+      "spectacled-bear",
+      "addax",
+      "tasmanian-devil"
+    ],
+    "2026-09-04": [
+      "keel-billed-toucan",
+      "leatherback-sea-turtle",
+      "saltwater-crocodile",
+      "arctic-fox",
+      "emperor-penguin"
+    ],
+    "2026-09-05": [
+      "fennec-fox",
+      "vicuna",
+      "bengal-tiger",
+      "platypus",
+      "coelacanth"
+    ],
+    "2026-09-06": [
+      "fennec-fox",
+      "atlantic-puffin",
+      "mandrill",
+      "red-panda",
+      "mountain-gorilla"
+    ],
+    "2026-09-07": [
+      "fennec-fox",
+      "king-penguin",
+      "narwhal",
+      "arctic-fox",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-09-08": [
+      "polar-bear",
+      "maned-wolf",
+      "proboscis-monkey",
+      "arctic-fox",
+      "wild-bactrian-camel"
+    ],
+    "2026-09-09": [
+      "red-kangaroo",
+      "beluga",
+      "narwhal",
+      "arctic-fox",
+      "tasmanian-devil"
+    ],
+    "2026-09-10": [
+      "red-kangaroo",
+      "giant-river-otter",
+      "argali",
+      "addax",
+      "wandering-albatross"
+    ],
+    "2026-09-11": [
+      "whale-shark",
+      "gelada",
+      "giant-anteater",
+      "aye-aye",
+      "axolotl"
+    ],
+    "2026-09-12": [
+      "african-grey-parrot",
+      "magellanic-penguin",
+      "leopard-seal",
+      "harpy-eagle",
+      "wandering-albatross"
+    ],
+    "2026-09-13": [
+      "american-bison",
+      "maned-wolf",
+      "spectacled-bear",
+      "platypus",
+      "axolotl"
+    ],
+    "2026-09-14": [
+      "keel-billed-toucan",
+      "beluga",
+      "spectacled-bear",
+      "pygmy-hippopotamus",
+      "tasmanian-devil"
+    ],
+    "2026-09-15": [
+      "american-bison",
+      "jaguar",
+      "proboscis-monkey",
+      "aye-aye",
+      "coelacanth"
+    ],
+    "2026-09-16": [
+      "african-grey-parrot",
+      "gemsbok",
+      "pallas-cat",
+      "platypus",
+      "wild-bactrian-camel"
+    ],
+    "2026-09-17": [
+      "northern-cardinal",
+      "giant-river-otter",
+      "bengal-tiger",
+      "pygmy-hippopotamus",
+      "axolotl"
+    ],
+    "2026-09-18": [
+      "keel-billed-toucan",
+      "gelada",
+      "proboscis-monkey",
+      "platypus",
+      "tasmanian-devil"
+    ],
+    "2026-09-19": [
+      "polar-bear",
+      "vicuna",
+      "leopard-seal",
+      "pygmy-hippopotamus",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-09-20": [
+      "red-kangaroo",
+      "southern-cassowary",
+      "proboscis-monkey",
+      "arctic-fox",
+      "wild-bactrian-camel"
+    ],
+    "2026-09-21": [
+      "fennec-fox",
+      "wolverine",
+      "pallas-cat",
+      "harpy-eagle",
+      "emperor-penguin"
+    ],
+    "2026-09-22": [
+      "african-grey-parrot",
+      "capybara",
+      "przewalskis-horse",
+      "harpy-eagle",
+      "wild-bactrian-camel"
+    ],
+    "2026-09-23": [
+      "greater-roadrunner",
+      "gemsbok",
+      "grizzly-bear",
+      "markhor",
+      "komodo-dragon"
+    ],
+    "2026-09-24": [
+      "polar-bear",
+      "jaguar",
+      "grizzly-bear",
+      "shoebill",
+      "wild-bactrian-camel"
+    ],
+    "2026-09-25": [
+      "african-bush-elephant",
+      "leatherback-sea-turtle",
+      "narwhal",
+      "markhor",
+      "axolotl"
+    ],
+    "2026-09-26": [
+      "african-grey-parrot",
+      "vicuna",
+      "iberian-lynx",
+      "aye-aye",
+      "okapi"
+    ],
+    "2026-09-27": [
+      "fennec-fox",
+      "magellanic-penguin",
+      "proboscis-monkey",
+      "harpy-eagle",
+      "tasmanian-devil"
+    ],
+    "2026-09-28": [
+      "american-bison",
+      "maned-wolf",
+      "saltwater-crocodile",
+      "harpy-eagle",
+      "coelacanth"
+    ],
+    "2026-09-29": [
+      "northern-cardinal",
+      "vicuna",
+      "snowy-owl",
+      "harpy-eagle",
+      "coelacanth"
+    ],
+    "2026-09-30": [
+      "polar-bear",
+      "gelada",
+      "clouded-leopard",
+      "addax",
+      "axolotl"
+    ],
+    "2026-10-01": [
+      "american-bison",
+      "gemsbok",
+      "pallas-cat",
+      "shoebill",
+      "komodo-dragon"
+    ],
+    "2026-10-02": [
+      "fennec-fox",
+      "guanaco",
+      "proboscis-monkey",
+      "shoebill",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-10-03": [
+      "fennec-fox",
+      "southern-cassowary",
+      "iberian-lynx",
+      "markhor",
+      "emperor-penguin"
+    ],
+    "2026-10-04": [
+      "northern-cardinal",
+      "gelada",
+      "mandrill",
+      "aye-aye",
+      "wild-bactrian-camel"
+    ],
+    "2026-10-05": [
+      "fennec-fox",
+      "giant-panda",
+      "leopard-seal",
+      "shoebill",
+      "komodo-dragon"
+    ],
+    "2026-10-06": [
+      "greater-roadrunner",
+      "giant-panda",
+      "giant-anteater",
+      "shoebill",
+      "axolotl"
+    ],
+    "2026-10-07": [
+      "keel-billed-toucan",
+      "magellanic-penguin",
+      "thorny-devil",
+      "harpy-eagle",
+      "mountain-gorilla"
+    ],
+    "2026-10-08": [
+      "greater-roadrunner",
+      "giant-panda",
+      "spectacled-bear",
+      "addax",
+      "wild-bactrian-camel"
+    ],
+    "2026-10-09": [
+      "african-bush-elephant",
+      "walrus",
+      "iberian-lynx",
+      "addax",
+      "emperor-penguin"
+    ],
+    "2026-10-10": [
+      "red-kangaroo",
+      "beluga",
+      "muskox",
+      "harpy-eagle",
+      "okapi"
+    ],
+    "2026-10-11": [
+      "african-grey-parrot",
+      "beluga",
+      "ring-tailed-lemur",
+      "markhor",
+      "mountain-gorilla"
+    ],
+    "2026-10-12": [
+      "polar-bear",
+      "leatherback-sea-turtle",
+      "snow-leopard",
+      "arctic-fox",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-10-13": [
+      "whale-shark",
+      "gelada",
+      "leopard-seal",
+      "harpy-eagle",
+      "okapi"
+    ],
+    "2026-10-14": [
+      "fennec-fox",
+      "walrus",
+      "muskox",
+      "aye-aye",
+      "okapi"
+    ],
+    "2026-10-15": [
+      "northern-cardinal",
+      "giant-panda",
+      "przewalskis-horse",
+      "markhor",
+      "marine-iguana"
+    ],
+    "2026-10-16": [
+      "african-grey-parrot",
+      "southern-cassowary",
+      "narwhal",
+      "arctic-fox",
+      "axolotl"
+    ],
+    "2026-10-17": [
+      "whale-shark",
+      "walrus",
+      "pallas-cat",
+      "shoebill",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-10-18": [
+      "american-bison",
+      "vicuna",
+      "grizzly-bear",
+      "red-panda",
+      "marine-iguana"
+    ],
+    "2026-10-19": [
+      "whale-shark",
+      "giant-panda",
+      "bongo",
+      "addax",
+      "axolotl"
+    ],
+    "2026-10-20": [
+      "red-kangaroo",
+      "king-penguin",
+      "giant-anteater",
+      "harpy-eagle",
+      "okapi"
+    ],
+    "2026-10-21": [
+      "american-bison",
+      "scarlet-macaw",
+      "giant-anteater",
+      "aye-aye",
+      "tasmanian-devil"
+    ],
+    "2026-10-22": [
+      "northern-cardinal",
+      "beluga",
+      "spectacled-bear",
+      "red-panda",
+      "tasmanian-devil"
+    ],
+    "2026-10-23": [
+      "fennec-fox",
+      "koala",
+      "argali",
+      "red-panda",
+      "okapi"
+    ],
+    "2026-10-24": [
+      "whale-shark",
+      "jaguar",
+      "iberian-lynx",
+      "platypus",
+      "komodo-dragon"
+    ],
+    "2026-10-25": [
+      "greater-roadrunner",
+      "gelada",
+      "clouded-leopard",
+      "aye-aye",
+      "okapi"
+    ],
+    "2026-10-26": [
+      "american-bison",
+      "scarlet-macaw",
+      "thorny-devil",
+      "aye-aye",
+      "okapi"
+    ],
+    "2026-10-27": [
+      "whale-shark",
+      "wolverine",
+      "grizzly-bear",
+      "harpy-eagle",
+      "wild-bactrian-camel"
+    ],
+    "2026-10-28": [
+      "american-bison",
+      "magellanic-penguin",
+      "thorny-devil",
+      "shoebill",
+      "coelacanth"
+    ],
+    "2026-10-29": [
+      "african-bush-elephant",
+      "jaguar",
+      "proboscis-monkey",
+      "markhor",
+      "axolotl"
+    ],
+    "2026-10-30": [
+      "keel-billed-toucan",
+      "vicuna",
+      "proboscis-monkey",
+      "arctic-fox",
+      "wild-bactrian-camel"
+    ],
+    "2026-10-31": [
+      "african-grey-parrot",
+      "bald-eagle",
+      "proboscis-monkey",
+      "aye-aye",
+      "komodo-dragon"
+    ],
+    "2026-11-01": [
+      "polar-bear",
+      "giant-river-otter",
+      "mandrill",
+      "arctic-fox",
+      "mountain-gorilla"
+    ],
+    "2026-11-02": [
+      "greater-roadrunner",
+      "koala",
+      "clouded-leopard",
+      "harpy-eagle",
+      "emperor-penguin"
+    ],
+    "2026-11-03": [
+      "african-grey-parrot",
+      "vicuna",
+      "snow-leopard",
+      "aye-aye",
+      "tasmanian-devil"
+    ],
+    "2026-11-04": [
+      "whale-shark",
+      "king-penguin",
+      "argali",
+      "arctic-fox",
+      "emperor-penguin"
+    ],
+    "2026-11-05": [
+      "whale-shark",
+      "maned-wolf",
+      "snowy-owl",
+      "shoebill",
+      "komodo-dragon"
+    ],
+    "2026-11-06": [
+      "polar-bear",
+      "leatherback-sea-turtle",
+      "pallas-cat",
+      "red-panda",
+      "axolotl"
+    ],
+    "2026-11-07": [
+      "red-kangaroo",
+      "bald-eagle",
+      "snowy-owl",
+      "aye-aye",
+      "okapi"
+    ],
+    "2026-11-08": [
+      "greater-roadrunner",
+      "maned-wolf",
+      "spectacled-bear",
+      "arctic-fox",
+      "marine-iguana"
+    ],
+    "2026-11-09": [
+      "red-kangaroo",
+      "gelada",
+      "ring-tailed-lemur",
+      "markhor",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-11-10": [
+      "american-bison",
+      "koala",
+      "giant-anteater",
+      "addax",
+      "emperor-penguin"
+    ],
+    "2026-11-11": [
+      "american-bison",
+      "jaguar",
+      "spectacled-bear",
+      "addax",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-11-12": [
+      "fennec-fox",
+      "walrus",
+      "muskox",
+      "red-panda",
+      "komodo-dragon"
+    ],
+    "2026-11-13": [
+      "keel-billed-toucan",
+      "guanaco",
+      "proboscis-monkey",
+      "pygmy-hippopotamus",
+      "coelacanth"
+    ],
+    "2026-11-14": [
+      "african-grey-parrot",
+      "wolverine",
+      "toco-toucan",
+      "platypus",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-11-15": [
+      "african-bush-elephant",
+      "gemsbok",
+      "spectacled-bear",
+      "aye-aye",
+      "komodo-dragon"
+    ],
+    "2026-11-16": [
+      "african-grey-parrot",
+      "vicuna",
+      "toco-toucan",
+      "arctic-fox",
+      "wandering-albatross"
+    ],
+    "2026-11-17": [
+      "polar-bear",
+      "magellanic-penguin",
+      "thorny-devil",
+      "markhor",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-11-18": [
+      "northern-cardinal",
+      "capybara",
+      "snowy-owl",
+      "pygmy-hippopotamus",
+      "komodo-dragon"
+    ],
+    "2026-11-19": [
+      "fennec-fox",
+      "bald-eagle",
+      "snowy-owl",
+      "shoebill",
+      "komodo-dragon"
+    ],
+    "2026-11-20": [
+      "whale-shark",
+      "maned-wolf",
+      "ring-tailed-lemur",
+      "pygmy-hippopotamus",
+      "okapi"
+    ],
+    "2026-11-21": [
+      "greater-roadrunner",
+      "king-penguin",
+      "pallas-cat",
+      "aye-aye",
+      "komodo-dragon"
+    ],
+    "2026-11-22": [
+      "polar-bear",
+      "magellanic-penguin",
+      "pallas-cat",
+      "platypus",
+      "okapi"
+    ],
+    "2026-11-23": [
+      "northern-cardinal",
+      "gemsbok",
+      "snow-leopard",
+      "aye-aye",
+      "komodo-dragon"
+    ],
+    "2026-11-24": [
+      "greater-roadrunner",
+      "gelada",
+      "argali",
+      "arctic-fox",
+      "coelacanth"
+    ],
+    "2026-11-25": [
+      "northern-cardinal",
+      "leatherback-sea-turtle",
+      "giant-anteater",
+      "platypus",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-11-26": [
+      "greater-roadrunner",
+      "giant-river-otter",
+      "ring-tailed-lemur",
+      "aye-aye",
+      "okapi"
+    ],
+    "2026-11-27": [
+      "northern-cardinal",
+      "giant-river-otter",
+      "ring-tailed-lemur",
+      "addax",
+      "marine-iguana"
+    ],
+    "2026-11-28": [
+      "american-bison",
+      "leatherback-sea-turtle",
+      "mandrill",
+      "aye-aye",
+      "axolotl"
+    ],
+    "2026-11-29": [
+      "whale-shark",
+      "quokka",
+      "clouded-leopard",
+      "red-panda",
+      "coelacanth"
+    ],
+    "2026-11-30": [
+      "fennec-fox",
+      "bald-eagle",
+      "przewalskis-horse",
+      "markhor",
+      "wandering-albatross"
+    ],
+    "2026-12-01": [
+      "polar-bear",
+      "king-penguin",
+      "bongo",
+      "markhor",
+      "axolotl"
+    ],
+    "2026-12-02": [
+      "polar-bear",
+      "southern-cassowary",
+      "przewalskis-horse",
+      "addax",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-12-03": [
+      "greater-roadrunner",
+      "quokka",
+      "iberian-lynx",
+      "addax",
+      "okapi"
+    ],
+    "2026-12-04": [
+      "northern-cardinal",
+      "vicuna",
+      "snowy-owl",
+      "pygmy-hippopotamus",
+      "coelacanth"
+    ],
+    "2026-12-05": [
+      "keel-billed-toucan",
+      "atlantic-puffin",
+      "toco-toucan",
+      "markhor",
+      "okapi"
+    ],
+    "2026-12-06": [
+      "polar-bear",
+      "koala",
+      "przewalskis-horse",
+      "aye-aye",
+      "tasmanian-devil"
+    ],
+    "2026-12-07": [
+      "polar-bear",
+      "king-penguin",
+      "argali",
+      "addax",
+      "tasmanian-devil"
+    ],
+    "2026-12-08": [
+      "american-bison",
+      "bald-eagle",
+      "snow-leopard",
+      "platypus",
+      "wandering-albatross"
+    ],
+    "2026-12-09": [
+      "keel-billed-toucan",
+      "vicuna",
+      "iberian-lynx",
+      "arctic-fox",
+      "wandering-albatross"
+    ],
+    "2026-12-10": [
+      "african-grey-parrot",
+      "capybara",
+      "muskox",
+      "markhor",
+      "wild-bactrian-camel"
+    ],
+    "2026-12-11": [
+      "african-grey-parrot",
+      "walrus",
+      "narwhal",
+      "platypus",
+      "mountain-gorilla"
+    ],
+    "2026-12-12": [
+      "american-bison",
+      "walrus",
+      "pallas-cat",
+      "pygmy-hippopotamus",
+      "komodo-dragon"
+    ],
+    "2026-12-13": [
+      "northern-cardinal",
+      "atlantic-puffin",
+      "toco-toucan",
+      "platypus",
+      "axolotl"
+    ],
+    "2026-12-14": [
+      "american-bison",
+      "southern-cassowary",
+      "saltwater-crocodile",
+      "red-panda",
+      "marine-iguana"
+    ],
+    "2026-12-15": [
+      "whale-shark",
+      "scarlet-macaw",
+      "narwhal",
+      "platypus",
+      "komodo-dragon"
+    ],
+    "2026-12-16": [
+      "whale-shark",
+      "scarlet-macaw",
+      "bengal-tiger",
+      "harpy-eagle",
+      "komodo-dragon"
+    ],
+    "2026-12-17": [
+      "american-bison",
+      "southern-cassowary",
+      "muskox",
+      "arctic-fox",
+      "wild-bactrian-camel"
+    ],
+    "2026-12-18": [
+      "whale-shark",
+      "koala",
+      "spectacled-bear",
+      "addax",
+      "tasmanian-devil"
+    ],
+    "2026-12-19": [
+      "american-bison",
+      "magellanic-penguin",
+      "argali",
+      "addax",
+      "axolotl"
+    ],
+    "2026-12-20": [
+      "polar-bear",
+      "koala",
+      "przewalskis-horse",
+      "harpy-eagle",
+      "komodo-dragon"
+    ],
+    "2026-12-21": [
+      "greater-roadrunner",
+      "guanaco",
+      "leopard-seal",
+      "addax",
+      "coelacanth"
+    ],
+    "2026-12-22": [
+      "northern-cardinal",
+      "gelada",
+      "pallas-cat",
+      "markhor",
+      "marine-iguana"
+    ],
+    "2026-12-23": [
+      "whale-shark",
+      "walrus",
+      "pallas-cat",
+      "addax",
+      "axolotl"
+    ],
+    "2026-12-24": [
+      "northern-cardinal",
+      "guanaco",
+      "grizzly-bear",
+      "shoebill",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-12-25": [
+      "american-bison",
+      "jaguar",
+      "iberian-lynx",
+      "markhor",
+      "coelacanth"
+    ],
+    "2026-12-26": [
+      "greater-roadrunner",
+      "gemsbok",
+      "argali",
+      "harpy-eagle",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-12-27": [
+      "northern-cardinal",
+      "gelada",
+      "muskox",
+      "addax",
+      "emperor-penguin"
+    ],
+    "2026-12-28": [
+      "african-grey-parrot",
+      "guanaco",
+      "snow-leopard",
+      "arctic-fox",
+      "wandering-albatross"
+    ],
+    "2026-12-29": [
+      "northern-cardinal",
+      "maned-wolf",
+      "thorny-devil",
+      "shoebill",
+      "emperor-penguin"
+    ],
+    "2026-12-30": [
+      "african-grey-parrot",
+      "beluga",
+      "iberian-lynx",
+      "arctic-fox",
+      "socotra-dragon-blood-tree"
+    ],
+    "2026-12-31": [
+      "african-bush-elephant",
+      "walrus",
+      "argali",
+      "markhor",
+      "emperor-penguin"
+    ],
+    "2027-01-01": [
+      "northern-cardinal",
+      "atlantic-puffin",
+      "toco-toucan",
+      "shoebill",
+      "komodo-dragon"
+    ],
+    "2027-01-02": [
+      "red-kangaroo",
+      "capybara",
+      "ring-tailed-lemur",
+      "pygmy-hippopotamus",
+      "marine-iguana"
+    ],
+    "2027-01-03": [
+      "fennec-fox",
+      "southern-cassowary",
+      "bongo",
+      "red-panda",
+      "wandering-albatross"
+    ],
+    "2027-01-04": [
+      "greater-roadrunner",
+      "atlantic-puffin",
+      "narwhal",
+      "shoebill",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-01-05": [
+      "greater-roadrunner",
+      "gemsbok",
+      "bengal-tiger",
+      "markhor",
+      "marine-iguana"
+    ],
+    "2027-01-06": [
+      "keel-billed-toucan",
+      "koala",
+      "pallas-cat",
+      "arctic-fox",
+      "wild-bactrian-camel"
+    ],
+    "2027-01-07": [
+      "american-bison",
+      "gemsbok",
+      "muskox",
+      "platypus",
+      "wild-bactrian-camel"
+    ],
+    "2027-01-08": [
+      "greater-roadrunner",
+      "atlantic-puffin",
+      "przewalskis-horse",
+      "markhor",
+      "okapi"
+    ],
+    "2027-01-09": [
+      "whale-shark",
+      "guanaco",
+      "proboscis-monkey",
+      "harpy-eagle",
+      "marine-iguana"
+    ],
+    "2027-01-10": [
+      "african-grey-parrot",
+      "southern-cassowary",
+      "giant-anteater",
+      "addax",
+      "wild-bactrian-camel"
+    ],
+    "2027-01-11": [
+      "polar-bear",
+      "gelada",
+      "argali",
+      "addax",
+      "axolotl"
+    ],
+    "2027-01-12": [
+      "african-bush-elephant",
+      "gelada",
+      "snow-leopard",
+      "shoebill",
+      "wandering-albatross"
+    ],
+    "2027-01-13": [
+      "american-bison",
+      "wolverine",
+      "proboscis-monkey",
+      "shoebill",
+      "coelacanth"
+    ],
+    "2027-01-14": [
+      "red-kangaroo",
+      "capybara",
+      "argali",
+      "red-panda",
+      "marine-iguana"
+    ],
+    "2027-01-15": [
+      "african-grey-parrot",
+      "guanaco",
+      "ring-tailed-lemur",
+      "addax",
+      "tasmanian-devil"
+    ],
+    "2027-01-16": [
+      "fennec-fox",
+      "vicuna",
+      "pallas-cat",
+      "harpy-eagle",
+      "okapi"
+    ],
+    "2027-01-17": [
+      "whale-shark",
+      "gelada",
+      "snowy-owl",
+      "arctic-fox",
+      "emperor-penguin"
+    ],
+    "2027-01-18": [
+      "greater-roadrunner",
+      "southern-cassowary",
+      "snow-leopard",
+      "platypus",
+      "coelacanth"
+    ],
+    "2027-01-19": [
+      "keel-billed-toucan",
+      "scarlet-macaw",
+      "bongo",
+      "addax",
+      "okapi"
+    ],
+    "2027-01-20": [
+      "northern-cardinal",
+      "atlantic-puffin",
+      "ring-tailed-lemur",
+      "shoebill",
+      "emperor-penguin"
+    ],
+    "2027-01-21": [
+      "greater-roadrunner",
+      "king-penguin",
+      "spectacled-bear",
+      "shoebill",
+      "marine-iguana"
+    ],
+    "2027-01-22": [
+      "whale-shark",
+      "gelada",
+      "leopard-seal",
+      "markhor",
+      "tasmanian-devil"
+    ],
+    "2027-01-23": [
+      "greater-roadrunner",
+      "king-penguin",
+      "narwhal",
+      "red-panda",
+      "coelacanth"
+    ],
+    "2027-01-24": [
+      "fennec-fox",
+      "walrus",
+      "ring-tailed-lemur",
+      "red-panda",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-01-25": [
+      "red-kangaroo",
+      "gelada",
+      "giant-anteater",
+      "aye-aye",
+      "wild-bactrian-camel"
+    ],
+    "2027-01-26": [
+      "red-kangaroo",
+      "guanaco",
+      "pallas-cat",
+      "addax",
+      "wandering-albatross"
+    ],
+    "2027-01-27": [
+      "fennec-fox",
+      "scarlet-macaw",
+      "mandrill",
+      "pygmy-hippopotamus",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-01-28": [
+      "keel-billed-toucan",
+      "quokka",
+      "grizzly-bear",
+      "addax",
+      "coelacanth"
+    ],
+    "2027-01-29": [
+      "keel-billed-toucan",
+      "leatherback-sea-turtle",
+      "ring-tailed-lemur",
+      "harpy-eagle",
+      "wild-bactrian-camel"
+    ],
+    "2027-01-30": [
+      "african-bush-elephant",
+      "quokka",
+      "przewalskis-horse",
+      "arctic-fox",
+      "axolotl"
+    ],
+    "2027-01-31": [
+      "whale-shark",
+      "koala",
+      "giant-anteater",
+      "platypus",
+      "tasmanian-devil"
+    ],
+    "2027-02-01": [
+      "african-bush-elephant",
+      "walrus",
+      "clouded-leopard",
+      "aye-aye",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-02-02": [
+      "american-bison",
+      "southern-cassowary",
+      "clouded-leopard",
+      "pygmy-hippopotamus",
+      "komodo-dragon"
+    ],
+    "2027-02-03": [
+      "african-grey-parrot",
+      "guanaco",
+      "przewalskis-horse",
+      "shoebill",
+      "wild-bactrian-camel"
+    ],
+    "2027-02-04": [
+      "whale-shark",
+      "king-penguin",
+      "snowy-owl",
+      "addax",
+      "okapi"
+    ],
+    "2027-02-05": [
+      "red-kangaroo",
+      "vicuna",
+      "snowy-owl",
+      "shoebill",
+      "wandering-albatross"
+    ],
+    "2027-02-06": [
+      "polar-bear",
+      "atlantic-puffin",
+      "argali",
+      "shoebill",
+      "wandering-albatross"
+    ],
+    "2027-02-07": [
+      "african-bush-elephant",
+      "atlantic-puffin",
+      "spectacled-bear",
+      "addax",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-02-08": [
+      "red-kangaroo",
+      "vicuna",
+      "bongo",
+      "harpy-eagle",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-02-09": [
+      "keel-billed-toucan",
+      "beluga",
+      "thorny-devil",
+      "aye-aye",
+      "wandering-albatross"
+    ],
+    "2027-02-10": [
+      "polar-bear",
+      "capybara",
+      "saltwater-crocodile",
+      "aye-aye",
+      "okapi"
+    ],
+    "2027-02-11": [
+      "whale-shark",
+      "guanaco",
+      "spectacled-bear",
+      "markhor",
+      "tasmanian-devil"
+    ],
+    "2027-02-12": [
+      "northern-cardinal",
+      "jaguar",
+      "clouded-leopard",
+      "platypus",
+      "okapi"
+    ],
+    "2027-02-13": [
+      "northern-cardinal",
+      "leatherback-sea-turtle",
+      "bongo",
+      "markhor",
+      "tasmanian-devil"
+    ],
+    "2027-02-14": [
+      "african-bush-elephant",
+      "gelada",
+      "snow-leopard",
+      "pygmy-hippopotamus",
+      "axolotl"
+    ],
+    "2027-02-15": [
+      "american-bison",
+      "giant-panda",
+      "przewalskis-horse",
+      "markhor",
+      "axolotl"
+    ],
+    "2027-02-16": [
+      "northern-cardinal",
+      "leatherback-sea-turtle",
+      "giant-anteater",
+      "arctic-fox",
+      "wild-bactrian-camel"
+    ],
+    "2027-02-17": [
+      "red-kangaroo",
+      "giant-river-otter",
+      "mandrill",
+      "red-panda",
+      "okapi"
+    ],
+    "2027-02-18": [
+      "greater-roadrunner",
+      "giant-panda",
+      "ring-tailed-lemur",
+      "harpy-eagle",
+      "okapi"
+    ],
+    "2027-02-19": [
+      "northern-cardinal",
+      "giant-panda",
+      "giant-anteater",
+      "platypus",
+      "wandering-albatross"
+    ],
+    "2027-02-20": [
+      "whale-shark",
+      "southern-cassowary",
+      "snow-leopard",
+      "aye-aye",
+      "tasmanian-devil"
+    ],
+    "2027-02-21": [
+      "african-bush-elephant",
+      "guanaco",
+      "przewalskis-horse",
+      "addax",
+      "tasmanian-devil"
+    ],
+    "2027-02-22": [
+      "fennec-fox",
+      "gemsbok",
+      "muskox",
+      "addax",
+      "tasmanian-devil"
+    ],
+    "2027-02-23": [
+      "keel-billed-toucan",
+      "jaguar",
+      "saltwater-crocodile",
+      "red-panda",
+      "coelacanth"
+    ],
+    "2027-02-24": [
+      "red-kangaroo",
+      "capybara",
+      "spectacled-bear",
+      "addax",
+      "wild-bactrian-camel"
+    ],
+    "2027-02-25": [
+      "american-bison",
+      "maned-wolf",
+      "bongo",
+      "addax",
+      "wandering-albatross"
+    ],
+    "2027-02-26": [
+      "african-bush-elephant",
+      "southern-cassowary",
+      "muskox",
+      "markhor",
+      "coelacanth"
+    ],
+    "2027-02-27": [
+      "whale-shark",
+      "gemsbok",
+      "giant-anteater",
+      "shoebill",
+      "axolotl"
+    ],
+    "2027-02-28": [
+      "red-kangaroo",
+      "vicuna",
+      "grizzly-bear",
+      "platypus",
+      "okapi"
+    ],
+    "2027-03-01": [
+      "american-bison",
+      "leatherback-sea-turtle",
+      "leopard-seal",
+      "pygmy-hippopotamus",
+      "wild-bactrian-camel"
+    ],
+    "2027-03-02": [
+      "whale-shark",
+      "giant-river-otter",
+      "bongo",
+      "platypus",
+      "emperor-penguin"
+    ],
+    "2027-03-03": [
+      "african-bush-elephant",
+      "capybara",
+      "toco-toucan",
+      "pygmy-hippopotamus",
+      "komodo-dragon"
+    ],
+    "2027-03-04": [
+      "polar-bear",
+      "southern-cassowary",
+      "clouded-leopard",
+      "red-panda",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-03-05": [
+      "keel-billed-toucan",
+      "southern-cassowary",
+      "snowy-owl",
+      "shoebill",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-03-06": [
+      "northern-cardinal",
+      "magellanic-penguin",
+      "argali",
+      "shoebill",
+      "axolotl"
+    ],
+    "2027-03-07": [
+      "fennec-fox",
+      "leatherback-sea-turtle",
+      "pallas-cat",
+      "platypus",
+      "tasmanian-devil"
+    ],
+    "2027-03-08": [
+      "northern-cardinal",
+      "maned-wolf",
+      "snow-leopard",
+      "addax",
+      "komodo-dragon"
+    ],
+    "2027-03-09": [
+      "fennec-fox",
+      "vicuna",
+      "mandrill",
+      "addax",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-03-10": [
+      "polar-bear",
+      "walrus",
+      "muskox",
+      "aye-aye",
+      "coelacanth"
+    ],
+    "2027-03-11": [
+      "american-bison",
+      "wolverine",
+      "leopard-seal",
+      "shoebill",
+      "okapi"
+    ],
+    "2027-03-12": [
+      "whale-shark",
+      "gemsbok",
+      "mandrill",
+      "arctic-fox",
+      "coelacanth"
+    ],
+    "2027-03-13": [
+      "polar-bear",
+      "giant-panda",
+      "przewalskis-horse",
+      "red-panda",
+      "mountain-gorilla"
+    ],
+    "2027-03-14": [
+      "greater-roadrunner",
+      "bald-eagle",
+      "snow-leopard",
+      "aye-aye",
+      "wandering-albatross"
+    ],
+    "2027-03-15": [
+      "american-bison",
+      "leatherback-sea-turtle",
+      "spectacled-bear",
+      "pygmy-hippopotamus",
+      "tasmanian-devil"
+    ],
+    "2027-03-16": [
+      "fennec-fox",
+      "maned-wolf",
+      "przewalskis-horse",
+      "arctic-fox",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-03-17": [
+      "keel-billed-toucan",
+      "scarlet-macaw",
+      "argali",
+      "harpy-eagle",
+      "coelacanth"
+    ],
+    "2027-03-18": [
+      "american-bison",
+      "quokka",
+      "proboscis-monkey",
+      "platypus",
+      "axolotl"
+    ],
+    "2027-03-19": [
+      "american-bison",
+      "jaguar",
+      "snow-leopard",
+      "addax",
+      "marine-iguana"
+    ],
+    "2027-03-20": [
+      "whale-shark",
+      "guanaco",
+      "giant-anteater",
+      "harpy-eagle",
+      "tasmanian-devil"
+    ],
+    "2027-03-21": [
+      "keel-billed-toucan",
+      "gelada",
+      "argali",
+      "markhor",
+      "emperor-penguin"
+    ],
+    "2027-03-22": [
+      "polar-bear",
+      "leatherback-sea-turtle",
+      "giant-anteater",
+      "arctic-fox",
+      "axolotl"
+    ],
+    "2027-03-23": [
+      "african-bush-elephant",
+      "vicuna",
+      "muskox",
+      "shoebill",
+      "tasmanian-devil"
+    ],
+    "2027-03-24": [
+      "fennec-fox",
+      "southern-cassowary",
+      "ring-tailed-lemur",
+      "markhor",
+      "tasmanian-devil"
+    ],
+    "2027-03-25": [
+      "keel-billed-toucan",
+      "beluga",
+      "muskox",
+      "platypus",
+      "marine-iguana"
+    ],
+    "2027-03-26": [
+      "american-bison",
+      "jaguar",
+      "mandrill",
+      "markhor",
+      "marine-iguana"
+    ],
+    "2027-03-27": [
+      "african-bush-elephant",
+      "scarlet-macaw",
+      "thorny-devil",
+      "platypus",
+      "coelacanth"
+    ],
+    "2027-03-28": [
+      "greater-roadrunner",
+      "bald-eagle",
+      "proboscis-monkey",
+      "red-panda",
+      "marine-iguana"
+    ],
+    "2027-03-29": [
+      "american-bison",
+      "magellanic-penguin",
+      "argali",
+      "shoebill",
+      "emperor-penguin"
+    ],
+    "2027-03-30": [
+      "red-kangaroo",
+      "walrus",
+      "iberian-lynx",
+      "pygmy-hippopotamus",
+      "okapi"
+    ],
+    "2027-03-31": [
+      "fennec-fox",
+      "giant-river-otter",
+      "bengal-tiger",
+      "harpy-eagle",
+      "coelacanth"
+    ],
+    "2027-04-01": [
+      "african-bush-elephant",
+      "atlantic-puffin",
+      "muskox",
+      "shoebill",
+      "okapi"
+    ],
+    "2027-04-02": [
+      "polar-bear",
+      "leatherback-sea-turtle",
+      "pallas-cat",
+      "markhor",
+      "tasmanian-devil"
+    ],
+    "2027-04-03": [
+      "keel-billed-toucan",
+      "jaguar",
+      "spectacled-bear",
+      "markhor",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-04-04": [
+      "african-bush-elephant",
+      "capybara",
+      "clouded-leopard",
+      "markhor",
+      "emperor-penguin"
+    ],
+    "2027-04-05": [
+      "greater-roadrunner",
+      "magellanic-penguin",
+      "ring-tailed-lemur",
+      "aye-aye",
+      "okapi"
+    ],
+    "2027-04-06": [
+      "whale-shark",
+      "capybara",
+      "argali",
+      "shoebill",
+      "tasmanian-devil"
+    ],
+    "2027-04-07": [
+      "red-kangaroo",
+      "gelada",
+      "pallas-cat",
+      "aye-aye",
+      "wild-bactrian-camel"
+    ],
+    "2027-04-08": [
+      "american-bison",
+      "vicuna",
+      "saltwater-crocodile",
+      "aye-aye",
+      "wild-bactrian-camel"
+    ],
+    "2027-04-09": [
+      "whale-shark",
+      "koala",
+      "grizzly-bear",
+      "platypus",
+      "okapi"
+    ],
+    "2027-04-10": [
+      "american-bison",
+      "guanaco",
+      "przewalskis-horse",
+      "aye-aye",
+      "emperor-penguin"
+    ],
+    "2027-04-11": [
+      "american-bison",
+      "southern-cassowary",
+      "spectacled-bear",
+      "markhor",
+      "wandering-albatross"
+    ],
+    "2027-04-12": [
+      "fennec-fox",
+      "scarlet-macaw",
+      "leopard-seal",
+      "shoebill",
+      "axolotl"
+    ],
+    "2027-04-13": [
+      "polar-bear",
+      "magellanic-penguin",
+      "mandrill",
+      "aye-aye",
+      "tasmanian-devil"
+    ],
+    "2027-04-14": [
+      "whale-shark",
+      "atlantic-puffin",
+      "narwhal",
+      "arctic-fox",
+      "tasmanian-devil"
+    ],
+    "2027-04-15": [
+      "american-bison",
+      "beluga",
+      "argali",
+      "markhor",
+      "axolotl"
+    ],
+    "2027-04-16": [
+      "red-kangaroo",
+      "wolverine",
+      "toco-toucan",
+      "arctic-fox",
+      "mountain-gorilla"
+    ],
+    "2027-04-17": [
+      "whale-shark",
+      "gemsbok",
+      "mandrill",
+      "addax",
+      "axolotl"
+    ],
+    "2027-04-18": [
+      "greater-roadrunner",
+      "gemsbok",
+      "clouded-leopard",
+      "markhor",
+      "komodo-dragon"
+    ],
+    "2027-04-19": [
+      "red-kangaroo",
+      "jaguar",
+      "leopard-seal",
+      "arctic-fox",
+      "wild-bactrian-camel"
+    ],
+    "2027-04-20": [
+      "polar-bear",
+      "giant-panda",
+      "grizzly-bear",
+      "markhor",
+      "mountain-gorilla"
+    ],
+    "2027-04-21": [
+      "whale-shark",
+      "wolverine",
+      "snowy-owl",
+      "shoebill",
+      "marine-iguana"
+    ],
+    "2027-04-22": [
+      "whale-shark",
+      "guanaco",
+      "snow-leopard",
+      "pygmy-hippopotamus",
+      "okapi"
+    ],
+    "2027-04-23": [
+      "fennec-fox",
+      "scarlet-macaw",
+      "thorny-devil",
+      "harpy-eagle",
+      "tasmanian-devil"
+    ],
+    "2027-04-24": [
+      "african-grey-parrot",
+      "capybara",
+      "saltwater-crocodile",
+      "addax",
+      "tasmanian-devil"
+    ],
+    "2027-04-25": [
+      "northern-cardinal",
+      "giant-panda",
+      "snow-leopard",
+      "arctic-fox",
+      "tasmanian-devil"
+    ],
+    "2027-04-26": [
+      "fennec-fox",
+      "capybara",
+      "narwhal",
+      "addax",
+      "axolotl"
+    ],
+    "2027-04-27": [
+      "african-grey-parrot",
+      "quokka",
+      "bengal-tiger",
+      "pygmy-hippopotamus",
+      "tasmanian-devil"
+    ],
+    "2027-04-28": [
+      "african-grey-parrot",
+      "walrus",
+      "clouded-leopard",
+      "arctic-fox",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-04-29": [
+      "fennec-fox",
+      "quokka",
+      "ring-tailed-lemur",
+      "arctic-fox",
+      "tasmanian-devil"
+    ],
+    "2027-04-30": [
+      "whale-shark",
+      "bald-eagle",
+      "leopard-seal",
+      "aye-aye",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-05-01": [
+      "whale-shark",
+      "maned-wolf",
+      "spectacled-bear",
+      "platypus",
+      "wild-bactrian-camel"
+    ],
+    "2027-05-02": [
+      "northern-cardinal",
+      "maned-wolf",
+      "argali",
+      "addax",
+      "mountain-gorilla"
+    ],
+    "2027-05-03": [
+      "fennec-fox",
+      "walrus",
+      "toco-toucan",
+      "harpy-eagle",
+      "coelacanth"
+    ],
+    "2027-05-04": [
+      "polar-bear",
+      "capybara",
+      "przewalskis-horse",
+      "arctic-fox",
+      "okapi"
+    ],
+    "2027-05-05": [
+      "red-kangaroo",
+      "koala",
+      "narwhal",
+      "pygmy-hippopotamus",
+      "tasmanian-devil"
+    ],
+    "2027-05-06": [
+      "keel-billed-toucan",
+      "wolverine",
+      "iberian-lynx",
+      "red-panda",
+      "mountain-gorilla"
+    ],
+    "2027-05-07": [
+      "whale-shark",
+      "jaguar",
+      "bongo",
+      "platypus",
+      "komodo-dragon"
+    ],
+    "2027-05-08": [
+      "red-kangaroo",
+      "magellanic-penguin",
+      "toco-toucan",
+      "shoebill",
+      "mountain-gorilla"
+    ],
+    "2027-05-09": [
+      "whale-shark",
+      "scarlet-macaw",
+      "iberian-lynx",
+      "markhor",
+      "okapi"
+    ],
+    "2027-05-10": [
+      "polar-bear",
+      "jaguar",
+      "toco-toucan",
+      "platypus",
+      "okapi"
+    ],
+    "2027-05-11": [
+      "american-bison",
+      "gelada",
+      "ring-tailed-lemur",
+      "red-panda",
+      "wild-bactrian-camel"
+    ],
+    "2027-05-12": [
+      "northern-cardinal",
+      "koala",
+      "przewalskis-horse",
+      "arctic-fox",
+      "coelacanth"
+    ],
+    "2027-05-13": [
+      "greater-roadrunner",
+      "bald-eagle",
+      "ring-tailed-lemur",
+      "markhor",
+      "komodo-dragon"
+    ],
+    "2027-05-14": [
+      "keel-billed-toucan",
+      "atlantic-puffin",
+      "bongo",
+      "markhor",
+      "wild-bactrian-camel"
+    ],
+    "2027-05-15": [
+      "greater-roadrunner",
+      "maned-wolf",
+      "bongo",
+      "red-panda",
+      "coelacanth"
+    ],
+    "2027-05-16": [
+      "northern-cardinal",
+      "koala",
+      "clouded-leopard",
+      "markhor",
+      "tasmanian-devil"
+    ],
+    "2027-05-17": [
+      "fennec-fox",
+      "giant-panda",
+      "toco-toucan",
+      "harpy-eagle",
+      "tasmanian-devil"
+    ],
+    "2027-05-18": [
+      "african-grey-parrot",
+      "guanaco",
+      "muskox",
+      "aye-aye",
+      "marine-iguana"
+    ],
+    "2027-05-19": [
+      "american-bison",
+      "wolverine",
+      "clouded-leopard",
+      "markhor",
+      "coelacanth"
+    ],
+    "2027-05-20": [
+      "african-bush-elephant",
+      "southern-cassowary",
+      "przewalskis-horse",
+      "arctic-fox",
+      "coelacanth"
+    ],
+    "2027-05-21": [
+      "greater-roadrunner",
+      "scarlet-macaw",
+      "bongo",
+      "red-panda",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-05-22": [
+      "american-bison",
+      "koala",
+      "grizzly-bear",
+      "pygmy-hippopotamus",
+      "coelacanth"
+    ],
+    "2027-05-23": [
+      "keel-billed-toucan",
+      "jaguar",
+      "leopard-seal",
+      "addax",
+      "axolotl"
+    ],
+    "2027-05-24": [
+      "american-bison",
+      "atlantic-puffin",
+      "saltwater-crocodile",
+      "harpy-eagle",
+      "komodo-dragon"
+    ],
+    "2027-05-25": [
+      "polar-bear",
+      "magellanic-penguin",
+      "narwhal",
+      "pygmy-hippopotamus",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-05-26": [
+      "greater-roadrunner",
+      "gelada",
+      "ring-tailed-lemur",
+      "platypus",
+      "coelacanth"
+    ],
+    "2027-05-27": [
+      "northern-cardinal",
+      "vicuna",
+      "thorny-devil",
+      "addax",
+      "coelacanth"
+    ],
+    "2027-05-28": [
+      "whale-shark",
+      "capybara",
+      "bongo",
+      "addax",
+      "wandering-albatross"
+    ],
+    "2027-05-29": [
+      "polar-bear",
+      "magellanic-penguin",
+      "toco-toucan",
+      "markhor",
+      "okapi"
+    ],
+    "2027-05-30": [
+      "african-bush-elephant",
+      "quokka",
+      "snowy-owl",
+      "red-panda",
+      "wandering-albatross"
+    ],
+    "2027-05-31": [
+      "african-bush-elephant",
+      "giant-panda",
+      "giant-anteater",
+      "harpy-eagle",
+      "tasmanian-devil"
+    ],
+    "2027-06-01": [
+      "american-bison",
+      "beluga",
+      "pallas-cat",
+      "pygmy-hippopotamus",
+      "wandering-albatross"
+    ],
+    "2027-06-02": [
+      "african-grey-parrot",
+      "capybara",
+      "bongo",
+      "shoebill",
+      "marine-iguana"
+    ],
+    "2027-06-03": [
+      "african-grey-parrot",
+      "quokka",
+      "iberian-lynx",
+      "pygmy-hippopotamus",
+      "komodo-dragon"
+    ],
+    "2027-06-04": [
+      "african-bush-elephant",
+      "koala",
+      "narwhal",
+      "aye-aye",
+      "wandering-albatross"
+    ],
+    "2027-06-05": [
+      "fennec-fox",
+      "guanaco",
+      "proboscis-monkey",
+      "platypus",
+      "wild-bactrian-camel"
+    ],
+    "2027-06-06": [
+      "african-grey-parrot",
+      "vicuna",
+      "grizzly-bear",
+      "platypus",
+      "mountain-gorilla"
+    ],
+    "2027-06-07": [
+      "polar-bear",
+      "scarlet-macaw",
+      "spectacled-bear",
+      "markhor",
+      "wandering-albatross"
+    ],
+    "2027-06-08": [
+      "keel-billed-toucan",
+      "gemsbok",
+      "bengal-tiger",
+      "markhor",
+      "komodo-dragon"
+    ],
+    "2027-06-09": [
+      "whale-shark",
+      "atlantic-puffin",
+      "snow-leopard",
+      "shoebill",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-06-10": [
+      "fennec-fox",
+      "maned-wolf",
+      "grizzly-bear",
+      "pygmy-hippopotamus",
+      "wandering-albatross"
+    ],
+    "2027-06-11": [
+      "greater-roadrunner",
+      "capybara",
+      "proboscis-monkey",
+      "addax",
+      "okapi"
+    ],
+    "2027-06-12": [
+      "whale-shark",
+      "quokka",
+      "pallas-cat",
+      "arctic-fox",
+      "wild-bactrian-camel"
+    ],
+    "2027-06-13": [
+      "red-kangaroo",
+      "maned-wolf",
+      "thorny-devil",
+      "addax",
+      "marine-iguana"
+    ],
+    "2027-06-14": [
+      "keel-billed-toucan",
+      "wolverine",
+      "toco-toucan",
+      "red-panda",
+      "marine-iguana"
+    ],
+    "2027-06-15": [
+      "african-grey-parrot",
+      "giant-river-otter",
+      "giant-anteater",
+      "markhor",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-06-16": [
+      "polar-bear",
+      "wolverine",
+      "iberian-lynx",
+      "platypus",
+      "coelacanth"
+    ],
+    "2027-06-17": [
+      "greater-roadrunner",
+      "magellanic-penguin",
+      "grizzly-bear",
+      "markhor",
+      "okapi"
+    ],
+    "2027-06-18": [
+      "african-bush-elephant",
+      "gemsbok",
+      "spectacled-bear",
+      "platypus",
+      "komodo-dragon"
+    ],
+    "2027-06-19": [
+      "greater-roadrunner",
+      "wolverine",
+      "snow-leopard",
+      "arctic-fox",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-06-20": [
+      "fennec-fox",
+      "beluga",
+      "giant-anteater",
+      "platypus",
+      "okapi"
+    ],
+    "2027-06-21": [
+      "northern-cardinal",
+      "gelada",
+      "giant-anteater",
+      "harpy-eagle",
+      "wandering-albatross"
+    ],
+    "2027-06-22": [
+      "african-grey-parrot",
+      "giant-panda",
+      "toco-toucan",
+      "markhor",
+      "tasmanian-devil"
+    ],
+    "2027-06-23": [
+      "fennec-fox",
+      "jaguar",
+      "przewalskis-horse",
+      "pygmy-hippopotamus",
+      "wild-bactrian-camel"
+    ],
+    "2027-06-24": [
+      "polar-bear",
+      "gemsbok",
+      "giant-anteater",
+      "arctic-fox",
+      "mountain-gorilla"
+    ],
+    "2027-06-25": [
+      "african-bush-elephant",
+      "magellanic-penguin",
+      "snowy-owl",
+      "addax",
+      "okapi"
+    ],
+    "2027-06-26": [
+      "fennec-fox",
+      "jaguar",
+      "bengal-tiger",
+      "red-panda",
+      "wandering-albatross"
+    ],
+    "2027-06-27": [
+      "keel-billed-toucan",
+      "beluga",
+      "thorny-devil",
+      "aye-aye",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-06-28": [
+      "northern-cardinal",
+      "bald-eagle",
+      "mandrill",
+      "arctic-fox",
+      "mountain-gorilla"
+    ],
+    "2027-06-29": [
+      "greater-roadrunner",
+      "beluga",
+      "clouded-leopard",
+      "red-panda",
+      "okapi"
+    ],
+    "2027-06-30": [
+      "fennec-fox",
+      "walrus",
+      "saltwater-crocodile",
+      "addax",
+      "okapi"
+    ],
+    "2027-07-01": [
+      "fennec-fox",
+      "scarlet-macaw",
+      "iberian-lynx",
+      "pygmy-hippopotamus",
+      "komodo-dragon"
+    ],
+    "2027-07-02": [
+      "polar-bear",
+      "king-penguin",
+      "pallas-cat",
+      "aye-aye",
+      "komodo-dragon"
+    ],
+    "2027-07-03": [
+      "polar-bear",
+      "walrus",
+      "toco-toucan",
+      "harpy-eagle",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-07-04": [
+      "whale-shark",
+      "beluga",
+      "saltwater-crocodile",
+      "harpy-eagle",
+      "wild-bactrian-camel"
+    ],
+    "2027-07-05": [
+      "northern-cardinal",
+      "jaguar",
+      "argali",
+      "aye-aye",
+      "marine-iguana"
+    ],
+    "2027-07-06": [
+      "red-kangaroo",
+      "gelada",
+      "mandrill",
+      "shoebill",
+      "wandering-albatross"
+    ],
+    "2027-07-07": [
+      "northern-cardinal",
+      "scarlet-macaw",
+      "argali",
+      "pygmy-hippopotamus",
+      "emperor-penguin"
+    ],
+    "2027-07-08": [
+      "polar-bear",
+      "capybara",
+      "toco-toucan",
+      "pygmy-hippopotamus",
+      "emperor-penguin"
+    ],
+    "2027-07-09": [
+      "american-bison",
+      "maned-wolf",
+      "narwhal",
+      "aye-aye",
+      "mountain-gorilla"
+    ],
+    "2027-07-10": [
+      "fennec-fox",
+      "gemsbok",
+      "saltwater-crocodile",
+      "red-panda",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-07-11": [
+      "red-kangaroo",
+      "leatherback-sea-turtle",
+      "proboscis-monkey",
+      "aye-aye",
+      "emperor-penguin"
+    ],
+    "2027-07-12": [
+      "american-bison",
+      "maned-wolf",
+      "toco-toucan",
+      "shoebill",
+      "coelacanth"
+    ],
+    "2027-07-13": [
+      "american-bison",
+      "capybara",
+      "proboscis-monkey",
+      "shoebill",
+      "okapi"
+    ],
+    "2027-07-14": [
+      "red-kangaroo",
+      "gelada",
+      "toco-toucan",
+      "aye-aye",
+      "wandering-albatross"
+    ],
+    "2027-07-15": [
+      "northern-cardinal",
+      "vicuna",
+      "proboscis-monkey",
+      "pygmy-hippopotamus",
+      "axolotl"
+    ],
+    "2027-07-16": [
+      "northern-cardinal",
+      "magellanic-penguin",
+      "giant-anteater",
+      "addax",
+      "komodo-dragon"
+    ],
+    "2027-07-17": [
+      "whale-shark",
+      "koala",
+      "pallas-cat",
+      "pygmy-hippopotamus",
+      "coelacanth"
+    ],
+    "2027-07-18": [
+      "northern-cardinal",
+      "leatherback-sea-turtle",
+      "saltwater-crocodile",
+      "pygmy-hippopotamus",
+      "okapi"
+    ],
+    "2027-07-19": [
+      "whale-shark",
+      "magellanic-penguin",
+      "clouded-leopard",
+      "addax",
+      "coelacanth"
+    ],
+    "2027-07-20": [
+      "american-bison",
+      "beluga",
+      "muskox",
+      "addax",
+      "tasmanian-devil"
+    ],
+    "2027-07-21": [
+      "american-bison",
+      "guanaco",
+      "clouded-leopard",
+      "arctic-fox",
+      "okapi"
+    ],
+    "2027-07-22": [
+      "red-kangaroo",
+      "jaguar",
+      "proboscis-monkey",
+      "arctic-fox",
+      "wild-bactrian-camel"
+    ],
+    "2027-07-23": [
+      "red-kangaroo",
+      "walrus",
+      "ring-tailed-lemur",
+      "markhor",
+      "komodo-dragon"
+    ],
+    "2027-07-24": [
+      "african-grey-parrot",
+      "vicuna",
+      "pallas-cat",
+      "shoebill",
+      "marine-iguana"
+    ],
+    "2027-07-25": [
+      "greater-roadrunner",
+      "koala",
+      "bengal-tiger",
+      "pygmy-hippopotamus",
+      "okapi"
+    ],
+    "2027-07-26": [
+      "fennec-fox",
+      "giant-panda",
+      "mandrill",
+      "harpy-eagle",
+      "marine-iguana"
+    ],
+    "2027-07-27": [
+      "polar-bear",
+      "guanaco",
+      "leopard-seal",
+      "pygmy-hippopotamus",
+      "wild-bactrian-camel"
+    ],
+    "2027-07-28": [
+      "polar-bear",
+      "king-penguin",
+      "mandrill",
+      "addax",
+      "wild-bactrian-camel"
+    ],
+    "2027-07-29": [
+      "polar-bear",
+      "capybara",
+      "muskox",
+      "red-panda",
+      "axolotl"
+    ],
+    "2027-07-30": [
+      "polar-bear",
+      "giant-river-otter",
+      "toco-toucan",
+      "shoebill",
+      "mountain-gorilla"
+    ],
+    "2027-07-31": [
+      "american-bison",
+      "koala",
+      "spectacled-bear",
+      "platypus",
+      "okapi"
+    ],
+    "2027-08-01": [
+      "red-kangaroo",
+      "southern-cassowary",
+      "snowy-owl",
+      "shoebill",
+      "emperor-penguin"
+    ],
+    "2027-08-02": [
+      "greater-roadrunner",
+      "walrus",
+      "bongo",
+      "harpy-eagle",
+      "marine-iguana"
+    ],
+    "2027-08-03": [
+      "whale-shark",
+      "gelada",
+      "snow-leopard",
+      "pygmy-hippopotamus",
+      "marine-iguana"
+    ],
+    "2027-08-04": [
+      "american-bison",
+      "gemsbok",
+      "muskox",
+      "platypus",
+      "okapi"
+    ],
+    "2027-08-05": [
+      "american-bison",
+      "leatherback-sea-turtle",
+      "pallas-cat",
+      "aye-aye",
+      "okapi"
+    ],
+    "2027-08-06": [
+      "red-kangaroo",
+      "quokka",
+      "ring-tailed-lemur",
+      "red-panda",
+      "coelacanth"
+    ],
+    "2027-08-07": [
+      "fennec-fox",
+      "southern-cassowary",
+      "toco-toucan",
+      "markhor",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-08-08": [
+      "polar-bear",
+      "koala",
+      "snow-leopard",
+      "aye-aye",
+      "mountain-gorilla"
+    ],
+    "2027-08-09": [
+      "red-kangaroo",
+      "bald-eagle",
+      "proboscis-monkey",
+      "harpy-eagle",
+      "tasmanian-devil"
+    ],
+    "2027-08-10": [
+      "red-kangaroo",
+      "leatherback-sea-turtle",
+      "thorny-devil",
+      "harpy-eagle",
+      "emperor-penguin"
+    ],
+    "2027-08-11": [
+      "greater-roadrunner",
+      "wolverine",
+      "grizzly-bear",
+      "pygmy-hippopotamus",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-08-12": [
+      "keel-billed-toucan",
+      "bald-eagle",
+      "grizzly-bear",
+      "red-panda",
+      "okapi"
+    ],
+    "2027-08-13": [
+      "american-bison",
+      "koala",
+      "leopard-seal",
+      "pygmy-hippopotamus",
+      "komodo-dragon"
+    ],
+    "2027-08-14": [
+      "american-bison",
+      "guanaco",
+      "bongo",
+      "markhor",
+      "wild-bactrian-camel"
+    ],
+    "2027-08-15": [
+      "american-bison",
+      "vicuna",
+      "bongo",
+      "markhor",
+      "okapi"
+    ],
+    "2027-08-16": [
+      "keel-billed-toucan",
+      "maned-wolf",
+      "proboscis-monkey",
+      "arctic-fox",
+      "emperor-penguin"
+    ],
+    "2027-08-17": [
+      "african-grey-parrot",
+      "gelada",
+      "przewalskis-horse",
+      "addax",
+      "marine-iguana"
+    ],
+    "2027-08-18": [
+      "african-grey-parrot",
+      "capybara",
+      "przewalskis-horse",
+      "markhor",
+      "axolotl"
+    ],
+    "2027-08-19": [
+      "greater-roadrunner",
+      "maned-wolf",
+      "proboscis-monkey",
+      "addax",
+      "axolotl"
+    ],
+    "2027-08-20": [
+      "polar-bear",
+      "leatherback-sea-turtle",
+      "muskox",
+      "red-panda",
+      "emperor-penguin"
+    ],
+    "2027-08-21": [
+      "fennec-fox",
+      "maned-wolf",
+      "muskox",
+      "arctic-fox",
+      "marine-iguana"
+    ],
+    "2027-08-22": [
+      "northern-cardinal",
+      "quokka",
+      "pallas-cat",
+      "platypus",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-08-23": [
+      "whale-shark",
+      "vicuna",
+      "grizzly-bear",
+      "pygmy-hippopotamus",
+      "komodo-dragon"
+    ],
+    "2027-08-24": [
+      "northern-cardinal",
+      "beluga",
+      "proboscis-monkey",
+      "aye-aye",
+      "marine-iguana"
+    ],
+    "2027-08-25": [
+      "greater-roadrunner",
+      "quokka",
+      "proboscis-monkey",
+      "arctic-fox",
+      "coelacanth"
+    ],
+    "2027-08-26": [
+      "fennec-fox",
+      "atlantic-puffin",
+      "grizzly-bear",
+      "arctic-fox",
+      "mountain-gorilla"
+    ],
+    "2027-08-27": [
+      "keel-billed-toucan",
+      "capybara",
+      "leopard-seal",
+      "arctic-fox",
+      "wild-bactrian-camel"
+    ],
+    "2027-08-28": [
+      "fennec-fox",
+      "walrus",
+      "thorny-devil",
+      "harpy-eagle",
+      "tasmanian-devil"
+    ],
+    "2027-08-29": [
+      "african-bush-elephant",
+      "leatherback-sea-turtle",
+      "spectacled-bear",
+      "red-panda",
+      "axolotl"
+    ],
+    "2027-08-30": [
+      "american-bison",
+      "maned-wolf",
+      "argali",
+      "arctic-fox",
+      "wandering-albatross"
+    ],
+    "2027-08-31": [
+      "polar-bear",
+      "scarlet-macaw",
+      "spectacled-bear",
+      "markhor",
+      "mountain-gorilla"
+    ],
+    "2027-09-01": [
+      "whale-shark",
+      "vicuna",
+      "leopard-seal",
+      "shoebill",
+      "marine-iguana"
+    ],
+    "2027-09-02": [
+      "red-kangaroo",
+      "bald-eagle",
+      "giant-anteater",
+      "arctic-fox",
+      "okapi"
+    ],
+    "2027-09-03": [
+      "american-bison",
+      "capybara",
+      "bengal-tiger",
+      "addax",
+      "komodo-dragon"
+    ],
+    "2027-09-04": [
+      "african-grey-parrot",
+      "capybara",
+      "muskox",
+      "markhor",
+      "komodo-dragon"
+    ],
+    "2027-09-05": [
+      "polar-bear",
+      "beluga",
+      "mandrill",
+      "arctic-fox",
+      "tasmanian-devil"
+    ],
+    "2027-09-06": [
+      "fennec-fox",
+      "gelada",
+      "narwhal",
+      "markhor",
+      "komodo-dragon"
+    ],
+    "2027-09-07": [
+      "greater-roadrunner",
+      "walrus",
+      "muskox",
+      "markhor",
+      "marine-iguana"
+    ],
+    "2027-09-08": [
+      "whale-shark",
+      "bald-eagle",
+      "snow-leopard",
+      "pygmy-hippopotamus",
+      "coelacanth"
+    ],
+    "2027-09-09": [
+      "northern-cardinal",
+      "quokka",
+      "przewalskis-horse",
+      "aye-aye",
+      "mountain-gorilla"
+    ],
+    "2027-09-10": [
+      "african-bush-elephant",
+      "maned-wolf",
+      "toco-toucan",
+      "markhor",
+      "coelacanth"
+    ],
+    "2027-09-11": [
+      "african-bush-elephant",
+      "scarlet-macaw",
+      "leopard-seal",
+      "addax",
+      "axolotl"
+    ],
+    "2027-09-12": [
+      "polar-bear",
+      "wolverine",
+      "ring-tailed-lemur",
+      "shoebill",
+      "tasmanian-devil"
+    ],
+    "2027-09-13": [
+      "fennec-fox",
+      "magellanic-penguin",
+      "spectacled-bear",
+      "markhor",
+      "emperor-penguin"
+    ],
+    "2027-09-14": [
+      "african-bush-elephant",
+      "southern-cassowary",
+      "proboscis-monkey",
+      "platypus",
+      "wild-bactrian-camel"
+    ],
+    "2027-09-15": [
+      "greater-roadrunner",
+      "atlantic-puffin",
+      "przewalskis-horse",
+      "shoebill",
+      "okapi"
+    ],
+    "2027-09-16": [
+      "keel-billed-toucan",
+      "jaguar",
+      "bengal-tiger",
+      "platypus",
+      "mountain-gorilla"
+    ],
+    "2027-09-17": [
+      "african-grey-parrot",
+      "maned-wolf",
+      "iberian-lynx",
+      "addax",
+      "mountain-gorilla"
+    ],
+    "2027-09-18": [
+      "greater-roadrunner",
+      "vicuna",
+      "grizzly-bear",
+      "harpy-eagle",
+      "komodo-dragon"
+    ],
+    "2027-09-19": [
+      "whale-shark",
+      "quokka",
+      "toco-toucan",
+      "red-panda",
+      "axolotl"
+    ],
+    "2027-09-20": [
+      "african-bush-elephant",
+      "magellanic-penguin",
+      "saltwater-crocodile",
+      "arctic-fox",
+      "tasmanian-devil"
+    ],
+    "2027-09-21": [
+      "whale-shark",
+      "maned-wolf",
+      "thorny-devil",
+      "arctic-fox",
+      "tasmanian-devil"
+    ],
+    "2027-09-22": [
+      "polar-bear",
+      "king-penguin",
+      "bongo",
+      "shoebill",
+      "okapi"
+    ],
+    "2027-09-23": [
+      "whale-shark",
+      "jaguar",
+      "pallas-cat",
+      "harpy-eagle",
+      "marine-iguana"
+    ],
+    "2027-09-24": [
+      "northern-cardinal",
+      "giant-river-otter",
+      "ring-tailed-lemur",
+      "aye-aye",
+      "tasmanian-devil"
+    ],
+    "2027-09-25": [
+      "red-kangaroo",
+      "atlantic-puffin",
+      "ring-tailed-lemur",
+      "harpy-eagle",
+      "emperor-penguin"
+    ],
+    "2027-09-26": [
+      "greater-roadrunner",
+      "magellanic-penguin",
+      "muskox",
+      "aye-aye",
+      "okapi"
+    ],
+    "2027-09-27": [
+      "american-bison",
+      "walrus",
+      "proboscis-monkey",
+      "platypus",
+      "wild-bactrian-camel"
+    ],
+    "2027-09-28": [
+      "greater-roadrunner",
+      "leatherback-sea-turtle",
+      "narwhal",
+      "addax",
+      "axolotl"
+    ],
+    "2027-09-29": [
+      "american-bison",
+      "leatherback-sea-turtle",
+      "snowy-owl",
+      "red-panda",
+      "tasmanian-devil"
+    ],
+    "2027-09-30": [
+      "polar-bear",
+      "quokka",
+      "narwhal",
+      "aye-aye",
+      "wild-bactrian-camel"
+    ],
+    "2027-10-01": [
+      "african-bush-elephant",
+      "quokka",
+      "narwhal",
+      "addax",
+      "tasmanian-devil"
+    ],
+    "2027-10-02": [
+      "american-bison",
+      "guanaco",
+      "proboscis-monkey",
+      "red-panda",
+      "wandering-albatross"
+    ],
+    "2027-10-03": [
+      "keel-billed-toucan",
+      "wolverine",
+      "narwhal",
+      "harpy-eagle",
+      "okapi"
+    ],
+    "2027-10-04": [
+      "greater-roadrunner",
+      "koala",
+      "snowy-owl",
+      "addax",
+      "okapi"
+    ],
+    "2027-10-05": [
+      "greater-roadrunner",
+      "gelada",
+      "snowy-owl",
+      "harpy-eagle",
+      "wild-bactrian-camel"
+    ],
+    "2027-10-06": [
+      "greater-roadrunner",
+      "giant-river-otter",
+      "grizzly-bear",
+      "harpy-eagle",
+      "mountain-gorilla"
+    ],
+    "2027-10-07": [
+      "fennec-fox",
+      "maned-wolf",
+      "bengal-tiger",
+      "arctic-fox",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-10-08": [
+      "keel-billed-toucan",
+      "atlantic-puffin",
+      "pallas-cat",
+      "platypus",
+      "mountain-gorilla"
+    ],
+    "2027-10-09": [
+      "polar-bear",
+      "bald-eagle",
+      "snow-leopard",
+      "platypus",
+      "wandering-albatross"
+    ],
+    "2027-10-10": [
+      "american-bison",
+      "koala",
+      "mandrill",
+      "red-panda",
+      "komodo-dragon"
+    ],
+    "2027-10-11": [
+      "fennec-fox",
+      "capybara",
+      "spectacled-bear",
+      "addax",
+      "mountain-gorilla"
+    ],
+    "2027-10-12": [
+      "northern-cardinal",
+      "koala",
+      "pallas-cat",
+      "shoebill",
+      "marine-iguana"
+    ],
+    "2027-10-13": [
+      "red-kangaroo",
+      "wolverine",
+      "giant-anteater",
+      "shoebill",
+      "emperor-penguin"
+    ],
+    "2027-10-14": [
+      "african-grey-parrot",
+      "koala",
+      "pallas-cat",
+      "pygmy-hippopotamus",
+      "marine-iguana"
+    ],
+    "2027-10-15": [
+      "greater-roadrunner",
+      "southern-cassowary",
+      "snow-leopard",
+      "shoebill",
+      "marine-iguana"
+    ],
+    "2027-10-16": [
+      "northern-cardinal",
+      "maned-wolf",
+      "leopard-seal",
+      "harpy-eagle",
+      "okapi"
+    ],
+    "2027-10-17": [
+      "keel-billed-toucan",
+      "gelada",
+      "clouded-leopard",
+      "markhor",
+      "marine-iguana"
+    ],
+    "2027-10-18": [
+      "northern-cardinal",
+      "magellanic-penguin",
+      "proboscis-monkey",
+      "aye-aye",
+      "mountain-gorilla"
+    ],
+    "2027-10-19": [
+      "whale-shark",
+      "wolverine",
+      "toco-toucan",
+      "arctic-fox",
+      "okapi"
+    ],
+    "2027-10-20": [
+      "red-kangaroo",
+      "scarlet-macaw",
+      "mandrill",
+      "red-panda",
+      "emperor-penguin"
+    ],
+    "2027-10-21": [
+      "northern-cardinal",
+      "maned-wolf",
+      "spectacled-bear",
+      "addax",
+      "wandering-albatross"
+    ],
+    "2027-10-22": [
+      "fennec-fox",
+      "leatherback-sea-turtle",
+      "grizzly-bear",
+      "addax",
+      "axolotl"
+    ],
+    "2027-10-23": [
+      "african-bush-elephant",
+      "giant-panda",
+      "przewalskis-horse",
+      "aye-aye",
+      "wandering-albatross"
+    ],
+    "2027-10-24": [
+      "african-grey-parrot",
+      "giant-river-otter",
+      "muskox",
+      "platypus",
+      "coelacanth"
+    ],
+    "2027-10-25": [
+      "red-kangaroo",
+      "quokka",
+      "snowy-owl",
+      "arctic-fox",
+      "wandering-albatross"
+    ],
+    "2027-10-26": [
+      "polar-bear",
+      "quokka",
+      "clouded-leopard",
+      "addax",
+      "coelacanth"
+    ],
+    "2027-10-27": [
+      "red-kangaroo",
+      "jaguar",
+      "argali",
+      "aye-aye",
+      "emperor-penguin"
+    ],
+    "2027-10-28": [
+      "african-bush-elephant",
+      "giant-river-otter",
+      "snow-leopard",
+      "markhor",
+      "tasmanian-devil"
+    ],
+    "2027-10-29": [
+      "african-bush-elephant",
+      "walrus",
+      "clouded-leopard",
+      "markhor",
+      "okapi"
+    ],
+    "2027-10-30": [
+      "whale-shark",
+      "king-penguin",
+      "narwhal",
+      "platypus",
+      "wild-bactrian-camel"
+    ],
+    "2027-10-31": [
+      "african-grey-parrot",
+      "giant-panda",
+      "narwhal",
+      "red-panda",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-11-01": [
+      "greater-roadrunner",
+      "atlantic-puffin",
+      "iberian-lynx",
+      "pygmy-hippopotamus",
+      "coelacanth"
+    ],
+    "2027-11-02": [
+      "african-bush-elephant",
+      "scarlet-macaw",
+      "snow-leopard",
+      "addax",
+      "komodo-dragon"
+    ],
+    "2027-11-03": [
+      "fennec-fox",
+      "king-penguin",
+      "muskox",
+      "aye-aye",
+      "coelacanth"
+    ],
+    "2027-11-04": [
+      "greater-roadrunner",
+      "koala",
+      "leopard-seal",
+      "markhor",
+      "wandering-albatross"
+    ],
+    "2027-11-05": [
+      "american-bison",
+      "gelada",
+      "snowy-owl",
+      "harpy-eagle",
+      "emperor-penguin"
+    ],
+    "2027-11-06": [
+      "american-bison",
+      "scarlet-macaw",
+      "toco-toucan",
+      "pygmy-hippopotamus",
+      "komodo-dragon"
+    ],
+    "2027-11-07": [
+      "keel-billed-toucan",
+      "king-penguin",
+      "grizzly-bear",
+      "red-panda",
+      "emperor-penguin"
+    ],
+    "2027-11-08": [
+      "northern-cardinal",
+      "beluga",
+      "pallas-cat",
+      "pygmy-hippopotamus",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-11-09": [
+      "whale-shark",
+      "jaguar",
+      "iberian-lynx",
+      "shoebill",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-11-10": [
+      "keel-billed-toucan",
+      "gemsbok",
+      "saltwater-crocodile",
+      "aye-aye",
+      "komodo-dragon"
+    ],
+    "2027-11-11": [
+      "whale-shark",
+      "atlantic-puffin",
+      "grizzly-bear",
+      "pygmy-hippopotamus",
+      "tasmanian-devil"
+    ],
+    "2027-11-12": [
+      "african-bush-elephant",
+      "leatherback-sea-turtle",
+      "bongo",
+      "harpy-eagle",
+      "emperor-penguin"
+    ],
+    "2027-11-13": [
+      "american-bison",
+      "southern-cassowary",
+      "argali",
+      "shoebill",
+      "axolotl"
+    ],
+    "2027-11-14": [
+      "african-bush-elephant",
+      "southern-cassowary",
+      "przewalskis-horse",
+      "pygmy-hippopotamus",
+      "wild-bactrian-camel"
+    ],
+    "2027-11-15": [
+      "african-grey-parrot",
+      "leatherback-sea-turtle",
+      "argali",
+      "markhor",
+      "komodo-dragon"
+    ],
+    "2027-11-16": [
+      "african-bush-elephant",
+      "beluga",
+      "grizzly-bear",
+      "shoebill",
+      "emperor-penguin"
+    ],
+    "2027-11-17": [
+      "african-bush-elephant",
+      "guanaco",
+      "przewalskis-horse",
+      "harpy-eagle",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-11-18": [
+      "fennec-fox",
+      "bald-eagle",
+      "toco-toucan",
+      "addax",
+      "marine-iguana"
+    ],
+    "2027-11-19": [
+      "greater-roadrunner",
+      "vicuna",
+      "grizzly-bear",
+      "shoebill",
+      "coelacanth"
+    ],
+    "2027-11-20": [
+      "american-bison",
+      "capybara",
+      "muskox",
+      "harpy-eagle",
+      "komodo-dragon"
+    ],
+    "2027-11-21": [
+      "whale-shark",
+      "giant-river-otter",
+      "snow-leopard",
+      "harpy-eagle",
+      "coelacanth"
+    ],
+    "2027-11-22": [
+      "american-bison",
+      "king-penguin",
+      "giant-anteater",
+      "addax",
+      "emperor-penguin"
+    ],
+    "2027-11-23": [
+      "polar-bear",
+      "capybara",
+      "snow-leopard",
+      "harpy-eagle",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-11-24": [
+      "fennec-fox",
+      "gemsbok",
+      "toco-toucan",
+      "shoebill",
+      "axolotl"
+    ],
+    "2027-11-25": [
+      "greater-roadrunner",
+      "koala",
+      "grizzly-bear",
+      "aye-aye",
+      "emperor-penguin"
+    ],
+    "2027-11-26": [
+      "greater-roadrunner",
+      "leatherback-sea-turtle",
+      "przewalskis-horse",
+      "red-panda",
+      "tasmanian-devil"
+    ],
+    "2027-11-27": [
+      "greater-roadrunner",
+      "wolverine",
+      "bongo",
+      "harpy-eagle",
+      "coelacanth"
+    ],
+    "2027-11-28": [
+      "fennec-fox",
+      "walrus",
+      "saltwater-crocodile",
+      "platypus",
+      "wandering-albatross"
+    ],
+    "2027-11-29": [
+      "red-kangaroo",
+      "maned-wolf",
+      "snow-leopard",
+      "harpy-eagle",
+      "coelacanth"
+    ],
+    "2027-11-30": [
+      "african-bush-elephant",
+      "scarlet-macaw",
+      "snowy-owl",
+      "harpy-eagle",
+      "marine-iguana"
+    ],
+    "2027-12-01": [
+      "whale-shark",
+      "magellanic-penguin",
+      "mandrill",
+      "red-panda",
+      "wild-bactrian-camel"
+    ],
+    "2027-12-02": [
+      "northern-cardinal",
+      "leatherback-sea-turtle",
+      "snowy-owl",
+      "harpy-eagle",
+      "coelacanth"
+    ],
+    "2027-12-03": [
+      "fennec-fox",
+      "magellanic-penguin",
+      "proboscis-monkey",
+      "addax",
+      "komodo-dragon"
+    ],
+    "2027-12-04": [
+      "northern-cardinal",
+      "guanaco",
+      "narwhal",
+      "red-panda",
+      "wild-bactrian-camel"
+    ],
+    "2027-12-05": [
+      "whale-shark",
+      "jaguar",
+      "snow-leopard",
+      "red-panda",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-12-06": [
+      "whale-shark",
+      "bald-eagle",
+      "przewalskis-horse",
+      "red-panda",
+      "okapi"
+    ],
+    "2027-12-07": [
+      "whale-shark",
+      "capybara",
+      "thorny-devil",
+      "shoebill",
+      "coelacanth"
+    ],
+    "2027-12-08": [
+      "northern-cardinal",
+      "leatherback-sea-turtle",
+      "pallas-cat",
+      "addax",
+      "wild-bactrian-camel"
+    ],
+    "2027-12-09": [
+      "american-bison",
+      "walrus",
+      "ring-tailed-lemur",
+      "arctic-fox",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-12-10": [
+      "northern-cardinal",
+      "leatherback-sea-turtle",
+      "proboscis-monkey",
+      "shoebill",
+      "axolotl"
+    ],
+    "2027-12-11": [
+      "african-grey-parrot",
+      "quokka",
+      "spectacled-bear",
+      "harpy-eagle",
+      "komodo-dragon"
+    ],
+    "2027-12-12": [
+      "northern-cardinal",
+      "walrus",
+      "grizzly-bear",
+      "arctic-fox",
+      "emperor-penguin"
+    ],
+    "2027-12-13": [
+      "african-grey-parrot",
+      "capybara",
+      "thorny-devil",
+      "addax",
+      "mountain-gorilla"
+    ],
+    "2027-12-14": [
+      "greater-roadrunner",
+      "wolverine",
+      "mandrill",
+      "red-panda",
+      "marine-iguana"
+    ],
+    "2027-12-15": [
+      "african-bush-elephant",
+      "walrus",
+      "saltwater-crocodile",
+      "shoebill",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-12-16": [
+      "fennec-fox",
+      "guanaco",
+      "snow-leopard",
+      "markhor",
+      "wandering-albatross"
+    ],
+    "2027-12-17": [
+      "greater-roadrunner",
+      "giant-river-otter",
+      "bengal-tiger",
+      "aye-aye",
+      "marine-iguana"
+    ],
+    "2027-12-18": [
+      "northern-cardinal",
+      "southern-cassowary",
+      "pallas-cat",
+      "shoebill",
+      "emperor-penguin"
+    ],
+    "2027-12-19": [
+      "red-kangaroo",
+      "koala",
+      "thorny-devil",
+      "red-panda",
+      "coelacanth"
+    ],
+    "2027-12-20": [
+      "american-bison",
+      "magellanic-penguin",
+      "grizzly-bear",
+      "pygmy-hippopotamus",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-12-21": [
+      "keel-billed-toucan",
+      "king-penguin",
+      "snowy-owl",
+      "harpy-eagle",
+      "axolotl"
+    ],
+    "2027-12-22": [
+      "african-grey-parrot",
+      "vicuna",
+      "saltwater-crocodile",
+      "addax",
+      "komodo-dragon"
+    ],
+    "2027-12-23": [
+      "keel-billed-toucan",
+      "quokka",
+      "toco-toucan",
+      "addax",
+      "komodo-dragon"
+    ],
+    "2027-12-24": [
+      "polar-bear",
+      "leatherback-sea-turtle",
+      "narwhal",
+      "addax",
+      "emperor-penguin"
+    ],
+    "2027-12-25": [
+      "african-grey-parrot",
+      "magellanic-penguin",
+      "toco-toucan",
+      "arctic-fox",
+      "axolotl"
+    ],
+    "2027-12-26": [
+      "african-grey-parrot",
+      "wolverine",
+      "argali",
+      "harpy-eagle",
+      "axolotl"
+    ],
+    "2027-12-27": [
+      "keel-billed-toucan",
+      "leatherback-sea-turtle",
+      "argali",
+      "markhor",
+      "socotra-dragon-blood-tree"
+    ],
+    "2027-12-28": [
+      "red-kangaroo",
+      "king-penguin",
+      "spectacled-bear",
+      "harpy-eagle",
+      "komodo-dragon"
+    ],
+    "2027-12-29": [
+      "african-bush-elephant",
+      "scarlet-macaw",
+      "leopard-seal",
+      "addax",
+      "okapi"
+    ],
+    "2027-12-30": [
+      "polar-bear",
+      "maned-wolf",
+      "spectacled-bear",
+      "arctic-fox",
+      "okapi"
+    ],
+    "2027-12-31": [
+      "red-kangaroo",
+      "king-penguin",
+      "iberian-lynx",
+      "harpy-eagle",
+      "emperor-penguin"
+    ]
+  }
+}

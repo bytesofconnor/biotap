@@ -1,5 +1,6 @@
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
+import { pinnedDailySpeciesIds } from "./dailyPins";
 import { rankForScore } from "./ranks";
 import { shareEmojiForPercent } from "./reveal-copy";
 import { DAILY_MULTIPLIERS, scoreTone, totalScore } from "./scoring";
@@ -16,11 +17,21 @@ import type {
 
 export const BIOTAP_EPOCH = "2026-01-01";
 
-export function parseIsoDate(date: string): Date {
+export function isIsoDate(date: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-  if (!match) {
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
+}
+
+export function parseIsoDate(date: string): Date {
+  if (!isIsoDate(date)) {
     throw new Error(`Invalid ISO date: ${date}`);
   }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)!;
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
@@ -94,7 +105,7 @@ export function daily3dSpeciesPool(catalog: Species[]): Species[] {
   return catalog.filter((species) => Boolean(SPECIMEN_MODELS[species.id]));
 }
 
-export function selectDailySpecies(
+export function selectDailySpeciesLive(
   catalog: Species[],
   date: string,
   mode: "daily" | "birds",
@@ -113,6 +124,23 @@ export function selectDailySpecies(
   // A small 3D-only pool may not cover 3 realms; keep a valid 5-species day.
   if (best && best.length === 5) return best;
   throw new Error(`Could not build a ${mode} puzzle with 3 realms for ${date}`);
+}
+
+export function selectDailySpecies(
+  catalog: Species[],
+  date: string,
+  mode: "daily" | "birds",
+): Species[] {
+  if (mode === "daily") {
+    const pinned = pinnedDailySpeciesIds(date);
+    if (pinned) {
+      const resolved = pinned.map((id) => catalog.find((species) => species.id === id) ?? null);
+      if (resolved.every((species): species is Species => Boolean(species))) {
+        return resolved;
+      }
+    }
+  }
+  return selectDailySpeciesLive(catalog, date, mode);
 }
 
 function realmCount(species: Species[]): number {
@@ -210,7 +238,7 @@ export function emojiForGuess(guess: RoundGuess): string {
 }
 
 export function formatShareCard(result: RunResult): ShareCard {
-  const modeLabel = result.mode === "birds" ? "Birds" : "Daily Globe";
+  const modeLabel = result.mode === "birds" ? "Birds" : result.mode === "archive" ? "Archive" : "Daily Globe";
   const grid = result.guesses.map(emojiForGuess).join("");
   const title = `BioTap ${modeLabel} #${result.puzzleNumber}`;
   const compactRounds = result.guesses

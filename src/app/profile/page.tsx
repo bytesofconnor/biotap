@@ -3,7 +3,7 @@ import { biotapShareMetadata } from "@/lib/og";
 
 export const metadata = biotapShareMetadata({
   title: "Naturalist Profile · BioTap",
-  description: "Career rank, streaks, realm mastery, and field highlights from your local notebook.",
+  description: "Career rank, streaks, Daily 5 archive calendar, realm mastery, and field highlights from your local notebook.",
   path: "/profile",
 });
 

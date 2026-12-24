@@ -96,14 +96,36 @@ export function saveRuns(runs: RunResult[]): void {
   writeJson(RUNS_KEY, runs);
 }
 
+const HISTORY_MODES = new Set<RunResult["mode"]>(["daily", "archive", "birds"]);
+const OTHER_RUN_CAP = 200;
+
+export function retainRuns(runs: RunResult[]): RunResult[] {
+  let otherKept = 0;
+  return runs.filter((run) => {
+    if (HISTORY_MODES.has(run.mode)) return true;
+    otherKept += 1;
+    return otherKept <= OTHER_RUN_CAP;
+  });
+}
+
+function isPreservedHistoryRun(run: RunResult): boolean {
+  return HISTORY_MODES.has(run.mode) && run.guesses.length >= 5;
+}
+
 export function upsertRun(run: RunResult): RunResult[] {
   const runs = loadRuns();
   const index = runs.findIndex(
     (entry) => entry.date === run.date && entry.mode === run.mode && run.mode !== "endless" && run.mode !== "pack",
   );
-  if (index >= 0) runs[index] = run;
-  else runs.unshift(run);
-  saveRuns(runs.slice(0, 200));
+  if (index >= 0) {
+    // Keep the first recorded Daily 5 / archive / birds score. Practice replays
+    // and accidental restarts must not overwrite a finished day.
+    if (isPreservedHistoryRun(runs[index]!)) return runs;
+    runs[index] = run;
+  } else {
+    runs.unshift(run);
+  }
+  saveRuns(retainRuns(runs));
   return loadRuns();
 }
 
