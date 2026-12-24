@@ -24,6 +24,7 @@ async function seedPlay(page: Page) {
 }
 
 async function saveShot(page: Page, name: string) {
+  if (process.env.CI) return;
   fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
   await page.screenshot({ path: path.join(ARTIFACT_DIR, `${name}.png`), fullPage: false });
 }
