@@ -66,8 +66,6 @@ export const SPECIES_FORCE_LINKS: Record<string, string> = {
   "red-panda": "himalaya-tibetan-arc",
   "himalayan-monal": "himalaya-tibetan-arc",
   "snow-leopard": "himalaya-tibetan-arc",
-  "goitered-gazelle": "himalaya-tibetan-arc",
-  "saiga-antelope": "himalaya-tibetan-arc",
   kea: "southern-alps-nz",
 };
 

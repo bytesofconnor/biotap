@@ -64,8 +64,20 @@ describe("species Earth Force focus", () => {
 
   it("explains goitered gazelle habitat instead of the throat-swelling sentence", () => {
     const copy = forceCalloutCopy(getSpecies("goitered-gazelle")!);
+    expect(primaryForceForSpecies(getSpecies("goitered-gazelle")!)).toBeNull();
+    expect(copy.name).toMatch(/Rain Shadow/i);
     expect(copy.explanation).toMatch(/arid and semi-arid lands of Central Asia/);
     expect(copy.explanation).not.toMatch(/swelling on the male/);
+    expect(copy.featureId).toBeNull();
+  });
+
+  it("keeps saiga on rain-shadow steppe copy instead of the Himalaya–Tibetan Arc", () => {
+    const species = getSpecies("saiga-antelope")!;
+    expect(primaryForceForSpecies(species)).toBeNull();
+    const copy = forceCalloutCopy(species);
+    expect(copy.name).toMatch(/Rain Shadow/i);
+    expect(copy.explanation).toMatch(/dry Central Asian steppe|mountain chains of Asia/i);
+    expect(copy.featureId).toBeNull();
   });
 
   it("keeps Welwitschia on the Benguela Cold Current with species-specific fog copy", () => {

@@ -20,7 +20,11 @@ export function RevealOutcome({ percent, points, reveal, hook, compact = false }
         : "";
 
   return (
-    <div data-testid="reveal-outcome" data-reveal-tier={reveal.tier} className={`reveal-outcome ${reveal.accentClass}`}>
+    <div
+      data-testid="reveal-outcome"
+      data-reveal-tier={reveal.tier}
+      className={`reveal-outcome min-w-0 max-w-full ${reveal.accentClass}`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span
           data-testid="reveal-tier-badge"
@@ -39,7 +43,10 @@ export function RevealOutcome({ percent, points, reveal, hook, compact = false }
       <p className="mt-1.5 text-[13px] text-[var(--ink-secondary)]" data-testid="reveal-distance">
         {reveal.distanceCopy}
       </p>
-      <p className="mt-1.5 text-[13px] leading-snug text-[#eef3ee]" data-testid="reveal-hook">
+      <p
+        className="mt-1.5 min-w-0 max-w-full break-words text-[13px] leading-snug text-[#eef3ee]"
+        data-testid="reveal-hook"
+      >
         {hook}
       </p>
     </div>

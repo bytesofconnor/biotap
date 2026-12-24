@@ -55,6 +55,13 @@ describe("getRevealFeedback", () => {
     expect(feedback.badge).toBe("Miss");
     expect(feedback.pointsClass).not.toContain("emerald");
     expect(feedback.distanceCopy).toMatch(/7,943 km/);
-    expect(feedback.directionCopy).toMatch(/of range/);
+    expect(feedback.directionCopy).toMatch(/range is /);
+  });
+
+  it("tells the player the range is east when the pin sits due west of the box", () => {
+    const feedback = getRevealFeedback(33, 1167, { lng: -8, lat: 5 }, square);
+    expect(feedback.directionCopy).toBe("range is east");
+    expect(feedback.distanceCopy).toBe("1,167 km · range is east");
+    expect(feedback.directionCopy).not.toMatch(/west of range/);
   });
 });

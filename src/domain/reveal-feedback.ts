@@ -95,7 +95,7 @@ export function directionCopyForGuess(
   if (distanceKm <= 0 || percent >= 100) return "inside native range";
   if (!tap || !range) return "from nearest native range";
   const direction = directionFromPinToRange(tap, range);
-  return direction ? `${direction} of range` : "from nearest native range";
+  return direction ? `range is ${direction}` : "from nearest native range";
 }
 
 export function getRevealFeedback(

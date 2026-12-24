@@ -183,10 +183,12 @@ function FieldNoteBody({
   species,
   onLearnMore,
   compactHeader = false,
+  omitDriver = false,
 }: {
   species: Species;
   onLearnMore?: () => void;
   compactHeader?: boolean;
+  omitDriver?: boolean;
 }) {
   const driver = driverForSpecies(species);
   const unverified = species.conservation === "Status unverified";
@@ -198,7 +200,7 @@ function FieldNoteBody({
           <p className="mt-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)]">
             {species.realm.toUpperCase()} REALM
           </p>
-          <DriverBadge driver={driver} showWhy onLearnMore={onLearnMore} />
+          {!omitDriver && <DriverBadge driver={driver} showWhy onLearnMore={onLearnMore} />}
         </>
       )}
       <p className={`${compactHeader ? "" : "mt-3"} text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-secondary)]`}>
@@ -473,6 +475,8 @@ function PlayGameReady(props: Props) {
   );
   const lastSheetRef = useRef<SheetDetent>("peek");
   const [forceFrameNonce, setForceFrameNonce] = useState(0);
+  const fieldDockRef = useRef<HTMLDivElement | null>(null);
+  const [desktopDockPad, setDesktopDockPad] = useState(0);
   const dragStartY = useRef(0);
   const dragStartT = useRef(0);
   const dragStartHeight = useRef(0);
@@ -874,6 +878,7 @@ function PlayGameReady(props: Props) {
     setGuesses([]);
     setPending(null);
     setRevealed(false);
+    setForceFrameNonce(0);
     setPhotoHint(false);
     setDeductionHints(0);
     setHintsOpen(false);
@@ -899,6 +904,7 @@ function PlayGameReady(props: Props) {
     setRoundIndex((value) => value + 1);
     setPending(null);
     setRevealed(false);
+    setForceFrameNonce(0);
     setPhotoHint(false);
     setDeductionHints(0);
     setHintsOpen(false);
@@ -991,13 +997,16 @@ function PlayGameReady(props: Props) {
   const sheetPeek = sheetOpen && liveSheetDetent === "peek";
   const sheetExpanded = sheetOpen && liveSheetDetent === "expanded";
   const sheetPadBottom = sheetExpanded ? 0 : MOBILE_DOCK_CLEARANCE;
+  const peekGlobePad = sheetDetents.peek + MOBILE_DOCK_CLEARANCE + 12;
   const settledGlobePad =
     isMobile && revealed && !finished && settledSheetDetent
-      ? sheetDetents[settledSheetDetent] + (settledSheetDetent === "expanded" ? 16 : MOBILE_DOCK_CLEARANCE + 12)
-      : 0;
+      ? peekGlobePad
+      : !isMobile && revealed && !finished
+        ? desktopDockPad
+        : 0;
   const attribBottom =
-    isMobile && revealed && !finished && settledSheetDetent
-      ? sheetDetents[settledSheetDetent] + (settledSheetDetent === "expanded" ? 18 : MOBILE_DOCK_CLEARANCE + 18)
+    isMobile && revealed && !finished && settledSheetDetent === "peek"
+      ? sheetDetents.peek + MOBILE_DOCK_CLEARANCE + 18
       : null;
 
   const onSheetPointerDown = (
@@ -1073,6 +1082,27 @@ function PlayGameReady(props: Props) {
       setSheetHeight(snapped);
     }
   };
+
+  useEffect(() => {
+    if (isMobile || finished || !revealed) return;
+    const dock = fieldDockRef.current;
+    if (!dock) return;
+    const update = () => {
+      const stage = document.querySelector('[data-testid="play-globe-stage"]');
+      const stageBottom = stage?.getBoundingClientRect().bottom ?? window.innerHeight;
+      const dockTop = dock.getBoundingClientRect().top;
+      setDesktopDockPad(Math.max(0, Math.round(stageBottom - dockTop + 12)));
+    };
+    const frame = window.requestAnimationFrame(update);
+    const observer = new ResizeObserver(update);
+    observer.observe(dock);
+    window.addEventListener("resize", update);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [isMobile, finished, revealed, noteOpen, earthForcesPref, forcesScope, viewportHeight]);
 
   if (challengeParam && challengeState.error) {
     return <ChallengeError message={challengeState.error} />;
@@ -1313,8 +1343,9 @@ function PlayGameReady(props: Props) {
           resetView={!revealed && roundIndex > 0}
           idleDrift={!revealed && !finished}
           bottomPadding={settledGlobePad}
-          topPadding={isMobile ? 64 : 56}
+          topPadding={isMobile ? 0 : 56}
           attribBottomPx={attribBottom}
+          hideAttribution={Boolean(isMobile && sheetExpanded)}
           dragGuardMs={settings.dragGuardMs}
           pinchGuardMs={settings.pinchGuardMs}
           holdToPlace={settings.holdToPlace}
@@ -1485,13 +1516,14 @@ function PlayGameReady(props: Props) {
 
       {showFieldDock && (
         <div
+          ref={fieldDockRef}
           data-testid="field-dock"
-          className={`play-bottom-dock pointer-events-auto text-[length:var(--text-xs)] text-[var(--ink-primary)] ${
+          className={`play-bottom-dock pointer-events-auto min-w-0 text-[length:var(--text-xs)] text-[var(--ink-primary)] ${
             isMobile ? "play-bottom-dock-mobile" : ""
           }`}
         >
           {revealed && currentGuess && reveal && !isMobile && (
-            <div className="text-left">
+            <div className="min-w-0 max-w-full text-left">
               <RevealOutcome
                 percent={currentGuess.percent}
                 points={currentGuess.points}
@@ -1813,7 +1845,11 @@ function PlayGameReady(props: Props) {
                     />
                   </div>
                 )}
-                <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} />
+                <FieldNoteBody
+                  species={species}
+                  onLearnMore={() => setGuideOpen(true)}
+                  omitDriver={forcesOnReveal}
+                />
               </div>
               <div className="relative z-[1] flex shrink-0 gap-2 border-t border-white/15 bg-[var(--surface-card)] px-1 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
                 <button
