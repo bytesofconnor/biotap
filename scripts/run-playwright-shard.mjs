@@ -79,7 +79,8 @@ function testWeight(file, title) {
     file.includes("atlas-field-guide") ||
     file.includes("birds-mode") ||
     file.includes("atlas-3d") ||
-    file.includes("play-mobile-ux")
+    file.includes("play-mobile-ux") ||
+    file.includes("field-journal-nav")
   ) {
     return 20;
   }
