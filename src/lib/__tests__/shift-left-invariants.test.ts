@@ -136,13 +136,23 @@ describe("shift-left data and gameplay invariants", () => {
       "/models/leatherback-sea-turtle.ae98bf38.glb",
     );
     expect(SPECIES_CATALOG.find((species) => species.id === "stellers-sea-eagle")?.media.model3dUrl).toBeUndefined();
-    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(67);
+    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(70);
     expect(SPECIES_CATALOG.find((species) => species.id === "saltwater-crocodile")?.media.model3dUrl).toBe(
       "/models/saltwater-crocodile.829e5bd6.glb",
     );
     expect(SPECIES_CATALOG.find((species) => species.id === "whale-shark")?.media.model3dUrl).toBe(
       "/models/whale-shark.da9bf331.glb",
     );
+    expect(SPECIES_CATALOG.find((species) => species.id === "african-grey-parrot")?.media.model3dUrl).toBe(
+      "/models/african-grey-parrot.c8e63df4.glb",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "clouded-leopard")?.media.model3dUrl).toBe(
+      "/models/clouded-leopard.1f2a0b1c.glb",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "maned-wolf")?.media.model3dUrl).toBe(
+      "/models/maned-wolf.91f342f2.glb",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "european-bison")?.media.model3dUrl).toBeUndefined();
   });
 
   it("keeps every species range a closed, bounded, simple, non-zero GeoJSON polygon", () => {

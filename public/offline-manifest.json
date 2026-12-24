@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T00:40:22.303Z",
+  "generatedAt": "2026-12-24T00:46:21.085Z",
   "version": "v1",
   "shell": [
     "/",
@@ -493,6 +493,7 @@
   "modelsAvailable": [
     "/models/addax.931ccc0f.glb",
     "/models/african-bush-elephant.609983a9.glb",
+    "/models/african-grey-parrot.c8e63df4.glb",
     "/models/american-bison.073c9ddc.glb",
     "/models/arctic-fox.4b671ab5.glb",
     "/models/argali.e0f6e9a0.glb",
@@ -504,6 +505,7 @@
     "/models/bengal-tiger.08be28c3.glb",
     "/models/bongo.c23ccb04.glb",
     "/models/capybara.2c89541f.glb",
+    "/models/clouded-leopard.1f2a0b1c.glb",
     "/models/coelacanth.86d86ffc.glb",
     "/models/emperor-penguin.4c4424ba.glb",
     "/models/gelada.6475ab09.glb",
@@ -524,6 +526,7 @@
     "/models/leopard-seal.1bef3059.glb",
     "/models/magellanic-penguin.e0155336.glb",
     "/models/mandrill.796ca0c7.glb",
+    "/models/maned-wolf.91f342f2.glb",
     "/models/marine-iguana.05274db5.glb",
     "/models/markhor.20c470e3.glb",
     "/models/mountain-gorilla.562b14c1.glb",
@@ -916,7 +919,7 @@
     "assets": 122,
     "tiles": 341,
     "models": 4,
-    "modelsAvailable": 67,
+    "modelsAvailable": 70,
     "audio": 33,
     "photos": 250,
     "nextStatic": 63,
