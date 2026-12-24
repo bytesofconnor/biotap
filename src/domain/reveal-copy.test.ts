@@ -33,6 +33,14 @@ describe("reveal copy", () => {
     ).not.toMatch(/…/);
   });
 
+  it("picks the verified habitat sentence for whale shark, not the size sentence", () => {
+    expect(
+      speciesHabitatHook(
+        "The whale shark is the largest living fish, a filter feeder that strains plankton and small fish from the water. It lives in tropical and warm temperate seas worldwide and gathers where food is concentrated, such as off Western Australia, the Yucatán, the Galápagos, and the Philippines.",
+      ),
+    ).toMatch(/tropical and warm temperate seas/);
+  });
+
   it("picks the verified habitat sentence for goitered gazelle", () => {
     expect(
       speciesHabitatHook(

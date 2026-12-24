@@ -7,7 +7,7 @@ export function naturalistOneLiner(percent: number): string {
 }
 
 const HABITAT_SENTENCE =
-  /\b(range|ranges|live|lives|living|found|native|across|grows|grow|breed|breeds|nest|nests|occur|occurs|follow|follows|inhabit|endemic|limited to|restricted)\b/i;
+  /\b(range|ranges|live|lives|found|native|across|grows|grow|breed|breeds|nest|nests|occur|occurs|follow|follows|inhabit|endemic|limited to|restricted)\b/i;
 
 /** Prefer a verified whyHere sentence that explains habitat, never a mid-word chop. */
 export function speciesHabitatHook(whyHere: string): string {

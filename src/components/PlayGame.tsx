@@ -477,7 +477,6 @@ function PlayGameReady(props: Props) {
   const dragStartT = useRef(0);
   const dragStartHeight = useRef(0);
   const dragArmedRef = useRef(false);
-  const sheetTapLockRef = useRef(false);
   const sheetRef = useRef<SheetMachine>(
     boot.revealed ? reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek: true }) : INITIAL_SHEET,
   );
@@ -1006,7 +1005,7 @@ function PlayGameReady(props: Props) {
     event: React.PointerEvent<HTMLElement>,
   ) => {
     if (zone === "body") return;
-    if (zone !== "handle" && zone !== "peek" && (event.target as HTMLElement).closest("button,a,input")) return;
+    if ((event.target as HTMLElement).closest("button,a,input")) return;
     dragStartY.current = event.clientY;
     dragStartT.current = performance.now();
     dragStartHeight.current = sheetHeightRef.current;
@@ -1044,7 +1043,6 @@ function PlayGameReady(props: Props) {
     const dy = event.clientY - dragStartY.current;
     const dt = Math.max(1, performance.now() - dragStartT.current);
     const height = sheetHeightRef.current;
-    if (Math.abs(dy) > 6) sheetTapLockRef.current = true;
     setSheetDragging(false);
     dragArmedRef.current = false;
     const next = reduceSheet(sheetRef.current, {
@@ -1728,13 +1726,14 @@ function PlayGameReady(props: Props) {
           aria-hidden={!revealed}
         >
           <div
-            className="flex shrink-0 cursor-grab items-center justify-center touch-none"
+            className="flex shrink-0 cursor-grab flex-col items-center justify-center touch-none"
             style={{ touchAction: "none" }}
             onPointerDown={(event) => onSheetPointerDown(sheetPeek ? "peek" : "handle", event)}
             onPointerMove={onSheetPointerMove}
             onPointerUp={onSheetPointerUp}
             onPointerCancel={onSheetPointerCancel}
           >
+            <span className="mt-1 h-1 w-9 rounded-full bg-white/30" aria-hidden />
             <button
               type="button"
               data-testid="field-note-toggle"
@@ -1742,13 +1741,7 @@ function PlayGameReady(props: Props) {
               aria-controls="field-note-panel"
               aria-label={sheetExpanded ? "Field note ↓" : "Field note ↑"}
               className="inline-flex h-11 min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-[13px] text-[var(--accent-brass)]"
-              onClick={() => {
-                if (sheetTapLockRef.current) {
-                  sheetTapLockRef.current = false;
-                  return;
-                }
-                applySheet({ type: "TAP_HANDLE" });
-              }}
+              onClick={() => applySheet({ type: "TAP_HANDLE" })}
               onKeyDown={(event) => {
                 if (event.key === "ArrowUp") {
                   event.preventDefault();
@@ -1759,8 +1752,7 @@ function PlayGameReady(props: Props) {
                 }
               }}
             >
-              <span className="h-1 w-9 rounded-full bg-white/30" aria-hidden />
-              <span>{sheetExpanded ? "Field note ↓" : "Field note ↑"}</span>
+              {sheetExpanded ? "Field note ↓" : "Field note ↑"}
             </button>
           </div>
 

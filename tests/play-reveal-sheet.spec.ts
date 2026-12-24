@@ -28,14 +28,14 @@ async function openGlobe(page: Page) {
   if (await dossier.isVisible().catch(() => false)) {
     await page.getByTestId("place-pin-cta").click();
   }
-  await page.locator('[data-testid="play-globe-frame"] canvas, canvas').first().waitFor();
+  await page.locator('[data-testid="play-globe-frame"] canvas, [data-testid="play-globe-stage"] canvas').first().waitFor();
 }
 
 async function revealGuess(page: Page) {
-  const canvas = page.locator('[data-testid="play-globe-frame"] canvas, canvas').first();
+  const canvas = page.locator('[data-testid="play-globe-frame"] canvas, [data-testid="play-globe-stage"] canvas').first();
   const box = await canvas.boundingBox();
   expect(box).toBeTruthy();
-  await page.mouse.click(box!.x + box!.width * 0.18, box!.y + box!.height * 0.22);
+  await page.mouse.click(box!.x + box!.width * 0.52, box!.y + box!.height * 0.42);
   await page.getByRole("button", { name: /Next Round|See Score/i }).waitFor({ timeout: 20_000 });
 }
 
