@@ -84,6 +84,7 @@ export default defineSchema({
   dailyRuns: defineTable({
     userId: v.optional(v.id("users")),
     guestId: v.optional(v.string()),
+    playerKey: v.optional(v.string()),
     dateKey: v.string(),
     mode: v.union(v.literal("daily"), v.literal("birds")),
     totalScore: v.number(),
@@ -98,9 +99,13 @@ export default defineSchema({
       ),
     ),
     completedAt: v.string(),
+    source: v.optional(v.union(v.literal("official"), v.literal("archive"))),
+    serverVerified: v.optional(v.boolean()),
+    exactCount: v.optional(v.number()),
   })
     .index("by_user_date_mode", ["userId", "dateKey", "mode"])
     .index("by_guest_date_mode", ["guestId", "dateKey", "mode"])
+    .index("by_player_date_mode", ["playerKey", "dateKey", "mode"])
     .index("by_date_mode", ["dateKey", "mode"]),
 
   groups: defineTable({
@@ -128,4 +133,95 @@ export default defineSchema({
     totalPlayers: v.number(),
     avgScore: v.number(),
   }).index("by_date_mode", ["dateKey", "mode"]),
+
+  playerProfiles: defineTable({
+    playerKey: v.string(),
+    displayName: v.string(),
+    userId: v.optional(v.id("users")),
+    createdAt: v.string(),
+    updatedAt: v.string(),
+  })
+    .index("by_playerKey", ["playerKey"])
+    .index("by_userId", ["userId"]),
+
+  leaderboardEntries: defineTable({
+    playerKey: v.string(),
+    displayName: v.string(),
+    mode: v.union(v.literal("daily"), v.literal("birds")),
+    period: v.union(v.literal("day"), v.literal("month"), v.literal("all")),
+    periodKey: v.string(),
+    score: v.number(),
+    totalPoints: v.number(),
+    avgPerDay: v.number(),
+    careerAvg: v.number(),
+    daysPlayed: v.number(),
+    exactCount: v.number(),
+    bestScore: v.number(),
+    bestStreak: v.number(),
+    currentStreak: v.number(),
+    lastDateKey: v.string(),
+    completedAt: v.string(),
+    avgEligible: v.boolean(),
+    sortPoints: v.string(),
+    sortAvg: v.string(),
+    sortStreak: v.string(),
+  })
+    .index("by_player_board", ["playerKey", "mode", "period", "periodKey"])
+    .index("by_board_points", ["mode", "period", "periodKey", "sortPoints"])
+    .index("by_board_avg", ["mode", "period", "periodKey", "avgEligible", "sortAvg"])
+    .index("by_board_streak", ["mode", "period", "periodKey", "sortStreak"]),
+
+  groupLeaderboardEntries: defineTable({
+    groupId: v.id("groups"),
+    groupName: v.string(),
+    mode: v.union(v.literal("daily"), v.literal("birds")),
+    period: v.union(v.literal("day"), v.literal("month"), v.literal("all")),
+    periodKey: v.string(),
+    activeCount: v.number(),
+    memberCount: v.number(),
+    totalPoints: v.number(),
+    totalRuns: v.number(),
+    primaryScore: v.number(),
+    eligible: v.boolean(),
+    sortKey: v.string(),
+  })
+    .index("by_group_board", ["groupId", "mode", "period", "periodKey"])
+    .index("by_board_eligible", ["mode", "period", "periodKey", "eligible", "sortKey"]),
+
+  rankingSnapshots: defineTable({
+    playerKey: v.string(),
+    mode: v.union(v.literal("daily"), v.literal("birds")),
+    period: v.union(v.literal("day"), v.literal("month"), v.literal("all")),
+    periodKey: v.string(),
+    rank: v.number(),
+    percentile: v.union(v.number(), v.null()),
+    score: v.number(),
+    totalRanked: v.number(),
+    snapshotAt: v.string(),
+  })
+    .index("by_player_history", ["playerKey", "mode", "period", "periodKey"])
+    .index("by_board", ["mode", "period", "periodKey"]),
+
+  groupRankingSnapshots: defineTable({
+    groupId: v.id("groups"),
+    mode: v.union(v.literal("daily"), v.literal("birds")),
+    period: v.union(v.literal("day"), v.literal("month"), v.literal("all")),
+    periodKey: v.string(),
+    rank: v.number(),
+    percentile: v.union(v.number(), v.null()),
+    score: v.number(),
+    totalRanked: v.number(),
+    snapshotAt: v.string(),
+  })
+    .index("by_group_history", ["groupId", "mode", "period", "periodKey"])
+    .index("by_board", ["mode", "period", "periodKey"]),
+
+  rankingBoardStats: defineTable({
+    scope: v.union(v.literal("individuals"), v.literal("groups")),
+    mode: v.union(v.literal("daily"), v.literal("birds")),
+    period: v.union(v.literal("day"), v.literal("month"), v.literal("all")),
+    periodKey: v.string(),
+    sort: v.union(v.literal("points"), v.literal("avg"), v.literal("streak")),
+    totalRanked: v.number(),
+  }).index("by_board", ["scope", "mode", "period", "periodKey", "sort"]),
 });
