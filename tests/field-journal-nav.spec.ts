@@ -2,6 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 
 const ARTIFACTS = "/opt/cursor/artifacts";
+// Artifact screenshots are for local/agent review. GitHub Actions runners do
+// not have /opt/cursor/artifacts, and Chromium can fail Page.captureScreenshot
+// on the atlas globe even after the layout assertions have already passed.
+const CAPTURE_ARTIFACTS = process.env.CAPTURE_ARTIFACTS === "1";
 
 async function seedFresh(page: Page) {
   await page.addInitScript(() => {
@@ -51,11 +55,13 @@ async function openSiteMenu(page: Page) {
   await waitForDrawerSettled(page, "site-nav-drawer");
 }
 
-test.describe("Field Journal mobile drawer", () => {
-  test.beforeAll(() => {
-    fs.mkdirSync(ARTIFACTS, { recursive: true });
-  });
+async function captureArtifact(page: Page, filename: string) {
+  if (!CAPTURE_ARTIFACTS) return;
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
+  await page.screenshot({ path: `${ARTIFACTS}/${filename}` });
+}
 
+test.describe("Field Journal mobile drawer", () => {
   for (const width of [360, 390] as const) {
     test(`atlas and birds share the branded drawer at ${width}px`, async ({ page }) => {
       await seedFresh(page);
@@ -77,7 +83,7 @@ test.describe("Field Journal mobile drawer", () => {
       expect(atlasBox).toBeTruthy();
       expect(atlasBox!.x).toBeGreaterThanOrEqual(0);
       expect(atlasBox!.x + atlasBox!.width).toBeLessThanOrEqual(width + 1);
-      await page.screenshot({ path: `${ARTIFACTS}/field-journal-atlas-${width}.png` });
+      await captureArtifact(page, `field-journal-atlas-${width}.png`);
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog", { name: "BioTap" })).toHaveCount(0);
 
@@ -93,7 +99,7 @@ test.describe("Field Journal mobile drawer", () => {
       await expect(birdsDrawer.getByText("FIELD EDITION")).toBeVisible();
       await assertNoHorizontalOverflow(page);
       await assertUniqueMarkIds(page);
-      await page.screenshot({ path: `${ARTIFACTS}/field-journal-birds-${width}.png` });
+      await captureArtifact(page, `field-journal-birds-${width}.png`);
 
       await birdsDrawer.getByRole("button", { name: "Field Guide" }).click();
       await expect(page.getByTestId("play-nav-menu")).toHaveCount(0);
@@ -108,6 +114,6 @@ test.describe("Field Journal mobile drawer", () => {
     await expect(page.getByTestId("header-menu")).toBeHidden();
     await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Daily 5" })).toBeVisible();
     await expect(page.getByRole("dialog", { name: "BioTap" })).toHaveCount(0);
-    await page.screenshot({ path: `${ARTIFACTS}/field-journal-desktop-atlas.png` });
+    await captureArtifact(page, "field-journal-desktop-atlas.png");
   });
 });
