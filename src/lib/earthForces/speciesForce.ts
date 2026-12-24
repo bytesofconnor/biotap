@@ -21,8 +21,14 @@ const FORCE_COLORS: Record<ForceType, string> = {
 };
 
 function displayNameFor(name: string, forceType: ForceType): string {
-  if (forceType === "cold_current" && !/cold/i.test(name)) return `${name.replace(/ Current$/i, "")} Cold Current`;
-  if (forceType === "warm_current" && !/warm/i.test(name)) return `${name} Warm Current`;
+  if (forceType === "cold_current" && !/cold/i.test(name)) {
+    return `${name.replace(/ Current$/i, "")} Cold Current`;
+  }
+  if (forceType === "warm_current" && !/warm/i.test(name)) {
+    // Avoid "Kuroshio Current Warm Current"; leave names that don't end in Current as-is.
+    if (/ Current$/i.test(name)) return `${name.replace(/ Current$/i, "")} Warm Current`;
+    return name;
+  }
   return name;
 }
 
@@ -97,7 +103,7 @@ export function forceCalloutCopy(species: Species): {
     explanation:
       feature.id === "humboldt-current"
         ? "Cold, nutrient-rich water reaches the equator here"
-        : driver.why || feature.summary,
+        : feature.summary || driver.why,
     featureId: feature.id,
   };
 }

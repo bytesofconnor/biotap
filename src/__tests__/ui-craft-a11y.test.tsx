@@ -193,7 +193,7 @@ describe("UI craft and accessibility", () => {
     await user.click(screen.getByTestId("globe"));
     const lock = screen.queryByRole("button", { name: "Lock In Guess" });
     if (lock) await user.click(lock);
-    const expand = await screen.findByRole("button", { name: "Expand Note ↑" });
+    const expand = await screen.findByRole("button", { name: /Expand Note/i });
     expect(expand).toHaveAttribute("aria-expanded", "false");
     expect(expand).toHaveAttribute("aria-controls", "field-note-panel");
     await user.click(expand);

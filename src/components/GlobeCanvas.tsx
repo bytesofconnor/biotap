@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Map as MapLibreMap,
   Marker,
@@ -90,6 +90,10 @@ export type GlobeCanvasProps = {
   earthForcesFeatureId?: string | null;
   earthForcesFeatureType?: ForceType | null;
   hideAttribution?: boolean;
+  /** MapLibre bottom padding (px) used to recenter the globe above mobile sheets. */
+  bottomPadding?: number;
+  /** Attribution `bottom` offset in px when a sheet overlaps the canvas (mobile). */
+  attribBottomPx?: number | null;
   dragGuardMs?: number;
   pinchGuardMs?: number;
   holdToPlace?: boolean;
@@ -197,6 +201,8 @@ export function GlobeCanvas({
   earthForcesFeatureId = null,
   earthForcesFeatureType = null,
   hideAttribution = false,
+  bottomPadding = 0,
+  attribBottomPx = null,
   dragGuardMs = 500,
   pinchGuardMs = 500,
   holdToPlace = false,
@@ -225,6 +231,7 @@ export function GlobeCanvas({
   const driftPausedRef = useRef(false);
   const revealedRef = useRef(false);
   const framingRef = useRef(framing);
+  const bottomPaddingRef = useRef(bottomPadding);
   const playZoomRef = useRef(2.1);
   const interactingRef = useRef(false);
   const governorRef = useRef<FrameBudgetGovernor | null>(null);
@@ -268,6 +275,9 @@ export function GlobeCanvas({
   useEffect(() => {
     framingRef.current = framing;
   }, [framing]);
+  useEffect(() => {
+    bottomPaddingRef.current = bottomPadding;
+  }, [bottomPadding]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -1028,6 +1038,13 @@ export function GlobeCanvas({
     const camera = revealCameraCenter(centroid.lng, centroid.lat);
     const nearest = nearestPointOnRange(flyTarget.pin, flyTarget.range);
     const missKm = haversineKm(flyTarget.pin, nearest);
+    const sheetPad = Math.max(0, Math.round(bottomPaddingRef.current));
+    const fitPad = (base: number) => ({
+      top: base,
+      right: base,
+      left: base,
+      bottom: Math.max(base, sheetPad),
+    });
     if (missKm > 40 && missKm < 2500 && Math.abs(flyTarget.pin.lng - nearest.lng) < 180) {
       map.fitBounds(
         [
@@ -1035,7 +1052,7 @@ export function GlobeCanvas({
           [Math.max(flyTarget.pin.lng, nearest.lng), Math.max(flyTarget.pin.lat, nearest.lat)],
         ],
         {
-          padding: 160,
+          padding: fitPad(160),
           duration: 1400,
           maxZoom: Math.min(playZoomRef.current + 1.6, 4.2),
           essential: true,
@@ -1047,6 +1064,7 @@ export function GlobeCanvas({
       map.easeTo({
         center: [camera.lng, camera.lat],
         zoom: playZoomRef.current,
+        padding: { top: 0, right: 0, left: 0, bottom: sheetPad },
         duration: 1400,
         essential: true,
       });
@@ -1057,7 +1075,12 @@ export function GlobeCanvas({
         [Math.min(bounds.west, flyTarget.pin.lng), Math.min(bounds.south, flyTarget.pin.lat)],
         [Math.max(bounds.east, flyTarget.pin.lng), Math.max(bounds.north, flyTarget.pin.lat)],
       ],
-      { padding: 96, duration: 1400, maxZoom: Math.min(zoom + 0.4, playZoomRef.current + 0.8), essential: true },
+      {
+        padding: fitPad(96),
+        duration: 1400,
+        maxZoom: Math.min(zoom + 0.4, playZoomRef.current + 0.8),
+        essential: true,
+      },
     );
   }, [flyTarget]);
 
@@ -1160,6 +1183,24 @@ export function GlobeCanvas({
     if (stars) root.style.setProperty("--starfield-image", `url(${stars})`);
   }, []);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const next = Math.max(0, Math.round(bottomPadding));
+    const reduced =
+      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Settled framing only — callers should avoid thrashing this during drag.
+    // Prefer setPadding so we don't restart a reveal flyTo; ease the camera when sheet detents change.
+    map.setPadding({ top: 0, bottom: next, left: 0, right: 0 });
+    if (!flyTarget) {
+      map.easeTo({
+        padding: { top: 0, bottom: next, left: 0, right: 0 },
+        duration: reduced ? 0 : 280,
+        essential: true,
+      });
+    }
+  }, [bottomPadding, flyTarget]);
+
   return (
     <div ref={rootRef} className={`globe-root relative ${className ?? "h-full w-full"}`}>
       <div className="globe-atmosphere" aria-hidden />
@@ -1168,7 +1209,16 @@ export function GlobeCanvas({
         {kmLabel}
       </div>
       {!hideAttribution && framing !== "home" && (
-        <p className={`globe-attrib ${framing === "play" ? "globe-attrib-play" : ""}`}>NASA · Esri · Maxar · EOX</p>
+        <p
+          className={`globe-attrib ${framing === "play" ? "globe-attrib-play" : ""}`}
+          style={
+            attribBottomPx != null
+              ? ({ ["--globe-attrib-bottom"]: `${attribBottomPx}px` } as CSSProperties)
+              : undefined
+          }
+        >
+          NASA · Esri · Maxar · EOX
+        </p>
       )}
       {contextLost && (
         <div className="globe-recover" role="status">
