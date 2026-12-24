@@ -999,7 +999,7 @@ async function inspectWave18(browser, viewport) {
 
   await page.goto(`${BASE}/stats`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.waitForURL((url) => url.pathname === "/profile", { timeout: 15000 });
-  await page.getByText("FIELD NATURALIST", { exact: true }).first().waitFor({ timeout: 15000 });
+  await page.getByText(/FIELD NATURALIST/).first().waitFor({ timeout: 15000 });
   const statsTitle = await page.title();
   if (statsTitle !== "Naturalist Profile · BioTap") errors.push(`/profile title ${statsTitle}`);
   if (!(await page.getByText("No plays yet").count())) errors.push("/profile missing No plays yet");
@@ -1069,10 +1069,10 @@ async function inspectWave20(browser, viewport) {
   }
 
   await page.goto(`${BASE}/profile`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  await page.getByText("FIELD NATURALIST", { exact: true }).first().waitFor({ timeout: 15000 });
+  await page.getByText(/FIELD NATURALIST/).first().waitFor({ timeout: 15000 });
   if (!(await page.getByText("No plays yet").count())) errors.push("empty /profile missing No plays yet");
-  if (!(await page.getByRole("button", { name: "Copy Profile Summary" }).count())) {
-    errors.push("/profile missing Copy Profile Summary");
+  if (!(await page.getByRole("button", { name: "Copy Summary" }).count())) {
+    errors.push("/profile missing Copy Summary");
   }
 
   await page.goto(`${BASE}/atlas?species=snow-leopard`, { waitUntil: "domcontentloaded", timeout: 30000 });
