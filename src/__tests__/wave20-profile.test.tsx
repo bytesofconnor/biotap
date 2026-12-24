@@ -49,11 +49,14 @@ describe("Wave 20 profile and atlas chrome", () => {
   it("renders an honest empty Naturalist Profile", () => {
     render(<ProfileView />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Naturalist");
+    expect(screen.getByRole("button", { name: "Edit name" })).toBeInTheDocument();
     expect(screen.getAllByText("Trail Scribe").length).toBeGreaterThan(0);
+    expect(screen.getByText(/FIELD NATURALIST/)).toBeInTheDocument();
     expect(screen.getAllByText("No plays yet").length).toBeGreaterThan(0);
-    expect(screen.getByText("0 / 150")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Copy Profile Summary" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Next frontier|Palearctic|Nearctic|Neotropical|Afrotropical|Indomalayan|Australasian|Antarctic|Oceanic/ })).toBeTruthy();
+    expect(screen.getAllByText("0/150").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Copy Summary" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Next frontier|Practice / }).length).toBeGreaterThan(0);
   });
 
   it("shows populated profile metrics from local runs", () => {
@@ -113,9 +116,10 @@ describe("Wave 20 profile and atlas chrome", () => {
     notifyPlayerStore();
     render(<ProfileView />);
     expect(screen.getAllByText("812").length).toBeGreaterThan(0);
-    expect(screen.getByText("1 / 150")).toBeInTheDocument();
+    expect(screen.getAllByText("1/150").length).toBeGreaterThan(0);
     expect(screen.getAllByText(/40 km/).length).toBeGreaterThan(0);
     expect(screen.getByRole("img", { name: /Recent daily scores/ })).toBeInTheDocument();
+    expect(screen.getByText("Daily 5 score")).toBeInTheDocument();
   });
 
   it("lets the player edit a locally persisted display name", async () => {
@@ -128,6 +132,18 @@ describe("Wave 20 profile and atlas chrome", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ridge Walker");
     expect(window.localStorage.getItem("biotap:v1:displayName")).toBe("Ridge Walker");
+  });
+
+  it("cancels an in-progress display name edit", async () => {
+    const user = userEvent.setup();
+    render(<ProfileView />);
+    await user.click(screen.getByRole("button", { name: "Edit name" }));
+    const input = screen.getByLabelText("Display name");
+    await user.clear(input);
+    await user.type(input, "Should Not Save");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Naturalist");
+    expect(window.localStorage.getItem("biotap:v1:displayName")).toBeNull();
   });
 
   it("uses a hamburger menu button and compact Play pill labels", () => {
