@@ -21,7 +21,7 @@ import {
   todayIso,
   visibleStreak,
 } from "@/lib/hub";
-import { flushRunRetryQueue } from "@/lib/storage";
+import { flushAtlasRetryQueue, flushRunRetryQueue } from "@/lib/storage";
 import { usePlayerStore } from "@/lib/player-store";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { FlightDownload } from "@/components/FlightDownload";
@@ -46,6 +46,7 @@ export function HomeHub() {
 
   useEffect(() => {
     void flushRunRetryQueue();
+    void flushAtlasRetryQueue();
     if (new URLSearchParams(window.location.search).get("packs") === "open") {
       document.getElementById("practice-packs")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }

@@ -10,6 +10,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
+    "convex:seed": "vite-node -c vitest.config.mts scripts/seed-convex.ts",
     "test:e2e": "node scripts/verify-ui-invariants.mjs",
     "test:offline": "playwright test tests/offline.spec.ts",
     "test:wave20": "playwright test tests/wave20.spec.ts",
