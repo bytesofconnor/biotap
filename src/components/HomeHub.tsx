@@ -271,7 +271,7 @@ export function HomeHub() {
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">BIRDS MODE</p>
               <h3 className="font-serif mt-1 text-2xl">Birdsong</h3>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Identify 5 birds by song and native range — 5-second field recordings with optional photo hint.
+                Identify 5 birds by song, specimen, and native range — field recordings with the 3D model or photo.
               </p>
             </div>
             <div className="mt-4 flex h-10 items-end gap-1">
