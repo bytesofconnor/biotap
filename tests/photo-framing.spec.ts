@@ -24,7 +24,7 @@ async function seedPlay(page: Page) {
 
 async function openPhotoPlate(page: Page, speciesId: string) {
   await page.goto(`/play?specimen=${speciesId}`, { waitUntil: "networkidle" });
-  await expect(page.getByTestId("mobile-species-dossier").or(page.getByTestId("field-specimen-card"))).toBeVisible();
+  await expect(page.getByTestId("mobile-species-dossier")).toBeVisible();
   const photoBtn = page.getByRole("button", { name: "Photo" });
   if (await photoBtn.count()) {
     await photoBtn.first().click();
