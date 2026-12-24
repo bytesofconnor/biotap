@@ -36,11 +36,15 @@ export const LATIN_GEOGRAPHIC_EPITHETS = [
   "liberiensis",
   "madagascariensis",
   "magellanicus",
+  "mexicanum",
+  "mexicanus",
+  "namaqua",
   "novaehollandiae",
   "patagonicus",
   "patagonum",
   "peruvianus",
   "sandvicensis",
+  "scandiacus",
   "senegalensis",
   "sibirica",
   "sibiricus",
@@ -363,8 +367,11 @@ export function specimenCardSpoilerIssues(species: Species): string[] {
   if (leaksGeo && card.includes(species.binomial.toLowerCase())) {
     issues.push("geographic binomial leaked pre-reveal");
   }
+  // Common names may legally contain place-derived words (e.g. Namaqua Sandgrouse).
+  // Only flag epithets that appear outside the prompt name.
+  const cardBeyondPrompt = card.replace(species.commonName.toLowerCase(), " ");
   for (const epithet of LATIN_GEOGRAPHIC_EPITHETS) {
-    if (card.includes(epithet)) issues.push(`latin epithet: ${epithet}`);
+    if (cardBeyondPrompt.includes(epithet)) issues.push(`latin epithet: ${epithet}`);
   }
   return issues;
 }

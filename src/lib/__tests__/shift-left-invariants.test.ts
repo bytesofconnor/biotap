@@ -96,8 +96,9 @@ describe("shift-left data and gameplay invariants", () => {
       }
       expect(showBinomialOnSpecimenCard(species, true), `${species.id} reveal binomial`).toBe(true);
 
+      const cardBeyondPrompt = card.toLowerCase().replace(species.commonName.toLowerCase(), " ");
       for (const epithet of LATIN_GEOGRAPHIC_EPITHETS) {
-        expect(card.toLowerCase(), `${species.id} latin epithet`).not.toContain(epithet);
+        expect(cardBeyondPrompt, `${species.id} latin epithet`).not.toContain(epithet);
       }
       const cardSpoilers = findSpoilerTokens(card);
       const promptSpoilers = new Set(findSpoilerTokens(species.commonName));

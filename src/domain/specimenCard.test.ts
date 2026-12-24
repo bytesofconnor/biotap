@@ -44,8 +44,11 @@ describe("binomial geography gating", () => {
   it("omits only geographic-epithet binomials pre-guess and shows all post-reveal", () => {
     const geo = SPECIES_CATALOG.filter((species) => binomialLeaksGeography(species.binomial));
     const clean = SPECIES_CATALOG.filter((species) => !binomialLeaksGeography(species.binomial));
-    expect(geo.length).toBe(29);
-    expect(clean.length).toBe(121);
+    expect(geo.length).toBe(32);
+    expect(clean.length).toBe(118);
+    expect(geo.some((species) => species.id === "snowy-owl")).toBe(true);
+    expect(geo.some((species) => species.id === "axolotl")).toBe(true);
+    expect(geo.some((species) => species.id === "namaqua-sandgrouse")).toBe(true);
     expect(geo.some((species) => species.id === "komodo-dragon")).toBe(true);
     expect(geo.some((species) => species.id === "aye-aye")).toBe(true);
     expect(clean.some((species) => species.id === "whale-shark")).toBe(true);
