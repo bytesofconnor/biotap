@@ -1,0 +1,99 @@
+import { ConvexHttpClient } from "convex/browser";
+import { makeFunctionReference } from "convex/server";
+import {
+  buildConvexSeedPlan,
+  parseConvexSeedArgs,
+  summarizeSeedPlan,
+  type DailyPuzzleSeedRow,
+  type SpeciesSeedRow,
+} from "../src/domain/convexSeed";
+
+const listSpecies = makeFunctionReference<"query", Record<string, never>, Array<{ speciesId: string }>>(
+  "species:list",
+);
+
+const upsertSpecies = makeFunctionReference<"mutation", SpeciesSeedRow, string>("species:upsert");
+
+const getPuzzle = makeFunctionReference<
+  "query",
+  { date: string; mode: "daily" | "birds" },
+  { date: string; mode: "daily" | "birds"; puzzleNumber: number; speciesIds: string[] } | null
+>("dailyPuzzles:getByDate");
+
+const upsertPuzzle = makeFunctionReference<"mutation", DailyPuzzleSeedRow, string>("dailyPuzzles:upsert");
+
+function redactUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    return `${parsed.protocol}//${parsed.host}`;
+  } catch {
+    return "(invalid convex url)";
+  }
+}
+
+async function seedSpecies(
+  client: ConvexHttpClient,
+  rows: SpeciesSeedRow[],
+): Promise<{ created: number; updated: number }> {
+  const existing = new Set((await client.query(listSpecies, {})).map((row) => row.speciesId));
+  let created = 0;
+  let updated = 0;
+  for (const row of rows) {
+    await client.mutation(upsertSpecies, row);
+    if (existing.has(row.speciesId)) updated += 1;
+    else created += 1;
+  }
+  return { created, updated };
+}
+
+async function seedPuzzles(
+  client: ConvexHttpClient,
+  rows: DailyPuzzleSeedRow[],
+): Promise<{ created: number; updated: number }> {
+  let created = 0;
+  let updated = 0;
+  for (const row of rows) {
+    const existing = await client.query(getPuzzle, { date: row.date, mode: row.mode });
+    await client.mutation(upsertPuzzle, row);
+    if (existing) updated += 1;
+    else created += 1;
+  }
+  return { created, updated };
+}
+
+async function main(): Promise<void> {
+  const options = parseConvexSeedArgs(process.argv.slice(2));
+  const plan = buildConvexSeedPlan(options.today);
+
+  if (options.dryRun) {
+    console.log(`dry-run ${summarizeSeedPlan(plan)}`);
+    for (const row of plan.species) {
+      console.log(`species ${row.speciesId}`);
+    }
+    for (const row of plan.dailyPuzzles) {
+      console.log(`puzzle ${row.date} ${row.mode} #${row.puzzleNumber} ${row.speciesIds.join(",")}`);
+    }
+    return;
+  }
+
+  if (!options.url) {
+    throw new Error("Set NEXT_PUBLIC_CONVEX_URL or pass --url");
+  }
+
+  const client = new ConvexHttpClient(options.url);
+  const species = await seedSpecies(client, plan.species);
+  const puzzles = await seedPuzzles(client, plan.dailyPuzzles);
+  console.log(
+    [
+      `seeded ${redactUrl(options.url)}`,
+      `species created=${species.created} updated=${species.updated}`,
+      `dailyPuzzles created=${puzzles.created} updated=${puzzles.updated}`,
+    ].join(" "),
+  );
+}
+
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : "Seed failed";
+  console.error(message.replace(/https?:\/\/\S+/g, "(redacted-url)"));
+  process.exitCode = 1;
+});
