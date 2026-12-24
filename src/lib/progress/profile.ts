@@ -3,6 +3,7 @@ import { overallMasteryPercent, rankProgress } from "@/domain/atlas";
 import { todayIso, visibleStreak } from "@/domain/daily";
 import type { AtlasEntry, PlayerStats, RunResult, Species } from "@/domain/types";
 import { aggregateRealmMastery, type RealmMasteryRow } from "@/lib/progress/mastery";
+import { formatProfileShareText } from "@/lib/shareText";
 
 export const PROFILE_TAXON_GROUPS = [
   "Mammals",
@@ -217,16 +218,18 @@ export function buildNaturalistProfile(
 export function formatProfileShare(input: {
   displayName: string;
   profile: NaturalistProfile;
+  origin?: string;
 }): string {
   const { displayName, profile } = input;
-  const strongest = profile.strongestRealm?.label ?? "None yet";
-  return [
-    "BioTap Field Naturalist",
+  return formatProfileShareText({
     displayName,
-    `Rank: ${profile.career.current.title}`,
-    `Streak: ${profile.currentStreak} (best ${profile.longestStreak})`,
-    `Best Daily: ${profile.bestDailyScore.display}`,
-    `Species: ${profile.speciesFound} / ${profile.speciesTotal}`,
-    `Strongest realm: ${strongest}`,
-  ].join("\n");
+    rankTitle: profile.career.current.title,
+    currentStreak: profile.currentStreak,
+    longestStreak: profile.longestStreak,
+    bestDaily: profile.bestDailyScore.display,
+    speciesFound: profile.speciesFound,
+    speciesTotal: profile.speciesTotal,
+    strongestRealm: profile.strongestRealm?.label ?? "None yet",
+    origin: input.origin,
+  });
 }

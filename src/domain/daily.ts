@@ -1,9 +1,8 @@
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { pinnedDailySpeciesIds } from "./dailyPins";
-import { rankForScore } from "./ranks";
-import { shareEmojiForPercent } from "./reveal-copy";
-import { DAILY_MULTIPLIERS, scoreTone, totalScore } from "./scoring";
+import { DAILY_MULTIPLIERS, totalScore } from "./scoring";
+import { formatRunShareText, shareGridForPercents, shareSquareForPercent } from "@/lib/shareText";
 import type {
   DailyPuzzle,
   DifficultyTier,
@@ -230,23 +229,17 @@ export function visibleStreak(streak: StreakState, today: string): number {
 }
 
 export function emojiForGuess(guess: RoundGuess): string {
-  const tone = scoreTone(guess.percent);
-  if (tone === "perfect") return "🟩";
-  if (tone === "strong") return "🟨";
-  if (tone === "fair") return "🟧";
-  return "⬛";
+  return shareSquareForPercent(guess.percent);
 }
 
-export function formatShareCard(result: RunResult): ShareCard {
+export function formatShareCard(
+  result: RunResult,
+  options?: { streak?: number; origin?: string },
+): ShareCard {
   const modeLabel = result.mode === "birds" ? "Birds" : result.mode === "archive" ? "Archive" : "Daily Globe";
-  const grid = result.guesses.map(emojiForGuess).join("");
+  const grid = shareGridForPercents(result.guesses.map((guess) => guess.percent));
   const title = `BioTap ${modeLabel} #${result.puzzleNumber}`;
-  const compactRounds = result.guesses
-    .map((guess) => `${guess.percent}${shareEmojiForPercent(guess.percent)}`)
-    .join(" ");
-  const rankTitle = rankForScore(result.totalScore).title;
-  const text = `BioTap #${result.puzzleNumber} · ${compactRounds} · ${result.totalScore}/${result.maxScore} · ${rankTitle} · biotap.app`;
-  return { title, grid, text };
+  return { title, grid, text: formatRunShareText(result, options) };
 }
 
 export function globalAverageForDate(date: string, mode: GameMode = "daily"): number {

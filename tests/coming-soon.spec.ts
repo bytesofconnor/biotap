@@ -107,7 +107,7 @@ test.describe("Coming soon blocked features", () => {
       await page.goto("/play");
       await expect(page.getByText("DAILY SCORE CARD")).toBeVisible();
       await assertComingSoonCard(page);
-      await expect(page.getByRole("button", { name: "Share Result" })).toBeEnabled();
+      await expect(page.getByRole("button", { name: "Share score" })).toBeEnabled();
     });
   }
 });

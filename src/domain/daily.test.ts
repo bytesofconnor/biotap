@@ -172,8 +172,10 @@ describe("share card", () => {
       perfects: 2,
       completedAt: "2026-12-22T00:00:00.000Z",
     };
-    const card = formatShareCard(result);
+    const card = formatShareCard(result, { streak: 2, origin: "https://biotap-zeta.vercel.app" });
     expect(card.grid).toBe("🟩🟨🟧⬛🟩");
-    expect(card.text).toBe("BioTap #356 · 100🎯 72🧭 40🗺️ 10🗺️ 100🎯 · 582/1000 · Ridge Scout · biotap.app");
+    expect(card.text).toBe(
+      "BioTap #356 · 582/1000\n🟩🟨🟧⬛🟩\nStreak 2 · Ridge Scout\nhttps://biotap-zeta.vercel.app/play",
+    );
   });
 });

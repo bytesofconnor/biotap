@@ -11,6 +11,7 @@ import { AppShell } from "@/components/AppShell";
 import { addDays, todayIso } from "@/domain/daily";
 import { buildNaturalistProfile, formatProfileShare, type DailyScorePoint, type NaturalistProfile } from "@/lib/progress/profile";
 import { usePlayerStore } from "@/lib/player-store";
+import { copyTextToClipboard, sharePlainText } from "@/lib/shareText";
 import { DISPLAY_NAME_MAX, saveDisplayName } from "@/lib/storage";
 
 const EYEBROW =
@@ -58,7 +59,12 @@ export function ProfileView() {
     setEditing(false);
   };
 
-  const summaryText = () => formatProfileShare({ displayName, profile });
+  const profileShareText = () =>
+    formatProfileShare({
+      displayName,
+      profile,
+      origin: typeof window === "undefined" ? undefined : window.location.origin,
+    });
 
   const markCopied = () => {
     setCopied(true);
@@ -66,31 +72,13 @@ export function ProfileView() {
   };
 
   const copySummary = async () => {
-    const text = summaryText();
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = text;
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      area.remove();
-    }
+    await copyTextToClipboard(profileShareText());
     markCopied();
   };
 
   const shareSummary = async () => {
-    const text = summaryText();
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: "BioTap Field Naturalist", text });
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-      }
-    }
-    await copySummary();
+    const outcome = await sharePlainText(profileShareText());
+    if (outcome === "copied") markCopied();
   };
 
   const next = profile.career.next;
@@ -447,17 +435,12 @@ export function ProfileView() {
 
         <section className="topo-card rounded-[24px] p-4">
           <h2 className="font-serif text-[length:var(--text-lg)]">Shareable field card</h2>
-          {/*
-            PR #29 share seam:
-            Copy and Share stay wired to formatProfileShare in src/lib/progress/profile.ts.
-            Do not import or modify src/lib/shareText.ts until that open PR merges.
-          */}
           <SharePreview displayName={displayName} profile={profile} crestId={crestId} />
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => void shareSummary()}
-              className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm"
+              className="btn-primary inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm"
             >
               <ShareIcon />
               Share
@@ -465,10 +448,11 @@ export function ProfileView() {
             <button
               type="button"
               onClick={() => void copySummary()}
-              className="btn-ghost inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm"
+              className="btn-ghost inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm"
+              aria-label={copied ? "Copied" : "Copy Summary"}
             >
               <CopyIcon />
-              {copied ? "Copied ✓" : "Copy Summary"}
+              {copied ? "Copied!" : "Copy Summary"}
             </button>
           </div>
         </section>

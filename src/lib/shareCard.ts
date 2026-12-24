@@ -123,6 +123,8 @@ export async function renderShareCardPng(
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("PNG export failed");
+  // A failed/blank canvas export is tiny; refuse it so Save image never downloads an empty card.
+  if (blob.size < 8_000) throw new Error("PNG export was blank");
   return blob;
 }
 
