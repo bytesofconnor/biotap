@@ -40,6 +40,12 @@ vi.mock("@/components/LazyGlobeCanvas", () => ({
   ),
 }));
 
+vi.mock("@/components/LazySpecimenViewer3D", () => ({
+  LazySpecimenViewer3D: ({ commonName }: { commonName: string }) => (
+    <canvas data-testid="specimen-3d-canvas" aria-label={`3D specimen of ${commonName}`} />
+  ),
+}));
+
 vi.mock("@/lib/audio", () => ({
   setMuted: vi.fn(),
   unlockAudioFromGesture: vi.fn(),
@@ -71,6 +77,8 @@ describe("Birds Mode credit spoiler", () => {
   it("never leaks the recording location before the guess is submitted", async () => {
     const user = userEvent.setup();
     render(<PlayGame modeParam="birds" />);
+    expect(screen.queryByText("Listen, then place the singer")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Photo Hint/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Play Call" }));
     const masked = await screen.findByText(/Field recording ·/);
     expect(masked.textContent).not.toContain("New Zealand");

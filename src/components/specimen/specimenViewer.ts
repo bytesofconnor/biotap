@@ -18,7 +18,7 @@ export type SpecimenViewer = {
   canvas: HTMLCanvasElement;
   load: (glb: ArrayBuffer, speciesId?: string) => Promise<void>;
   clear: () => void;
-  setMode: (mode: "card" | "inspect") => void;
+  setMode: (mode: "card" | "inspect", pageScroll?: boolean) => void;
   introSwivel: () => void;
   resetView: () => void;
   resize: () => void;
@@ -297,11 +297,12 @@ export function createSpecimenViewer(canvas: HTMLCanvasElement, options: Specime
         model = null;
       }
     },
-    setMode(mode) {
+    setMode(mode, pageScroll = false) {
       controls.enableZoom = mode === "inspect";
       controls.minPolarAngle = THREE.MathUtils.degToRad(mode === "inspect" ? 50 : 60);
       controls.maxPolarAngle = THREE.MathUtils.degToRad(mode === "inspect" ? 115 : 105);
-      canvas.style.touchAction = mode === "inspect" ? "none" : "pan-y";
+      // pan-y lets a parent sheet scroll vertically while horizontal drags still rotate.
+      canvas.style.touchAction = mode === "inspect" && !pageScroll ? "none" : "pan-y";
       resize();
     },
     introSwivel() {

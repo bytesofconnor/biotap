@@ -46,7 +46,7 @@ function AtlasSpecimenViewToggle({
 
   return (
     <div
-      className="mt-2 inline-grid w-[10.5rem] grid-cols-2 rounded-full border border-white/10 bg-white/5 p-1"
+      className="mt-3 grid w-[12.5rem] max-w-full grid-cols-2 rounded-full border border-[var(--border-default)] bg-[var(--surface-elevated)] p-1"
       data-testid="atlas-specimen-view-toggle"
       role="group"
       aria-label="Specimen view"
@@ -289,7 +289,20 @@ export function AtlasView() {
             </div>
           </div>
           <RealmMasteryCard atlas={atlas} />
-          <div className="topo-card max-h-[40dvh] overflow-auto rounded-[24px] p-3">
+          <div className="topo-card overflow-hidden rounded-[24px]" data-testid="atlas-species-list">
+            <div className="flex items-baseline justify-between gap-3 px-4 pb-1 pt-4">
+              <h2 className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">
+                SPECIES
+              </h2>
+              <p className="text-[length:var(--text-xs)] text-[var(--ink-secondary)]">
+                {discoveredVisible.length} discovered
+                {silhouettes.length > 0 ? ` · ${silhouettes.length} hidden` : ""}
+              </p>
+            </div>
+            <div
+              data-testid="atlas-species-list-scroll"
+              className="atlas-species-list-scroll px-3 pb-[max(1.15rem,env(safe-area-inset-bottom))] pt-3 md:pb-6 md:pt-5"
+            >
             {discoveredVisible.length === 0 && silhouettes.length === 0 ? (
               <div className="p-2">
                 <p className="font-serif text-xl text-white">No species match these filters.</p>
@@ -303,7 +316,7 @@ export function AtlasView() {
                     setTaxon("All");
                     chooseDriver("all");
                   }}
-                  className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+                  className="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
                 >
                   Clear filters
                 </button>
@@ -379,6 +392,7 @@ export function AtlasView() {
                 ))}
               </>
             )}
+            </div>
           </div>
         </aside>
       </div>
@@ -387,65 +401,75 @@ export function AtlasView() {
         onClose={closeSelected}
         labelledBy="atlas-species-title"
         describedBy="atlas-species-desc"
-        className="topo-card relative z-10 flex max-h-[min(92dvh,calc(100dvh-1.5rem))] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] p-4"
+        className="topo-card relative z-10 flex max-h-[min(94dvh,calc(100dvh-0.75rem))] w-full max-w-3xl flex-col overflow-hidden rounded-[24px]"
       >
         {selected && (
           <>
-            <div className="flex shrink-0 items-start gap-3">
-              <div className="min-w-0 flex-1">
-                <h2 id="atlas-species-title" className="font-serif text-2xl leading-tight">
-                  {selected.commonName}
-                </h2>
-                <p className="text-sm italic text-[var(--ink-secondary)]">{selected.binomial}</p>
-                <p
-                  id="atlas-species-desc"
-                  className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)]"
-                >
-                  {selected.realm} · {selected.fieldNote.family} · {selected.biomeCue}
-                </p>
-              </div>
+            <div
+              data-testid="atlas-species-header"
+              className="flex shrink-0 items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-2.5"
+            >
+              <h2 id="atlas-species-title" className="min-w-0 flex-1 font-serif text-[1.45rem] leading-tight sm:text-2xl">
+                {selected.commonName}
+              </h2>
               <ModalCloseButton onClick={closeSelected} testId="atlas-species-close" />
             </div>
-            {selected.media.model3dUrl ? (
-              <div data-testid="atlas-species-3d" className="mt-3 min-h-0 shrink-0 overflow-hidden rounded-xl">
-                {prefer3d ? (
-                  <LazySpecimenViewer3D
-                    speciesId={selected.id}
-                    modelUrl={selected.media.model3dUrl}
-                    photoUrl={selected.media.photoThumbUrl || selected.media.photoUrl}
-                    commonName={selected.commonName}
-                    enabled
-                    inspect
-                    hideInspectBadge
-                    onInspect={() => setPrefer3d(false)}
-                  />
-                ) : (
-                  <SpecimenPhoto
-                    speciesId={selected.id}
-                    src={selected.media.photoThumbUrl || selected.media.photoUrl}
-                    alt={selected.commonName}
-                    variant="plate"
-                    className="aspect-[4/3] w-full rounded-xl"
-                  />
-                )}
-                <AtlasSpecimenViewToggle prefer3d={prefer3d} onPrefer3d={setPrefer3d} />
+            <div
+              data-testid="atlas-species-sheet"
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.35rem,env(safe-area-inset-bottom))] pt-3"
+            >
+              <p className="text-sm italic text-[var(--ink-secondary)]">{selected.binomial}</p>
+              <p
+                id="atlas-species-desc"
+                className="mt-0.5 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)]"
+              >
+                {selected.realm} · {selected.fieldNote.family} · {selected.biomeCue}
+              </p>
+              {selected.media.model3dUrl ? (
+                <div data-testid="atlas-species-3d" className="mt-3 overflow-hidden rounded-xl">
+                  <div className="relative h-[min(36dvh,18.75rem)] w-full overflow-hidden rounded-xl sm:h-[min(40dvh,22rem)]">
+                    {prefer3d ? (
+                      <LazySpecimenViewer3D
+                        speciesId={selected.id}
+                        modelUrl={selected.media.model3dUrl}
+                        photoUrl={selected.media.photoThumbUrl || selected.media.photoUrl}
+                        commonName={selected.commonName}
+                        enabled
+                        inspect
+                        hideInspectBadge
+                        fill
+                        pageScroll
+                        onInspect={() => setPrefer3d(false)}
+                      />
+                    ) : (
+                      <SpecimenPhoto
+                        speciesId={selected.id}
+                        src={selected.media.photoThumbUrl || selected.media.photoUrl}
+                        alt={selected.commonName}
+                        variant="plate"
+                        className="h-full w-full rounded-xl"
+                      />
+                    )}
+                  </div>
+                  <AtlasSpecimenViewToggle prefer3d={prefer3d} onPrefer3d={setPrefer3d} />
+                </div>
+              ) : (
+                <SpecimenPhoto
+                  speciesId={selected.id}
+                  src={selected.media.photoThumbUrl}
+                  alt={selected.commonName}
+                  variant="thumb"
+                  className="mt-3 h-20 w-20 rounded-xl"
+                />
+              )}
+              <div data-testid="atlas-species-copy" className="mt-4 space-y-2.5">
+                <p className="text-sm leading-relaxed text-[var(--ink-primary)]">{selected.whyHere}</p>
+                <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">{selected.fieldNote.fieldCues}</p>
+                <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">{selected.fieldNote.body}</p>
+                {selected.provenanceLabel ? (
+                  <p className="text-[length:var(--text-xs)] text-[var(--ink-muted)]">{selected.provenanceLabel}</p>
+                ) : null}
               </div>
-            ) : (
-              <SpecimenPhoto
-                speciesId={selected.id}
-                src={selected.media.photoThumbUrl}
-                alt={selected.commonName}
-                variant="thumb"
-                className="mt-3 h-20 w-20 rounded-xl"
-              />
-            )}
-            <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
-              <p className="text-sm text-[var(--ink-primary)]">{selected.whyHere}</p>
-              <p className="mt-2 text-sm text-[var(--ink-secondary)]">{selected.fieldNote.fieldCues}</p>
-              <p className="mt-2 text-sm text-[var(--ink-secondary)]">{selected.fieldNote.body}</p>
-              {selected.provenanceLabel ? (
-                <p className="mt-2 text-[length:var(--text-xs)] text-[var(--ink-muted)]">{selected.provenanceLabel}</p>
-              ) : null}
             </div>
           </>
         )}
