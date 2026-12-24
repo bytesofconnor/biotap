@@ -511,12 +511,53 @@ body {
   white-space: nowrap;
 }
 
+.atlas-guide-overlay {
+  background: transparent;
+  transition: background-color 280ms var(--ease-calm);
+}
+.atlas-guide-overlay[data-shown="true"] {
+  background: var(--surface-backdrop);
+}
+.atlas-guide-sheet {
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+  transition:
+    transform 280ms var(--ease-calm),
+    opacity 220ms var(--ease-calm);
+  will-change: transform, opacity;
+}
+.atlas-guide-sheet.is-shown {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.atlas-guide-handle {
+  display: block;
+  width: 42px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(214, 232, 220, 0.38);
+}
+@media (max-width: 639px) {
+  .atlas-guide-sheet {
+    transform: translateY(110%);
+  }
+  .atlas-guide-sheet.is-shown {
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .field-note-sheet,
   .reveal-emerald-pulse,
-  .reveal-gold-shimmer {
+  .reveal-gold-shimmer,
+  .atlas-guide-overlay,
+  .atlas-guide-sheet {
     animation: none;
-    transition: transform 120ms linear;
+    transition: opacity 0.01ms linear;
+  }
+  .atlas-guide-sheet,
+  .atlas-guide-sheet.is-shown {
+    transform: none;
   }
 }
 
