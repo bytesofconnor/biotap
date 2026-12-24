@@ -89,23 +89,17 @@ jobs:
       - uses: actions/cache@v4
         id: playwright-cache
         with:
-          path: |
-            ~/.cache/ms-playwright
-            ~/.cache/playwright-apt
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - uses: actions/cache@v4
+        id: playwright-apt-cache
+        with:
+          path: ~/.cache/playwright-apt
           key: playwright-apt-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-            playwright-${{ runner.os }}-
       - name: Install Playwright Chromium
-        run: |
-          mkdir -p ~/.cache/playwright-apt/partial
-          printf 'Dir::Cache::archives "%s";\n' "$HOME/.cache/playwright-apt" | sudo tee /etc/apt/apt.conf.d/99playwright-cache >/dev/null
-          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-            npx playwright install chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+        env:
+          PLAYWRIGHT_BROWSER_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+        run: bash scripts/install-playwright-ci.sh
       - run: test -f .next/BUILD_ID
       # The downloaded production build has new chunk hashes; refresh the SW
       # precache list so offline install can finish.
@@ -136,23 +130,17 @@ jobs:
       - uses: actions/cache@v4
         id: playwright-cache
         with:
-          path: |
-            ~/.cache/ms-playwright
-            ~/.cache/playwright-apt
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - uses: actions/cache@v4
+        id: playwright-apt-cache
+        with:
+          path: ~/.cache/playwright-apt
           key: playwright-apt-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-            playwright-${{ runner.os }}-
       - name: Install Playwright Chromium
-        run: |
-          mkdir -p ~/.cache/playwright-apt/partial
-          printf 'Dir::Cache::archives "%s";\n' "$HOME/.cache/playwright-apt" | sudo tee /etc/apt/apt.conf.d/99playwright-cache >/dev/null
-          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-            npx playwright install chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+        env:
+          PLAYWRIGHT_BROWSER_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+        run: bash scripts/install-playwright-ci.sh
       - run: test -f .next/BUILD_ID
       # The downloaded production build has new chunk hashes; refresh the SW
       # precache list so offline install can finish.
