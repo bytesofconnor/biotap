@@ -101,4 +101,73 @@ test.describe("Atlas 3D preview spacing and modal", () => {
     expect(box!.x + box!.width).toBeLessThanOrEqual(1280 + 1);
     expect(box!.y + box!.height).toBeLessThanOrEqual(800 + 1);
   });
+
+  for (const width of [360, 390] as const) {
+    test(`species modal uses one sheet scroll and equal 3D/Photo toggle at ${width}px`, async ({ page }) => {
+      await seedAtlas(page);
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto("/atlas");
+      await page.getByTestId("atlas-species-row-african-grey-parrot").click();
+
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      const toggle = page.getByTestId("atlas-specimen-view-toggle");
+      const modelBtn = toggle.getByRole("button", { name: "3D" });
+      const photoBtn = toggle.getByRole("button", { name: "Photo" });
+      await expect(modelBtn).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByTestId("specimen-3d-host")).toBeVisible({ timeout: 20_000 });
+      const modelBox = await modelBtn.boundingBox();
+      const photoBox = await photoBtn.boundingBox();
+      expect(modelBox && photoBox).toBeTruthy();
+      expect(Math.abs(modelBox!.width - photoBox!.width)).toBeLessThanOrEqual(1.5);
+
+      const nested = await dialog.evaluate((node) => {
+        const scrollers = [...node.querySelectorAll<HTMLElement>("*")].filter((el) => {
+          const style = window.getComputedStyle(el);
+          return /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1;
+        });
+        return scrollers.map((el) => el.getAttribute("data-testid") ?? el.className);
+      });
+      expect(nested.every((id) => id === "atlas-species-sheet" || String(id).includes("atlas-species-sheet"))).toBeTruthy();
+
+      const copy = page.getByTestId("atlas-species-copy");
+      await expect(copy).toContainText("Flocks roost together");
+      const copyOverflow = await copy.evaluate((el) => window.getComputedStyle(el).overflowY);
+      expect(copyOverflow === "visible" || copyOverflow === "clip").toBeTruthy();
+
+      await page.getByTestId("atlas-species-sheet").evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
+      await expect(page.getByTestId("atlas-species-close")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "African Grey Parrot" })).toBeVisible();
+      await expect(copy).toBeVisible();
+
+      const canvas = page.getByTestId("specimen-3d-canvas");
+      if (await canvas.count()) {
+        await expect(canvas).toHaveCSS("touch-action", "pan-y");
+      }
+
+      const dialogBox = await dialog.boundingBox();
+      expect(dialogBox).toBeTruthy();
+      expect(dialogBox!.width).toBeLessThanOrEqual(width + 1);
+      await expect(toggle).toBeVisible();
+    });
+  }
+
+  test("mobile species list uses page scroll instead of a clipped inner pane", async ({ page }) => {
+    await seedAtlas(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/atlas");
+    const list = page.getByTestId("atlas-species-list");
+    const scroll = page.getByTestId("atlas-species-list-scroll");
+    await list.scrollIntoViewIfNeeded();
+    await expect(page.getByRole("heading", { name: "SPECIES" })).toBeVisible();
+    const overflowY = await scroll.evaluate((el) => window.getComputedStyle(el).overflowY);
+    expect(overflowY === "visible" || overflowY === "clip").toBeTruthy();
+    const first = page.getByTestId("atlas-species-row-snowy-owl");
+    const firstBox = await first.boundingBox();
+    const listBox = await list.boundingBox();
+    expect(firstBox && listBox).toBeTruthy();
+    expect(firstBox!.y).toBeGreaterThanOrEqual(listBox!.y + 8);
+  });
 });
