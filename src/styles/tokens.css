@@ -189,14 +189,23 @@
   inset: 0 auto auto 0;
   z-index: 9;
   width: min(560px, 100%);
-  height: 280px;
-  background: radial-gradient(ellipse at 0% 0%, rgba(0, 0, 15, 0.78) 0%, rgba(0, 0, 15, 0.36) 58%, transparent 100%);
+  height: 240px;
+  /* Fade to 0% well inside the box so no hard rectangular seam remains at the bottom edge. */
+  background: radial-gradient(
+    ellipse 145% 120% at 0% 0%,
+    rgba(0, 0, 15, 0.7) 0%,
+    rgba(0, 0, 15, 0.28) 32%,
+    rgba(0, 0, 15, 0.08) 52%,
+    transparent 70%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
 }
 
 @media (max-width: 767px) {
+  /* Mobile no longer floats a globe title under the HUD; hide the scrim to remove the seam. */
   .hud-scrim {
-    width: 100%;
-    height: 148px;
+    display: none;
   }
 }
 

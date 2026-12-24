@@ -44,7 +44,7 @@ function SpecimenViewToggle({
   overlay?: boolean;
 }) {
   const segmentClass = (active: boolean) =>
-    `inline-flex h-11 min-h-11 w-full min-w-0 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-medium tracking-[0.02em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-1 ${
+    `inline-flex h-10 min-h-11 w-full min-w-0 cursor-pointer items-center justify-center rounded-full px-2.5 text-xs font-medium tracking-[0.02em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-1 ${
       overlay ? "focus-visible:ring-offset-black/50" : "focus-visible:ring-offset-[var(--surface-card)]"
     } ${active ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"}`;
 
@@ -52,7 +52,7 @@ function SpecimenViewToggle({
     <div
       className={`${
         overlay ? "absolute bottom-2 left-2 z-[3] bg-black/55" : "mt-2 bg-white/5"
-      } inline-grid w-[10.5rem] grid-cols-2 rounded-full border border-white/10 p-1`}
+      } inline-grid w-[7.75rem] grid-cols-2 rounded-full border border-white/10 p-0.5`}
       data-testid="specimen-view-toggle"
       role="group"
       aria-label="Specimen view"

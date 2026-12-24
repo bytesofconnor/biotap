@@ -7,10 +7,27 @@ type Props = {
   species: Species;
   scope: "species" | "all";
   onScopeChange: (scope: "species" | "all") => void;
+  /** Compact one-line force summary (no scope switcher / legend). */
+  compact?: boolean;
 };
 
-export function EarthForceCallout({ species, scope, onScopeChange }: Props) {
+export function EarthForceCallout({ species, scope, onScopeChange, compact = false }: Props) {
   const copy = forceCalloutCopy(species);
+  if (compact) {
+    return (
+      <div data-testid="earth-force-callout" className="text-left">
+        <p className="line-clamp-2 text-[13px] leading-snug text-[var(--ink-primary)]">
+          <span
+            className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle"
+            style={{ background: copy.color }}
+            aria-hidden
+          />
+          <span className="font-semibold">{copy.name}</span>
+          <span className="text-[var(--ink-secondary)]"> — {copy.explanation}</span>
+        </p>
+      </div>
+    );
+  }
   return (
     <div
       data-testid="earth-force-callout"
@@ -27,7 +44,7 @@ export function EarthForceCallout({ species, scope, onScopeChange }: Props) {
             type="button"
             aria-pressed={scope === "species"}
             onClick={() => onScopeChange("species")}
-            className={`inline-flex h-10 items-center rounded-full px-3 text-xs ${
+            className={`inline-flex h-10 cursor-pointer items-center rounded-full px-3 text-xs ${
               scope === "species" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
             }`}
           >
@@ -37,7 +54,7 @@ export function EarthForceCallout({ species, scope, onScopeChange }: Props) {
             type="button"
             aria-pressed={scope === "all"}
             onClick={() => onScopeChange("all")}
-            className={`inline-flex h-10 items-center rounded-full px-3 text-xs ${
+            className={`inline-flex h-10 cursor-pointer items-center rounded-full px-3 text-xs ${
               scope === "all" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
             }`}
           >

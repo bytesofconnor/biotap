@@ -22,7 +22,14 @@ import { PlayNavMenu } from "@/components/PlayNavMenu";
 import { PlayTopBar } from "@/components/PlayTopBar";
 import { ScoreCard } from "@/components/ScoreCard";
 import { VersusScoreCard } from "@/components/VersusScoreCard";
-import { INITIAL_SHEET, reduceSheet, type SheetMachine } from "@/components/fieldNoteSheet.machine";
+import {
+  INITIAL_SHEET,
+  isSheetDetent,
+  reduceSheet,
+  sheetDetentHeights,
+  type SheetDetent,
+  type SheetMachine,
+} from "@/components/fieldNoteSheet.machine";
 import { getPack, isPackSlug, type PackSlug } from "@/content/practicePacks";
 import { ScoreCountUp } from "@/components/ScoreCountUp";
 import { SpecimenImage } from "@/components/SpecimenImage";
@@ -429,6 +436,7 @@ function PlayGameReady(props: Props) {
   const { settings } = usePlayerStore();
   const muted = settings.muted;
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+  const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight);
   const tapToConfirm = resolveTapToConfirm(settings.tapToConfirm);
   const isMobile = viewportWidth < 768;
   const isWideDesktop = viewportWidth >= 1180;
@@ -454,9 +462,19 @@ function PlayGameReady(props: Props) {
   const [sheet, setSheet] = useState<SheetMachine>(() =>
     boot.revealed ? reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek: true }) : INITIAL_SHEET,
   );
-  const lastSheetRef = useRef<"expanded" | "peek">("expanded");
+  const lastSheetRef = useRef<SheetDetent>("peek");
   const dragStartY = useRef(0);
   const dragStartT = useRef(0);
+  const dragStartHeight = useRef(0);
+  const dragArmedRef = useRef(false);
+  const sheetRef = useRef<SheetMachine>(
+    boot.revealed ? reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek: true }) : INITIAL_SHEET,
+  );
+  const sheetHeightRef = useRef(158);
+  const [sheetHeight, setSheetHeight] = useState(158);
+  const [sheetDragging, setSheetDragging] = useState(false);
+  /** Mobile dock clearance under mini/peek sheets (px). */
+  const MOBILE_DOCK_CLEARANCE = 72;
   const songTimerRef = useRef<number>(0);
   const [runStarted, setRunStarted] = useState(boot.runStarted);
   const [hintVisible, setHintVisible] = useState(!boot.runStarted);
@@ -500,12 +518,17 @@ function PlayGameReady(props: Props) {
     };
   }, [date, livePeerKey, mode, revealed, roundIndex]);
   const cycleForcesRef = useRef<() => void>(() => {});
+  const sheetDetents = sheetDetentHeights(viewportHeight);
   const applySheet = (event: Parameters<typeof reduceSheet>[1]) => {
-    setSheet((current) => {
-      const next = reduceSheet(current, event);
-      if (next.state === "peek" || next.state === "expanded") lastSheetRef.current = next.state;
-      return next;
-    });
+    const next = reduceSheet(sheetRef.current, event);
+    sheetRef.current = next;
+    setSheet(next);
+    if (isSheetDetent(next.state)) {
+      lastSheetRef.current = next.state;
+      const nextHeight = sheetDetentHeights(viewportHeight)[next.state];
+      sheetHeightRef.current = nextHeight;
+      setSheetHeight(nextHeight);
+    }
   };
 
   const round = puzzle.rounds[roundIndex];
@@ -525,7 +548,16 @@ function PlayGameReady(props: Props) {
   const reveal = currentGuess ? getRevealFeedback(currentGuess.percent, currentGuess.distanceKm) : null;
 
   useEffect(() => {
-    const sync = () => setViewportWidth(window.innerWidth);
+    const sync = () => {
+      setViewportWidth(window.innerWidth);
+      const nextHeight = window.innerHeight;
+      setViewportHeight(nextHeight);
+      if (isSheetDetent(sheetRef.current.state)) {
+        const snapped = sheetDetentHeights(nextHeight)[sheetRef.current.state];
+        sheetHeightRef.current = snapped;
+        setSheetHeight(snapped);
+      }
+    };
     sync();
     window.addEventListener("resize", sync);
     return () => window.removeEventListener("resize", sync);
@@ -677,7 +709,15 @@ function PlayGameReady(props: Props) {
       if ((event.key === "f" || event.key === "F") && revealed && !finished) {
         event.preventDefault();
         if (isMobile) {
-          applySheet({ type: "TAP_HANDLE" });
+          const next = reduceSheet(sheetRef.current, { type: "TAP_HANDLE" });
+          sheetRef.current = next;
+          setSheet(next);
+          if (isSheetDetent(next.state)) {
+            lastSheetRef.current = next.state;
+            const nextHeight = sheetDetentHeights(window.innerHeight)[next.state];
+            sheetHeightRef.current = nextHeight;
+            setSheetHeight(nextHeight);
+          }
         } else {
           setNoteOpen((value) => !value);
         }
@@ -732,8 +772,14 @@ function PlayGameReady(props: Props) {
     const preferPeek =
       viewportWidth < 768 && !(roundIndex > 0 && lastSheetRef.current === "expanded");
     const nextSheet = reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek });
+    sheetRef.current = nextSheet;
     setSheet(nextSheet);
-    if (nextSheet.state === "peek" || nextSheet.state === "expanded") lastSheetRef.current = nextSheet.state;
+    if (isSheetDetent(nextSheet.state)) {
+      lastSheetRef.current = nextSheet.state;
+      const nextHeight = sheetDetentHeights(viewportHeight)[nextSheet.state];
+      sheetHeightRef.current = nextHeight;
+      setSheetHeight(nextHeight);
+    }
     setNoteOpen(isMobile && nextSheet.state === "expanded");
     if (earthForcesPref) {
       const category = forceCategoryForDriver(driverForSpecies(species).driverId);
@@ -824,6 +870,7 @@ function PlayGameReady(props: Props) {
     setMobilePhase("dossier");
     setRunStarted(false);
     setHintVisible(true);
+    sheetRef.current = INITIAL_SHEET;
     setSheet(INITIAL_SHEET);
   };
 
@@ -846,7 +893,9 @@ function PlayGameReady(props: Props) {
     setNoteOpen(false);
     setSpecimenSheet(false);
     setMobilePhase("dossier");
-    setSheet(reduceSheet(sheet, { type: "NEXT_ROUND" }));
+    const hidden = reduceSheet(sheetRef.current, { type: "NEXT_ROUND" });
+    sheetRef.current = hidden;
+    setSheet(hidden);
     setForcesFocus("all");
     setPlayingSong(false);
     setSongCaption(null);
@@ -906,29 +955,101 @@ function PlayGameReady(props: Props) {
     [currentGuess, species],
   );
 
-  const sheetPeek = isMobile && revealed && (sheet.state === "peek" || (sheet.state === "dragging" && sheet.from === "peek"));
-  const sheetExpanded =
-    isMobile && revealed && (sheet.state === "expanded" || sheet.state === "dragging" || sheet.state === "settling") && !sheetPeek;
+  const sheetOpen = isMobile && revealed && sheet.state !== "hidden";
+  const settledSheetDetent: SheetDetent | null = isSheetDetent(sheet.state)
+    ? sheet.state
+    : sheet.state === "dragging" || sheet.state === "settling"
+      ? sheet.from
+      : null;
+  const midMiniPeek = (sheetDetents.mini + sheetDetents.peek) / 2;
+  const midPeekExpanded = (sheetDetents.peek + sheetDetents.expanded) / 2;
+  const liveSheetDetent: SheetDetent =
+    sheetHeight <= midMiniPeek ? "mini" : sheetHeight <= midPeekExpanded ? "peek" : "expanded";
+  const sheetMini = sheetOpen && liveSheetDetent === "mini";
+  const sheetPeek = sheetOpen && liveSheetDetent === "peek";
+  const sheetExpanded = sheetOpen && liveSheetDetent === "expanded";
+  const sheetPadBottom = sheetExpanded ? 0 : MOBILE_DOCK_CLEARANCE;
+  const settledGlobePad =
+    isMobile && revealed && !finished && settledSheetDetent && !sheetDragging
+      ? sheetDetents[settledSheetDetent] + (settledSheetDetent === "expanded" ? 16 : 12)
+      : 0;
+  const attribBottom =
+    isMobile && revealed && !finished && settledSheetDetent && !sheetDragging
+      ? sheetDetents[settledSheetDetent] + 18
+      : null;
 
-  const onSheetPointerDown = (zone: "handle" | "peek" | "body", event: React.PointerEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest("button")) return;
+  const onSheetPointerDown = (
+    zone: "handle" | "peek" | "body" | "mini",
+    event: React.PointerEvent<HTMLElement>,
+  ) => {
+    if ((event.target as HTMLElement).closest("button,a,input")) return;
     dragStartY.current = event.clientY;
     dragStartT.current = performance.now();
+    dragStartHeight.current = sheetHeightRef.current;
+    dragArmedRef.current = zone !== "body";
     event.currentTarget.setPointerCapture(event.pointerId);
     const scrollTop = zone === "body" ? event.currentTarget.scrollTop : 0;
-    setSheet((current) => reduceSheet(current, { type: "POINTER_DOWN", zone, scrollTop }));
+    setSheetDragging(true);
+    const next = reduceSheet(sheetRef.current, { type: "POINTER_DOWN", zone, scrollTop });
+    sheetRef.current = next;
+    setSheet(next);
   };
 
   const onSheetPointerMove = (event: React.PointerEvent<HTMLElement>) => {
     const dy = event.clientY - dragStartY.current;
     const dx = event.movementX;
-    applySheet({ type: "POINTER_MOVE", dy, dx, scrollTop: event.currentTarget.scrollTop });
+    const scrollTop = event.currentTarget.scrollTop;
+    const next = reduceSheet(sheetRef.current, { type: "POINTER_MOVE", dy, dx, scrollTop });
+    sheetRef.current = next;
+    if (next.state !== sheet.state || next.dragArmed !== sheet.dragArmed) setSheet(next);
+    if (next.state === "dragging" && next.dragArmed) {
+      dragArmedRef.current = true;
+      const clamped = Math.max(
+        sheetDetents.mini,
+        Math.min(sheetDetents.expanded, dragStartHeight.current - dy),
+      );
+      if (Math.abs(clamped - sheetHeightRef.current) >= 0.5) {
+        sheetHeightRef.current = clamped;
+        setSheetHeight(clamped);
+      }
+    } else if (next.state !== "dragging") {
+      dragArmedRef.current = false;
+    }
   };
 
   const onSheetPointerUp = (event: React.PointerEvent<HTMLElement>) => {
     const dy = event.clientY - dragStartY.current;
     const dt = Math.max(1, performance.now() - dragStartT.current);
-    applySheet({ type: "POINTER_UP", dy, velocity: dy / dt });
+    const height = sheetHeightRef.current;
+    setSheetDragging(false);
+    dragArmedRef.current = false;
+    const next = reduceSheet(sheetRef.current, {
+      type: "POINTER_UP",
+      height,
+      velocity: dy / dt,
+      detents: sheetDetents,
+    });
+    sheetRef.current = next;
+    setSheet(next);
+    if (isSheetDetent(next.state)) {
+      lastSheetRef.current = next.state;
+      const snapped = sheetDetents[next.state];
+      sheetHeightRef.current = snapped;
+      setSheetHeight(snapped);
+    }
+  };
+
+  const onSheetPointerCancel = () => {
+    setSheetDragging(false);
+    dragArmedRef.current = false;
+    const next = reduceSheet(sheetRef.current, { type: "POINTER_CANCEL" });
+    sheetRef.current = next;
+    setSheet(next);
+    if (isSheetDetent(next.state)) {
+      const snapped = sheetDetents[next.state];
+      sheetHeightRef.current = snapped;
+      setSheetHeight(snapped);
+    }
   };
 
   if (challengeParam && challengeState.error) {
@@ -978,7 +1099,7 @@ function PlayGameReady(props: Props) {
   const mobileDossier = isMobile && !finished && mobilePhase === "dossier";
   const mobileGlobeStep = isMobile && ((!finished && !mobileDossier) || reviewingComplete);
   const showFieldDock =
-    !finished && !mobileDossier && !(isMobile && revealed && (sheetExpanded || sheetPeek));
+    !finished && !mobileDossier && !(isMobile && revealed && sheetExpanded);
   const speciesForce = species ? primaryForceForSpecies(species) : null;
   const showWideSpecimenPanel = isWideDesktop && specimenPanelOpen && !revealed && !finished;
   const showInspectChip = !showWideSpecimenPanel && !isMobile;
@@ -1079,7 +1200,7 @@ function PlayGameReady(props: Props) {
           className="flex min-h-0 flex-1 flex-col bg-[#0b1612]"
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3.5 pb-2 pt-3">
-            <h1 className="play-species-name shrink-0 font-serif text-[var(--ink-primary)]">{promptName}</h1>
+            <h1 className="play-species-name play-species-name--dossier shrink-0 font-serif text-[var(--ink-primary)]">{promptName}</h1>
             <FieldSpecimenCard
               species={species}
               showPhoto={!audioFirst || photoHint || revealed}
@@ -1173,6 +1294,8 @@ function PlayGameReady(props: Props) {
           flyTarget={revealed && pending ? { pin: pending, range: species.range } : null}
           resetView={!revealed && roundIndex > 0}
           idleDrift={!revealed && !finished}
+          bottomPadding={settledGlobePad}
+          attribBottomPx={attribBottom}
           dragGuardMs={settings.dragGuardMs}
           pinchGuardMs={settings.pinchGuardMs}
           holdToPlace={settings.holdToPlace}
@@ -1570,69 +1693,127 @@ function PlayGameReady(props: Props) {
       {isMobile && revealed && !finished && currentGuess && reveal && (
         <div
           id="field-note-panel"
-          className={`field-note-sheet fixed z-40 flex flex-col border border-white/12 bg-[var(--surface-card)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] ${
-            sheetPeek
-              ? "is-peek pointer-events-auto inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-2xl border border-white/12 p-4"
-              : sheetExpanded || sheet.state === "dragging"
-                ? "is-open inset-x-0 bottom-0 rounded-t-[20px] pb-[max(8px,env(safe-area-inset-bottom))] pointer-events-auto max-h-[68dvh]"
-                : "pointer-events-none inset-x-0 bottom-0"
-          }`}
+          data-testid="field-note-sheet"
+          data-sheet-detent={liveSheetDetent}
+          className={`field-note-sheet fixed z-40 flex flex-col border border-white/12 bg-[var(--surface-card)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] pointer-events-auto ${
+            sheetMini ? "px-3 pb-2 pt-1" : "p-3"
+          } ${sheetDragging ? "is-dragging" : "is-open"}`}
+          style={
+            {
+              ["--sheet-height"]: `${sheetHeight}px`,
+              ["--sheet-bottom"]: `${sheetPadBottom}px`,
+            } as React.CSSProperties
+          }
           role={sheetExpanded ? "dialog" : undefined}
           aria-modal={sheetExpanded ? true : undefined}
           aria-labelledby={sheetExpanded ? "mobile-field-note-title" : undefined}
           aria-hidden={!revealed}
         >
           <div
-            className={`flex cursor-grab items-center justify-center touch-none ${sheetPeek ? "h-4" : "min-h-11"}`}
-            onPointerDown={(event) => onSheetPointerDown(sheetPeek ? "peek" : "handle", event)}
+            className={`flex cursor-grab items-center justify-center touch-none ${
+              sheetMini ? "h-5 shrink-0" : "min-h-11 shrink-0"
+            }`}
+            style={{ touchAction: "none" }}
+            onPointerDown={(event) =>
+              onSheetPointerDown(sheetMini ? "mini" : sheetPeek ? "peek" : "handle", event)
+            }
             onPointerMove={onSheetPointerMove}
             onPointerUp={onSheetPointerUp}
-            onPointerCancel={() => applySheet({ type: "POINTER_CANCEL" })}
+            onPointerCancel={onSheetPointerCancel}
           >
             <button
               type="button"
-              aria-expanded={!sheetPeek}
+              aria-expanded={sheetExpanded}
               aria-controls="field-note-panel"
-              aria-label={sheetPeek ? "Expand Field Note" : "Collapse Field Note to peek at the globe"}
-              className={`flex w-full items-center justify-center ${sheetPeek ? "h-4" : "h-11"}`}
+              aria-label={
+                sheetExpanded
+                  ? "Collapse Field Note"
+                  : sheetPeek
+                    ? "Expand Field Note"
+                    : "Expand result sheet"
+              }
+              className={`flex w-full cursor-pointer items-center justify-center gap-2 ${
+                sheetMini ? "h-5" : "h-11"
+              }`}
               onClick={() => applySheet({ type: "TAP_HANDLE" })}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowUp") {
+                  event.preventDefault();
+                  applySheet({
+                    type: sheetMini ? "TAP_PEEK" : sheetPeek ? "TAP_EXPAND" : "TAP_EXPAND",
+                  });
+                } else if (event.key === "ArrowDown") {
+                  event.preventDefault();
+                  applySheet({
+                    type: sheetExpanded ? "TAP_PEEK" : sheetPeek ? "TAP_MINI" : "TAP_MINI",
+                  });
+                }
+              }}
             >
-              <span className="h-1 w-9 rounded-full bg-white/30" />
+              <span className="h-1 w-9 rounded-full bg-white/30" aria-hidden />
+              <span className="sr-only">Drag or tap to resize</span>
             </button>
           </div>
 
-          {sheetPeek ? (
+          {sheetMini ? (
             <div
-              className="flex flex-col gap-3"
+              className="flex min-h-11 flex-1 items-center gap-3 px-1 pb-1"
+              onPointerDown={(event) => onSheetPointerDown("mini", event)}
+              onPointerMove={onSheetPointerMove}
+              onPointerUp={onSheetPointerUp}
+              onPointerCancel={onSheetPointerCancel}
+            >
+              <p className="tnum min-w-0 flex-1 font-serif text-[20px] leading-none text-white">
+                {currentGuess.percent}%
+                <span className="ml-2 text-[12px] tabular text-[var(--accent-emerald)]">
+                  +{currentGuess.points} pts
+                </span>
+              </p>
+              <button
+                type="button"
+                onClick={nextRound}
+                className="btn-primary inline-flex h-10 min-h-11 min-w-[7.5rem] cursor-pointer items-center justify-center rounded-xl px-3 text-sm"
+              >
+                {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next →"}
+              </button>
+            </div>
+          ) : sheetPeek ? (
+            <div
+              className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-1 pb-1"
               onPointerDown={(event) => onSheetPointerDown("peek", event)}
               onPointerMove={onSheetPointerMove}
               onPointerUp={onSheetPointerUp}
+              onPointerCancel={onSheetPointerCancel}
             >
-              {forcesOnReveal && (
+              {forcesOnReveal ? (
                 <EarthForceCallout
                   species={species}
                   scope={forcesScope}
+                  compact
                   onScopeChange={(scope) => {
                     setForcesScope(scope);
                     setForcesFocus(scope === "all" ? "all" : forceCategoryForDriver(speciesDriver.driverId) ?? "all");
                     writeEarthForcesPreference(true);
                   }}
                 />
+              ) : (
+                <p className="line-clamp-2 text-[13px] leading-snug text-[var(--ink-secondary)]">
+                  {naturalistOneLiner(currentGuess.percent)}
+                </p>
               )}
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="tnum font-serif text-[22px] leading-none text-white">
                     {currentGuess.percent}%
-                    <span className="ml-2 text-[13px] tabular text-[var(--accent-emerald)]">+{currentGuess.points} pts</span>
+                    <span className="ml-2 text-[13px] tabular text-[var(--accent-emerald)]">
+                      +{currentGuess.points} pts
+                    </span>
                   </p>
-                  {audioFirst && displaySongCredit ? (
-                    <p className="mt-1 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{displaySongCredit}</p>
-                  ) : null}
                   <button
                     type="button"
                     aria-expanded={false}
                     aria-controls="field-note-panel"
-                    className="inline-flex min-h-11 items-center text-[13px] text-[var(--accent-brass)]"
+                    className="inline-flex min-h-11 cursor-pointer items-center text-[13px] text-[var(--accent-brass)]"
                     onClick={() => applySheet({ type: "TAP_EXPAND" })}
                   >
                     Expand Note ↑
@@ -1641,92 +1822,71 @@ function PlayGameReady(props: Props) {
                 <button
                   type="button"
                   onClick={nextRound}
-                  className="btn-primary inline-flex h-10 min-w-[132px] items-center justify-center rounded-xl px-3 text-sm"
+                  className="btn-primary inline-flex h-10 min-w-[7.5rem] cursor-pointer items-center justify-center rounded-xl px-3 text-sm"
                 >
-                  {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next Round →"}
+                  {tutorialActive
+                    ? "Start Daily 5 →"
+                    : roundIndex >= puzzle.rounds.length - 1
+                      ? "See Score →"
+                      : "Next Round →"}
                 </button>
               </div>
-              <div
-                data-testid="hud-pill-bar"
-                className="hud-pill-bar flex w-full flex-nowrap items-center justify-center gap-2"
-              >
-                <button
-                  type="button"
-                  aria-pressed={latLines}
-                  aria-label="Latitude"
-                  className={dockBtn}
-                  onClick={() => writeLatLinesPreference(!latLines)}
-                >
-                  Latitude
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={earthForcesPref}
-                  aria-label="Earth forces overlay"
-                  className={dockBtn}
-                  onClick={cycleEarthForces}
-                >
-                  Forces
-                </button>
-                <div className="relative">
-                  <button
-                    type="button"
-                    data-testid="play-settings-button"
-                    data-play-overlay-toggle="settings"
-                    aria-expanded={settingsOpen}
-                    aria-label="Globe settings"
-                    className={dockBtn}
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={toggleSettings}
-                  >
-                    Settings
-                  </button>
-                </div>
-              </div>
-              <GlobeSettings
-                open={settingsOpen}
-                settings={settings}
-                onChange={(next) => persistSettings(next)}
-                onClose={() => setSettingsOpen(false)}
-                placement="above"
-                variant="sheet"
-              />
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between gap-3 px-4 pb-2">
-                <p id="mobile-field-note-title" className="font-serif text-xl text-white">Field Note</p>
+              <div className="flex items-center justify-between gap-3 px-1 pb-2">
+                <p id="mobile-field-note-title" className="font-serif text-xl text-white">
+                  Field Note
+                </p>
                 <button
                   type="button"
                   onClick={() => applySheet({ type: "TAP_PEEK" })}
-                  className="btn-ghost inline-flex min-h-11 items-center rounded-full px-3 text-sm"
+                  className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm"
                 >
                   Peek Globe ↓
                 </button>
               </div>
+              {forcesOnReveal && (
+                <div className="px-1 pb-2">
+                  <EarthForceCallout
+                    species={species}
+                    scope={forcesScope}
+                    onScopeChange={(scope) => {
+                      setForcesScope(scope);
+                      setForcesFocus(scope === "all" ? "all" : forceCategoryForDriver(speciesDriver.driverId) ?? "all");
+                      writeEarthForcesPreference(true);
+                    }}
+                  />
+                </div>
+              )}
               <div
-                className="min-h-0 flex-1 overflow-auto px-4 pb-3 text-left text-sm text-[var(--ink-secondary)]"
+                className="min-h-0 flex-1 overflow-auto px-1 pb-3 text-left text-sm text-[var(--ink-secondary)]"
                 style={{ overscrollBehavior: "contain", touchAction: "pan-y" }}
                 onPointerDown={(event) => onSheetPointerDown("body", event)}
                 onPointerMove={onSheetPointerMove}
                 onPointerUp={onSheetPointerUp}
+                onPointerCancel={onSheetPointerCancel}
               >
                 <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} />
               </div>
-              <div className="flex gap-2 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+              <div className="flex gap-2 px-1 pb-[max(8px,env(safe-area-inset-bottom))]">
                 <button
                   type="button"
-                  onClick={() => applySheet({ type: "TAP_PEEK" })}
-                  className="btn-ghost hud-panel inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-3 py-2 text-sm"
+                  onClick={() => applySheet({ type: "TAP_MINI" })}
+                  className="btn-ghost hud-panel inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full px-3 py-2 text-sm"
                 >
-                  Peek Globe ↓
+                  Clear Globe ↓
                 </button>
                 <button
                   type="button"
                   onClick={nextRound}
-                  className="btn-primary inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-4 py-2 text-sm"
+                  className="btn-primary inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm"
                 >
-                  {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next Round →"}
+                  {tutorialActive
+                    ? "Start Daily 5 →"
+                    : roundIndex >= puzzle.rounds.length - 1
+                      ? "See Score →"
+                      : "Next Round →"}
                 </button>
               </div>
             </>
