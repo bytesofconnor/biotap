@@ -1024,7 +1024,7 @@ function PlayGameReady(props: Props) {
           if (reviewingComplete) return;
           setMobilePhase("dossier");
         }}
-        className="flex h-10 min-h-10 w-full min-w-0 cursor-pointer items-center gap-2 rounded-[10px] border border-white/[0.12] bg-white/[0.06] px-2 text-left"
+        className="flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-[10px] border border-white/[0.12] bg-white/[0.06] px-1.5 py-1 text-left sm:gap-2 sm:px-2"
       >
         <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-md border border-white/12 bg-black/30">
           <SpecimenPhoto
@@ -1035,7 +1035,9 @@ function PlayGameReady(props: Props) {
             className="h-full w-full"
           />
         </span>
-        <span className="min-w-0 truncate font-serif text-sm text-[var(--ink-primary)]">{promptName}</span>
+        <span className="play-species-pill-name min-w-0 flex-1 font-serif text-[13px] leading-tight text-[var(--ink-primary)] sm:text-sm">
+          {promptName}
+        </span>
         {!reviewingComplete && (
           <span className="hidden shrink-0 items-center gap-0.5 text-[length:var(--text-2xs)] text-[var(--accent-brass)] min-[400px]:inline-flex">
             Card
@@ -1830,14 +1832,14 @@ function PlayGameReady(props: Props) {
       {reviewingComplete && (
         <div
           data-testid="completed-run-bar"
-          className="safe-hud-bottom pointer-events-auto absolute inset-x-3 z-30 flex flex-nowrap items-center justify-center gap-2 rounded-2xl border border-[#e5d5ad]/14 bg-[rgba(13,25,20,0.96)] px-3 py-2.5 text-sm text-[var(--ink-primary)] shadow-[0_12px_40px_rgba(0,0,0,0.45)] md:inset-x-auto md:left-1/2 md:w-[min(92vw,28rem)] md:-translate-x-1/2"
+          className="safe-hud-bottom pointer-events-auto absolute inset-x-2 z-30 flex flex-nowrap items-center justify-center gap-1.5 rounded-2xl border border-[#e5d5ad]/14 bg-[rgba(13,25,20,0.96)] px-2 py-2 text-sm text-[var(--ink-primary)] shadow-[0_12px_40px_rgba(0,0,0,0.45)] min-[390px]:inset-x-3 min-[390px]:gap-2 min-[390px]:px-3 min-[390px]:py-2.5 md:inset-x-auto md:left-1/2 md:w-[min(92vw,28rem)] md:-translate-x-1/2"
         >
-          <p className="min-w-0 shrink whitespace-nowrap text-[var(--ink-secondary)]">
-            <span className="sm:hidden">
+          <p className="min-w-0 shrink text-[var(--ink-secondary)]">
+            <span className="sm:hidden whitespace-nowrap">
               {mode === "pack" ? "Saved" : mode === "challenge" ? "Saved" : "Saved"}
               {finished ? ` · ${finished.totalScore}` : ""}
             </span>
-            <span className="hidden sm:inline">
+            <span className="hidden sm:inline whitespace-nowrap">
               {mode === "pack" ? "Pack saved" : mode === "challenge" ? "Challenge saved" : "Daily 5 saved"}
               {finished ? ` · ${finished.totalScore}` : ""}
             </span>
@@ -1845,12 +1847,16 @@ function PlayGameReady(props: Props) {
           <button
             type="button"
             data-testid="view-score-card"
-            className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
+            className="btn-primary inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-2 text-sm min-[390px]:px-4"
             onClick={() => setScorecardOpen(true)}
           >
-            View Score Card
+            <span className="min-[360px]:hidden">Score</span>
+            <span className="hidden min-[360px]:inline">View Score Card</span>
           </button>
-          <Link href="/" className="btn-ghost inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm">
+          <Link
+            href="/"
+            className="btn-ghost inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-2 text-sm min-[390px]:px-4"
+          >
             Home
           </Link>
         </div>

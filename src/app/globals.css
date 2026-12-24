@@ -99,6 +99,21 @@ body {
   min-height: 3.25rem;
 }
 
+.specimen-field-specs-label {
+  /* Keep "EARTH FORCE" / "ELEVATION" on one clean line in the 3-col strip. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  letter-spacing: 0.06em;
+  max-width: 100%;
+}
+
+@media (min-width: 640px) {
+  .specimen-field-specs-label {
+    letter-spacing: 0.07em;
+  }
+}
+
 .specimen-field-specs-value {
   overflow-wrap: break-word;
   word-break: normal;
@@ -114,6 +129,17 @@ body {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Compact HUD pill: prefer 2 clean lines over "Anta…" single-line ellipsis. */
+.play-species-pill-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: manual;
 }
 
 .play-bottom-dock {
@@ -282,12 +308,15 @@ body {
   pointer-events: none;
 }
 
+/* Sit just above the desktop bottom-dock outer pill (1rem inset + ~5.5rem dock + gap). */
 .globe-attrib-play {
-  bottom: calc(5.85rem + env(safe-area-inset-bottom));
+  right: max(12px, calc(1rem + 4px));
+  bottom: calc(7.15rem + env(safe-area-inset-bottom));
 }
 
 @media (max-width: 767px) {
   .globe-attrib-play {
+    right: 8px;
     bottom: 6px;
   }
 }

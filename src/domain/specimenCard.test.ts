@@ -98,6 +98,7 @@ describe("field specs strip", () => {
     expect(rangeFootprintLabel(getSpecies("kakapo"))).toBe("Pocket endemic");
     expect(rangeFootprintLabel(getSpecies("bald-eagle"))).toBe("Very wide");
     expect(rangeFootprintLabel(getSpecies("whale-shark"))).toBe("Broad");
+    expect(specimenElevationSpec(getSpecies("whale-shark"))).toBe("Surface to 1,000+\u00a0m");
     expect(Object.values(footprintCounts).reduce((a, b) => a + b, 0)).toBe(150);
   });
 });

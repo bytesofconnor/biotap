@@ -96,11 +96,13 @@ function FieldSpecsStrip({
       {cells.map((cell, index) => (
         <div
           key={cell.label}
-          className={`min-w-0 px-2 py-1.5 ${dense ? "sm:px-2.5" : "px-2.5 py-2 sm:px-3"} ${
+          className={`specimen-field-specs-cell min-w-0 px-1.5 py-1.5 ${dense ? "sm:px-2" : "px-2 py-2 sm:px-2.5"} ${
             index > 0 ? "border-l border-[#e8e3d5]/12" : ""
           }`}
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-[var(--ink-muted)]">{cell.label}</p>
+          <p className="specimen-field-specs-label text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+            {cell.label}
+          </p>
           <p className="specimen-field-specs-value mt-0.5 text-[11px] font-medium leading-snug text-[var(--ink-primary)] tabular-nums sm:text-xs">
             {cell.value}
           </p>

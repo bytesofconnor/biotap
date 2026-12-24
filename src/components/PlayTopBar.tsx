@@ -85,7 +85,7 @@ export function PlayTopBar({
         className={`${chromeBtn} ${menuOpen ? "border-[var(--border-accent)] bg-[var(--accent-brass-tint)] text-[var(--accent-brass)]" : ""}`}
       >
         <MenuGlyph />
-        <span className="hidden min-[360px]:inline">Menu</span>
+        <span className={compactHud ? "hidden min-[430px]:inline" : "hidden min-[360px]:inline"}>Menu</span>
       </button>
     ) : (
       <Link href="/" aria-label="Menu" className={chromeBtn}>
@@ -161,9 +161,11 @@ export function PlayTopBar({
             </span>
           ) : null}
           <span className="hidden h-5 w-px bg-[#e5d5ad]/20 sm:block" aria-hidden="true" />
-          <span className="tnum inline-flex min-h-[32px] items-center gap-1 rounded-[10px] border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-2 text-[length:var(--text-xs)] font-semibold text-[var(--accent-brass)]">
+          <span className="tnum inline-flex min-h-[32px] items-center gap-1 rounded-[10px] border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-1.5 text-[length:var(--text-xs)] font-semibold text-[var(--accent-brass)] min-[390px]:px-2">
             {score}
-            <span className="text-[length:var(--text-2xs)] font-medium tracking-[0.08em] text-[var(--accent-brass)]/80">PTS</span>
+            <span className="hidden text-[length:var(--text-2xs)] font-medium tracking-[0.08em] text-[var(--accent-brass)]/80 min-[360px]:inline">
+              PTS
+            </span>
           </span>
         </div>
       </nav>
