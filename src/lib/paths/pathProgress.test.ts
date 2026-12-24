@@ -4,6 +4,7 @@ import {
   continueTarget,
   emptyPathProgress,
   loadPathProgress,
+  pathLessonCounts,
   recordExamAttempt,
   recordUnitAttempt,
   recoverPathProgress,
@@ -68,10 +69,26 @@ describe("pathProgress store", () => {
     const fresh = continueTarget(emptyPathProgress());
     expect(fresh?.label).toBe("The green belt at the equator");
     expect(fresh?.label.startsWith("Start ")).toBe(false);
+    expect(fresh?.pathSlug).toBe("reading-the-planets-belts");
+    expect(fresh?.pathCode).toBe("E1");
+    expect(fresh?.completedLessons).toBe(0);
+    expect(fresh?.totalLessons).toBe(5);
+    expect(fresh?.percent).toBe(0);
+    expect(fresh?.attempted).toBe(false);
 
     let store = emptyPathProgress();
     store = {
       ...store,
+      units: {
+        "wallaces-line/unit-2": {
+          status: "in_progress",
+          roundsCompleted: 1,
+          bestPercent: 40,
+          plate: null,
+          attempts: 1,
+          updatedAt: "2026-12-22T12:00:00.000Z",
+        },
+      },
       lastActive: {
         pathSlug: "wallaces-line",
         unitSlug: "unit-2",
@@ -82,6 +99,44 @@ describe("pathProgress store", () => {
     const resume = continueTarget(store);
     expect(resume?.label).toBe("Wallacea: the in-between islands");
     expect(resume?.label.startsWith("Resume ")).toBe(false);
+    expect(resume?.pathCode).toBe("M1");
+    expect(resume?.attempted).toBe(true);
+    expect(resume?.completedLessons).toBe(0);
+    expect(resume?.totalLessons).toBe(5);
+  });
+
+  it("path lesson counts use completed units+check, not roundsCompleted", () => {
+    let store = emptyPathProgress();
+    store = {
+      ...store,
+      units: {
+        "reading-the-planets-belts/unit-1": {
+          status: "complete",
+          roundsCompleted: 99,
+          bestPercent: 80,
+          plate: "silver",
+          attempts: 1,
+          completedAt: "2026-12-22T12:00:00.000Z",
+          updatedAt: "2026-12-22T12:00:00.000Z",
+        },
+        "reading-the-planets-belts/unit-2": {
+          status: "complete",
+          roundsCompleted: 99,
+          bestPercent: 80,
+          plate: "silver",
+          attempts: 1,
+          completedAt: "2026-12-22T12:00:00.000Z",
+          updatedAt: "2026-12-22T12:00:00.000Z",
+        },
+      },
+    };
+    const counts = pathLessonCounts(store, "reading-the-planets-belts");
+    expect(counts).toEqual({ completedLessons: 2, totalLessons: 5, percent: 40 });
+    const target = continueTarget(store);
+    expect(target?.pathSlug).toBe("reading-the-planets-belts");
+    expect(target?.completedLessons).toBe(2);
+    expect(target?.totalLessons).toBe(5);
+    expect(target?.percent).toBe(40);
   });
 });
 

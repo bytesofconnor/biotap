@@ -36,34 +36,34 @@ export function PathsHub({ tierParam }: Props) {
   return (
     <AppShell>
       <div className="flex flex-col gap-[var(--space-section)] overflow-x-hidden" data-testid="paths-hub">
-        <header className="topo-card rounded-[28px] p-[var(--pad-card)]">
-          <div className="flex flex-wrap items-start gap-4">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] text-[var(--accent-brass)]">
-              <EmblemTrail className="h-10 w-10" />
+        <header className="topo-card rounded-[28px] px-[var(--pad-card)] py-4 sm:py-[var(--pad-card)]">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] text-[var(--accent-brass)]">
+              <EmblemTrail className="h-5 w-5" />
             </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
-                LEARNING PATHS
-              </p>
-              <h1 className="font-serif mt-1 text-[length:var(--text-2xl)] text-[var(--ink-primary)]">
-                Field intuition, one force at a time
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Easy, Medium, and Hard trails are fully free. Lessons never touch your Daily streak or Practice Pack
-                scores.
-              </p>
-            </div>
+            <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
+              LEARNING PATHS
+            </p>
           </div>
+          <h1
+            data-testid="paths-hero-title"
+            className="font-serif mt-2 text-[clamp(1.5rem,6vw,1.875rem)] font-normal leading-[1.12] tracking-[-0.02em] text-[var(--ink-primary)] text-pretty"
+          >
+            Field intuition, one force at a time
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-snug text-[var(--ink-secondary)]">
+            Easy, Medium, and Hard trails are free. Lessons never touch your Daily streak or Practice Pack scores.
+          </p>
         </header>
 
-        {continueTo ? <ContinueCard href={continueTo.href} label={continueTo.label} /> : null}
+        {continueTo ? <ContinueCard target={continueTo} /> : null}
 
         <TierCards active={tier} percents={percents} />
 
         <div>
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <h2 className="font-serif text-[length:var(--text-lg)]">{TIER_META[tier].title} trail</h2>
-            <p className="text-[length:var(--text-xs)] text-[var(--ink-muted)]">{percents[tier]}% complete</p>
+            <p className="text-xs text-[var(--ink-muted)]">{percents[tier]}% complete</p>
           </div>
           <PathTrail tier={tier} progress={progress} />
         </div>
