@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SpecimenImage } from "@/components/SpecimenImage";
+import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { createSpecimenViewer, type SpecimenViewer } from "@/components/specimen/specimenViewer";
 import { detectDeviceTier, readDeviceSignals } from "@/lib/globeQuality";
 import { useInspectCopy } from "@/lib/inspectCopy";
@@ -153,10 +153,12 @@ export function SpecimenViewer3D({
         background: "radial-gradient(circle at 50% 35%, #1a241c 0%, #0c1611 70%)",
       }}
     >
-      <SpecimenImage
+      <SpecimenPhoto
+        speciesId={speciesId}
         src={photoUrl}
         alt={commonName}
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
+        variant="plate"
+        className={`absolute inset-0 transition-opacity duration-200 ${
           live && showCanvas ? "opacity-0" : "opacity-100"
         }`}
       />

@@ -1278,8 +1278,8 @@ const RAW_SPECIES: RawSpecies[] = [
       "lat": 1.002
     },
     "media": {
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/2/24/Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg/960px-Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg/3840px-Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg/960px-Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg",
       "photoCredit": "Wikimedia Commons",
       "photoLicense": "Open license via Wikimedia Commons"
     },
@@ -3630,8 +3630,8 @@ const RAW_SPECIES: RawSpecies[] = [
       "lat": -25.102
     },
     "media": {
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Red_kangaroo_-_melbourne_zoo.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Red_kangaroo_-_melbourne_zoo.jpg/960px-Red_kangaroo_-_melbourne_zoo.jpg",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Gfp-red-kangaroo-side.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Gfp-red-kangaroo-side.jpg/960px-Gfp-red-kangaroo-side.jpg",
       "photoCredit": "Wikimedia Commons",
       "photoLicense": "Open license via Wikimedia Commons"
     },

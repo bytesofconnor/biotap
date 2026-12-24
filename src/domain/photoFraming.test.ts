@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { SPECIES_CATALOG } from "@/data";
+import { PHOTO_FRAMING } from "@/data/photoFraming";
+import {
+  PHOTO_FIT_MISMATCH,
+  coverCropFraction,
+  photoAspect,
+  photoFitForPlate,
+  photoFramingFor,
+  photoMismatch,
+  photoObjectPosition,
+} from "./photoFraming";
+
+const PLATES = [
+  { name: "mobile dossier 390", width: 362, height: 445 },
+  { name: "compact dossier 360", width: 332, height: 341 },
+  { name: "desktop dock 4/3", width: 307, height: 231 },
+  { name: "story card 4/3", width: 320, height: 240 },
+] as const;
+
+describe("species photo framing", () => {
+  it("records a focal point and card-thumb size for every catalog species", () => {
+    expect(Object.keys(PHOTO_FRAMING)).toHaveLength(SPECIES_CATALOG.length);
+    for (const species of SPECIES_CATALOG) {
+      const framing = PHOTO_FRAMING[species.id];
+      expect(framing, species.id).toBeTruthy();
+      expect(framing.width, species.id).toBeGreaterThan(200);
+      expect(framing.height, species.id).toBeGreaterThan(200);
+      expect(framing.focusX, species.id).toBeGreaterThanOrEqual(0);
+      expect(framing.focusX, species.id).toBeLessThanOrEqual(100);
+      expect(framing.focusY, species.id).toBeGreaterThanOrEqual(0);
+      expect(framing.focusY, species.id).toBeLessThanOrEqual(100);
+      expect(photoObjectPosition(species.id)).toMatch(/^\d+% \d+%$/);
+    }
+  });
+
+  it("contains rather than cover-crops when a plate would hide defining features", () => {
+    for (const species of SPECIES_CATALOG) {
+      const photoRatio = photoAspect(photoFramingFor(species.id));
+      for (const plate of PLATES) {
+        const plateRatio = plate.width / plate.height;
+        const fit = photoFitForPlate(species.id, plate.width, plate.height);
+        const mismatch = photoMismatch(photoRatio, plateRatio);
+        if (mismatch > PHOTO_FIT_MISMATCH) {
+          expect(fit, `${species.id} ${plate.name}`).toBe("contain");
+        } else {
+          expect(fit, `${species.id} ${plate.name}`).toBe("cover");
+          expect(coverCropFraction(photoRatio, plateRatio), `${species.id} ${plate.name}`).toBeLessThanOrEqual(0.16);
+        }
+      }
+    }
+  });
+
+  it("keeps tall portrait birds and wide landscape outliers fully in frame on the mobile dossier", () => {
+    for (const id of ["emperor-penguin", "philippine-eagle", "indian-peafowl", "hoatzin", "giant-sequoia", "shoebill", "pygmy-hippopotamus", "olm", "weddell-seal"]) {
+      expect(photoFitForPlate(id, 362, 445), id).toBe("contain");
+    }
+  });
+});
