@@ -132,6 +132,10 @@ const ELEVATION_SHORT_FORMS: Array<{ match: RegExp; value: string }> = [
     value: "Surface; deep dives, 100s of m",
   },
   {
+    match: /^Surface to deep dives over 1,000 m$/i,
+    value: "Surface to 1,000+ m",
+  },
+  {
     match: /^Surface to dives of 1,000 m or more under pack ice$/i,
     value: "Surface; dives 1,000 m+",
   },
@@ -238,7 +242,7 @@ export function specimenEarthForceLabel(species: Species): string {
 function finalizeElevationSpec(value: string): string {
   // Keep unit tokens with their numbers so narrow cells do not wrap "700" / "m".
   return value
-    .replace(/(\d)\s+m\b/gi, "$1\u00a0m")
+    .replace(/(\d)\+?\s+m\b/gi, (match) => match.replace(/\s+m\b/i, "\u00a0m"))
     .replace(/\b(below|under|above|about)\s+(\d)/gi, "$1\u00a0$2")
     .trim();
 }
@@ -251,11 +255,14 @@ export function specimenElevationSpec(species: Species): string {
     const again = sanitizeSpoilerText(clean).trim();
     if (!again) return "Band varies";
   }
-  if (clean.length <= ELEVATION_MAX) return finalizeElevationSpec(clean);
 
+  // Curated short forms win even when the raw string is under the max length —
+  // some mid-length lines still wrap poorly in the 3-col Field Specs strip.
   for (const entry of ELEVATION_SHORT_FORMS) {
     if (entry.match.test(clean)) return finalizeElevationSpec(entry.value);
   }
+
+  if (clean.length <= ELEVATION_MAX) return finalizeElevationSpec(clean);
 
   const mostly = clean.match(/\bmostly\s+((?:below|under|above)\s+(?:about\s+)?[\d,]+\s*m)\b/i);
   if (mostly?.[1]) {

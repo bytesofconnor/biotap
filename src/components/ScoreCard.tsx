@@ -192,8 +192,8 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose }: Pr
                   <span className={`block h-full ${color}`} style={{ width: `${guess.percent}%` }} />
                 </span>
                 <span className="tnum w-10 text-right text-sm text-white">{guess.percent}</span>
-                <span className="hidden truncate text-[length:var(--text-xs)] text-[var(--ink-muted)] sm:inline sm:max-w-[9rem]">
-                  {species.commonName}
+                <span className="hidden min-w-0 max-w-[7.5rem] text-[length:var(--text-xs)] leading-snug text-[var(--ink-muted)] sm:inline md:max-w-[10rem]">
+                  <span className="play-species-pill-name">{species.commonName}</span>
                 </span>
               </button>
             );
