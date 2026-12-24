@@ -95,6 +95,18 @@ body {
     0 12px 28px rgba(0, 0, 0, 0.22);
 }
 
+.specimen-field-specs {
+  min-height: 3.25rem;
+}
+
+.specimen-field-specs-value {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+  /* Prefer breaking after spaces/hyphens, not mid-token like "700" / "m". */
+  white-space: normal;
+}
+
 .play-species-name {
   font-size: clamp(1.2rem, 4.8vw, 2.25rem);
   line-height: 1.12;

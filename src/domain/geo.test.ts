@@ -6,6 +6,7 @@ import {
   interpolateGeodesic,
   isValidRange,
   pointInPolygon,
+  rangeAreaKm2,
 } from "./geo";
 import type { RangeGeoJSON } from "./types";
 
@@ -115,5 +116,17 @@ describe("isValidRange", () => {
         ],
       }),
     ).toBe(false);
+  });
+});
+
+describe("rangeAreaKm2", () => {
+  it("returns a positive area for a simple closed polygon", () => {
+    const area = rangeAreaKm2(square);
+    expect(area).toBeGreaterThan(100_000);
+    expect(area).toBeLessThan(10_000_000);
+  });
+
+  it("sums multipolygon parts", () => {
+    expect(rangeAreaKm2(islands)).toBeGreaterThan(rangeAreaKm2(square) * 0.01);
   });
 });
