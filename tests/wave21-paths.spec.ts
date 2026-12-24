@@ -122,9 +122,13 @@ test.describe("Wave 21 Learning Paths", () => {
     const continueCard = page.getByTestId("paths-continue");
     await expect(continueCard).toBeVisible();
     await expect(continueCard).toContainText("The green belt at the equator");
+    await expect(continueCard).toContainText("Start →");
     const continueText = (await continueCard.innerText()).replace(/\s+/g, " ");
     expect(continueText).not.toMatch(/Start The g\.\.\./i);
     expect(continueText).not.toMatch(/\bStart The green\b/i);
+    // CTA stays a separate pill — never concatenated into the lesson title.
+    expect(continueText).toContain("The green belt at the equator");
+    expect(continueText).toContain("Start →");
     await assertNoHOverflow(page);
     await shot(page, "wave21-paths-hub-fresh-390.png");
 

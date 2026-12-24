@@ -6,11 +6,11 @@ import { PRACTICE_PACKS } from "@/content/practicePacks";
 export function PracticeDrillsShelf() {
   return (
     <section id="practice-drills" className="mt-2" aria-labelledby="practice-drills-heading">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+      <div className="mb-3 flex flex-col items-start gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-2">
         <h2 id="practice-drills-heading" className="font-serif text-[length:var(--text-lg)]">
           Practice Drills
         </h2>
-        <p className="text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+        <p data-testid="practice-drills-subtitle" className="text-xs text-[var(--ink-muted)]">
           Nine packs · never touch your Daily streak
         </p>
       </div>

@@ -258,12 +258,29 @@ function mergeMissed(existing: string[], next: string[]): string[] {
   return [...set].slice(-40);
 }
 
-export function pathCompletionPercent(store: PathProgressStore, pathSlug: PathSlug): number {
+/** Lesson keys for a path: 4 units + Field Check = 5. */
+export function pathLessonKeys(pathSlug: PathSlug): string[] {
   const path = LEARNING_PATHS.find((item) => item.slug === pathSlug);
-  if (!path) return 0;
-  const keys = [...path.units.map((unit) => unitKey(pathSlug, unit.slug)), unitKey(pathSlug, "check")];
-  const done = keys.filter((key) => store.units[key]?.status === "complete").length;
-  return Math.round((done / keys.length) * 100);
+  if (!path) return [];
+  return [...path.units.map((unit) => unitKey(pathSlug, unit.slug)), unitKey(pathSlug, "check")];
+}
+
+export function pathLessonCounts(
+  store: PathProgressStore,
+  pathSlug: PathSlug,
+): { completedLessons: number; totalLessons: number; percent: number } {
+  const keys = pathLessonKeys(pathSlug);
+  if (keys.length === 0) return { completedLessons: 0, totalLessons: 5, percent: 0 };
+  const completedLessons = keys.filter((key) => store.units[key]?.status === "complete").length;
+  return {
+    completedLessons,
+    totalLessons: keys.length,
+    percent: Math.round((completedLessons / keys.length) * 100),
+  };
+}
+
+export function pathCompletionPercent(store: PathProgressStore, pathSlug: PathSlug): number {
+  return pathLessonCounts(store, pathSlug).percent;
 }
 
 export function tierCompletionPercent(store: PathProgressStore, tier: PathTier): number {
@@ -273,16 +290,54 @@ export function tierCompletionPercent(store: PathProgressStore, tier: PathTier):
   return Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length);
 }
 
-export function continueTarget(store: PathProgressStore): { href: string; label: string } | null {
+export type ContinueTarget = {
+  href: string;
+  label: string;
+  pathSlug: PathSlug | null;
+  pathTitle: string | null;
+  pathCode: string | null;
+  completedLessons: number;
+  totalLessons: number;
+  percent: number;
+  /** True when the target unit has any stored attempt (or status beyond locked/available). */
+  attempted: boolean;
+};
+
+function pathMeta(pathSlug: PathSlug): Pick<ContinueTarget, "pathSlug" | "pathTitle" | "pathCode"> {
+  const path = LEARNING_PATHS.find((item) => item.slug === pathSlug);
+  if (!path) return { pathSlug, pathTitle: null, pathCode: null };
+  return { pathSlug, pathTitle: path.title, pathCode: path.code };
+}
+
+function unitAttempted(store: PathProgressStore, pathSlug: PathSlug, unitSlug: string): boolean {
+  const row = store.units[unitKey(pathSlug, unitSlug)];
+  if (!row) return false;
+  return row.attempts > 0 || row.status === "in_progress" || row.status === "complete";
+}
+
+function continuePayload(
+  store: PathProgressStore,
+  pathSlug: PathSlug,
+  unitSlug: string,
+  label: string,
+): ContinueTarget {
+  const counts = pathLessonCounts(store, pathSlug);
+  return {
+    href: `/paths/${pathSlug}/${unitSlug}`,
+    label,
+    ...pathMeta(pathSlug),
+    ...counts,
+    attempted: unitAttempted(store, pathSlug, unitSlug),
+  };
+}
+
+export function continueTarget(store: PathProgressStore): ContinueTarget | null {
   if (store.lastActive) {
     const { pathSlug, unitSlug } = store.lastActive;
     const key = unitKey(pathSlug, unitSlug);
     const row = store.units[key];
     if (!row || row.status !== "complete") {
-      return {
-        href: `/paths/${pathSlug}/${unitSlug}`,
-        label: titleFor(pathSlug, unitSlug),
-      };
+      return continuePayload(store, pathSlug, unitSlug, titleFor(pathSlug, unitSlug));
     }
   }
   for (const path of LEARNING_PATHS) {
@@ -290,22 +345,31 @@ export function continueTarget(store: PathProgressStore): { href: string; label:
       const key = unitKey(path.slug, unit.slug);
       const row = store.units[key];
       if (!row || row.status !== "complete") {
-        return {
-          href: `/paths/${path.slug}/${unit.slug}`,
-          // Prefer the unit title alone — CONTINUE + Resume already imply start/resume.
-          label: unit.title,
-        };
+        return continuePayload(
+          store,
+          path.slug,
+          unit.slug,
+          // Prefer the unit title alone — CONTINUE + Start/Resume already imply action.
+          unit.title,
+        );
       }
     }
     const checkKey = unitKey(path.slug, "check");
     if (store.units[checkKey]?.status !== "complete") {
-      return {
-        href: `/paths/${path.slug}/check`,
-        label: `${path.shortTitle} Field Check`,
-      };
+      return continuePayload(store, path.slug, "check", `${path.shortTitle} Field Check`);
     }
   }
-  return { href: "/paths?tier=easy", label: "Review Learning Paths" };
+  return {
+    href: "/paths?tier=easy",
+    label: "Review Learning Paths",
+    pathSlug: null,
+    pathTitle: null,
+    pathCode: null,
+    completedLessons: 0,
+    totalLessons: 5,
+    percent: 100,
+    attempted: true,
+  };
 }
 
 function titleFor(pathSlug: string, unitSlug: string): string {
