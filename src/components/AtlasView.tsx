@@ -142,7 +142,15 @@ export function AtlasView() {
                 id: species.id,
                 range: species.range,
                 centroid: species.centroid,
+                label: species.commonName,
               }))}
+              onAtlasSelect={(speciesId) => {
+                try {
+                  setSelected(getSpecies(speciesId));
+                } catch {
+                  setSelected(null);
+                }
+              }}
             />
           </div>
           <div

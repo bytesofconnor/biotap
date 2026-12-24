@@ -544,6 +544,10 @@ body {
     animation: none;
     transition: transform 120ms linear;
   }
+
+  .globe-root .maplibregl-marker {
+    transition: none;
+  }
 }
 
 .arc-end {
@@ -577,14 +581,24 @@ body {
 .atlas-pin {
   width: 10px;
   height: 10px;
+  padding: 0;
   border-radius: 999px;
   background: #4ad691;
   border: 1px solid #eafff4;
   box-shadow: 0 0 10px rgba(74, 214, 145, 0.8);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .globe-root .maplibregl-marker {
-  opacity: 1 !important;
+  transition: none;
+}
+
+.globe-root .maplibregl-marker-covered {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none !important;
 }
 
 .km-badge {
