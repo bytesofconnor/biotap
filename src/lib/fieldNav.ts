@@ -1,0 +1,30 @@
+export type FieldNavItemId = "daily" | "birds" | "practice" | "atlas" | "groups" | "profile" | "home";
+
+export function fieldNavItemIsActive(
+  id: FieldNavItemId,
+  pathname: string,
+  searchParams: { get(name: string): string | null },
+): boolean {
+  const mode = searchParams.get("mode");
+  const birdsMode = pathname === "/birds" || (pathname === "/play" && mode === "birds");
+  const endlessMode = pathname === "/play" && mode === "endless";
+
+  if (id === "daily") return pathname === "/play" && !birdsMode && !endlessMode;
+  if (id === "birds") return birdsMode;
+  if (id === "practice") return endlessMode;
+  if (id === "atlas") return pathname === "/atlas" || pathname.startsWith("/atlas/");
+  if (id === "groups") return pathname === "/groups" || pathname.startsWith("/groups/");
+  if (id === "profile") return pathname === "/profile" || pathname.startsWith("/profile/");
+  if (id === "home") return pathname === "/";
+  return false;
+}
+
+export function discoveredCopy(discovered: number, total: number): string {
+  if (discovered <= 0) return `0/${total} discovered · Start today's 5`;
+  return `${discovered}/${total} discovered`;
+}
+
+export function atlasSubtitle(discovered: number, total: number): string {
+  if (discovered <= 0) return "Start today's 5";
+  return `${discovered}/${total} discovered`;
+}

@@ -109,8 +109,8 @@ test.describe("mobile /play UX", () => {
       await expect(menu).toBeVisible();
       await page.waitForTimeout(400);
       await expect(menu).toBeVisible();
-      for (const label of ["Home", "Play", "Atlas", "Profile", "Groups", "Practice"]) {
-        await expect(menu.getByRole("link", { name: label, exact: true })).toBeVisible();
+      for (const label of ["Daily 5", "Birds", "Practice", "Field Atlas", "Groups", "Profile", "Home"]) {
+        await expect(menu.getByRole("link", { name: new RegExp(`^${label}\\b`) })).toBeVisible();
       }
       const home = menu.getByRole("link", { name: "Home", exact: true });
       const box = await home.boundingBox();

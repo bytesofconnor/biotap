@@ -2105,7 +2105,14 @@ function PlayGameReady(props: Props) {
         </div>
       )}
 
-      <PlayNavMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <PlayNavMenu
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onOpenGuide={() => {
+          setMenuOpen(false);
+          setGuideOpen(true);
+        }}
+      />
       <FieldGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
       {tutorialPhase === "offer" && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/55 p-4">
