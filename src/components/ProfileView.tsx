@@ -441,7 +441,6 @@ export function ProfileView() {
               type="button"
               onClick={() => void shareSummary()}
               className="btn-primary inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm"
-              aria-label="Share profile summary"
             >
               <ShareIcon />
               Share
