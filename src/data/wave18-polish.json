@@ -69,9 +69,9 @@
     "toco-toucan": {
       "biome": "Savanna woodland, gallery forest, forest edge",
       "biomeCue": "Savanna woodland, gallery forest, and forest edge",
-      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg/3840px-006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg/960px-006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg",
-      "photoCredit": "Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/238348552/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/238348552/medium.jpg",
+      "photoCredit": "Paulo Mascaretti · CC0 · iNaturalist",
       "photoLicense": ""
     },
     "andean-condor": {
@@ -95,9 +95,9 @@
     "shoebill": {
       "biome": "Papyrus swamps and flooded grassland",
       "biomeCue": "Papyrus swamps and flooded grassland",
-      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg/3840px-Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg/960px-Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg",
-      "photoCredit": "flowcomm · CC BY 2.0 · Wikimedia Commons",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/110495071/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/110495071/medium.jpg",
+      "photoCredit": "Jean-Paul Boerekamps · CC0 · iNaturalist",
       "photoLicense": ""
     },
     "indian-peafowl": {
@@ -111,9 +111,9 @@
     "rhinoceros-hornbill": {
       "biome": "Lowland dipterocarp forest",
       "biomeCue": "Lowland dipterocarp forest",
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg/960px-Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg",
-      "photoCredit": "JP Bennett · CC BY 2.0 · Wikimedia Commons",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/501168515/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/501168515/medium.jpeg",
+      "photoCredit": "Michel C · CC BY · iNaturalist",
       "photoLicense": ""
     },
     "superb-lyrebird": {
@@ -294,9 +294,9 @@
     "red-kangaroo": {
       "biome": "Arid interior grassland and desert",
       "biomeCue": "Arid interior grassland and desert",
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Gfp-red-kangaroo-side.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Gfp-red-kangaroo-side.jpg/960px-Gfp-red-kangaroo-side.jpg",
-      "photoCredit": "Yinan Chen · Public domain · Wikimedia Commons",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/349636068/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/349636068/medium.jpg",
+      "photoCredit": "Lachlan Copeland · CC BY-SA · iNaturalist",
       "photoLicense": ""
     },
     "platypus": {
@@ -310,9 +310,9 @@
     "tasmanian-devil": {
       "biome": "Cool island forest, scrub, and coast",
       "biomeCue": "Cool island forest, scrub, and coast",
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/Sarcophilus_harrisii_taranna.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sarcophilus_harrisii_taranna.jpg/960px-Sarcophilus_harrisii_taranna.jpg",
-      "photoCredit": "JJ Harrison · CC BY-SA 3.0 · Wikimedia Commons",
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250404105/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250404105/medium.jpeg",
+      "photoCredit": "Yoav Daniel Bar-Ness · CC BY · iNaturalist",
       "photoLicense": "",
       "climate": "Cool temperate maritime"
     },
@@ -1408,9 +1408,9 @@
     "maned-wolf": {
       "evolutionaryStory": "Maned wolves evolved long legs and a fox-like face for hunting in tall savanna grass.",
       "body": "The long legs lift its eyes above tall grass, and fruit such as wolf apples is a major part of the diet.",
-      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/205682420/large.jpg",
-      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/205682420/medium.jpg",
-      "photoCredit": "iNaturalist observer · CC0 · iNaturalist",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Lobo-guar%C3%A1-PARNA_da_Chapada_dos_Veadeiros-Max_Raffi%28002%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Lobo-guar%C3%A1-PARNA_da_Chapada_dos_Veadeiros-Max_Raffi%28002%29.jpg/960px-Lobo-guar%C3%A1-PARNA_da_Chapada_dos_Veadeiros-Max_Raffi%28002%29.jpg",
+      "photoCredit": "Max Raffi · CC BY-SA 4.0 · Wikimedia Commons",
       "photoLicense": ""
     },
     "greater-roadrunner": {

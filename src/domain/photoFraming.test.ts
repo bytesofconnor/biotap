@@ -52,8 +52,21 @@ describe("species photo framing", () => {
   });
 
   it("keeps tall portrait birds and wide landscape outliers fully in frame on the mobile dossier", () => {
-    for (const id of ["emperor-penguin", "philippine-eagle", "indian-peafowl", "hoatzin", "giant-sequoia", "shoebill", "pygmy-hippopotamus", "olm", "weddell-seal"]) {
+    for (const id of ["emperor-penguin", "philippine-eagle", "indian-peafowl", "hoatzin", "giant-sequoia", "pygmy-hippopotamus", "olm", "weddell-seal"]) {
       expect(photoFitForPlate(id, 362, 445), id).toBe("contain");
     }
+  });
+
+  it("upgrades replaced mobile-fit portraits to full-bleed cover on the 390 dossier plate", () => {
+    for (const id of ["shoebill", "red-kangaroo", "rhinoceros-hornbill", "toco-toucan", "tasmanian-devil"]) {
+      const framing = photoFramingFor(id);
+      const aspect = photoAspect(framing);
+      expect(aspect, id).toBeGreaterThanOrEqual(0.689);
+      expect(aspect, id).toBeLessThanOrEqual(0.96);
+      expect(photoFitForPlate(id, 362, 445), id).toBe("cover");
+    }
+    // Portrait maned wolf is closer to 4:5 than the old landscape, but still safely contained.
+    expect(photoAspect(photoFramingFor("maned-wolf"))).toBeLessThan(0.7);
+    expect(photoFitForPlate("maned-wolf", 362, 445)).toBe("contain");
   });
 });

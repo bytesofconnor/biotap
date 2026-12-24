@@ -290,7 +290,7 @@ describe("shift-left data and gameplay invariants", () => {
   });
 
   it("keeps species photos attributed, framed, and free of cropped zoo stand-ins", () => {
-    const banned = /Ueno_Zoo|melbourne_zoo|Hexaprotodon_liberiensis%22_adult_male|Red_kangaroo_-_melbourne/i;
+    const banned = /Ueno_Zoo|melbourne_zoo|Singapore_Zoo|Hexaprotodon_liberiensis%22_adult_male|Red_kangaroo_-_melbourne/i;
     for (const species of SPECIES_CATALOG) {
       expect(species.media.photoUrl, species.id).not.toMatch(banned);
       expect(species.media.photoThumbUrl, species.id).not.toMatch(banned);
@@ -304,14 +304,31 @@ describe("shift-left data and gameplay invariants", () => {
       }
     }
     expect(SPECIES_CATALOG.find((species) => species.id === "shoebill")?.media.photoCredit).toBe(
-      "flowcomm · CC BY 2.0 · Wikimedia Commons",
+      "Jean-Paul Boerekamps · CC0 · iNaturalist",
     );
     expect(SPECIES_CATALOG.find((species) => species.id === "pygmy-hippopotamus")?.media.photoCredit).toBe(
       "Raimond Spekking · CC BY-SA 4.0 · Wikimedia Commons",
     );
     expect(SPECIES_CATALOG.find((species) => species.id === "red-kangaroo")?.media.photoCredit).toBe(
-      "Yinan Chen · Public domain · Wikimedia Commons",
+      "Lachlan Copeland · CC BY-SA · iNaturalist",
     );
+    expect(SPECIES_CATALOG.find((species) => species.id === "rhinoceros-hornbill")?.media.photoCredit).toBe(
+      "Michel C · CC BY · iNaturalist",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "toco-toucan")?.media.photoCredit).toBe(
+      "Paulo Mascaretti · CC0 · iNaturalist",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "tasmanian-devil")?.media.photoCredit).toBe(
+      "Yoav Daniel Bar-Ness · CC BY · iNaturalist",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "maned-wolf")?.media.photoCredit).toBe(
+      "Max Raffi · CC BY-SA 4.0 · Wikimedia Commons",
+    );
+    for (const id of ["shoebill", "red-kangaroo", "rhinoceros-hornbill", "toco-toucan", "tasmanian-devil"]) {
+      expect(photoFitForPlate(id, 362, 445), id).toBe("cover");
+    }
+    expect(photoFitForPlate("pygmy-hippopotamus", 362, 445)).toBe("contain");
+    expect(photoFitForPlate("maned-wolf", 362, 445)).toBe("contain");
   });
 
   it("keeps audited ranges, realms, and taxonomy from leaking the wrong place", () => {
