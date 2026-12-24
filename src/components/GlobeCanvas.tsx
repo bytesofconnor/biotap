@@ -114,6 +114,8 @@ export type GlobeCanvasProps = {
   arcTo?: LngLat | null;
   kmLabel?: string | null;
   atlasOverlays?: AtlasOverlay[];
+  /** Increment to frame the current atlas overlays once. Chip taps must not change this. */
+  atlasFrameKey?: number;
   onAtlasSelect?: (speciesId: string) => void;
   showRealms?: boolean;
   flyTarget?: { pin: LngLat; range: RangeGeoJSON; percent?: number } | null;
@@ -230,6 +232,7 @@ export function GlobeCanvas({
   arcTo = null,
   kmLabel = null,
   atlasOverlays = [],
+  atlasFrameKey = 0,
   onAtlasSelect,
   showRealms = false,
   flyTarget = null,
@@ -266,6 +269,7 @@ export function GlobeCanvas({
   const arcEndMarkerRef = useRef<Marker | null>(null);
   const kmBadgeRef = useRef<HTMLDivElement | null>(null);
   const atlasMarkersRef = useRef<Marker[]>([]);
+  const atlasOverlaysRef = useRef(atlasOverlays);
   const onTapRef = useRef(onTap);
   const onAtlasSelectRef = useRef(onAtlasSelect);
   const interactiveRef = useRef(interactive);
@@ -1080,6 +1084,80 @@ export function GlobeCanvas({
         .addTo(map);
     });
   }, [atlasOverlays]);
+
+  useEffect(() => {
+    atlasOverlaysRef.current = atlasOverlays;
+  }, [atlasOverlays]);
+
+  useEffect(() => {
+    if (!atlasFrameKey) return;
+    let cancelled = false;
+    let tries = 0;
+    let timer = 0;
+    const frameAtlas = () => {
+      if (cancelled) return;
+      const map = mapRef.current;
+      if (!map) {
+        if (tries++ < 40) timer = window.setTimeout(frameAtlas, 50);
+        return;
+      }
+      const overlays = atlasOverlaysRef.current;
+      const reduced =
+        typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const duration = reduced ? 0 : 900;
+      if (overlays.length === 0) {
+        const center = playCameraCenter();
+        map.easeTo({
+          center: [center.lng, center.lat],
+          zoom: playZoomRef.current,
+          duration,
+          essential: true,
+        });
+        return;
+      }
+      let west = 180;
+      let east = -180;
+      let south = 90;
+      let north = -90;
+      let crossesAntimeridian = false;
+      for (const overlay of overlays) {
+        const bounds = rangeBounds(overlay.range);
+        if (bounds.east - bounds.west > 180) crossesAntimeridian = true;
+        west = Math.min(west, bounds.west, overlay.centroid.lng);
+        east = Math.max(east, bounds.east, overlay.centroid.lng);
+        south = Math.min(south, bounds.south, overlay.centroid.lat);
+        north = Math.max(north, bounds.north, overlay.centroid.lat);
+      }
+      const spanLng = east - west;
+      const spanLat = north - south;
+      if (crossesAntimeridian || spanLng > 140 || spanLat > 80) {
+        map.easeTo({
+          center: [(west + east) / 2, (south + north) / 2],
+          zoom: playZoomRef.current,
+          duration,
+          essential: true,
+        });
+        return;
+      }
+      map.fitBounds(
+        [
+          [west, south],
+          [east, north],
+        ],
+        {
+          padding: safeCameraPadding(map, { top: 48, right: 36, bottom: 48, left: 36 }),
+          duration,
+          maxZoom: Math.min(playZoomRef.current + 0.85, 3.4),
+          essential: true,
+        },
+      );
+    };
+    frameAtlas();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [atlasFrameKey]);
 
   useEffect(() => {
     const map = mapRef.current;

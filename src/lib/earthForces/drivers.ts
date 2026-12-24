@@ -51,7 +51,7 @@ export const DRIVERS: Record<DriverId, DriverMeta> = {
   "deep-trench": {
     id: "deep-trench", label: "Deep Trench", color: "#c4b5fd",
     tint: "rgba(139,124,246,.16)", border: "rgba(240,179,90,.45)",
-    blurb: "Deep sea straits stayed flooded even in ice ages, so land animals rarely crossed.",
+    blurb: "Wallacea's deep straits stayed flooded even in ice ages, so land animals rarely crossed Wallace's Line.",
     forceTypes: ["trench"], rule: 3,
   },
   "gondwana-relic": {
@@ -87,7 +87,7 @@ export const DRIVERS: Record<DriverId, DriverMeta> = {
   "temperate-forest": {
     id: "temperate-forest", label: "Temperate & Boreal", color: "#52b788",
     tint: "rgba(82,183,136,.14)", border: "rgba(82,183,136,.42)",
-    blurb: "Seasonal temperate woodlands and boreal forests shaped by mid-latitude westerlies and winter freeze-thaw cycles.",
+    blurb: "Woods and northern forests with real seasons: warm summers, cold winters, and a burst of spring growth.",
     forceTypes: [], rule: 1,
   },
 };
