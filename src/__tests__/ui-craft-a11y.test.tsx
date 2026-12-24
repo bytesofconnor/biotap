@@ -336,9 +336,7 @@ describe("UI craft and accessibility", () => {
     expect(document.getElementById("mobile-primary-nav")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Close menu" }).length).toBeGreaterThan(0);
     await user.keyboard("{Escape}");
-    await waitFor(() => {
-      expect(document.getElementById("mobile-primary-nav")).toBeNull();
-    });
+    expect(document.getElementById("mobile-primary-nav")).toBeNull();
     expect(menu).toHaveFocus();
   });
 

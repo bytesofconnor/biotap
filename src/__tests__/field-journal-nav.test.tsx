@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PlayNavMenu } from "@/components/PlayNavMenu";
@@ -151,9 +151,7 @@ describe("unified Field Journal drawer", () => {
     await user.click(menu);
     expect(await screen.findByRole("dialog", { name: "BioTap" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
-    await waitFor(() => {
-      expect(document.getElementById("mobile-primary-nav")).toBeNull();
-    });
+    expect(document.getElementById("mobile-primary-nav")).toBeNull();
     expect(menu).toHaveFocus();
   });
 });

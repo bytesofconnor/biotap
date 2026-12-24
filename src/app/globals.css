@@ -73,6 +73,10 @@ body {
   --play-header-offset: calc(3.5rem + env(safe-area-inset-top));
 }
 
+.field-journal-root.pointer-events-none,
+.field-journal-root.pointer-events-none * {
+  pointer-events: none;
+}
 .field-journal-backdrop {
   opacity: 0;
   transition: opacity 160ms var(--ease-calm);

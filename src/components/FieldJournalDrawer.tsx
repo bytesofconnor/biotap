@@ -194,6 +194,12 @@ export function FieldJournalDrawer({
     setPresent(true);
   }
 
+  const closeForNavigation = () => {
+    setPresent(false);
+    setVisible(false);
+    onClose();
+  };
+
   const discovered = atlas.length;
   const total = SPECIES_CATALOG.length;
   const mastery = overallMasteryPercent(SPECIES_CATALOG, atlas);
@@ -287,10 +293,10 @@ export function FieldJournalDrawer({
 
   return createPortal(
     <div
-      className={`field-journal-root fixed inset-x-0 bottom-0 z-[90] ${topClass}`}
+      className={`field-journal-root fixed inset-x-0 bottom-0 z-[90] ${topClass}${open ? "" : " pointer-events-none"}`}
       data-open={visible ? "true" : "false"}
       data-testid={rootTestId}
-      id={rootId}
+      id={open ? rootId : undefined}
       aria-hidden={!open}
     >
       <button
@@ -368,13 +374,13 @@ export function FieldJournalDrawer({
           </section>
 
           <nav aria-label={navLabel}>
-            <NavGroup title="PLAY" items={playItems} pathname={pathname} searchParams={searchParams} onNavigate={onClose} />
+            <NavGroup title="PLAY" items={playItems} pathname={pathname} searchParams={searchParams} onNavigate={closeForNavigation} />
             <NavGroup
               title="EXPLORE"
               items={exploreItems}
               pathname={pathname}
               searchParams={searchParams}
-              onNavigate={onClose}
+              onNavigate={closeForNavigation}
             />
           </nav>
         </div>
@@ -387,13 +393,13 @@ export function FieldJournalDrawer({
               label="Home"
               icon={<HomeIcon />}
               active={fieldNavItemIsActive("home", pathname, searchParams)}
-              onClick={onClose}
+              onClick={closeForNavigation}
             />
             {onOpenGuide ? (
               <button
                 type="button"
                 onClick={() => {
-                  onClose();
+                  closeForNavigation();
                   onOpenGuide();
                 }}
                 className="inline-flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[var(--border-control)] px-3 text-sm text-[var(--ink-primary)]"
