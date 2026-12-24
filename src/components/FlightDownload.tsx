@@ -11,7 +11,7 @@ import {
 import { readOfflineSnapshot, readOnlineServerSnapshot, subscribeOnline } from "@/lib/offline/online";
 
 type Props = {
-  variant?: "card" | "compact";
+  variant?: "card" | "compact" | "drawer";
 };
 
 export function FlightDownload({ variant = "card" }: Props) {
@@ -42,6 +42,34 @@ export function FlightDownload({ variant = "card" }: Props) {
     : ready
       ? "Flight Ready ✓ (Offline Mode Ready)"
       : "Download for Flight";
+
+  if (variant === "drawer") {
+    return (
+      <div className="flex flex-col gap-2" data-testid="flight-download-drawer">
+        {offline ? (
+          <p className="inline-flex w-fit rounded-full border border-[#e6a84c]/35 px-2 py-0.5 text-[11px] tracking-[0.08em] text-[#f3ead7]">
+            Offline · Flight Mode
+          </p>
+        ) : null}
+        <button
+          type="button"
+          data-testid="download-for-flight"
+          onClick={() => void start()}
+          disabled={busy}
+          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-[12px] border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 text-sm font-medium text-[var(--accent-brass)]"
+        >
+          {label}
+        </button>
+        {busy ? (
+          <div className="h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+            <div className="h-full bg-[var(--accent-brass)]" style={{ width: `${percent}%` }} />
+          </div>
+        ) : null}
+        {ready ? <p className="text-[length:var(--text-xs)] text-[var(--ink-secondary)]">{count} items cached for the flight</p> : null}
+        {error ? <p className="text-[length:var(--text-xs)] text-[#f0b35a]">{error}</p> : null}
+      </div>
+    );
+  }
 
   if (variant === "compact") {
     return (

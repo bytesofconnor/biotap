@@ -1,3 +1,5 @@
+"use client";
+
 // BioTap — Bespoke Editorial Natural-History Iconography & Vector Art Library
 // Direction B: Modern Field Atlas (#00000f space, #111917 slate, #f0b35a brass, #4ade80 emerald, #f5f0e6 ivory)
 
@@ -40,6 +42,10 @@ export type NaturalistRankId =
 export type FieldGuideRuleNumber = 1 | 2 | 3;
 
 export function BioTapMark({ size = 32, title, className, ...props }: BioTapIconProps) {
+  const uid = React.useId().replace(/:/g, "");
+  const glowId = `${uid}-bt-globe-glow`;
+  const brassId = `${uid}-bt-brass`;
+  const leafId = `${uid}-bt-leaf`;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -55,27 +61,27 @@ export function BioTapMark({ size = 32, title, className, ...props }: BioTapIcon
       {title ? <title>{title}</title> : null}
 
     <defs>
-      <radialGradient id="bt-globe-glow" cx="42%" cy="38%" r="60%">
+      <radialGradient id={glowId} cx="42%" cy="38%" r="60%">
         <stop offset="0%" stopColor="#4ade80" stopOpacity="0.22" />
         <stop offset="55%" stopColor="#f0b35a" stopOpacity="0.08" />
         <stop offset="100%" stopColor="#00000f" stopOpacity="0" />
       </radialGradient>
-      <linearGradient id="bt-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <linearGradient id={brassId} x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stopColor="#f8d08b" />
         <stop offset="55%" stopColor="#f0b35a" />
         <stop offset="100%" stopColor="#c98832" />
       </linearGradient>
-      <linearGradient id="bt-leaf" x1="15%" y1="85%" x2="85%" y2="15%">
+      <linearGradient id={leafId} x1="15%" y1="85%" x2="85%" y2="15%">
         <stop offset="0%" stopColor="#22c55e" />
         <stop offset="100%" stopColor="#6ee7b7" />
       </linearGradient>
     </defs>
-    <circle cx="16" cy="16" r="11.5" fill="url(#bt-globe-glow)" />
-    <circle cx="16" cy="16" r="12.4" stroke="url(#bt-brass)" strokeWidth="1.45" fill="none" />
+    <circle cx="16" cy="16" r="11.5" fill={`url(#${glowId})`} />
+    <circle cx="16" cy="16" r="12.4" stroke={`url(#${brassId})`} strokeWidth="1.45" fill="none" />
     <path d="M16 1.5V4.2M16 27.8V30.5M1.5 16H4.2M27.8 16H30.5" stroke="#f0b35a" strokeWidth="1.5" strokeLinecap="round" />
     <ellipse cx="16" cy="16" rx="6.2" ry="12.1" transform="rotate(-18 16 16)" stroke="#f0b35a" strokeWidth="0.95" strokeOpacity="0.55" fill="none" />
     <path d="M4.6 18.8C9.8 16.4 21.8 15.2 27.4 13.1" stroke="#f0b35a" strokeWidth="0.95" strokeOpacity="0.55" strokeLinecap="round" fill="none" />
-    <path d="M9.6 21.8C9.8 14.5 14.4 9.7 22.4 9.4C22.2 16.8 17.6 21.8 9.6 21.8Z" fill="url(#bt-leaf)" fillOpacity="0.24" stroke="#4ade80" strokeWidth="1.55" strokeLinejoin="round" />
+    <path d="M9.6 21.8C9.8 14.5 14.4 9.7 22.4 9.4C22.2 16.8 17.6 21.8 9.6 21.8Z" fill={`url(#${leafId})`} fillOpacity="0.24" stroke="#4ade80" strokeWidth="1.55" strokeLinejoin="round" />
     <path d="M10.1 21.3C13.6 17.6 17.2 14.2 21.5 10.2" stroke="#4ade80" strokeWidth="1.2" strokeLinecap="round" />
     <path d="M14.2 17.2L13.5 13.8M17.3 14.2L19.9 14.7" stroke="#4ade80" strokeWidth="1.05" strokeLinecap="round" strokeOpacity="0.85" />
     <path d="M16 12.6L16.95 15.05L19.4 16L16.95 16.95L16 19.4L15.05 16.95L12.6 16L15.05 15.05Z" fill="#f8d08b" stroke="#00000f" strokeWidth="0.55" strokeLinejoin="round" />
