@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T15:51:01.735Z",
+  "generatedAt": "2026-12-24T15:52:51.440Z",
   "version": "v1",
   "shell": [
     "/",
@@ -32,9 +32,6 @@
     "/manifest.webmanifest",
     "/offline-manifest.json",
     "/maplibre-gl-worker.mjs",
-    "/_next/static/8aj8pI7isjbs-1iJ-BK7k/_buildManifest.js",
-    "/_next/static/8aj8pI7isjbs-1iJ-BK7k/_clientMiddlewareManifest.js",
-    "/_next/static/8aj8pI7isjbs-1iJ-BK7k/_ssgManifest.js",
     "/_next/static/chunks/01sb8zw4fe_xe.js",
     "/_next/static/chunks/035hdwu96i68k.js",
     "/_next/static/chunks/0536sk_ed46q9.js",
@@ -99,6 +96,9 @@
     "/_next/static/media/maplibre-gl-worker.1fdwbtk4rs8lc.mjs",
     "/_next/static/media/maplibre-gl.0zxti23e4xzsj.css",
     "/_next/static/media/maplibre-gl.2b3z_978ge-dt.mjs",
+    "/_next/static/ynmybqkw0cKZpJDFgupYM/_buildManifest.js",
+    "/_next/static/ynmybqkw0cKZpJDFgupYM/_clientMiddlewareManifest.js",
+    "/_next/static/ynmybqkw0cKZpJDFgupYM/_ssgManifest.js",
     "/_next/static/chunks/",
     "/models/arctic-fox.4b671ab5.glb",
     "/models/bald-eagle.feee6331.glb",
@@ -855,9 +855,6 @@
     "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg/330px-Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg"
   ],
   "nextStatic": [
-    "/_next/static/8aj8pI7isjbs-1iJ-BK7k/_buildManifest.js",
-    "/_next/static/8aj8pI7isjbs-1iJ-BK7k/_clientMiddlewareManifest.js",
-    "/_next/static/8aj8pI7isjbs-1iJ-BK7k/_ssgManifest.js",
     "/_next/static/chunks/01sb8zw4fe_xe.js",
     "/_next/static/chunks/035hdwu96i68k.js",
     "/_next/static/chunks/0536sk_ed46q9.js",
@@ -922,6 +919,9 @@
     "/_next/static/media/maplibre-gl-worker.1fdwbtk4rs8lc.mjs",
     "/_next/static/media/maplibre-gl.0zxti23e4xzsj.css",
     "/_next/static/media/maplibre-gl.2b3z_978ge-dt.mjs",
+    "/_next/static/ynmybqkw0cKZpJDFgupYM/_buildManifest.js",
+    "/_next/static/ynmybqkw0cKZpJDFgupYM/_clientMiddlewareManifest.js",
+    "/_next/static/ynmybqkw0cKZpJDFgupYM/_ssgManifest.js",
     "/_next/static/chunks/"
   ],
   "counts": {
