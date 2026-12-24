@@ -138,7 +138,7 @@ describe("shift-left data and gameplay invariants", () => {
       "/models/leatherback-sea-turtle.ae98bf38.glb",
     );
     expect(SPECIES_CATALOG.find((species) => species.id === "stellers-sea-eagle")?.media.model3dUrl).toBeUndefined();
-    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(70);
+    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(72);
     expect(SPECIES_CATALOG.find((species) => species.id === "saltwater-crocodile")?.media.model3dUrl).toBe(
       "/models/saltwater-crocodile.829e5bd6.glb",
     );
@@ -153,6 +153,12 @@ describe("shift-left data and gameplay invariants", () => {
     );
     expect(SPECIES_CATALOG.find((species) => species.id === "maned-wolf")?.media.model3dUrl).toBe(
       "/models/maned-wolf.91f342f2.glb",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "fennec-fox")?.media.model3dUrl).toBe(
+      "/models/fennec-fox.3c825b77.glb",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "keel-billed-toucan")?.media.model3dUrl).toBe(
+      "/models/keel-billed-toucan.b3678a5a.glb",
     );
     expect(SPECIES_CATALOG.find((species) => species.id === "european-bison")?.media.model3dUrl).toBeUndefined();
   });

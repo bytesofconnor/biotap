@@ -76,6 +76,8 @@ export const SPECIMEN_MODELS: Record<string, SpecimenModelRecord> = {
   "african-grey-parrot": { speciesId: "african-grey-parrot", file: "african-grey-parrot.c8e63df4.glb", bytes: 351956 },
   "clouded-leopard": { speciesId: "clouded-leopard", file: "clouded-leopard.1f2a0b1c.glb", bytes: 471092 },
   "maned-wolf": { speciesId: "maned-wolf", file: "maned-wolf.91f342f2.glb", bytes: 256304 },
+  "fennec-fox": { speciesId: "fennec-fox", file: "fennec-fox.3c825b77.glb", bytes: 342512 },
+  "keel-billed-toucan": { speciesId: "keel-billed-toucan", file: "keel-billed-toucan.b3678a5a.glb", bytes: 443076 },
 };
 
 /** Models eagerly precached on service-worker install (keep this small). */
