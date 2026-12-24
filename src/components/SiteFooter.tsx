@@ -10,6 +10,7 @@ const MODE_LINKS = [
   { href: "/atlas", label: "Atlas" },
   { href: "/profile", label: "Profile" },
   { href: "/groups", label: "Groups" },
+  { href: "/rankings", label: "Rankings" },
 ];
 
 const SOURCE_LINKS = [
