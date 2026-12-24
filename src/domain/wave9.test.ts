@@ -3,6 +3,7 @@ import {
   GROUP_MAX_MEMBERS,
   canJoinGroup,
   generateInviteCode,
+  groupNamesMatch,
   isValidInviteCode,
 } from "./groups";
 import {
@@ -35,5 +36,7 @@ describe("daily percentile and private groups", () => {
     expect(isValidInviteCode("nope")).toBe(false);
     expect(canJoinGroup(19)).toBe(true);
     expect(canJoinGroup(GROUP_MAX_MEMBERS)).toBe(false);
+    expect(groupNamesMatch("ccc", " CCC ")).toBe(true);
+    expect(groupNamesMatch("ccc", "Field Crew")).toBe(false);
   });
 });
