@@ -27,6 +27,8 @@ import { fieldRecordingCreditForReveal } from "@/lib/birdCredit";
 import { driverForSpecies } from "@/lib/earthForces/drivers";
 import { isDriverId } from "@/lib/earthForces/drivers";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
+import { PHOTO_FRAMING } from "@/data/photoFraming";
+import { PHOTO_FIT_MISMATCH, photoAspect, photoFitForPlate, photoFramingFor, photoMismatch } from "@/domain/photoFraming";
 
 function mp3HeaderOk(bytes: Buffer): boolean {
   if (bytes.length >= 3 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) return true;
@@ -279,6 +281,31 @@ describe("shift-left data and gameplay invariants", () => {
         expect(species.media.photoUrl, species.id).not.toMatch(/\/960px-/);
       }
     }
+  });
+
+  it("keeps species photos attributed, framed, and free of cropped zoo stand-ins", () => {
+    const banned = /Ueno_Zoo|melbourne_zoo|Hexaprotodon_liberiensis%22_adult_male|Red_kangaroo_-_melbourne/i;
+    for (const species of SPECIES_CATALOG) {
+      expect(species.media.photoUrl, species.id).not.toMatch(banned);
+      expect(species.media.photoThumbUrl, species.id).not.toMatch(banned);
+      expect(PHOTO_FRAMING[species.id], species.id).toBeTruthy();
+      expect(species.media.photoCredit.split(" · "), species.id).toHaveLength(3);
+      const framing = photoFramingFor(species.id);
+      const dossierFit = photoFitForPlate(species.id, 362, 445);
+      const mismatch = photoMismatch(photoAspect(framing), 362 / 445);
+      if (mismatch > PHOTO_FIT_MISMATCH) {
+        expect(dossierFit, species.id).toBe("contain");
+      }
+    }
+    expect(SPECIES_CATALOG.find((species) => species.id === "shoebill")?.media.photoCredit).toBe(
+      "flowcomm · CC BY 2.0 · Wikimedia Commons",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "pygmy-hippopotamus")?.media.photoCredit).toBe(
+      "Raimond Spekking · CC BY-SA 4.0 · Wikimedia Commons",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "red-kangaroo")?.media.photoCredit).toBe(
+      "Yinan Chen · Public domain · Wikimedia Commons",
+    );
   });
 
   it("keeps audited ranges, realms, and taxonomy from leaking the wrong place", () => {

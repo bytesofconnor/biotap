@@ -26,6 +26,7 @@ import { INITIAL_SHEET, reduceSheet, type SheetMachine } from "@/components/fiel
 import { getPack, isPackSlug, type PackSlug } from "@/content/practicePacks";
 import { ScoreCountUp } from "@/components/ScoreCountUp";
 import { SpecimenImage } from "@/components/SpecimenImage";
+import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { REALM_LOOKUP, SPECIES_BY_ID, SPECIES_CATALOG, getSpecies } from "@/data";
 import { discoverSpecies } from "@/domain/atlas";
 import {
@@ -1026,7 +1027,13 @@ function PlayGameReady(props: Props) {
         className="flex h-10 min-h-10 w-full min-w-0 cursor-pointer items-center gap-2 rounded-[10px] border border-white/[0.12] bg-white/[0.06] px-2 text-left"
       >
         <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-md border border-white/12 bg-black/30">
-          <SpecimenImage src={species.media.photoThumbUrl} alt="" className="h-full w-full object-cover" />
+          <SpecimenPhoto
+            speciesId={species.id}
+            src={species.media.photoThumbUrl}
+            alt=""
+            variant="thumb"
+            className="h-full w-full"
+          />
         </span>
         <span className="min-w-0 truncate font-serif text-sm text-[var(--ink-primary)]">{promptName}</span>
         {!reviewingComplete && (
@@ -1201,10 +1208,12 @@ function PlayGameReady(props: Props) {
                   aria-label={`Open ${species.commonName} field specimen`}
                 >
                   <span className="relative h-10 w-10 min-h-10 min-w-10 overflow-hidden rounded-xl border border-white/15 bg-black/30 md:h-16 md:w-16 md:min-h-11 md:min-w-11">
-                    <SpecimenImage
+                    <SpecimenPhoto
+                      speciesId={species.id}
                       src={species.media.photoThumbUrl}
                       alt={species.commonName}
-                      className="h-full w-full object-cover"
+                      variant="thumb"
+                      className="h-full w-full"
                     />
                     <span className="absolute bottom-0.5 right-0.5 rounded-full bg-black/70 px-1 text-[length:var(--text-2xs)] leading-4 text-[#f3ead7]" aria-hidden>
                       ⌕

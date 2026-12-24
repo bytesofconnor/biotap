@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BirdWaveform } from "@/components/BirdWaveform";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
-import { SpecimenImage } from "@/components/SpecimenImage";
+import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import {
   conservationTone,
   showBinomialOnSpecimenCard,
@@ -156,10 +156,12 @@ export function FieldSpecimenCard({
               aria-label={`Inspect ${species.commonName} photo`}
               className={`group relative block w-full ${stacked ? "h-full" : "aspect-[4/3]"}`}
             >
-              <SpecimenImage
+              <SpecimenPhoto
+                speciesId={species.id}
                 src={cardPhotoUrl}
                 alt={species.commonName}
-                className={`h-full w-full object-cover ${stacked ? "" : "aspect-[4/3]"}`}
+                variant="plate"
+                className={stacked ? "h-full w-full" : "aspect-[4/3]"}
               />
               {!hideInspectBadge && (
                 <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">

@@ -8,7 +8,7 @@ import { artDriverId } from "@/components/art/artIds";
 import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { RealmMasteryCard } from "@/components/MasteryDashboard";
-import { SpecimenImage } from "@/components/SpecimenImage";
+import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { AppShell } from "@/components/AppShell";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
@@ -281,10 +281,12 @@ export function AtlasView() {
                     onClick={() => setSelected(species)}
                     className="mb-2 flex min-h-11 w-full items-center gap-3 rounded-xl bg-black/20 p-2 text-left hover:bg-black/30"
                   >
-                    <SpecimenImage
+                    <SpecimenPhoto
+                      speciesId={species.id}
                       src={species.media.photoThumbUrl}
                       alt={species.commonName}
-                      className="h-12 w-12 rounded-lg object-cover"
+                      variant="thumb"
+                      className="h-12 w-12 rounded-lg"
                     />
                     <span>
                       <span className="block font-serif">{species.commonName}</span>
@@ -325,10 +327,12 @@ export function AtlasView() {
         {selected && (
           <>
             <div className="flex items-start gap-3">
-              <SpecimenImage
+              <SpecimenPhoto
+                speciesId={selected.id}
                 src={selected.media.photoThumbUrl}
                 alt={selected.commonName}
-                className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                variant="thumb"
+                className="h-20 w-20 shrink-0 rounded-xl"
               />
               <div className="min-w-0 flex-1">
                 <h2 id="atlas-species-title" className="font-serif text-2xl">{selected.commonName}</h2>

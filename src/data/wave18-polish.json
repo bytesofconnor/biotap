@@ -95,9 +95,9 @@
     "shoebill": {
       "biome": "Papyrus swamps and flooded grassland",
       "biomeCue": "Papyrus swamps and flooded grassland",
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/2/24/Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg/960px-Balaeniceps_rex_-Ueno_Zoo%2C_Tokyo%2C_Japan-8a.jpg",
-      "photoCredit": "Bob Owen · CC BY 2.0 · Wikimedia Commons",
+      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg/3840px-Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg/960px-Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg",
+      "photoCredit": "flowcomm · CC BY 2.0 · Wikimedia Commons",
       "photoLicense": ""
     },
     "indian-peafowl": {
@@ -294,9 +294,9 @@
     "red-kangaroo": {
       "biome": "Arid interior grassland and desert",
       "biomeCue": "Arid interior grassland and desert",
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Red_kangaroo_-_melbourne_zoo.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Red_kangaroo_-_melbourne_zoo.jpg/960px-Red_kangaroo_-_melbourne_zoo.jpg",
-      "photoCredit": "fir0002 · GFDL 1.2 · Wikimedia Commons",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Gfp-red-kangaroo-side.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Gfp-red-kangaroo-side.jpg/960px-Gfp-red-kangaroo-side.jpg",
+      "photoCredit": "Yinan Chen · Public domain · Wikimedia Commons",
       "photoLicense": ""
     },
     "platypus": {
@@ -1218,9 +1218,9 @@
     "pygmy-hippopotamus": {
       "evolutionaryStory": "Pygmy hippos evolved a smaller, more solitary forest life than the river hippopotamus.",
       "body": "It spends days in forest streams and swamps, emerging at night to browse leaves and fallen fruit.",
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/46/%22Hexaprotodon_liberiensis%22_adult_male.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/%22Hexaprotodon_liberiensis%22_adult_male.jpg/960px-%22Hexaprotodon_liberiensis%22_adult_male.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "photoCredit": "A. C. Tatarinov · Public domain · Wikimedia Commons",
+      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/48/Zwergflusspferd_-_Pygmy_Hippopotamus_-_Hexaprotodon_liberiensis.jpg",
+      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Zwergflusspferd_-_Pygmy_Hippopotamus_-_Hexaprotodon_liberiensis.jpg/960px-Zwergflusspferd_-_Pygmy_Hippopotamus_-_Hexaprotodon_liberiensis.jpg",
+      "photoCredit": "Raimond Spekking · CC BY-SA 4.0 · Wikimedia Commons",
       "photoLicense": ""
     },
     "white-bellied-pangolin": {

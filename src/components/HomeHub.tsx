@@ -8,7 +8,7 @@ import { HomePathsCard } from "@/components/paths/HomePathsCard";
 import { PracticePacksSection } from "@/components/PracticePacksSection";
 import { LazyHeroGlobe } from "@/components/art/LazyHeroGlobe";
 import { PriorDaysModal } from "@/components/PriorDaysModal";
-import { SpecimenImage } from "@/components/SpecimenImage";
+import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { AppShell } from "@/components/AppShell";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { overallMasteryPercent, rankForProgress, realmMastery } from "@/domain/atlas";
@@ -223,10 +223,12 @@ export function HomeHub() {
                     className="card-interactive rounded-2xl p-2"
                   >
                     <div className="relative mb-2 aspect-[4/3] overflow-hidden rounded-xl bg-black/30">
-                      <SpecimenImage
+                      <SpecimenPhoto
+                        speciesId={card.speciesId}
                         src={card.photoUrl}
                         alt={card.commonName}
-                        className="h-full w-full object-cover"
+                        variant="plate"
+                        className="h-full w-full"
                       />
                       <span className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-xs">
                         {card.roundNumber}
