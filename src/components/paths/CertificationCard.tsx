@@ -15,7 +15,7 @@ export function CertificationCard({ tier, cert }: Props) {
   return (
     <article
       data-testid={`cert-${tier}`}
-      className={`topo-card flex min-h-[132px] flex-col justify-between rounded-[20px] p-4 ${
+      className={`topo-card flex h-full min-h-[132px] flex-col justify-between rounded-[20px] p-4 ${
         earned ? "border-[var(--accent-emerald)]/35" : ""
       }`}
     >

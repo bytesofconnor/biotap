@@ -56,6 +56,20 @@ describe("Wave 9 launch polish", () => {
     );
   });
 
+  it("keeps Practice Packs cards equal-height with the status line pinned to the bottom", () => {
+    render(<HomeHub />);
+    const cards = document.querySelectorAll("[data-pack-card]");
+    expect(cards.length).toBe(9);
+    for (const card of cards) {
+      expect(card.className).toMatch(/h-full/);
+      expect(card.className).toMatch(/flex-col/);
+      const status = card.querySelector("p.mt-auto");
+      expect(status?.textContent).toMatch(/Not played yet|Best |More species coming soon/);
+    }
+    expect(screen.getByRole("heading", { name: "Wallace's Line & Australasia" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Alpine & Polar Refugia" })).toBeInTheDocument();
+  });
+
   it("exposes a BioTap PWA manifest and OG preview helpers", () => {
     const manifest = biotapManifest();
     expect(manifest.name).toBe("BioTap");

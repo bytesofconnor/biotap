@@ -31,7 +31,7 @@ export function ProfilePathsSection() {
         {TIERS.map((tier) => {
           const pct = tierCompletionPercent(progress, tier);
           return (
-            <div key={tier} className="topo-card rounded-[18px] p-4">
+            <div key={tier} className="topo-card flex h-full flex-col rounded-[18px] p-4">
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
                 {tier.toUpperCase()} TRAIL
               </p>

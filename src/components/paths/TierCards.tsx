@@ -26,7 +26,7 @@ export function TierCards({ active, percents }: Props) {
             role="tab"
             aria-selected={selected}
             data-testid={`tier-card-${tier}`}
-            className={`topo-card flex min-h-[140px] flex-col justify-between overflow-hidden rounded-[20px] p-4 transition ${
+            className={`topo-card flex h-full min-h-[140px] flex-col justify-between overflow-hidden rounded-[20px] p-4 transition ${
               selected
                 ? "border-[var(--border-accent)] ring-1 ring-[var(--accent-brass)]/40"
                 : "card-interactive"
