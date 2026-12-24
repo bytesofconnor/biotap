@@ -77,9 +77,9 @@ function readConcurrency() {
 }
 
 // Measured CI seconds from the slowest recent green run, rounded up.
-// The desktop wave17 check has taken 51s, and the phone settings sheet 42s.
+// The desktop specimen-card check took 32s after an earlier sample of 20s.
 const TASK_WEIGHTS = {
-  "desktop-1024 1024x768 /play popover-overlap": 14,
+  "desktop-1024 1024x768 /play popover-overlap": 19,
   "desktop-1280 1280x800 / cursor": 1,
   "desktop-1280 1280x800 / page": 1,
   "desktop-1280 1280x800 /atlas cursor": 1,
@@ -92,15 +92,15 @@ const TASK_WEIGHTS = {
   "desktop-1280 1280x800 /play cursor": 8,
   "desktop-1280 1280x800 /play guess": 8,
   "desktop-1280 1280x800 /play popover-overlap": 17,
-  "desktop-1280 1280x800 /play reveal": 16,
-  "desktop-1280 1280x800 /play specimen-card": 20,
+  "desktop-1280 1280x800 /play reveal": 18,
+  "desktop-1280 1280x800 /play specimen-card": 33,
   "desktop-1280 1280x800 /play warmup": 16,
   "desktop-1280 1280x800 /play wave17": 47,
   "desktop-1280 1280x800 /profile cursor": 1,
   "desktop-1280 1280x800 /profile page": 1,
   "desktop-1280 1280x800 daily-scorecard-close": 10,
   "desktop-1280 1280x800 field-guide": 3,
-  "desktop-1280 1280x800 footer": 2,
+  "desktop-1280 1280x800 footer": 3,
   "desktop-1280 1280x800 wave18": 13,
   "desktop-1280-short 1280x720 field-guide": 2,
   "desktop-1440 1440x900 / page": 1,
@@ -109,7 +109,7 @@ const TASK_WEIGHTS = {
   "desktop-1440 1440x900 /birds reveal": 19,
   "desktop-1440 1440x900 /groups page": 1,
   "desktop-1440 1440x900 /paths page": 1,
-  "desktop-1440 1440x900 /play guess": 6,
+  "desktop-1440 1440x900 /play guess": 9,
   "desktop-1440 1440x900 /play popover-overlap": 22,
   "desktop-1440 1440x900 /play reveal": 19,
   "desktop-1440 1440x900 /play warmup": 16,
@@ -124,12 +124,12 @@ const TASK_WEIGHTS = {
   "phone-360 360x780 /groups page": 3,
   "phone-360 360x780 /paths page": 5,
   "phone-360 360x780 /play guess": 1,
-  "phone-360 360x780 /play mobile-ux": 37,
+  "phone-360 360x780 /play mobile-ux": 39,
   "phone-360 360x780 /play reveal": 20,
   "phone-360 360x780 /play warmup": 1,
   "phone-360 360x780 /profile page": 1,
   "phone-360 360x780 footer": 2,
-  "phone-360 360x780 wave20": 9,
+  "phone-360 360x780 wave20": 12,
   "phone-390 390x844 / cursor": 1,
   "phone-390 390x844 / page": 4,
   "phone-390 390x844 /atlas cursor": 1,
@@ -140,7 +140,7 @@ const TASK_WEIGHTS = {
   "phone-390 390x844 /groups page": 1,
   "phone-390 390x844 /paths page": 1,
   "phone-390 390x844 /play cursor": 11,
-  "phone-390 390x844 /play guess": 1,
+  "phone-390 390x844 /play guess": 11,
   "phone-390 390x844 /play mobile-ux": 39,
   "phone-390 390x844 /play reveal": 19,
   "phone-390 390x844 /play settings-sheet": 42,
@@ -186,7 +186,7 @@ const TASK_WEIGHTS = {
   "tablet-768 768x1024 /play reveal": 17,
   "tablet-768 768x1024 /play warmup": 8,
   "tablet-768 768x1024 /play wave17": 26,
-  "tablet-768 768x1024 /profile page": 1,
+  "tablet-768 768x1024 /profile page": 6,
   "tablet-768 768x1024 footer": 3,
 };
 
