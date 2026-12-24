@@ -32,7 +32,7 @@ export function PriorDaysModal({ open, onClose }: Props) {
             Prior Days
           </h2>
           <p id="prior-days-desc" className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Play any of the last 7 Daily 5 globes.
+            Play any of the last 7 Daily 5 globes. The full calendar is on Profile.
           </p>
         </div>
         <ModalCloseButton onClick={onClose} />
@@ -53,8 +53,12 @@ export function PriorDaysModal({ open, onClose }: Props) {
             <span className="text-right text-sm">
               {day.completed ? (
                 <>
-                  <span className="tnum block text-[var(--accent-emerald)]">✓ {day.score}</span>
-                  <span className="text-[length:var(--text-xs)] text-[var(--ink-muted)]">Replay</span>
+                  <span className={`tnum block ${day.caughtUpLater ? "text-[var(--accent-brass)]" : "text-[var(--accent-emerald)]"}`}>
+                    ✓ {day.score}
+                  </span>
+                  <span className="text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+                    {day.caughtUpLater ? "Caught up later" : "Replay"}
+                  </span>
                 </>
               ) : (
                 <span className="text-[var(--accent-brass)]">Play →</span>
