@@ -89,6 +89,7 @@ import {
   persistAtlasRemote,
   persistRunRemote,
   flushRunRetryQueue,
+  flushAtlasRetryQueue,
   convexConfigured,
   saveAtlas,
   saveSettings,
@@ -500,6 +501,7 @@ function PlayGameReady(props: Props) {
 
   useEffect(() => {
     void flushRunRetryQueue();
+    void flushAtlasRetryQueue();
   }, []);
 
   const livePeerKey = `${date}:${mode}:${roundIndex}`;
