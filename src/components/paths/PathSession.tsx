@@ -423,6 +423,7 @@ export function PathSession(props: PathSessionProps) {
               compact
               hideTitle
               hideInspectBadge
+              revealed={revealed}
             />
           </div>
         </section>
@@ -439,6 +440,7 @@ export function PathSession(props: PathSessionProps) {
               variant="dock"
               specimens3d={settings.specimens3d !== false}
               stageActive={!lightbox}
+              revealed={revealed}
             />
           </div>
         </aside>
@@ -636,6 +638,7 @@ export function PathSession(props: PathSessionProps) {
             onInspectPhoto={() => undefined}
             variant="sheet"
             specimens3d={settings.specimens3d !== false}
+            revealed={revealed}
           />
         </AccessibleDialog>
       ) : null}

@@ -320,6 +320,47 @@ export function isValidRange(range: RangeGeoJSON): boolean {
   });
 }
 
+/** Spherical polygon area in km² (authalic radius). Holes subtract. */
+export function rangeAreaKm2(range: RangeGeoJSON): number {
+  let total = 0;
+  for (const polygon of polygonsOf(range)) {
+    const [outer, ...holes] = polygon.coordinates;
+    if (!outer) continue;
+    total += Math.abs(sphericalRingAreaKm2(outer));
+    for (const hole of holes) {
+      total -= Math.abs(sphericalRingAreaKm2(hole));
+    }
+  }
+  return Math.max(0, total);
+}
+
+function sphericalRingAreaKm2(ring: number[][]): number {
+  if (ring.length < 4) return 0;
+  // Trapezoidal rule on the authalic sphere: Σ Δλ (2 + sin φ1 + sin φ2)
+  let area = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const lng1 = ring[i]?.[0];
+    const lat1 = ring[i]?.[1];
+    const lng2 = ring[i + 1]?.[0];
+    const lat2 = ring[i + 1]?.[1];
+    if (
+      lng1 === undefined ||
+      lat1 === undefined ||
+      lng2 === undefined ||
+      lat2 === undefined ||
+      !Number.isFinite(lng1) ||
+      !Number.isFinite(lat1) ||
+      !Number.isFinite(lng2) ||
+      !Number.isFinite(lat2)
+    ) {
+      continue;
+    }
+    const dLng = toRadians(normalizeLng(lng2 - lng1));
+    area += dLng * (2 + Math.sin(toRadians(lat1)) + Math.sin(toRadians(lat2)));
+  }
+  return (Math.abs(area) * EARTH_RADIUS_KM * EARTH_RADIUS_KM) / 2;
+}
+
 export function locateRealm(
   point: LngLat,
   realms: Array<{ realm: BiogeographicRealm; range: RangeGeoJSON }>,

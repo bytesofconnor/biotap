@@ -1069,8 +1069,8 @@ function PlayGameReady(props: Props) {
           data-specimen-state="expanded"
           className="flex min-h-0 flex-1 flex-col bg-[#0b1612]"
         >
-          <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-3 pt-5">
-            <h1 className="play-species-name font-serif text-[var(--ink-primary)]">{promptName}</h1>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3.5 pb-2 pt-3">
+            <h1 className="play-species-name shrink-0 font-serif text-[var(--ink-primary)]">{promptName}</h1>
             <FieldSpecimenCard
               species={species}
               showPhoto={!audioFirst || photoHint || revealed}
@@ -1086,6 +1086,7 @@ function PlayGameReady(props: Props) {
               layout="dossier"
               canPlayCall={canPlayCall}
               onPlayCall={playCall}
+              revealed={revealed}
             />
           </div>
           <div className="play-bottom-chrome shrink-0 px-3.5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
@@ -1129,6 +1130,7 @@ function PlayGameReady(props: Props) {
               title={promptName}
               canPlayCall={canPlayCall}
               onPlayCall={playCall}
+              revealed={revealed}
             />
           </div>
         </aside>
@@ -1321,6 +1323,7 @@ function PlayGameReady(props: Props) {
                 title={promptName}
                 canPlayCall={canPlayCall}
                 onPlayCall={playCall}
+                revealed={revealed}
               />
             </div>
           </aside>
@@ -1747,6 +1750,7 @@ function PlayGameReady(props: Props) {
             hideInspectBadge
             canPlayCall={canPlayCall}
             onPlayCall={playCall}
+            revealed={revealed}
           />
           <button
             type="button"

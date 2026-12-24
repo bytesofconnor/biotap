@@ -15,10 +15,13 @@ import { isCleanRangeGeometry, rangeGeometryIssues } from "@/domain/range-geomet
 import { findSpoilerTokens, SPOILER_PLACE_TOKENS } from "@/domain/spoiler";
 import { pointInPolygon } from "@/domain/geo";
 import {
+  binomialLeaksGeography,
   LATIN_GEOGRAPHIC_EPITHETS,
   preGuessSpecimenCardText,
+  showBinomialOnSpecimenCard,
   specimenCardSpoilerIssues,
   specimenEcologicalTrait,
+  specimenFieldSpecs,
 } from "@/domain/specimenCard";
 import { fieldRecordingCreditForReveal } from "@/lib/birdCredit";
 import { driverForSpecies } from "@/lib/earthForces/drivers";
@@ -70,13 +73,29 @@ describe("shift-left data and gameplay invariants", () => {
 
   it("keeps the pre-guess Field Specimen Card free of geographic spoilers for all 150 species", () => {
     expect(SPECIES_CATALOG).toHaveLength(150);
+    let geoEpithetCount = 0;
     for (const species of SPECIES_CATALOG) {
       const trait = specimenEcologicalTrait(species);
-      const dossier = [species.fieldHook, trait, species.conservation].join(" · ");
+      const specs = specimenFieldSpecs(species);
+      const dossier = [species.fieldHook, trait, species.conservation, specs.range, specs.earthForce, specs.elevation].join(" · ");
       const card = preGuessSpecimenCardText(species);
       expect(findSpoilerTokens(dossier), `${species.id} specimen dossier`).toEqual([]);
       expect(specimenCardSpoilerIssues(species), `${species.id} specimen card`).toEqual([]);
-      expect(card.toLowerCase()).not.toContain(species.binomial.toLowerCase());
+      expect(findSpoilerTokens(specs.elevation), `${species.id} elevation spec`).toEqual([]);
+      expect(findSpoilerTokens(specs.earthForce), `${species.id} earth force`).toEqual([]);
+      expect(findSpoilerTokens(specs.range), `${species.id} range footprint`).toEqual([]);
+
+      const leaks = binomialLeaksGeography(species.binomial);
+      if (leaks) {
+        geoEpithetCount += 1;
+        expect(showBinomialOnSpecimenCard(species, false), `${species.id} hide geo binomial`).toBe(false);
+        expect(card.toLowerCase()).not.toContain(species.binomial.toLowerCase());
+      } else {
+        expect(showBinomialOnSpecimenCard(species, false), `${species.id} keep clean binomial`).toBe(true);
+        expect(card.toLowerCase()).toContain(species.binomial.toLowerCase());
+      }
+      expect(showBinomialOnSpecimenCard(species, true), `${species.id} reveal binomial`).toBe(true);
+
       for (const epithet of LATIN_GEOGRAPHIC_EPITHETS) {
         expect(card.toLowerCase(), `${species.id} latin epithet`).not.toContain(epithet);
       }
@@ -87,6 +106,8 @@ describe("shift-left data and gameplay invariants", () => {
         `${species.id} card introduced a place spoiler beyond the species prompt`,
       ).toEqual([]);
     }
+    expect(geoEpithetCount).toBeGreaterThanOrEqual(26);
+    expect(geoEpithetCount).toBeLessThanOrEqual(35);
   });
 
   it("retags the five audited Earth Force drivers to scientifically accurate labels", () => {

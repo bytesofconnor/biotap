@@ -6,7 +6,9 @@ import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import {
   conservationTone,
+  showBinomialOnSpecimenCard,
   specimenEcologicalTrait,
+  specimenFieldSpecs,
   taxonBadgeLabel,
 } from "@/domain/specimenCard";
 import type { Species } from "@/domain/types";
@@ -29,7 +31,52 @@ type Props = {
   layout?: "default" | "mobile" | "dossier";
   canPlayCall?: boolean;
   onPlayCall?: () => void;
+  /** When true, always show binomial (Reveal / Field Guide). */
+  revealed?: boolean;
 };
+
+function FieldSpecsStrip({
+  range,
+  earthForce,
+  elevation,
+  dense,
+}: {
+  range: string;
+  earthForce: string;
+  elevation: string;
+  dense?: boolean;
+}) {
+  const cells = [
+    { label: "Range", value: range },
+    { label: "Earth Force", value: earthForce },
+    { label: "Elevation", value: elevation },
+  ] as const;
+
+  return (
+    <div
+      data-testid="specimen-field-specs"
+      role="group"
+      aria-label="Field specs"
+      className={`specimen-field-specs grid grid-cols-3 border border-[#e8e3d5]/14 bg-[rgba(12,22,18,0.55)] ${
+        dense ? "mt-2 rounded-xl" : "mt-3 rounded-[14px]"
+      }`}
+    >
+      {cells.map((cell, index) => (
+        <div
+          key={cell.label}
+          className={`min-w-0 px-2 py-1.5 ${dense ? "sm:px-2.5" : "px-2.5 py-2 sm:px-3"} ${
+            index > 0 ? "border-l border-[#e8e3d5]/12" : ""
+          }`}
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-[var(--ink-muted)]">{cell.label}</p>
+          <p className="specimen-field-specs-value mt-0.5 text-[11px] font-medium leading-snug text-[var(--ink-primary)] tabular-nums sm:text-xs">
+            {cell.value}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function FieldSpecimenCard({
   species,
@@ -47,11 +94,15 @@ export function FieldSpecimenCard({
   layout = "default",
   canPlayCall = false,
   onPlayCall,
+  revealed = false,
 }: Props) {
   const dossier = layout === "dossier";
   const mobile = layout === "mobile" || dossier;
   const stacked = compact || mobile;
   const trait = specimenEcologicalTrait(species);
+  const specs = specimenFieldSpecs(species);
+  const showBinomial = showBinomialOnSpecimenCard(species, revealed);
+  const showHabitat = dossier || (!mobile && !compact);
   const modelUrl = species.media.model3dUrl;
   const lowTier = typeof window !== "undefined" && detectDeviceTier(readDeviceSignals()) === "low";
   const saveData =
@@ -65,14 +116,20 @@ export function FieldSpecimenCard({
   return (
     <article
       data-testid={variant === "dock" ? "field-specimen-card" : "field-specimen-sheet-card"}
-      className={stacked ? "flex h-full min-h-0 w-full flex-col" : "w-full"}
+      className={
+        dossier
+          ? "flex min-h-0 w-full flex-1 flex-col"
+          : stacked
+            ? "flex h-full min-h-0 w-full flex-col"
+            : "w-full"
+      }
     >
       <div
         data-testid="specimen-media-slot"
         data-model-slot={modelUrl ? "ready" : "photo"}
         className={`relative overflow-hidden bg-black/30 ${
           dossier
-            ? "specimen-museum-plate h-[clamp(240px,42dvh,380px)] shrink-0"
+            ? "specimen-museum-plate min-h-[210px] max-h-[calc(100dvh-21.5rem)] flex-1"
             : mobile
               ? "h-[clamp(170px,24dvh,210px)] shrink-0 rounded-xl border border-[#e8e3d5]/12"
               : compact
@@ -186,12 +243,15 @@ export function FieldSpecimenCard({
           {title ?? species.commonName}
         </h2>
       )}
-      {species.binomial ? (
-        <p className={`font-serif italic text-[var(--ink-secondary)] ${hideTitle ? "mt-3 text-sm" : "mt-1 text-sm"}`}>
+      {showBinomial ? (
+        <p
+          data-testid="specimen-binomial"
+          className={`shrink-0 font-serif italic text-[var(--ink-secondary)] ${hideTitle ? "mt-2.5 text-sm" : "mt-1 text-sm"}`}
+        >
           {species.binomial}
         </p>
       ) : null}
-      <div className={`flex flex-wrap items-center gap-1.5 ${compact ? "mt-2" : "mt-2.5"}`}>
+      <div className={`flex shrink-0 flex-wrap items-center gap-1.5 ${compact ? "mt-2" : "mt-2.5"}`}>
         <span className="rounded-full border border-[#e8e3d5]/15 px-2.5 py-1 text-[11px] tracking-[0.04em] text-[var(--ink-secondary)]">
           {taxonBadgeLabel(species)}
         </span>
@@ -210,17 +270,18 @@ export function FieldSpecimenCard({
         ) : null}
       </div>
       {dossier ? (
-        <>
+        <div className="shrink-0">
           <p
             data-testid="specimen-clue"
-            className="specimen-clue mt-3 text-base leading-relaxed text-[var(--ink-primary)]"
+            className="specimen-clue mt-2.5 text-[15px] leading-snug text-[var(--ink-primary)]"
           >
             {species.fieldHook}
           </p>
-          <p data-testid="specimen-habitat" className="specimen-clue mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p data-testid="specimen-habitat" className="specimen-clue mt-1 text-sm leading-snug text-[var(--ink-secondary)]">
             {trait}
           </p>
-        </>
+          <FieldSpecsStrip range={specs.range} earthForce={specs.earthForce} elevation={specs.elevation} dense />
+        </div>
       ) : mobile ? (
         <p
           data-testid="specimen-clue"
@@ -237,7 +298,12 @@ export function FieldSpecimenCard({
           <p data-testid="specimen-clue" className="specimen-clue mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">
             {species.fieldHook}
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">{trait}</p>
+          {showHabitat ? (
+            <>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">{trait}</p>
+              <FieldSpecsStrip range={specs.range} earthForce={specs.earthForce} elevation={specs.elevation} />
+            </>
+          ) : null}
         </>
       )}
     </article>

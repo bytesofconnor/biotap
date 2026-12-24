@@ -85,6 +85,56 @@ describe("mobile play specimen card", () => {
     expect(clue.className).not.toMatch(/truncate|line-clamp-1/);
   });
 
+  it("shows Field Specs on the dossier and hides geographic binomials pre-guess", () => {
+    const whale = getSpecies("whale-shark");
+    const { rerender } = render(
+      <FieldSpecimenCard
+        species={whale}
+        showPhoto
+        playingSong={false}
+        onInspectPhoto={() => undefined}
+        variant="dock"
+        hideTitle
+        layout="dossier"
+      />,
+    );
+    expect(screen.getByTestId("specimen-field-specs")).toHaveTextContent(/Range/i);
+    expect(screen.getByTestId("specimen-field-specs")).toHaveTextContent(/Earth Force/i);
+    expect(screen.getByTestId("specimen-field-specs")).toHaveTextContent(/Elevation/i);
+    expect(screen.getByTestId("specimen-binomial")).toHaveTextContent(whale.binomial);
+
+    const komodo = getSpecies("komodo-dragon");
+    rerender(
+      <FieldSpecimenCard
+        species={komodo}
+        showPhoto
+        playingSong={false}
+        onInspectPhoto={() => undefined}
+        variant="dock"
+        hideTitle
+        layout="dossier"
+        revealed={false}
+      />,
+    );
+    expect(screen.queryByTestId("specimen-binomial")).not.toBeInTheDocument();
+    expect(screen.queryByText(/komodoensis/i)).not.toBeInTheDocument();
+    expect(screen.getByTestId("specimen-field-specs")).toBeInTheDocument();
+
+    rerender(
+      <FieldSpecimenCard
+        species={komodo}
+        showPhoto
+        playingSong={false}
+        onInspectPhoto={() => undefined}
+        variant="dock"
+        hideTitle
+        layout="dossier"
+        revealed
+      />,
+    );
+    expect(screen.getByTestId("specimen-binomial")).toHaveTextContent(komodo.binomial);
+  });
+
   it("starts on the full-screen species dossier and opens the globe from Place Pin", async () => {
     const user = userEvent.setup();
     render(<PlayGame />);
