@@ -32,29 +32,29 @@ async function openGlobeAndReveal(page: Page) {
 
 test.describe("mobile UX polish", () => {
   for (const width of [360, 390, 430] as const) {
-    test(`peek Expand button fits inside sheet at ${width}px`, async ({ page }) => {
+    test(`peek Field note toggle fits inside sheet at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await seedPlay(page);
       await page.goto("/play?specimen=whale-shark");
       await openGlobeAndReveal(page);
       const sheet = page.getByTestId("field-note-sheet");
       await expect(sheet).toHaveAttribute("data-sheet-detent", "peek");
-      await expect(page.getByTestId("expand-note-button")).toBeVisible();
+      await expect(page.getByTestId("field-note-toggle")).toBeVisible();
       const fit = await page.evaluate(() => {
         const sheetEl = document.querySelector("[data-testid='field-note-sheet']");
-        const btn = document.querySelector("[data-testid='expand-note-button']");
+        const btn = document.querySelector("[data-testid='field-note-toggle']");
         if (!sheetEl || !btn) return { ok: false };
         const sr = sheetEl.getBoundingClientRect();
         const br = btn.getBoundingClientRect();
         return { ok: br.bottom <= sr.bottom - 4 && br.top >= sr.top + 2, gap: sr.bottom - br.bottom };
       });
-      expect(fit.ok, `Expand clipped at ${width}px (gap=${fit.gap})`).toBeTruthy();
+      expect(fit.ok, `Field note toggle clipped at ${width}px (gap=${fit.gap})`).toBeTruthy();
     });
   }
 
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("reveal sheet detents, Kuroshio copy, attribution clearance, and no hud scrim", async ({
+  test("reveal sheet detents, whale shark copy, attribution clearance, and no hud scrim", async ({
     page,
   }) => {
     await seedPlay(page);
@@ -65,48 +65,32 @@ test.describe("mobile UX polish", () => {
     await expect(sheet).toHaveAttribute("data-sheet-detent", "peek");
     const peek = await sheet.evaluate((el) => {
       const rect = el.getBoundingClientRect();
-      const callout = el.querySelector("[data-testid='earth-force-callout']")?.textContent || "";
       const attrib = document.querySelector(".globe-attrib-play");
       const ar = attrib?.getBoundingClientRect();
       return {
         height: Math.round(rect.height),
-        callout,
         attribClears: Boolean(ar && ar.bottom <= rect.top - 2),
       };
     });
-    expect(peek.height).toBeGreaterThanOrEqual(170);
-    expect(peek.height).toBeLessThanOrEqual(190);
-    expect(peek.callout).toMatch(/Kuroshio Warm Current/);
-    expect(peek.callout).not.toMatch(/Kuroshio Current Warm Current/);
-    expect(peek.callout).toMatch(/Black Current|warm tropical water/i);
-    expect(peek.callout).not.toMatch(/largest living fish/i);
+    expect(peek.height).toBeGreaterThanOrEqual(248);
+    expect(peek.height).toBeLessThanOrEqual(320);
     expect(peek.attribClears).toBeTruthy();
+    await expect(page.getByTestId("reveal-outcome")).toBeVisible();
+    await expect(page.getByTestId("reveal-hook")).toContainText(/tropical and warm temperate seas/i);
 
-    const expandBtn = page.getByTestId("expand-note-button");
-    await expect(expandBtn).toBeVisible();
-    const expandFit = await page.evaluate(() => {
-      const sheetEl = document.querySelector("[data-testid='field-note-sheet']");
-      const btn = document.querySelector("[data-testid='expand-note-button']");
-      if (!sheetEl || !btn) return { ok: false, reason: "missing" };
-      const sr = sheetEl.getBoundingClientRect();
-      const br = btn.getBoundingClientRect();
-      return {
-        ok: br.bottom <= sr.bottom - 4,
-        sheetBottom: sr.bottom,
-        buttonBottom: br.bottom,
-        gap: sr.bottom - br.bottom,
-      };
-    });
-    expect(expandFit.ok, `Expand clipped: gap=${expandFit.gap}`).toBeTruthy();
-
-    await expandBtn.click();
+    await page.getByTestId("field-note-toggle").click();
     await expect(sheet).toHaveAttribute("data-sheet-detent", "expanded");
+    const expanded = await sheet.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    expect(expanded).toBeGreaterThanOrEqual(Math.round(844 * 0.78));
+    const scrollH = await page.getByTestId("field-note-sheet-scroll").evaluate((el) => el.clientHeight);
+    expect(scrollH).toBeGreaterThan(180);
     await expect(page.getByRole("button", { name: "This species" })).toBeVisible();
+    const callout = await page.getByTestId("earth-force-callout").innerText();
+    expect(callout).not.toMatch(/Kuroshio/i);
+    expect(callout).toMatch(/tropical and warm temperate seas/i);
 
-    await page.getByRole("button", { name: /Clear Globe/i }).click();
-    await expect(sheet).toHaveAttribute("data-sheet-detent", "mini");
-    const miniH = await sheet.evaluate((el) => Math.round(el.getBoundingClientRect().height));
-    expect(miniH).toBeLessThanOrEqual(90);
+    await page.getByTestId("field-note-toggle").click();
+    await expect(sheet).toHaveAttribute("data-sheet-detent", "peek");
 
     const scrim = await page.evaluate(() => {
       const el = document.querySelector(".hud-scrim");

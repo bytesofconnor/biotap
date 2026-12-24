@@ -31,7 +31,7 @@ import {
   type SheetMachine,
 } from "@/components/fieldNoteSheet.machine";
 import { getPack, isPackSlug, type PackSlug } from "@/content/practicePacks";
-import { ScoreCountUp } from "@/components/ScoreCountUp";
+import { RevealOutcome } from "@/components/RevealOutcome";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { REALM_LOOKUP, SPECIES_BY_ID, SPECIES_CATALOG, getSpecies } from "@/data";
@@ -47,7 +47,7 @@ import {
 } from "@/domain/daily";
 import { nearestPointOnRange } from "@/domain/geo";
 import { getRevealFeedback } from "@/domain/reveal-feedback";
-import { naturalistOneLiner, revealTakeaway } from "@/domain/reveal-copy";
+import { speciesHabitatHook } from "@/domain/reveal-copy";
 import { habitatElevationHint, MAX_DEDUCTION_HINTS } from "@/domain/hints";
 import {
   initialsForName,
@@ -105,6 +105,15 @@ import {
   type MobilePlayPhase,
 } from "@/lib/playSession";
 import { isTutorialDone, markTutorialDone, TUTORIAL_SPECIES_ID } from "@/lib/tutorial";
+
+function forcesOnRevealSafe(
+  revealed: boolean,
+  finished: RunResult | null,
+  earthForcesPref: boolean,
+  forcesScope: "species" | "all",
+): boolean {
+  return Boolean(revealed && !finished && earthForcesPref && forcesScope === "species");
+}
 
 type Props = {
   modeParam?: string;
@@ -455,7 +464,7 @@ function PlayGameReady(props: Props) {
   const [songAttributionUrl, setSongAttributionUrl] = useState<string | null>(null);
   const [songFailed, setSongFailed] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => false);
+  const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => true);
   const earthForcesPref = useSyncExternalStore(subscribeEarthForces, readEarthForcesPreference, () => false);
   const [forcesFocus, setForcesFocus] = useState<ForcesFocus>("all");
   const [forcesScope, setForcesScope] = useState<"species" | "all">("species");
@@ -463,10 +472,12 @@ function PlayGameReady(props: Props) {
     boot.revealed ? reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek: true }) : INITIAL_SHEET,
   );
   const lastSheetRef = useRef<SheetDetent>("peek");
+  const [forceFrameNonce, setForceFrameNonce] = useState(0);
   const dragStartY = useRef(0);
   const dragStartT = useRef(0);
   const dragStartHeight = useRef(0);
   const dragArmedRef = useRef(false);
+  const sheetTapLockRef = useRef(false);
   const sheetRef = useRef<SheetMachine>(
     boot.revealed ? reduceSheet(INITIAL_SHEET, { type: "REVEAL", preferPeek: true }) : INITIAL_SHEET,
   );
@@ -545,7 +556,9 @@ function PlayGameReady(props: Props) {
         : null;
   const currentGuess = guesses[roundIndex] ?? null;
   const score = totalScore(guesses);
-  const reveal = currentGuess ? getRevealFeedback(currentGuess.percent, currentGuess.distanceKm) : null;
+  const reveal = currentGuess
+    ? getRevealFeedback(currentGuess.percent, currentGuess.distanceKm, currentGuess.tap, species?.range)
+    : null;
 
   useEffect(() => {
     const sync = () => {
@@ -786,7 +799,7 @@ function PlayGameReady(props: Props) {
       setForcesScope("species");
       setForcesFocus(category ?? "all");
     }
-    const feedback = getRevealFeedback(guess.percent, guess.distanceKm);
+    const feedback = getRevealFeedback(guess.percent, guess.distanceKm, guess.tap, species.range);
     void playRevealCue(feedback.sfxCue);
 
     if (tutorialActive) return;
@@ -930,6 +943,7 @@ function PlayGameReady(props: Props) {
       writeEarthForcesPreference(true);
       setForcesScope("species");
       setForcesFocus(category ?? "all");
+      setForceFrameNonce((value) => value + 1);
       return;
     }
     if (forcesScope !== "all") {
@@ -954,6 +968,18 @@ function PlayGameReady(props: Props) {
     () => (currentGuess && species ? nearestPointOnRange(currentGuess.tap, species.range) : null),
     [currentGuess, species],
   );
+  const flyTarget = useMemo(
+    () =>
+      revealed && pending && species
+        ? { pin: pending, range: species.range, percent: currentGuess?.percent ?? 0 }
+        : null,
+    [revealed, pending, species, currentGuess?.percent],
+  );
+  const forceFrame = useMemo(() => {
+    if (!species || !forcesOnRevealSafe(revealed, finished, earthForcesPref, forcesScope)) return null;
+    const force = primaryForceForSpecies(species);
+    return { range: species.range, points: force?.points ?? [] };
+  }, [species, revealed, finished, earthForcesPref, forcesScope]);
 
   const sheetOpen = isMobile && revealed && sheet.state !== "hidden";
   const settledSheetDetent: SheetDetent | null = isSheetDetent(sheet.state)
@@ -961,36 +987,33 @@ function PlayGameReady(props: Props) {
     : sheet.state === "dragging" || sheet.state === "settling"
       ? sheet.from
       : null;
-  const midMiniPeek = (sheetDetents.mini + sheetDetents.peek) / 2;
   const midPeekExpanded = (sheetDetents.peek + sheetDetents.expanded) / 2;
-  const liveSheetDetent: SheetDetent =
-    sheetHeight <= midMiniPeek ? "mini" : sheetHeight <= midPeekExpanded ? "peek" : "expanded";
-  const sheetMini = sheetOpen && liveSheetDetent === "mini";
+  const liveSheetDetent: SheetDetent = sheetHeight <= midPeekExpanded ? "peek" : "expanded";
   const sheetPeek = sheetOpen && liveSheetDetent === "peek";
   const sheetExpanded = sheetOpen && liveSheetDetent === "expanded";
   const sheetPadBottom = sheetExpanded ? 0 : MOBILE_DOCK_CLEARANCE;
   const settledGlobePad =
-    isMobile && revealed && !finished && settledSheetDetent && !sheetDragging
-      ? sheetDetents[settledSheetDetent] + (settledSheetDetent === "expanded" ? 16 : 12)
+    isMobile && revealed && !finished && settledSheetDetent
+      ? sheetDetents[settledSheetDetent] + (settledSheetDetent === "expanded" ? 16 : MOBILE_DOCK_CLEARANCE + 12)
       : 0;
   const attribBottom =
-    isMobile && revealed && !finished && settledSheetDetent && !sheetDragging
-      ? sheetDetents[settledSheetDetent] + 18
+    isMobile && revealed && !finished && settledSheetDetent
+      ? sheetDetents[settledSheetDetent] + (settledSheetDetent === "expanded" ? 18 : MOBILE_DOCK_CLEARANCE + 18)
       : null;
 
   const onSheetPointerDown = (
-    zone: "handle" | "peek" | "body" | "mini",
+    zone: "handle" | "peek" | "body",
     event: React.PointerEvent<HTMLElement>,
   ) => {
-    if ((event.target as HTMLElement).closest("button,a,input")) return;
+    if (zone === "body") return;
+    if (zone !== "handle" && zone !== "peek" && (event.target as HTMLElement).closest("button,a,input")) return;
     dragStartY.current = event.clientY;
     dragStartT.current = performance.now();
     dragStartHeight.current = sheetHeightRef.current;
-    dragArmedRef.current = zone !== "body";
+    dragArmedRef.current = true;
     event.currentTarget.setPointerCapture(event.pointerId);
-    const scrollTop = zone === "body" ? event.currentTarget.scrollTop : 0;
     setSheetDragging(true);
-    const next = reduceSheet(sheetRef.current, { type: "POINTER_DOWN", zone, scrollTop });
+    const next = reduceSheet(sheetRef.current, { type: "POINTER_DOWN", zone, scrollTop: 0 });
     sheetRef.current = next;
     setSheet(next);
   };
@@ -1005,7 +1028,7 @@ function PlayGameReady(props: Props) {
     if (next.state === "dragging" && next.dragArmed) {
       dragArmedRef.current = true;
       const clamped = Math.max(
-        sheetDetents.mini,
+        sheetDetents.peek,
         Math.min(sheetDetents.expanded, dragStartHeight.current - dy),
       );
       if (Math.abs(clamped - sheetHeightRef.current) >= 0.5) {
@@ -1021,6 +1044,7 @@ function PlayGameReady(props: Props) {
     const dy = event.clientY - dragStartY.current;
     const dt = Math.max(1, performance.now() - dragStartT.current);
     const height = sheetHeightRef.current;
+    if (Math.abs(dy) > 6) sheetTapLockRef.current = true;
     setSheetDragging(false);
     dragArmedRef.current = false;
     const next = reduceSheet(sheetRef.current, {
@@ -1077,12 +1101,6 @@ function PlayGameReady(props: Props) {
           }),
         );
   const forcesOnReveal = Boolean(revealed && !finished && earthForcesPref);
-  const celebrationClass =
-    reveal?.celebration === "emerald-pulse"
-      ? "reveal-emerald-pulse"
-      : reveal?.celebration === "gold-shimmer"
-        ? "reveal-gold-shimmer"
-        : "";
   const promptName = playSpeciesName(species, tutorialActive);
   const announce =
     finished && scorecardOpen
@@ -1291,10 +1309,13 @@ function PlayGameReady(props: Props) {
           range={revealed ? species.range : null}
           arcTo={revealed ? arcTarget : null}
           kmLabel={revealed && currentGuess && currentGuess.distanceKm > 0 ? kmLabel : null}
-          flyTarget={revealed && pending ? { pin: pending, range: species.range } : null}
+          flyTarget={flyTarget}
+          forceFrame={forceFrameNonce > 0 ? forceFrame : null}
+          forceFrameKey={forceFrameNonce > 0 && forceFrame ? `${species.id}:${forcesScope}:${forceFrameNonce}` : null}
           resetView={!revealed && roundIndex > 0}
           idleDrift={!revealed && !finished}
           bottomPadding={settledGlobePad}
+          topPadding={isMobile ? 64 : 56}
           attribBottomPx={attribBottom}
           dragGuardMs={settings.dragGuardMs}
           pinchGuardMs={settings.pinchGuardMs}
@@ -1473,13 +1494,12 @@ function PlayGameReady(props: Props) {
         >
           {revealed && currentGuess && reveal && !isMobile && (
             <div className="text-left">
-              <p className={`tnum font-serif text-4xl text-white ${celebrationClass}`}>
-                <ScoreCountUp value={currentGuess.percent} />
-                <span className="ml-2 text-xl text-[var(--accent-emerald)]">
-                  +<ScoreCountUp value={currentGuess.points} suffix="" /> pts
-                </span>
-              </p>
-              <p className="mt-1 text-sm italic text-[var(--accent-brass)]">{naturalistOneLiner(currentGuess.percent)}</p>
+              <RevealOutcome
+                percent={currentGuess.percent}
+                points={currentGuess.points}
+                reveal={reveal}
+                hook={speciesHabitatHook(species.whyHere)}
+              />
               {audioFirst && displaySongCredit && songAttributionUrl ? (
                 <a
                   href={songAttributionUrl}
@@ -1492,7 +1512,6 @@ function PlayGameReady(props: Props) {
               ) : audioFirst && displaySongCredit ? (
                 <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{displaySongCredit}</p>
               ) : null}
-              <p className="mt-1 text-sm text-[#eef3ee]">{revealTakeaway(species.whyHere)}</p>
               {forcesOnReveal && (
                 <div className="mt-3">
                   <EarthForceCallout
@@ -1502,6 +1521,12 @@ function PlayGameReady(props: Props) {
                       setForcesScope(scope);
                       setForcesFocus(scope === "all" ? "all" : forceCategoryForDriver(speciesDriver.driverId) ?? "all");
                       writeEarthForcesPreference(true);
+                      if (scope === "species") setForceFrameNonce((value) => value + 1);
+                    }}
+                    onClearForces={() => {
+                      writeEarthForcesPreference(false);
+                      setForcesScope("species");
+                      setForcesFocus("all");
                     }}
                   />
                 </div>
@@ -1551,15 +1576,6 @@ function PlayGameReady(props: Props) {
                 Hints
               </button>
             )}
-            <button
-              type="button"
-              aria-pressed={latLines}
-              aria-label="Latitude"
-              className={dockBtn}
-              onClick={() => writeLatLinesPreference(!latLines)}
-            >
-              Latitude
-            </button>
             {revealed && !finished && (
               <button
                 type="button"
@@ -1593,6 +1609,8 @@ function PlayGameReady(props: Props) {
             onClose={() => setSettingsOpen(false)}
             placement="above"
             variant={isMobile ? "sheet" : "popover"}
+            latLines={latLines}
+            onLatLinesChange={writeLatLinesPreference}
           />
         </div>
       )}
@@ -1695,9 +1713,9 @@ function PlayGameReady(props: Props) {
           id="field-note-panel"
           data-testid="field-note-sheet"
           data-sheet-detent={liveSheetDetent}
-          className={`field-note-sheet fixed z-40 flex flex-col border border-white/12 bg-[var(--surface-card)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] pointer-events-auto ${
-            sheetMini ? "px-3 pb-2 pt-1" : "p-3"
-          } ${sheetDragging ? "is-dragging" : "is-open"}`}
+          className={`field-note-sheet fixed z-40 flex flex-col border border-white/12 bg-[var(--surface-card)] p-3 shadow-[0_-18px_50px_rgba(0,0,0,0.45)] pointer-events-auto ${
+            sheetDragging ? "is-dragging" : "is-open"
+          }`}
           style={
             {
               ["--sheet-height"]: `${sheetHeight}px`,
@@ -1710,181 +1728,102 @@ function PlayGameReady(props: Props) {
           aria-hidden={!revealed}
         >
           <div
-            className={`flex cursor-grab items-center justify-center touch-none shrink-0 ${
-              sheetMini ? "h-5" : sheetPeek ? "h-7" : "min-h-11"
-            }`}
+            className="flex shrink-0 cursor-grab items-center justify-center touch-none"
             style={{ touchAction: "none" }}
-            onPointerDown={(event) =>
-              onSheetPointerDown(sheetMini ? "mini" : sheetPeek ? "peek" : "handle", event)
-            }
+            onPointerDown={(event) => onSheetPointerDown(sheetPeek ? "peek" : "handle", event)}
             onPointerMove={onSheetPointerMove}
             onPointerUp={onSheetPointerUp}
             onPointerCancel={onSheetPointerCancel}
           >
             <button
               type="button"
+              data-testid="field-note-toggle"
               aria-expanded={sheetExpanded}
               aria-controls="field-note-panel"
-              aria-label={
-                sheetExpanded
-                  ? "Collapse Field Note"
-                  : sheetPeek
-                    ? "Expand Field Note"
-                    : "Expand result sheet"
-              }
-              className={`flex w-full cursor-pointer items-center justify-center gap-2 ${
-                sheetMini ? "h-5" : sheetPeek ? "h-7 min-h-11 -my-2" : "h-11"
-              }`}
-              onClick={() => applySheet({ type: "TAP_HANDLE" })}
+              aria-label={sheetExpanded ? "Field note ↓" : "Field note ↑"}
+              className="inline-flex h-11 min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-[13px] text-[var(--accent-brass)]"
+              onClick={() => {
+                if (sheetTapLockRef.current) {
+                  sheetTapLockRef.current = false;
+                  return;
+                }
+                applySheet({ type: "TAP_HANDLE" });
+              }}
               onKeyDown={(event) => {
                 if (event.key === "ArrowUp") {
                   event.preventDefault();
-                  applySheet({
-                    type: sheetMini ? "TAP_PEEK" : sheetPeek ? "TAP_EXPAND" : "TAP_EXPAND",
-                  });
+                  applySheet({ type: "TAP_EXPAND" });
                 } else if (event.key === "ArrowDown") {
                   event.preventDefault();
-                  applySheet({
-                    type: sheetExpanded ? "TAP_PEEK" : sheetPeek ? "TAP_MINI" : "TAP_MINI",
-                  });
+                  applySheet({ type: "TAP_PEEK" });
                 }
               }}
             >
               <span className="h-1 w-9 rounded-full bg-white/30" aria-hidden />
-              <span className="sr-only">Drag or tap to resize</span>
+              <span>{sheetExpanded ? "Field note ↓" : "Field note ↑"}</span>
             </button>
           </div>
 
-          {sheetMini ? (
-            <div
-              className="flex min-h-11 flex-1 items-center gap-3 px-1 pb-1"
-              onPointerDown={(event) => onSheetPointerDown("mini", event)}
-              onPointerMove={onSheetPointerMove}
-              onPointerUp={onSheetPointerUp}
-              onPointerCancel={onSheetPointerCancel}
-            >
-              <p className="tnum min-w-0 flex-1 font-serif text-[20px] leading-none text-white">
-                {currentGuess.percent}%
-                <span className="ml-2 text-[12px] tabular text-[var(--accent-emerald)]">
-                  +{currentGuess.points} pts
-                </span>
-              </p>
+          {sheetPeek ? (
+            <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden px-1 pb-1">
+              <RevealOutcome
+                compact
+                percent={currentGuess.percent}
+                points={currentGuess.points}
+                reveal={reveal}
+                hook={speciesHabitatHook(species.whyHere)}
+              />
               <button
                 type="button"
                 onClick={nextRound}
-                className="btn-primary inline-flex h-10 min-h-11 min-w-[7.5rem] cursor-pointer items-center justify-center rounded-xl px-3 text-sm"
+                className="btn-primary inline-flex h-11 min-h-11 w-full cursor-pointer items-center justify-center rounded-xl px-3 text-sm"
               >
-                {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next →"}
+                {tutorialActive
+                  ? "Start Daily 5 →"
+                  : roundIndex >= puzzle.rounds.length - 1
+                    ? "See Score →"
+                    : "Next Round →"}
               </button>
-            </div>
-          ) : sheetPeek ? (
-            <div
-              className="flex min-h-0 flex-1 flex-col justify-between gap-1.5 overflow-hidden px-1 pb-1"
-              onPointerDown={(event) => onSheetPointerDown("peek", event)}
-              onPointerMove={onSheetPointerMove}
-              onPointerUp={onSheetPointerUp}
-              onPointerCancel={onSheetPointerCancel}
-            >
-              {forcesOnReveal ? (
-                <EarthForceCallout
-                  species={species}
-                  scope={forcesScope}
-                  compact
-                  onScopeChange={(scope) => {
-                    setForcesScope(scope);
-                    setForcesFocus(scope === "all" ? "all" : forceCategoryForDriver(speciesDriver.driverId) ?? "all");
-                    writeEarthForcesPreference(true);
-                  }}
-                />
-              ) : (
-                <p className="line-clamp-2 text-[13px] leading-snug text-[var(--ink-secondary)]">
-                  {naturalistOneLiner(currentGuess.percent)}
-                </p>
-              )}
-              <div className="flex items-center gap-2">
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                  <p className="tnum font-serif text-[22px] leading-none text-white">
-                    {currentGuess.percent}%
-                    <span className="ml-2 text-[13px] tabular text-[var(--accent-emerald)]">
-                      +{currentGuess.points} pts
-                    </span>
-                  </p>
-                  <button
-                    type="button"
-                    aria-expanded={false}
-                    aria-controls="field-note-panel"
-                    aria-label="Expand Note"
-                    data-testid="expand-note-button"
-                    className="inline-flex h-10 min-h-10 cursor-pointer items-center whitespace-nowrap px-1 text-[13px] text-[var(--accent-brass)]"
-                    onClick={() => applySheet({ type: "TAP_EXPAND" })}
-                  >
-                    Expand ↑
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={nextRound}
-                  className="btn-primary inline-flex h-10 min-h-10 min-w-[7.5rem] shrink-0 cursor-pointer items-center justify-center rounded-xl px-3 text-sm"
-                >
-                  {tutorialActive
-                    ? "Start Daily 5 →"
-                    : roundIndex >= puzzle.rounds.length - 1
-                      ? "See Score →"
-                      : "Next Round →"}
-                </button>
-              </div>
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between gap-3 px-1 pb-2">
+              <div className="flex shrink-0 items-center justify-between gap-3 px-1 pb-2">
                 <p id="mobile-field-note-title" className="font-serif text-xl text-white">
                   Field Note
                 </p>
-                <button
-                  type="button"
-                  onClick={() => applySheet({ type: "TAP_PEEK" })}
-                  className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm"
-                >
-                  Peek Globe ↓
-                </button>
+                <span className={`inline-flex min-h-7 items-center rounded-full border px-2.5 text-[11px] font-semibold ${reveal.accentClass}`}>
+                  {reveal.badge} · {currentGuess.percent}%
+                </span>
               </div>
-              {forcesOnReveal && (
-                <div className="px-1 pb-2">
-                  <EarthForceCallout
-                    species={species}
-                    scope={forcesScope}
-                    onScopeChange={(scope) => {
-                      setForcesScope(scope);
-                      setForcesFocus(scope === "all" ? "all" : forceCategoryForDriver(speciesDriver.driverId) ?? "all");
-                      writeEarthForcesPreference(true);
-                    }}
-                  />
-                </div>
-              )}
-              <div className="relative min-h-0 flex-1">
-                <div
-                  className="field-note-sheet-scroll h-full overflow-auto px-1 pb-5 text-left text-sm text-[var(--ink-secondary)]"
-                  style={{ overscrollBehavior: "contain", touchAction: "pan-y" }}
-                  onPointerDown={(event) => onSheetPointerDown("body", event)}
-                  onPointerMove={onSheetPointerMove}
-                  onPointerUp={onSheetPointerUp}
-                  onPointerCancel={onSheetPointerCancel}
-                >
-                  <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} />
-                </div>
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--surface-card)] to-transparent"
-                />
+              <div
+                data-testid="field-note-sheet-scroll"
+                className="field-note-sheet-scroll min-h-0 flex-1 overflow-y-auto px-1 pb-5 text-left text-sm text-[var(--ink-secondary)]"
+                onPointerDown={(event) => event.stopPropagation()}
+                onWheel={(event) => event.stopPropagation()}
+                onTouchMove={(event) => event.stopPropagation()}
+              >
+                {forcesOnReveal && (
+                  <div className="pb-3">
+                    <EarthForceCallout
+                      species={species}
+                      scope={forcesScope}
+                      onScopeChange={(scope) => {
+                        setForcesScope(scope);
+                        setForcesFocus(scope === "all" ? "all" : forceCategoryForDriver(speciesDriver.driverId) ?? "all");
+                        writeEarthForcesPreference(true);
+                        if (scope === "species") setForceFrameNonce((value) => value + 1);
+                      }}
+                      onClearForces={() => {
+                        writeEarthForcesPreference(false);
+                        setForcesScope("species");
+                        setForcesFocus("all");
+                      }}
+                    />
+                  </div>
+                )}
+                <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} />
               </div>
-              <div className="relative z-[1] flex gap-2 border-t border-white/15 bg-[var(--surface-card)] px-1 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-                <button
-                  type="button"
-                  onClick={() => applySheet({ type: "TAP_MINI" })}
-                  className="btn-ghost hud-panel inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full px-3 py-2 text-sm"
-                >
-                  Clear Globe ↓
-                </button>
+              <div className="relative z-[1] flex shrink-0 gap-2 border-t border-white/15 bg-[var(--surface-card)] px-1 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
                 <button
                   type="button"
                   onClick={nextRound}
@@ -1982,17 +1921,6 @@ function PlayGameReady(props: Props) {
             </button>
           </figure>
       </AccessibleDialog>
-
-      {latLines && !mobileDossier && !isMobile && (
-        <div
-          data-testid="lat-guide-chip"
-          className={`pointer-events-none absolute z-10 max-w-[min(70vw,16rem)] truncate rounded-full bg-[rgba(11,22,27,0.82)] px-3 py-1 text-[11px] text-[#eef3ee] ${
-            isMobile ? "left-3 top-2" : "left-3 play-dock-offset"
-          }`}
-        >
-          0° Equator
-        </div>
-      )}
 
       </main>
       </div>

@@ -65,7 +65,7 @@ describe("latitude guides", () => {
         memory.set(key, value);
       },
     };
-    expect(readLatLinesPreference(storage)).toBe(false);
+    expect(readLatLinesPreference(storage)).toBe(true);
     writeLatLinesPreference(true, storage);
     expect(readLatLinesPreference(storage)).toBe(true);
     writeLatLinesPreference(false, storage);

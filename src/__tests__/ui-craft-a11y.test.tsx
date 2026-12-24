@@ -156,10 +156,12 @@ describe("UI craft and accessibility", () => {
     await user.click(hints);
     expect(hints).toHaveAttribute("aria-expanded", "false");
 
-    const lat = screen.getByRole("button", { name: "Latitude" });
-    expect(lat).toHaveAttribute("aria-pressed", "false");
+    await user.click(screen.getByTestId("play-settings-button"));
+    const lat = await screen.findByRole("switch", { name: "Latitude guides" });
+    expect(lat).toHaveAttribute("aria-checked", "true");
     await user.click(lat);
-    expect(lat).toHaveAttribute("aria-pressed", "true");
+    expect(lat).toHaveAttribute("aria-checked", "false");
+    await user.click(screen.getByRole("button", { name: "Close" }));
 
     await user.click(screen.getByTestId("globe"));
     const forces = await screen.findByRole("button", { name: "Earth forces overlay" });
@@ -181,7 +183,7 @@ describe("UI craft and accessibility", () => {
     expect(document.getElementById("field-note-panel")).toBeTruthy();
   });
 
-  it("toggles the mobile Expand Note disclosure", async () => {
+  it("toggles the mobile Field note disclosure", async () => {
     const user = userEvent.setup();
     nav.pathname = "/play";
     Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 390 });
@@ -193,7 +195,7 @@ describe("UI craft and accessibility", () => {
     await user.click(screen.getByTestId("globe"));
     const lock = screen.queryByRole("button", { name: "Lock In Guess" });
     if (lock) await user.click(lock);
-    const expand = await screen.findByRole("button", { name: /Expand Note/i });
+    const expand = await screen.findByTestId("field-note-toggle");
     expect(expand).toHaveAttribute("aria-expanded", "false");
     expect(expand).toHaveAttribute("aria-controls", "field-note-panel");
     await user.click(expand);

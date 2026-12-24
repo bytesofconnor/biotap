@@ -1,53 +1,60 @@
 import { describe, expect, it } from "vitest";
 import { getRevealFeedback } from "./reveal-feedback";
+import type { RangeGeoJSON } from "./types";
+
+const square: RangeGeoJSON = {
+  type: "Polygon",
+  coordinates: [
+    [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+      [0, 10],
+      [0, 0],
+    ],
+  ],
+};
 
 describe("getRevealFeedback", () => {
-  it("marks an inside-range tap as a Direct Hit with emerald celebration", () => {
-    expect(getRevealFeedback(100, 0)).toEqual({
-      tier: "direct-hit",
-      badge: "Direct Hit",
+  it("marks an inside-range tap as a Bullseye with emerald celebration", () => {
+    expect(getRevealFeedback(100, 0)).toMatchObject({
+      tier: "bullseye",
+      badge: "Bullseye",
       celebration: "emerald-pulse",
       distanceCopy: "Inside native range",
+      directionCopy: "inside native range",
       sfxCue: "direct-hit",
+      pointsClass: "text-[var(--accent-emerald)]",
     });
   });
 
-  it("treats a 100% score as a Direct Hit even if distance is reported", () => {
+  it("treats a 100% score as a Bullseye even if distance is reported", () => {
     const feedback = getRevealFeedback(100, 0.2);
-    expect(feedback.tier).toBe("direct-hit");
+    expect(feedback.tier).toBe("bullseye");
     expect(feedback.distanceCopy).toBe("Inside native range");
   });
 
-  it("awards Field Pro and gold shimmer for 80–99% close guesses", () => {
-    expect(getRevealFeedback(80, 312)).toEqual({
-      tier: "close",
-      badge: "Field Pro",
+  it("awards Very Close and gold shimmer for 70–89% guesses", () => {
+    expect(getRevealFeedback(80, 312)).toMatchObject({
+      tier: "great",
+      badge: "Very Close",
       celebration: "gold-shimmer",
-      distanceCopy: "312 km from nearest native range",
       sfxCue: "close",
     });
-    expect(getRevealFeedback(99, 8.4).badge).toBe("Field Pro");
-    expect(getRevealFeedback(99, 8.4).distanceCopy).toBe("8.4 km from nearest native range");
+    expect(getRevealFeedback(70, 80).tier).toBe("great");
   });
 
-  it("labels mid-range guesses On the Trail", () => {
-    expect(getRevealFeedback(40, 1280)).toMatchObject({
-      tier: "warm",
-      badge: "On the Trail",
-      celebration: "none",
-      sfxCue: "warm",
-    });
-    expect(getRevealFeedback(79, 420).tier).toBe("warm");
+  it("labels mid-range guesses Close or Warm", () => {
+    expect(getRevealFeedback(45, 1280).tier).toBe("close");
+    expect(getRevealFeedback(20, 420).tier).toBe("warm");
   });
 
-  it("labels far misses Far Afield with nearest-range copy", () => {
-    expect(getRevealFeedback(2, 5431)).toEqual({
-      tier: "far",
-      badge: "Far Afield",
-      celebration: "none",
-      distanceCopy: "5,431 km from nearest native range",
-      sfxCue: "far",
-    });
-    expect(getRevealFeedback(39, 2100).tier).toBe("far");
+  it("never paints a 0% miss with emerald points", () => {
+    const feedback = getRevealFeedback(0, 7943, { lng: 80, lat: -20 }, square);
+    expect(feedback.tier).toBe("miss");
+    expect(feedback.badge).toBe("Miss");
+    expect(feedback.pointsClass).not.toContain("emerald");
+    expect(feedback.distanceCopy).toMatch(/7,943 km/);
+    expect(feedback.directionCopy).toMatch(/of range/);
   });
 });

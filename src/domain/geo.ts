@@ -223,6 +223,42 @@ export function nearestRangePoint(point: LngLat, range: RangeGeoJSON): LngLat {
   return nearestPointOnRange(point, range);
 }
 
+const COMPASS_POINTS = [
+  "north",
+  "northeast",
+  "east",
+  "southeast",
+  "south",
+  "southwest",
+  "west",
+  "northwest",
+] as const;
+
+export type CompassDirection = (typeof COMPASS_POINTS)[number];
+
+/** Initial great-circle bearing from `from` to `to`, degrees clockwise from north. */
+export function initialBearingDeg(from: LngLat, to: LngLat): number {
+  const lat1 = toRadians(from.lat);
+  const lat2 = toRadians(to.lat);
+  const dLng = toRadians(normalizeLng(to.lng - from.lng));
+  const y = Math.sin(dLng) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+  return (toDegrees(Math.atan2(y, x)) + 360) % 360;
+}
+
+export function compassDirection(bearingDeg: number): CompassDirection {
+  const index = Math.round((((bearingDeg % 360) + 360) % 360) / 45) % 8;
+  return COMPASS_POINTS[index]!;
+}
+
+/** Direction of the native range as seen from the player's pin. */
+export function directionFromPinToRange(pin: LngLat, range: RangeGeoJSON): CompassDirection | null {
+  if (pointInPolygon(normalizedTap(pin), range)) return null;
+  const nearest = nearestPointOnRange(pin, range);
+  if (haversineKm(pin, nearest) < 0.05) return null;
+  return compassDirection(initialBearingDeg(pin, nearest));
+}
+
 export function rangeCentroid(range: RangeGeoJSON): LngLat {
   let x = 0;
   let y = 0;

@@ -40,7 +40,7 @@ import {
 } from "@/lib/globeQuality";
 import { GLOBE_SKY, GLOBE_STYLE } from "@/lib/globe-style";
 import { arcDurationFor, easeOutCubic, sliceArcByProgress } from "@/lib/geo/arcAnimation";
-import { buildLatitudeGuidesGeoJSON } from "@/lib/geo/latitudeGuides";
+import { LATITUDE_GUIDES, LATITUDE_GUIDE_LABELS, buildLatitudeGuidesGeoJSON } from "@/lib/geo/latitudeGuides";
 import {
   EARTH_FORCES_LAYER_IDS,
   EARTH_FORCES_SOURCE_ID,
@@ -82,9 +82,11 @@ export type GlobeCanvasProps = {
   kmLabel?: string | null;
   atlasOverlays?: AtlasOverlay[];
   showRealms?: boolean;
-  flyTarget?: { pin: LngLat; range: RangeGeoJSON } | null;
+  flyTarget?: { pin: LngLat; range: RangeGeoJSON; percent?: number } | null;
   resetView?: boolean;
   latLines?: boolean;
+  forceFrame?: { range: RangeGeoJSON; points: LngLat[] } | null;
+  forceFrameKey?: string | null;
   earthForces?: boolean;
   earthForcesFocus?: ForcesFocus;
   earthForcesFeatureId?: string | null;
@@ -92,6 +94,8 @@ export type GlobeCanvasProps = {
   hideAttribution?: boolean;
   /** MapLibre bottom padding (px) used to recenter the globe above mobile sheets. */
   bottomPadding?: number;
+  /** MapLibre top padding (px) so reveal framing clears the play header. */
+  topPadding?: number;
   /** Attribution `bottom` offset in px when a sheet overlaps the canvas (mobile). */
   attribBottomPx?: number | null;
   dragGuardMs?: number;
@@ -195,13 +199,16 @@ export function GlobeCanvas({
   showRealms = false,
   flyTarget = null,
   resetView = false,
-  latLines = false,
+  latLines = true,
+  forceFrame = null,
+  forceFrameKey = null,
   earthForces = false,
   earthForcesFocus = "all",
   earthForcesFeatureId = null,
   earthForcesFeatureType = null,
   hideAttribution = false,
   bottomPadding = 0,
+  topPadding = 0,
   attribBottomPx = null,
   dragGuardMs = 500,
   pinchGuardMs = 500,
@@ -232,6 +239,8 @@ export function GlobeCanvas({
   const revealedRef = useRef(false);
   const framingRef = useRef(framing);
   const bottomPaddingRef = useRef(bottomPadding);
+  const topPaddingRef = useRef(topPadding);
+  const latLabelMarkersRef = useRef<Marker[]>([]);
   const playZoomRef = useRef(2.1);
   const interactingRef = useRef(false);
   const governorRef = useRef<FrameBudgetGovernor | null>(null);
@@ -277,7 +286,8 @@ export function GlobeCanvas({
   }, [framing]);
   useEffect(() => {
     bottomPaddingRef.current = bottomPadding;
-  }, [bottomPadding]);
+    topPaddingRef.current = topPadding;
+  }, [bottomPadding, topPadding]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -1039,22 +1049,39 @@ export function GlobeCanvas({
     const nearest = nearestPointOnRange(flyTarget.pin, flyTarget.range);
     const missKm = haversineKm(flyTarget.pin, nearest);
     const sheetPad = Math.max(0, Math.round(bottomPaddingRef.current));
+    const headerPad = Math.max(56, Math.round(topPaddingRef.current));
+    const reduced =
+      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduced ? 0 : 1400;
     const fitPad = (base: number) => ({
-      top: base,
+      top: Math.max(base, headerPad),
       right: base,
       left: base,
       bottom: Math.max(base, sheetPad),
     });
-    if (missKm > 40 && missKm < 2500 && Math.abs(flyTarget.pin.lng - nearest.lng) < 180) {
+    const closeGuess = (flyTarget.percent ?? 0) >= 70 || missKm <= 40;
+    const west = Math.min(bounds.west, flyTarget.pin.lng, nearest.lng);
+    const east = Math.max(bounds.east, flyTarget.pin.lng, nearest.lng);
+    if (!closeGuess && east - west > 180) {
+      map.easeTo({
+        center: [(flyTarget.pin.lng + nearest.lng) / 2, (flyTarget.pin.lat + nearest.lat) / 2],
+        zoom: Math.min(playZoomRef.current, missKm > 2500 ? 1.35 : 2.1),
+        padding: { top: headerPad, right: 0, left: 0, bottom: sheetPad },
+        duration,
+        essential: true,
+      });
+      return;
+    }
+    if (!closeGuess) {
       map.fitBounds(
         [
-          [Math.min(flyTarget.pin.lng, nearest.lng), Math.min(flyTarget.pin.lat, nearest.lat)],
-          [Math.max(flyTarget.pin.lng, nearest.lng), Math.max(flyTarget.pin.lat, nearest.lat)],
+          [west, Math.min(bounds.south, flyTarget.pin.lat, nearest.lat)],
+          [east, Math.max(bounds.north, flyTarget.pin.lat, nearest.lat)],
         ],
         {
-          padding: fitPad(160),
-          duration: 1400,
-          maxZoom: Math.min(playZoomRef.current + 1.6, 4.2),
+          padding: fitPad(missKm > 2500 ? 72 : 96),
+          duration,
+          maxZoom: Math.min(playZoomRef.current + 0.9, 3.6),
           essential: true,
         },
       );
@@ -1064,8 +1091,8 @@ export function GlobeCanvas({
       map.easeTo({
         center: [camera.lng, camera.lat],
         zoom: playZoomRef.current,
-        padding: { top: 0, right: 0, left: 0, bottom: sheetPad },
-        duration: 1400,
+        padding: { top: headerPad, right: 0, left: 0, bottom: sheetPad },
+        duration,
         essential: true,
       });
       return;
@@ -1076,13 +1103,46 @@ export function GlobeCanvas({
         [Math.max(bounds.east, flyTarget.pin.lng), Math.max(bounds.north, flyTarget.pin.lat)],
       ],
       {
-        padding: fitPad(96),
-        duration: 1400,
-        maxZoom: Math.min(zoom + 0.4, playZoomRef.current + 0.8),
+        padding: fitPad(72),
+        duration,
+        maxZoom: Math.min(zoom + 0.55, playZoomRef.current + 1.15),
         essential: true,
       },
     );
   }, [flyTarget]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !forceFrame || !forceFrameKey) return;
+    const bounds = rangeBounds(forceFrame.range);
+    const points = forceFrame.points;
+    let west = bounds.west;
+    let east = bounds.east;
+    let south = bounds.south;
+    let north = bounds.north;
+    for (const point of points) {
+      west = Math.min(west, point.lng);
+      east = Math.max(east, point.lng);
+      south = Math.min(south, point.lat);
+      north = Math.max(north, point.lat);
+    }
+    const sheetPad = Math.max(0, Math.round(bottomPaddingRef.current));
+    const headerPad = Math.max(56, Math.round(topPaddingRef.current));
+    const reduced =
+      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    map.fitBounds(
+      [
+        [west, south],
+        [east, north],
+      ],
+      {
+        padding: { top: headerPad, right: 48, left: 48, bottom: Math.max(72, sheetPad) },
+        duration: reduced ? 0 : 1100,
+        maxZoom: 3.8,
+        essential: true,
+      },
+    );
+  }, [forceFrame, forceFrameKey]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -1111,8 +1171,33 @@ export function GlobeCanvas({
       const visibility = latLines ? "visible" : "none";
       map.setLayoutProperty("latitude-guides-casing", "visibility", visibility);
       map.setLayoutProperty("latitude-guides-line", "visibility", visibility);
+      latLabelMarkersRef.current.forEach((marker) => marker.remove());
+      latLabelMarkersRef.current = [];
+      if (!latLines) return;
+      const lng = map.getCenter().lng;
+      latLabelMarkersRef.current = LATITUDE_GUIDES.map((guide) => {
+        const el = document.createElement("div");
+        el.className = "lat-guide-label";
+        el.dataset.testid = `lat-guide-label-${guide.id}`;
+        el.textContent = LATITUDE_GUIDE_LABELS[guide.id];
+        return new Marker({ element: el, anchor: "left" }).setLngLat([lng + 18, guide.lat]).addTo(map);
+      });
     };
     apply();
+    const onMove = () => {
+      if (!latLinesRef.current || !mapRef.current) return;
+      const lng = mapRef.current.getCenter().lng;
+      latLabelMarkersRef.current.forEach((marker, index) => {
+        const guide = LATITUDE_GUIDES[index];
+        if (guide) marker.setLngLat([lng + 18, guide.lat]);
+      });
+    };
+    map.on("move", onMove);
+    return () => {
+      map.off("move", onMove);
+      latLabelMarkersRef.current.forEach((marker) => marker.remove());
+      latLabelMarkersRef.current = [];
+    };
   }, [latLines]);
 
   useEffect(() => {
@@ -1186,20 +1271,19 @@ export function GlobeCanvas({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const next = Math.max(0, Math.round(bottomPadding));
+    const nextBottom = Math.max(0, Math.round(bottomPadding));
+    const nextTop = Math.max(0, Math.round(topPadding));
     const reduced =
       typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Settled framing only — callers should avoid thrashing this during drag.
-    // Prefer setPadding so we don't restart a reveal flyTo; ease the camera when sheet detents change.
-    map.setPadding({ top: 0, bottom: next, left: 0, right: 0 });
+    map.setPadding({ top: nextTop, bottom: nextBottom, left: 0, right: 0 });
     if (!flyTarget) {
       map.easeTo({
-        padding: { top: 0, bottom: next, left: 0, right: 0 },
+        padding: { top: nextTop, bottom: nextBottom, left: 0, right: 0 },
         duration: reduced ? 0 : 280,
         essential: true,
       });
     }
-  }, [bottomPadding, flyTarget]);
+  }, [bottomPadding, topPadding, flyTarget]);
 
   return (
     <div ref={rootRef} className={`globe-root relative ${className ?? "h-full w-full"}`}>

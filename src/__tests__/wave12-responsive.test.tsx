@@ -78,7 +78,8 @@ describe("Wave 12 responsive HUD", () => {
       expect(screen.queryByRole("button", { name: "MUTE" })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Sound" })).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Hints" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Latitude" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Globe settings" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Latitude" })).not.toBeInTheDocument();
     });
   });
 });
