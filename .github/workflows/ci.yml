@@ -102,6 +102,10 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -124,7 +128,10 @@ jobs:
       # The downloaded production build has new chunk hashes; refresh the SW
       # precache list so offline install can finish.
       - run: node scripts/generate-offline-manifest.mjs
-      - run: npm run test:playwright
+      # npm forwards flags after `--`. Playwright splits the suite alphabetically,
+      # so the slow globe specs cluster on shards 2 and 3. Two workers finished
+      # the full suite locally; one worker leaves shard 3 near the 8 minute cap.
+      - run: npm run test:playwright -- --shard=${{ matrix.shard }}/4 --workers=2 --reporter=list
 
   # Keep the required status check name `check` so existing branch protection
   # and auto-merge rules continue to wait on a single aggregator job.

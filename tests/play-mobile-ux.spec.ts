@@ -75,7 +75,7 @@ test.describe("mobile /play UX", () => {
     await expect(page.getByTestId("place-pin-cta")).toBeVisible();
   });
 
-  test("clean dock keeps one unobstructed prompt above Hints Latitude Settings", async ({ page }) => {
+  test("clean dock keeps one unobstructed prompt above Hints and Settings", async ({ page }) => {
     await seedPlay(page);
     await page.goto("/play");
     await expect(page.getByText("Marine & Plant")).toHaveCount(0);
@@ -83,10 +83,13 @@ test.describe("mobile /play UX", () => {
     await expect(page.getByRole("button", { name: "Sound" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "MUTE" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Hints" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Latitude" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Latitude" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Globe settings" })).toBeVisible();
-    await page.getByRole("button", { name: "Latitude" }).click();
-    await expect(page.getByTestId("lat-guide-chip")).toHaveCount(0);
+    await expect(page.getByTestId("lat-guide-label-equator")).toBeVisible();
+    await page.getByTestId("play-settings-button").click();
+    await expect(page.getByRole("switch", { name: "Latitude guides" })).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("switch", { name: "Latitude guides" }).click();
+    await expect(page.getByTestId("lat-guide-label-equator")).toHaveCount(0);
     const prompt = page.getByText("Tap where you think it lives");
     await expect(prompt).toBeVisible();
     const promptBox = await prompt.boundingBox();

@@ -7,6 +7,9 @@ import {
   isValidRange,
   pointInPolygon,
   rangeAreaKm2,
+  compassDirection,
+  directionFromPinToRange,
+  initialBearingDeg,
 } from "./geo";
 import type { RangeGeoJSON } from "./types";
 
@@ -128,5 +131,21 @@ describe("rangeAreaKm2", () => {
 
   it("sums multipolygon parts", () => {
     expect(rangeAreaKm2(islands)).toBeGreaterThan(rangeAreaKm2(square) * 0.01);
+  });
+});
+
+describe("compass direction", () => {
+  it("maps bearings onto eight compass points", () => {
+    expect(compassDirection(0)).toBe("north");
+    expect(compassDirection(90)).toBe("east");
+    expect(compassDirection(135)).toBe("southeast");
+    expect(compassDirection(270)).toBe("west");
+  });
+
+  it("reports the range direction from a missed pin", () => {
+    expect(initialBearingDeg({ lng: 0, lat: 0 }, { lng: 0, lat: 10 })).toBeGreaterThan(350 - 360);
+    expect(directionFromPinToRange({ lng: 5, lat: -20 }, square)).toBe("north");
+    expect(directionFromPinToRange({ lng: -8, lat: 5 }, square)).toBe("east");
+    expect(directionFromPinToRange({ lng: 5, lat: 5 }, square)).toBeNull();
   });
 });

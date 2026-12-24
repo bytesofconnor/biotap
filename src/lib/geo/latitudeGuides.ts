@@ -43,12 +43,23 @@ export function buildLatitudeGuidesGeoJSON(stepDeg = 2): LatitudeGuideCollection
   };
 }
 
+export const LATITUDE_GUIDE_LABELS: Record<LatitudeGuideId, string> = {
+  equator: "0° Equator",
+  cancer: "23.5° Tropic of Cancer",
+  capricorn: "23.5° Tropic of Capricorn",
+  arctic: "66.5° Arctic Circle",
+  antarctic: "66.5° Antarctic Circle",
+};
+
 export function readLatLinesPreference(storage?: Pick<Storage, "getItem"> | null): boolean {
   try {
     const store = storage ?? (typeof localStorage === "undefined" ? null : localStorage);
-    return store?.getItem(LAT_LINES_KEY) === "1";
+    const raw = store?.getItem(LAT_LINES_KEY);
+    if (raw === "0") return false;
+    if (raw === "1") return true;
+    return true;
   } catch {
-    return false;
+    return true;
   }
 }
 

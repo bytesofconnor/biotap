@@ -14,6 +14,8 @@ type Props = {
   onClose: () => void;
   placement?: "below" | "above";
   variant?: "popover" | "sheet";
+  latLines?: boolean;
+  onLatLinesChange?: (on: boolean) => void;
 };
 
 function TimingRow({
@@ -84,13 +86,24 @@ function ToggleRow({
 function SettingsBody({
   settings,
   onChange,
+  latLines = true,
+  onLatLinesChange,
 }: {
   settings: PlayerSettings;
   onChange: (next: PlayerSettings) => void;
+  latLines?: boolean;
+  onLatLinesChange?: (on: boolean) => void;
 }) {
   const inertia = Math.round(settings.inertiaSensitivity * 100);
   return (
     <>
+      {onLatLinesChange && (
+        <ToggleRow
+          label="Latitude guides"
+          checked={latLines}
+          onChange={onLatLinesChange}
+        />
+      )}
       <ToggleRow
         label="Start on Today's Globe"
         checked={settings.startOnTodaysGlobe}
@@ -151,6 +164,8 @@ export function GlobeSettings({
   onClose,
   placement = "below",
   variant = "popover",
+  latLines = true,
+  onLatLinesChange,
 }: Props) {
   const titleId = useId();
 
@@ -203,7 +218,7 @@ export function GlobeSettings({
             </button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
-            <SettingsBody settings={settings} onChange={onChange} />
+            <SettingsBody settings={settings} onChange={onChange} latLines={latLines} onLatLinesChange={onLatLinesChange} />
           </div>
         </div>
       </div>,
@@ -222,7 +237,7 @@ export function GlobeSettings({
         <p className="font-serif text-lg text-white">Globe Settings</p>
         <ModalCloseButton onClick={onClose} />
       </div>
-      <SettingsBody settings={settings} onChange={onChange} />
+      <SettingsBody settings={settings} onChange={onChange} latLines={latLines} onLatLinesChange={onLatLinesChange} />
     </div>
   );
 }

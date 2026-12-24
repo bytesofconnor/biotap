@@ -807,6 +807,10 @@ async function inspectWave17(browser, viewport) {
   await revealRound(page);
   const forces = page.getByRole("button", { name: "Earth forces overlay" });
   if ((await forces.getAttribute("aria-pressed")) !== "true") await forces.click();
+  if (viewport.width < 768) {
+    const toggle = page.getByTestId("field-note-toggle");
+    if (await toggle.count()) await toggle.click();
+  }
   const callout = page.locator('[data-testid="earth-force-callout"]');
   await callout.waitFor({ timeout: 10000 }).catch(() => errors.push("earth force callout missing on reveal"));
 
