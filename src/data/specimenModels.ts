@@ -73,6 +73,9 @@ export const SPECIMEN_MODELS: Record<string, SpecimenModelRecord> = {
   "wild-bactrian-camel": { speciesId: "wild-bactrian-camel", file: "wild-bactrian-camel.fb8c3593.glb", bytes: 270900 },
   wolverine: { speciesId: "wolverine", file: "wolverine.b18d940b.glb", bytes: 183816 },
   "whale-shark": { speciesId: "whale-shark", file: "whale-shark.da9bf331.glb", bytes: 364236 },
+  "african-grey-parrot": { speciesId: "african-grey-parrot", file: "african-grey-parrot.c8e63df4.glb", bytes: 351956 },
+  "clouded-leopard": { speciesId: "clouded-leopard", file: "clouded-leopard.1f2a0b1c.glb", bytes: 471092 },
+  "maned-wolf": { speciesId: "maned-wolf", file: "maned-wolf.91f342f2.glb", bytes: 256304 },
 };
 
 /** Models eagerly precached on service-worker install (keep this small). */

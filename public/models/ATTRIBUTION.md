@@ -1,6 +1,6 @@
 # 3D Specimen Model Attribution
 
-Most BioTap specimen GLBs under `/public/models/` are **CC0 1.0 Universal** (Public Domain Dedication). The Whale Shark model is **not** CC0 1.0; see the separate non-CC0 section below.
+Most BioTap specimen GLBs under `/public/models/` are **CC0 1.0 Universal** (Public Domain Dedication). The Whale Shark model and the Wave 24 TRELLIS.2 models are **not** CC0 1.0; see the separate non-CC0 section below.
 
 ## Wave 22 — Grab3D CC0 batch (14 models)
 
@@ -95,18 +95,29 @@ Verified 2026-12-23. 47 models sourced from Mint.gg free CC0 releases and 1 (Ame
 
 Includes previously held heroes Giant River Otter, Komodo Dragon, and Platypus.
 
-## Separate Non-CC0 / AI-Generated model (1)
+## Separate Non-CC0 / AI-Generated models (4)
 
-This asset is **not** CC0 1.0. Keep it labeled separately from the CC0 roster.
+These assets are **not** CC0 1.0. Keep them labeled separately from the CC0 roster.
 
 | Species | File | Bytes | License |
 | --- | --- | ---: | --- |
 | Whale Shark (`Rhincodon typus`) | `whale-shark.da9bf331.glb` | 364236 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| African Grey Parrot (`Psittacus erithacus`) | `african-grey-parrot.c8e63df4.glb` | 351956 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Clouded Leopard (`Neofelis nebulosa`) | `clouded-leopard.1f2a0b1c.glb` | 471092 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Maned Wolf (`Chrysocyon brachyurus`) | `maned-wolf.91f342f2.glb` | 256304 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
 
-Provenance:
+Shared TRELLIS.2 provenance:
 
 - Generated with [`microsoft/TRELLIS.2-4B`](https://huggingface.co/microsoft/TRELLIS.2-4B) (MIT weights) plus the bundled Meta `DINOv3` encoder (separate Meta license).
 - Inference Space: [`suvadityamuk/trellis2-cuda`](https://huggingface.co/spaces/suvadityamuk/trellis2-cuda) (license `"other"` — **not** CC0 1.0).
-- Reference photo: NOAA public-domain image [https://commons.wikimedia.org/wiki/File:Rhincodon_typus_fgbnms_(cropped).jpg](https://commons.wikimedia.org/wiki/File:Rhincodon_typus_fgbnms_(cropped).jpg) (Wikimedia Commons / NOAA (Public Domain)).
 - Same Meshopt + WebP pipeline as the CC0 models: grounded at y=0, centered XZ, unit bounding box, `metallic=0`, facing `+Z`.
 - Track separately from CC0 1.0 assets before commercial distribution.
+
+Reference photos:
+
+- Whale Shark: NOAA public-domain image [https://commons.wikimedia.org/wiki/File:Rhincodon_typus_fgbnms_(cropped).jpg](https://commons.wikimedia.org/wiki/File:Rhincodon_typus_fgbnms_(cropped).jpg) (Wikimedia Commons / NOAA (Public Domain)).
+- African Grey Parrot: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) — Toumoto(おぴ～＠コザクラインコ)　-> http://opi.toumoto.net — [https://commons.wikimedia.org/wiki/File:2007-10-28_AfricanGrayParrot_SideView_Meru.jpg](https://commons.wikimedia.org/wiki/File:2007-10-28_AfricanGrayParrot_SideView_Meru.jpg).
+- Clouded Leopard: [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — Daderot — [https://commons.wikimedia.org/wiki/File:Neofelis_nebulosa_macrosceloides_-_Museo_Civico_di_Storia_Naturale_Giacomo_Doria_-_Genoa,_Italy_-_DSC02745.JPG](https://commons.wikimedia.org/wiki/File:Neofelis_nebulosa_macrosceloides_-_Museo_Civico_di_Storia_Naturale_Giacomo_Doria_-_Genoa,_Italy_-_DSC02745.JPG).
+- Maned Wolf: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) — Jonathan Wilkins — [https://commons.wikimedia.org/wiki/File:Maned_wolf_walking_in_the_Serra_da_Canastra_against_a_white_background.png](https://commons.wikimedia.org/wiki/File:Maned_wolf_walking_in_the_Serra_da_Canastra_against_a_white_background.png).
+
+`european-bison.glb` was generated in the same Wave 24 batch and is intentionally unwired: the reference photo is black-and-white, so the texture is grayscale pending a color regeneration.
