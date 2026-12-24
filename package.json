@@ -14,7 +14,7 @@
     "test:offline": "playwright test tests/offline.spec.ts",
     "test:wave20": "playwright test tests/wave20.spec.ts",
     "test:wave21": "playwright test tests/wave21-paths.spec.ts",
-    "test:playwright": "playwright test tests/wave20.spec.ts tests/wave21-paths.spec.ts tests/paths-mobile-ui.spec.ts tests/offline.spec.ts tests/atlas-3d-preview.spec.ts"
+    "test:playwright": "playwright test tests/wave20.spec.ts tests/wave21-paths.spec.ts tests/paths-mobile-ui.spec.ts tests/pack-cards-mobile.spec.ts tests/offline.spec.ts tests/atlas-3d-preview.spec.ts"
   },
   "dependencies": {
     "convex": "^1.52.0",
