@@ -1,15 +1,25 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AppShell } from "@/components/AppShell";
 import { GoogleSignInCard } from "@/components/GoogleSignInCard";
-import { GROUP_MAX_MEMBERS, GROUP_MIN_MEMBERS, groupCapacityLabel } from "@/domain/groups";
+import {
+  GROUP_MAX_MEMBERS,
+  GROUP_MIN_MEMBERS,
+  GROUP_NAME_MAX,
+  groupCapacityLabel,
+  groupPagePath,
+} from "@/domain/groups";
 import {
   createLocalGroup,
+  DuplicateGroupNameError,
   EMPTY_LOCAL_GROUPS,
   inviteLinkFor,
   joinLocalGroup,
   loadLocalGroups,
+  type LocalGroup,
 } from "@/lib/localGroups";
 
 function subscribeGroups(listener: () => void): () => void {
@@ -35,13 +45,19 @@ function readJoinCode(): string {
 }
 
 export function GroupsView() {
+  const router = useRouter();
   const groups = useSyncExternalStore(subscribeGroups, loadLocalGroups, () => EMPTY_LOCAL_GROUPS);
   const [name, setName] = useState("Dawn Chorus");
   const joinFromUrl = useSyncExternalStore(subscribeLocation, readJoinCode, () => "");
   const [codeOverride, setCodeOverride] = useState<string | null>(null);
   const code = codeOverride ?? joinFromUrl;
-  const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [duplicateGroup, setDuplicateGroup] = useState<LocalGroup | null>(null);
+  const [joinError, setJoinError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const creatingRef = useRef(false);
+  const joiningRef = useRef(false);
   const origin = useSyncExternalStore(subscribeLocation, readOrigin, () => "");
   const previewNote = "Groups are saved on this device for now.";
 
@@ -69,25 +85,64 @@ export function GroupsView() {
             className="topo-card rounded-[24px] p-5"
             onSubmit={(event) => {
               event.preventDefault();
-              setError(null);
+              if (creatingRef.current) return;
+              creatingRef.current = true;
+              setCreating(true);
+              setCreateError(null);
+              setDuplicateGroup(null);
               try {
-                createLocalGroup(name);
+                const group = createLocalGroup(name);
+                setName("");
+                router.push(groupPagePath(group.inviteCode, "created"));
               } catch (caught) {
-                setError(caught instanceof Error ? caught.message : "Could not create group.");
+                if (caught instanceof DuplicateGroupNameError) {
+                  setCreateError(caught.message);
+                  setDuplicateGroup(caught.existing);
+                } else {
+                  setCreateError(caught instanceof Error ? caught.message : "Could not create group.");
+                }
+                creatingRef.current = false;
+                setCreating(false);
               }
             }}
           >
             <h2 className="font-serif text-xl">Create a group</h2>
-            <label className="mt-3 block text-sm text-[var(--ink-secondary)]">
+            <label className="mt-3 block text-sm text-[var(--ink-secondary)]" htmlFor="group-name">
               Group name
               <input
+                id="group-name"
                 value={name}
-                onChange={(event) => setName(event.target.value)}
+                maxLength={GROUP_NAME_MAX}
+                autoComplete="off"
+                aria-invalid={createError ? true : undefined}
+                aria-describedby={createError ? "group-create-error" : undefined}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setCreateError(null);
+                  setDuplicateGroup(null);
+                }}
                 className="mt-2 min-h-[44px] w-full rounded-xl border border-[var(--border-control)] bg-black/20 px-3 py-2 text-[var(--ink-primary)]"
               />
             </label>
-            <button type="submit" className="btn-primary mt-4 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-5 py-2 text-sm">
-              Create free group
+            {createError && (
+              <div id="group-create-error" role="alert" className="mt-3 text-sm text-[#e6a84c]">
+                <p>{createError}</p>
+                {duplicateGroup && (
+                  <Link
+                    href={groupPagePath(duplicateGroup.inviteCode)}
+                    className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-brass)] underline-offset-2 hover:underline"
+                  >
+                    Open existing group
+                  </Link>
+                )}
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={creating}
+              className="btn-primary mt-4 inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-full px-5 py-2 text-sm"
+            >
+              {creating ? "Creating…" : "Create free group"}
             </button>
           </form>
 
@@ -95,30 +150,52 @@ export function GroupsView() {
             className="topo-card rounded-[24px] p-5"
             onSubmit={(event) => {
               event.preventDefault();
-              setError(null);
+              if (joiningRef.current) return;
+              joiningRef.current = true;
+              setJoining(true);
+              setJoinError(null);
               try {
-                joinLocalGroup(code);
+                const group = joinLocalGroup(code);
+                setCodeOverride("");
+                router.push(groupPagePath(group.inviteCode, "joined"));
               } catch (caught) {
-                setError(caught instanceof Error ? caught.message : "Could not join group.");
+                setJoinError(caught instanceof Error ? caught.message : "Could not join group.");
+                joiningRef.current = false;
+                setJoining(false);
               }
             }}
           >
             <h2 className="font-serif text-xl">Join with invite code</h2>
-            <label className="mt-3 block text-sm text-[var(--ink-secondary)]">
+            <label className="mt-3 block text-sm text-[var(--ink-secondary)]" htmlFor="group-invite-code">
               Invite code
               <input
+                id="group-invite-code"
                 value={code}
-                onChange={(event) => setCodeOverride(event.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={joinError ? true : undefined}
+                aria-describedby={joinError ? "group-join-error" : undefined}
+                onChange={(event) => {
+                  setCodeOverride(event.target.value);
+                  setJoinError(null);
+                }}
                 className="mt-2 min-h-[44px] w-full rounded-xl border border-[var(--border-control)] bg-black/20 px-3 py-2 uppercase tracking-[0.16em] text-[var(--ink-primary)]"
               />
             </label>
-            <button type="submit" className="btn-ghost mt-4 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-5 py-2 text-sm">
-              Join group
+            {joinError && (
+              <p id="group-join-error" role="alert" className="mt-3 text-sm text-[#e6a84c]">
+                {joinError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={joining}
+              className="btn-ghost mt-4 inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-full px-5 py-2 text-sm"
+            >
+              {joining ? "Joining…" : "Join group"}
             </button>
           </form>
         </section>
-
-        {error && <p className="text-sm text-[#e6a84c]">{error}</p>}
 
         <section className="topo-card rounded-[24px] p-5">
           <h2 className="font-serif text-xl">Your groups</h2>
@@ -127,34 +204,30 @@ export function GroupsView() {
           ) : (
             <ul className="mt-3 space-y-3">
               {groups.map((group) => (
-                <li key={group.id} className="rounded-2xl border border-[var(--border-subtle)] p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="font-serif text-lg">{group.name}</p>
-                      <p className="text-xs tracking-[0.08em] text-[var(--ink-muted)]">
-                        {groupCapacityLabel(group.members.length)}
-                      </p>
-                    </div>
-                    <p className="tnum text-sm text-[var(--accent-brass)]">{group.inviteCode}</p>
-                  </div>
-                  <p className="mt-2 break-all text-xs text-[var(--ink-secondary)]">{inviteLinkFor(group.inviteCode, origin)}</p>
-                  <button
-                    type="button"
-                    className="btn-ghost mt-3 inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
-                    onClick={() => {
-                      void navigator.clipboard.writeText(inviteLinkFor(group.inviteCode, origin));
-                      setCopied(group.id);
-                    }}
+                <li key={group.id}>
+                  <Link
+                    href={groupPagePath(group.inviteCode)}
+                    className="block rounded-2xl border border-[var(--border-subtle)] p-4 transition hover:border-[var(--border-hover)]"
                   >
-                    {copied === group.id ? "Invite copied" : "Copy invite link"}
-                  </button>
-                  <ul className="mt-3 space-y-1 text-sm text-[var(--ink-secondary)]">
-                    {group.members.map((member) => (
-                      <li key={member.userId}>
-                        {member.displayName} · {member.role}
-                      </li>
-                    ))}
-                  </ul>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-serif text-lg break-words">{group.name}</p>
+                        <p className="text-xs tracking-[0.08em] text-[var(--ink-muted)]">
+                          {groupCapacityLabel(group.members.length)}
+                        </p>
+                      </div>
+                      <p className="tnum text-sm text-[var(--accent-brass)]">{group.inviteCode}</p>
+                    </div>
+                    <p className="mt-2 break-all text-xs text-[var(--ink-secondary)]">{inviteLinkFor(group.inviteCode, origin)}</p>
+                    <p className="mt-3 text-sm font-semibold text-[var(--accent-brass)]">Open group</p>
+                    <div className="mt-3 space-y-1 text-sm text-[var(--ink-secondary)]">
+                      {group.members.map((member) => (
+                        <p key={member.userId}>
+                          {member.displayName} · {member.role}
+                        </p>
+                      ))}
+                    </div>
+                  </Link>
                 </li>
               ))}
             </ul>

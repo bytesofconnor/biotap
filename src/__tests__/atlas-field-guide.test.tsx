@@ -98,7 +98,9 @@ describe("Atlas field guide explainers", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
-    expect(opener).toHaveFocus();
+    await waitFor(() => {
+      expect(opener).toHaveFocus();
+    });
   });
 
   it("highlights the active force card and toggles filtering off", async () => {
@@ -128,7 +130,9 @@ describe("Atlas field guide explainers", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
-    expect(screen.getByRole("button", { name: "Open taxon guide" })).toHaveFocus();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Open taxon guide" })).toHaveFocus();
+    });
     expect(screen.getByTestId("globe")).toHaveAttribute("data-frame-key", "0");
     expect(screen.queryByTestId("atlas-jump-pill")).not.toBeInTheDocument();
   });
