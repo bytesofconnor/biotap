@@ -20,26 +20,26 @@ import {
   type ShareCardFormat,
 } from "@/lib/shareCard";
 import { CHALLENGE_COPIED_TOAST, shareChallengeLink } from "@/lib/shareChallenge";
+import { copyTextToClipboard, formatRunShareText, sharePlainText } from "@/lib/shareText";
 import { loadStats } from "@/lib/storage";
 
 type Props = {
   result: RunResult;
-  shareText: string;
   onInspect: (index: number) => void;
   onToast: (message: string) => void;
   onClose: () => void;
   practiceReplay?: boolean;
 };
 
-export function ScoreCard({ result, shareText, onInspect, onToast, onClose, practiceReplay = false }: Props) {
+export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay = false }: Props) {
   const stats = loadStats();
   const streak = stats.streak.current;
   const rank = rankForScore(result.totalScore);
   const upcoming = nextScoreRank(result.totalScore);
   const [viewportWidth, setViewportWidth] = useState(1024);
   const [pngBlob, setPngBlob] = useState<Blob | null>(null);
+  const [copied, setCopied] = useState(false);
   const format: ShareCardFormat = defaultShareFormat(viewportWidth);
-  const isMobile = viewportWidth < 768;
 
   const summary = useMemo(
     () => ({
@@ -50,6 +50,16 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose, prac
       rankTitle: rank.title,
       roundPercents: result.guesses.map((guess) => guess.percent),
     }),
+    [rank.title, result, streak],
+  );
+
+  const shareText = useMemo(
+    () =>
+      formatRunShareText(result, {
+        streak,
+        rankTitle: rank.title,
+        origin: typeof window === "undefined" ? undefined : window.location.origin,
+      }),
     [rank.title, result, streak],
   );
 
@@ -79,26 +89,26 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose, prac
     window.setTimeout(() => onToast(""), 1800);
   };
 
+  const markCopied = () => {
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+
+  const copyScore = async () => {
+    await copyTextToClipboard(shareText);
+    markCopied();
+    toast("Copied!");
+  };
+
   const shareResult = async () => {
-    const file = pngBlob ? new File([pngBlob], "biotap-score-card.png", { type: "image/png" }) : null;
-    const canShareFiles =
-      Boolean(file) &&
-      typeof navigator.share === "function" &&
-      typeof navigator.canShare === "function" &&
-      navigator.canShare({ files: file ? [file] : [] });
-
-    if (isMobile && canShareFiles && file) {
-      try {
-        await navigator.share({ files: [file], text: shareText, title: "BioTap Daily Score" });
-        toast("Shared");
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-      }
+    const outcome = await sharePlainText(shareText);
+    if (outcome === "aborted") return;
+    if (outcome === "shared") {
+      toast("Shared");
+      return;
     }
-
-    await navigator.clipboard.writeText(shareText);
-    toast("Copied to clipboard");
+    markCopied();
+    toast("Copied!");
   };
 
   const challengeFriend = async () => {
@@ -216,30 +226,51 @@ export function ScoreCard({ result, shareText, onInspect, onToast, onClose, prac
             );
           })}
         </div>
+        <figure
+          className="mt-4 rounded-2xl border border-white/10 bg-black/25 px-3 py-3"
+          data-testid="share-text-preview"
+        >
+          <figcaption className="text-[11px] tracking-[0.08em] text-[#9aaba3]">SHARE TEXT</figcaption>
+          <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-[#f4efe4]">
+            {shareText}
+          </pre>
+        </figure>
         <div className="mt-5 flex flex-wrap gap-2">
           <button
             type="button"
-            className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
             onClick={() => void shareResult()}
+            aria-label="Share score"
+            data-testid="share-score"
           >
-            Share Result
+            Share
           </button>
           <button
             type="button"
-            className="inline-flex min-h-11 items-center rounded-full border border-[#e6a84c]/50 px-4 py-2 text-sm text-[#e6a84c]"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-[#e6a84c]/50 px-4 py-2 text-sm text-[#e6a84c]"
+            onClick={() => void copyScore()}
+            aria-label={copied ? "Copied" : "Copy score"}
+            aria-live="polite"
+            data-testid="copy-score"
+          >
+            {copied ? "Copied!" : "Copy score"}
+          </button>
+          <button
+            type="button"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-[#e6a84c]/50 px-4 py-2 text-sm text-[#e6a84c]"
             onClick={() => void challengeFriend()}
           >
             Challenge a Friend
           </button>
-          {!isMobile && (
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm"
-              onClick={savePng}
-            >
-              Save Card PNG
-            </button>
-          )}
+          <button
+            type="button"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-white/15 px-4 py-2 text-sm"
+            onClick={savePng}
+            aria-label="Save image"
+            data-testid="save-score-image"
+          >
+            Save image
+          </button>
           {(result.mode === "daily" || result.mode === "archive") && !practiceReplay && (
             <Link
               href={playHrefForDate(result.date, todayIso(), true)}

@@ -47,7 +47,6 @@ import { discoverSpecies } from "@/domain/atlas";
 import {
   applyStreak,
   buildDailyPuzzle,
-  formatShareCard,
   hashString,
   mulberry32,
   puzzleNumberForDate,
@@ -2131,7 +2130,6 @@ function PlayGameReady(props: Props) {
       {scorecardVisible && mode !== "pack" && mode !== "challenge" && finished && (
         <ScoreCard
           result={finished}
-          shareText={formatShareCard(finished).text}
           onClose={dismissScorecard}
           onInspect={(index) => {
             setFinished(null);

@@ -118,6 +118,7 @@ describe("naturalist profile metrics", () => {
     expect(text).toContain("Rank: Trail Scribe");
     expect(text).toContain("Species: 0 / 150");
     expect(text).toContain("Best Daily: —");
+    expect(text).toContain("/play");
   });
 
   it("computes a median for even and odd lists", () => {
