@@ -1,4 +1,5 @@
 import type { AtlasEntry, PlayerStats, RunResult, StreakState } from "@/domain/types";
+import { toRemoteAtlasEntry } from "@/lib/atlasRemote";
 
 const RUNS_KEY = "biotap:v1:runs";
 const ATLAS_KEY = "biotap:v1:atlas";
@@ -6,6 +7,7 @@ const STATS_KEY = "biotap:v1:stats";
 const SETTINGS_KEY = "biotap:v1:settings";
 const PLAYER_KEY = "biotap:v1:player";
 const RUN_RETRY_KEY = "biotap:v1:runRetry";
+const ATLAS_RETRY_KEY = "biotap:v1:atlasRetry";
 const DISPLAY_NAME_KEY = "biotap:v1:displayName";
 
 export const DEFAULT_DISPLAY_NAME = "Naturalist";
@@ -228,15 +230,58 @@ export async function flushRunRetryQueue(): Promise<void> {
   saveRetryQueue(remaining);
 }
 
+type RetryAtlas = { playerKey: string; entry: AtlasEntry };
+
+function loadAtlasRetryQueue(): RetryAtlas[] {
+  return readJson<RetryAtlas[]>(ATLAS_RETRY_KEY, []);
+}
+
+function saveAtlasRetryQueue(queue: RetryAtlas[]): void {
+  writeJson(ATLAS_RETRY_KEY, queue.slice(0, 40));
+}
+
+function enqueueAtlasRetry(payload: RetryAtlas): void {
+  const queue = loadAtlasRetryQueue().filter(
+    (entry) =>
+      !(entry.playerKey === payload.playerKey && entry.entry.speciesId === payload.entry.speciesId),
+  );
+  queue.push(payload);
+  saveAtlasRetryQueue(queue);
+}
+
+async function postAtlas(payload: RetryAtlas): Promise<boolean> {
+  const remoteEntry = toRemoteAtlasEntry(payload.entry);
+  if (!remoteEntry) return true;
+  const response = await fetch("/api/biotap/atlas", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ playerKey: payload.playerKey, entry: remoteEntry }),
+  });
+  return response.ok;
+}
+
+export async function flushAtlasRetryQueue(): Promise<void> {
+  if (!convexConfigured()) return;
+  const remaining: RetryAtlas[] = [];
+  for (const payload of loadAtlasRetryQueue()) {
+    try {
+      const ok = await postAtlas(payload);
+      if (!ok) remaining.push(payload);
+    } catch {
+      remaining.push(payload);
+    }
+  }
+  saveAtlasRetryQueue(remaining);
+}
+
 export async function persistAtlasRemote(entry: AtlasEntry): Promise<void> {
   if (!convexConfigured()) return;
+  const payload = { playerKey: getPlayerKey(), entry };
   try {
-    await fetch("/api/biotap/atlas", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ playerKey: getPlayerKey(), entry }),
-    });
+    await flushAtlasRetryQueue();
+    const ok = await postAtlas(payload);
+    if (!ok) enqueueAtlasRetry(payload);
   } catch {
-    // Offline-first: local persistence already succeeded.
+    enqueueAtlasRetry(payload);
   }
 }
