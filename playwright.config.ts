@@ -8,7 +8,7 @@ export default defineConfig({
   timeout: 180_000,
   expect: { timeout: 20_000 },
   fullyParallel: true,
-  workers: CI ? 2 : undefined,
+  workers: CI ? 1 : undefined,
   retries: 0,
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
