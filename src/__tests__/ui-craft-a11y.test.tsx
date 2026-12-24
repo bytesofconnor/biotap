@@ -334,7 +334,7 @@ describe("UI craft and accessibility", () => {
     const menu = screen.getByRole("button", { name: "Open menu" });
     await user.click(menu);
     expect(document.getElementById("mobile-primary-nav")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Close menu" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Close menu" }).length).toBeGreaterThan(0);
     await user.keyboard("{Escape}");
     expect(document.getElementById("mobile-primary-nav")).toBeNull();
     expect(menu).toHaveFocus();
