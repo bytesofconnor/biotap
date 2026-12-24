@@ -1,13 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { convexConfigured } from "@/lib/storage";
+import { useSyncExternalStore } from "react";
+import { ComingSoonBadge } from "@/components/ComingSoonBadge";
 
 const DISMISS_KEY = "biotap:v1:googlePromptDismissed";
-
-export function googleAuthConfigured(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
-}
 
 function subscribeDismissed(listener: () => void): () => void {
   window.addEventListener("biotap-storage", listener);
@@ -24,35 +20,31 @@ function readDismissed(): boolean {
 
 export function GoogleSignInCard({ compact = false }: { compact?: boolean }) {
   const dismissed = useSyncExternalStore(subscribeDismissed, readDismissed, () => false);
-  const [note, setNote] = useState<string | null>(null);
 
   if (dismissed) return null;
 
-  const continueWithGoogle = () => {
-    if (!convexConfigured() || !googleAuthConfigured()) {
-      setNote("Preview mode keeps your streak on this device. Google sync starts once Convex and Google OAuth are configured.");
-      return;
-    }
-    const redirect = `${window.location.origin}/groups`;
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-    const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-    url.searchParams.set("client_id", clientId ?? "");
-    url.searchParams.set("redirect_uri", redirect);
-    url.searchParams.set("response_type", "token");
-    url.searchParams.set("scope", "openid email profile");
-    window.location.assign(url.toString());
-  };
-
   return (
-    <aside className={`rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] ${compact ? "p-3" : "p-4"}`}>
-      <p className="text-sm leading-relaxed text-[var(--ink-primary)]">
-        Save your streak & Field Atlas across devices — Continue with Google
+    <aside
+      className={`coming-soon-card rounded-2xl ${compact ? "p-3" : "p-4"}`}
+      data-testid="google-signin-coming-soon"
+      aria-labelledby="google-signin-title"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <p id="google-signin-title" className="min-w-0 flex-1 text-sm font-medium leading-relaxed text-[var(--ink-primary)]">
+          Carry your streak and Field Atlas across devices
+        </p>
+        <ComingSoonBadge />
+      </div>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+        Google sign-in will keep that notebook with you on another phone or computer. Until then, your
+        progress stays safe on this device.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={continueWithGoogle}
-          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+          disabled
+          aria-disabled="true"
+          className="coming-soon-action inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold"
         >
           Continue with Google
         </button>
@@ -62,12 +54,11 @@ export function GoogleSignInCard({ compact = false }: { compact?: boolean }) {
             window.localStorage.setItem(DISMISS_KEY, "1");
             window.dispatchEvent(new Event("biotap-storage"));
           }}
-          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-white/15 px-4 py-2 text-sm"
+          className="btn-ghost inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm"
         >
           Not now
         </button>
       </div>
-      {note && <p className="mt-2 text-xs text-[var(--ink-muted)]">{note}</p>}
     </aside>
   );
 }
