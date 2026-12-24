@@ -7,6 +7,8 @@ const { chromium } = require("playwright");
 
 const PORT = Number(process.env.E2E_PORT ?? 3001);
 const BASE = `http://127.0.0.1:${PORT}`;
+const SHARD = readShard();
+const CONCURRENCY = readConcurrency();
 const ROUTES = ["/", "/play", "/birds", "/atlas", "/profile", "/groups", "/paths"];
 const VIEWPORTS = [
   { name: "phone-360", width: 360, height: 780 },
@@ -46,6 +48,95 @@ async function waitForServer(getOutput) {
     await delay(400);
   }
   throw new Error(`Production server did not start on ${BASE}\n${getOutput()}`);
+}
+
+function readShard() {
+  const arg = process.argv.find((value) => value.startsWith("--shard="));
+  const raw = arg ? arg.slice("--shard=".length) : process.env.E2E_SHARD;
+  if (!raw) return { index: 1, total: 1 };
+  const match = /^(\d+)\/(\d+)$/.exec(raw);
+  if (!match) throw new Error(`Invalid shard "${raw}", expected i/n`);
+  const index = Number(match[1]);
+  const total = Number(match[2]);
+  if (index < 1 || total < 1 || index > total) {
+    throw new Error(`Invalid shard ${raw}`);
+  }
+  return { index, total };
+}
+
+function readConcurrency() {
+  const raw = process.env.E2E_CONCURRENCY;
+  if (raw) {
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 1) {
+      throw new Error(`Invalid E2E_CONCURRENCY "${raw}"`);
+    }
+    return value;
+  }
+  return 1;
+}
+
+function taskWeight(label) {
+  if (/reveal|wave17|mobile-ux|settings-sheet|specimen-card|popover-overlap|specimen-sheet/.test(label)) {
+    return 12;
+  }
+  if (/guess|warmup|cursor|wave18|wave20|scorecard|field-guide/.test(label)) {
+    return 5;
+  }
+  return 1;
+}
+
+function shardTasks(tasks, shard) {
+  if (shard.total === 1) return tasks;
+  const buckets = Array.from({ length: shard.total }, (_, index) => ({
+    id: index + 1,
+    weight: 0,
+    tasks: [],
+  }));
+  const ranked = [...tasks].sort((a, b) => taskWeight(b.label) - taskWeight(a.label));
+  for (const task of ranked) {
+    buckets.sort((a, b) => a.weight - b.weight || a.id - b.id);
+    buckets[0].tasks.push(task);
+    buckets[0].weight += taskWeight(task.label);
+  }
+  return buckets.find((bucket) => bucket.id === shard.index).tasks;
+}
+
+async function mapPool(items, concurrency, worker) {
+  let next = 0;
+  async function run() {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      await worker(items[index], index);
+    }
+  }
+  const workers = Math.min(concurrency, Math.max(1, items.length));
+  await Promise.all(Array.from({ length: workers }, () => run()));
+}
+
+async function settlePaint(page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      }),
+  );
+}
+
+async function waitForCanvas(page, selector, timeout = 30000) {
+  const canvas = page.locator(selector).first();
+  await canvas.waitFor({ state: "visible", timeout });
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    const box = await canvas.boundingBox();
+    if (box && box.width > 8 && box.height > 8) {
+      await settlePaint(page);
+      return canvas;
+    }
+    await delay(50);
+  }
+  throw new Error(`canvas ${selector} did not reach a usable size`);
 }
 
 function isHydrationMessage(text) {
@@ -172,13 +263,11 @@ async function enterMobileGlobe(page, viewport) {
   if (await cta.count()) {
     await cta.click();
   }
-  await page.locator('[data-testid="play-globe-frame"] canvas').first().waitFor({ state: "visible", timeout: 30000 });
+  await waitForCanvas(page, '[data-testid="play-globe-frame"] canvas');
 }
 
 async function revealRound(page) {
-  const canvas = page.locator('[data-testid="play-globe-stage"] canvas').first();
-  await canvas.waitFor({ timeout: 30000 });
-  await page.waitForTimeout(800);
+  const canvas = await waitForCanvas(page, '[data-testid="play-globe-stage"] canvas');
   const box = await canvas.boundingBox();
   if (!box) throw new Error("gameplay globe canvas missing");
   await page.mouse.click(box.x + box.width * 0.52, box.y + box.height * 0.42);
@@ -194,7 +283,8 @@ async function inspectScenario(browser, viewport, route, state) {
   attachErrorCollectors(page, errors);
   await seedStorage(page, { tutorialDone: state !== "warmup" });
   await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  await page.waitForTimeout(1200);
+  await page.locator("body").waitFor({ timeout: 15000 });
+  await settlePaint(page);
 
   if (state === "warmup") {
     await page.getByRole("button", { name: "Start warm-up" }).click();
@@ -211,14 +301,13 @@ async function inspectScenario(browser, viewport, route, state) {
       if (state === "reveal") await enterMobileGlobe(page, viewport);
     }
     if (viewport.width >= 768 || state === "reveal") {
-      await page.locator('[data-testid="play-globe-stage"] canvas, canvas').first().waitFor({ timeout: 30000 });
-      await page.waitForTimeout(600);
+      await waitForCanvas(page, '[data-testid="play-globe-stage"] canvas, canvas');
     }
   }
 
   if (state === "reveal") {
     await revealRound(page);
-    await page.waitForTimeout(400);
+    await settlePaint(page);
   }
 
   errors.push(...(await collectLayoutErrors(page, viewport, route, state)));
@@ -255,10 +344,11 @@ async function inspectCursor(browser, viewport, route) {
   attachErrorCollectors(page, errors);
   await seedStorage(page, { tutorialDone: true });
   await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  await page.waitForTimeout(800);
+  await page.locator("body").waitFor({ timeout: 15000 });
+  await settlePaint(page);
   if (route === "/play") {
     if (viewport.width < 768) await enterMobileGlobe(page, viewport);
-    await page.locator('[data-testid="play-globe-stage"] canvas, canvas').first().waitFor({ timeout: 30000 });
+    await waitForCanvas(page, '[data-testid="play-globe-stage"] canvas, canvas');
   }
   errors.push(...(await collectCursorErrors(page)));
   if (documentHasOverflow(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1))) {
@@ -479,8 +569,7 @@ async function inspectMobilePlayUx(browser, viewport) {
       errors.push(`${label}: globe peeking under the species dossier`);
     }
     await page.getByTestId("place-pin-cta").click();
-    await page.locator('[data-testid="play-globe-frame"] canvas').first().waitFor({ timeout: 30000 });
-    await page.waitForTimeout(600);
+    await waitForCanvas(page, '[data-testid="play-globe-frame"] canvas');
     const frame = await page.locator('[data-testid="play-globe-frame"]').boundingBox();
     const dock = await page.locator('[data-testid="field-dock"]').boundingBox();
     const canvas = await page.locator('[data-testid="play-globe-frame"] canvas').boundingBox();
@@ -666,9 +755,9 @@ async function inspectWave17(browser, viewport) {
   if (viewport.width < 768) {
     await page.getByTestId("mobile-species-dossier").waitFor({ timeout: 20000 });
   } else {
-    await page.locator('[data-testid="play-globe-stage"] canvas, canvas').first().waitFor({ timeout: 30000 });
+    await waitForCanvas(page, '[data-testid="play-globe-stage"] canvas, canvas');
   }
-  await page.waitForTimeout(600);
+  await settlePaint(page);
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   if (overflow) errors.push("horizontal overflow");
@@ -1035,27 +1124,17 @@ async function inspectFooter(browser, viewport) {
   return errors;
 }
 
-const server = startServer();
-let browser;
-const failures = [];
-let passed = 0;
-
-try {
-  await waitForServer(server.getOutput);
-  browser = await chromium.launch({ headless: true });
+function collectInvariantTasks(browser) {
+  const tasks = [];
 
   for (const viewport of VIEWPORTS) {
     for (const route of ROUTES) {
       const states = route === "/play" ? ["guess", "reveal", "warmup"] : route === "/birds" ? ["guess", "reveal"] : ["page"];
       for (const state of states) {
-        const errors = await inspectScenario(browser, viewport, route, state);
-        const label = `${viewport.name} ${viewport.width}x${viewport.height} ${route} ${state}`;
-        if (errors.length > 0) {
-          failures.push({ label, errors });
-        } else {
-          passed += 1;
-          console.log(`ok ${label}`);
-        }
+        tasks.push({
+          label: `${viewport.name} ${viewport.width}x${viewport.height} ${route} ${state}`,
+          run: () => inspectScenario(browser, viewport, route, state),
+        });
       }
     }
   }
@@ -1066,13 +1145,10 @@ try {
   ];
   for (const viewport of cursorViewports) {
     for (const route of ["/", "/play", "/atlas", "/profile", "/groups"]) {
-      const errors = await inspectCursor(browser, viewport, route);
-      const label = `${viewport.name} ${viewport.width}x${viewport.height} ${route} cursor`;
-      if (errors.length > 0) failures.push({ label, errors });
-      else {
-        passed += 1;
-        console.log(`ok ${label}`);
-      }
+      tasks.push({
+        label: `${viewport.name} ${viewport.width}x${viewport.height} ${route} cursor`,
+        run: () => inspectCursor(browser, viewport, route),
+      });
     }
   }
 
@@ -1081,24 +1157,17 @@ try {
     { name: "desktop-1280-short", width: 1280, height: 720 },
     { name: "phone-390", width: 390, height: 844 },
   ]) {
-    const errors = await inspectFieldGuide(browser, viewport);
-    const label = `${viewport.name} ${viewport.width}x${viewport.height} field-guide`;
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
+    tasks.push({
+      label: `${viewport.name} ${viewport.width}x${viewport.height} field-guide`,
+      run: () => inspectFieldGuide(browser, viewport),
+    });
   }
 
-  {
-    const errors = await inspectSpecimenCard(browser, { name: "desktop-1280", width: 1280, height: 800 });
-    const label = "desktop-1280 1280x800 /play specimen-card";
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
-  }
+  tasks.push({
+    label: "desktop-1280 1280x800 /play specimen-card",
+    run: () => inspectSpecimenCard(browser, { name: "desktop-1280", width: 1280, height: 800 }),
+  });
+
   for (const viewport of [
     { name: "phone-390", width: 390, height: 844 },
     { name: "tablet-768", width: 768, height: 1024 },
@@ -1106,75 +1175,48 @@ try {
     { name: "desktop-1280", width: 1280, height: 800 },
     { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
-    const errors = await inspectWave17(browser, viewport);
-    const waveLabel = `${viewport.name} ${viewport.width}x${viewport.height} /play wave17`;
-    if (errors.length > 0) failures.push({ label: waveLabel, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${waveLabel}`);
-    }
+    tasks.push({
+      label: `${viewport.name} ${viewport.width}x${viewport.height} /play wave17`,
+      run: () => inspectWave17(browser, viewport),
+    });
   }
+
   for (const viewport of [
     { name: "desktop-1280", width: 1280, height: 800 },
     { name: "desktop-1024", width: 1024, height: 768 },
     { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
-    const errors = await inspectPlayPopovers(browser, viewport);
-    const label = `${viewport.name} ${viewport.width}x${viewport.height} /play popover-overlap`;
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
+    tasks.push({
+      label: `${viewport.name} ${viewport.width}x${viewport.height} /play popover-overlap`,
+      run: () => inspectPlayPopovers(browser, viewport),
+    });
   }
-  {
-    const errors = await inspectSpecimenSheet(browser, { name: "phone-390", width: 390, height: 844 });
-    const label = "phone-390 390x844 /play specimen-sheet";
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
-  }
-  {
-    const errors = await inspectMobilePlayUx(browser, { name: "phone-390", width: 390, height: 844 });
-    const label = "phone-390 390x844 /play mobile-ux";
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
-  }
-  {
-    const errors = await inspectMobilePlayUx(browser, { name: "phone-360", width: 360, height: 780 });
-    const label = "phone-360 360x780 /play mobile-ux";
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
-  }
-  {
-    const errors = await inspectMobileSettingsSheet(browser, { name: "phone-390", width: 390, height: 844 });
-    const label = "phone-390 390x844 /play settings-sheet";
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
-  }
+
+  tasks.push({
+    label: "phone-390 390x844 /play specimen-sheet",
+    run: () => inspectSpecimenSheet(browser, { name: "phone-390", width: 390, height: 844 }),
+  });
+  tasks.push({
+    label: "phone-390 390x844 /play mobile-ux",
+    run: () => inspectMobilePlayUx(browser, { name: "phone-390", width: 390, height: 844 }),
+  });
+  tasks.push({
+    label: "phone-360 360x780 /play mobile-ux",
+    run: () => inspectMobilePlayUx(browser, { name: "phone-360", width: 360, height: 780 }),
+  });
+  tasks.push({
+    label: "phone-390 390x844 /play settings-sheet",
+    run: () => inspectMobileSettingsSheet(browser, { name: "phone-390", width: 390, height: 844 }),
+  });
 
   for (const viewport of [
     { name: "phone-390", width: 390, height: 844 },
     { name: "desktop-1280", width: 1280, height: 800 },
   ]) {
-    const errors = await inspectDailyScorecardClose(browser, viewport);
-    const label = `${viewport.name} ${viewport.width}x${viewport.height} daily-scorecard-close`;
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
+    tasks.push({
+      label: `${viewport.name} ${viewport.width}x${viewport.height} daily-scorecard-close`,
+      run: () => inspectDailyScorecardClose(browser, viewport),
+    });
   }
 
   for (const viewport of [
@@ -1182,13 +1224,10 @@ try {
     { name: "desktop-1280", width: 1280, height: 800 },
     { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
-    const errors = await inspectWave18(browser, viewport);
-    const label = `${viewport.name} ${viewport.width}x${viewport.height} wave18`;
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
+    tasks.push({
+      label: `${viewport.name} ${viewport.width}x${viewport.height} wave18`,
+      run: () => inspectWave18(browser, viewport),
+    });
   }
 
   for (const viewport of [
@@ -1197,13 +1236,10 @@ try {
     { name: "phone-430", width: 430, height: 932 },
     { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
-    const errors = await inspectWave20(browser, viewport);
-    const label = `${viewport.name} ${viewport.width}x${viewport.height} wave20`;
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
+    tasks.push({
+      label: `${viewport.name} ${viewport.width}x${viewport.height} wave20`,
+      run: () => inspectWave20(browser, viewport),
+    });
   }
 
   for (const viewport of [
@@ -1212,14 +1248,44 @@ try {
     { name: "tablet-768", width: 768, height: 1024 },
     { name: "desktop-1280", width: 1280, height: 800 },
   ]) {
-    const errors = await inspectFooter(browser, viewport);
-    const label = `${viewport.name} ${viewport.width}x${viewport.height} footer`;
-    if (errors.length > 0) failures.push({ label, errors });
-    else {
-      passed += 1;
-      console.log(`ok ${label}`);
-    }
+    tasks.push({
+      label: `${viewport.name} ${viewport.width}x${viewport.height} footer`,
+      run: () => inspectFooter(browser, viewport),
+    });
   }
+
+  return tasks;
+}
+
+const server = startServer();
+let browser;
+const failures = [];
+let passed = 0;
+
+try {
+  await waitForServer(server.getOutput);
+  browser = await chromium.launch({
+    headless: true,
+    args: ["--disable-dev-shm-usage"],
+  });
+
+  const tasks = shardTasks(collectInvariantTasks(browser), SHARD);
+  console.log(
+    `Running ${tasks.length} UI invariant checks (shard ${SHARD.index}/${SHARD.total}, concurrency ${CONCURRENCY})`,
+  );
+
+  await mapPool(tasks, CONCURRENCY, async (task) => {
+    const started = Date.now();
+    const errors = await task.run();
+    const elapsed = Date.now() - started;
+    if (errors.length > 0) {
+      failures.push({ label: task.label, errors });
+      console.error(`fail ${task.label} (${elapsed}ms)`);
+    } else {
+      passed += 1;
+      console.log(`ok ${task.label} (${elapsed}ms)`);
+    }
+  });
 } finally {
   if (browser) await browser.close();
   if (server.child.pid) {
@@ -1236,4 +1302,6 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`Playwright UI invariants passed for ${passed} route/viewport/state checks`);
+console.log(
+  `Playwright UI invariants passed for ${passed} route/viewport/state checks (shard ${SHARD.index}/${SHARD.total})`,
+);

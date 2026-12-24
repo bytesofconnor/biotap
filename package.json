@@ -13,7 +13,8 @@
     "test:e2e": "node scripts/verify-ui-invariants.mjs",
     "test:offline": "playwright test tests/offline.spec.ts",
     "test:wave20": "playwright test tests/wave20.spec.ts",
-    "test:wave21": "playwright test tests/wave21-paths.spec.ts"
+    "test:wave21": "playwright test tests/wave21-paths.spec.ts",
+    "test:playwright": "playwright test tests/wave20.spec.ts tests/wave21-paths.spec.ts tests/offline.spec.ts"
   },
   "dependencies": {
     "convex": "^1.52.0",
