@@ -55,7 +55,7 @@ export const REALM_DEFINITIONS: RealmDefinition[] = [
   },
   {
     realm: "Oceanic",
-    blurb: "Remote Pacific islands far from continental shelves.",
+    blurb: "Open-ocean animals such as the Blue Whale, Ocean Sunfish, and Leatherback Sea Turtle, plus remote Pacific islands.",
     range: multi([
       [
         [-161, 23],

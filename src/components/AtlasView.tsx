@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { DriverIcon } from "@/components/art/BioTapIcons";
@@ -12,6 +12,8 @@ import { RealmMasteryCard } from "@/components/MasteryDashboard";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { AppShell } from "@/components/AppShell";
+import { AtlasFieldGuideSheet } from "@/components/AtlasFieldGuideSheet";
+import { AtlasJumpPill } from "@/components/AtlasJumpPill";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { filterCatalog } from "@/domain/atlas";
@@ -30,7 +32,11 @@ import {
   writeEarthForcesPreference,
 } from "@/lib/earthForces/preference";
 import { readLatLinesPreference, subscribeLatLines } from "@/lib/geo/latitudeGuides";
+import { atlasGuideItem, prefersReducedMotion, type AtlasGuideKind } from "@/lib/atlas/fieldGuideCopy";
 import { usePlayerStore } from "@/lib/player-store";
+
+const FILTER_CHIP =
+  "inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)]";
 
 function AtlasSpecimenViewToggle({
   prefer3d,
@@ -87,6 +93,15 @@ export function AtlasView() {
   const [keyOpen, setKeyOpen] = useState(false);
   const latLines = useSyncExternalStore(subscribeLatLines, readLatLinesPreference, () => false);
   const earthForces = useSyncExternalStore(subscribeEarthForces, readEarthForcesPreference, () => false);
+  const [guide, setGuide] = useState<{ kind: AtlasGuideKind; highlightId: string | null } | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [guideClosing, setGuideClosing] = useState(false);
+  const [atlasFrameKey, setAtlasFrameKey] = useState(0);
+  const [globeOutOfView, setGlobeOutOfView] = useState(false);
+  const globeStageRef = useRef<HTMLDivElement | null>(null);
+  const guideCloseTimerRef = useRef<number>(0);
+  const guideOpenRef = useRef(false);
+  const guideClosingRef = useRef(false);
   const [selected, setSelected] = useState<Species | null>(() => {
     if (!requested) return null;
     try {
@@ -122,12 +137,94 @@ export function AtlasView() {
   });
   const silhouettes = realmTaxon.filter((species) => !discoveredIds.has(species.id));
   const forcesFocus = driver === "all" ? "all" : (forceCategoryForDriver(driver) ?? "all");
+  const sheetOpen = Boolean(selected) || guideOpen;
+  const showJumpPill = globeOutOfView && !sheetOpen;
+
+  useEffect(() => {
+    const node = globeStageRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setGlobeOutOfView((entry?.intersectionRatio ?? 1) < 0.12);
+      },
+      { threshold: [0, 0.2, 0.35, 0.5, 0.75, 1] },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    guideOpenRef.current = guideOpen;
+    guideClosingRef.current = guideClosing;
+  }, [guideOpen, guideClosing]);
+
+  useEffect(() => {
+    return () => window.clearTimeout(guideCloseTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (!showJumpPill) return;
+    const root = document.body;
+    const previous = root.style.paddingBottom;
+    root.style.paddingBottom = "calc(6.75rem + env(safe-area-inset-bottom))";
+    return () => {
+      root.style.paddingBottom = previous;
+    };
+  }, [showJumpPill]);
+
+  const openGuide = (kind: AtlasGuideKind, highlightId: string | null = null) => {
+    window.clearTimeout(guideCloseTimerRef.current);
+    guideClosingRef.current = false;
+    guideOpenRef.current = true;
+    setGuideClosing(false);
+    setGuide({ kind, highlightId });
+    setGuideOpen(true);
+  };
+
+  const closeGuide = useCallback(() => {
+    if (!guideOpenRef.current || guideClosingRef.current) return;
+    guideClosingRef.current = true;
+    setGuideClosing(true);
+    window.clearTimeout(guideCloseTimerRef.current);
+    guideCloseTimerRef.current = window.setTimeout(() => {
+      guideOpenRef.current = false;
+      guideClosingRef.current = false;
+      setGuideOpen(false);
+      setGuideClosing(false);
+    }, prefersReducedMotion() ? 0 : 280);
+  }, []);
+
+  const applyGuideFilter = (kind: AtlasGuideKind, id: string) => {
+    if (kind === "realm") setRealm((current) => (current === id ? "All" : (id as BiogeographicRealm)));
+    if (kind === "taxon") setTaxon((current) => (current === id ? "All" : (id as TaxonGroup)));
+    if (kind === "force") chooseDriver(driver === id ? "all" : (id as DriverId));
+    closeGuide();
+  };
+
+  const jumpToGlobe = () => {
+    const stage = globeStageRef.current;
+    if (stage && typeof stage.scrollIntoView === "function") {
+      stage.scrollIntoView({
+        block: "start",
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+    }
+    setAtlasFrameKey((value) => value + 1);
+  };
+
+  const activeGuideId =
+    guide?.kind === "realm" ? (realm === "All" ? null : realm) : guide?.kind === "taxon" ? (taxon === "All" ? null : taxon) : driver === "all" ? null : driver;
 
   return (
     <AppShell>
-      <div className="grid gap-4 md:grid-cols-[1.4fr_0.8fr] lg:items-start">
-        <section className="topo-card relative flex flex-col overflow-hidden rounded-[28px] lg:sticky lg:top-20 lg:h-[calc(100dvh-6.5rem)]">
+      <div
+        className={`grid min-w-0 gap-4 md:grid-cols-[1.4fr_0.8fr] lg:items-start ${
+          showJumpPill ? "pb-[calc(6.75rem+env(safe-area-inset-bottom))]" : ""
+        }`}
+      >
+        <section className="topo-card relative flex min-w-0 flex-col overflow-hidden rounded-[28px] lg:sticky lg:top-20 lg:h-[calc(100dvh-6.5rem)]">
           <div
+            ref={globeStageRef}
             data-testid="atlas-globe-stage"
             className="relative h-[52dvh] min-h-[360px] md:h-[70dvh] lg:min-h-0 lg:flex-1"
           >
@@ -138,6 +235,7 @@ export function AtlasView() {
               earthForces={earthForces}
               earthForcesFocus={forcesFocus}
               showRealms={showRealms}
+              atlasFrameKey={atlasFrameKey}
               atlasOverlays={discoveredVisible.map((species) => ({
                 id: species.id,
                 range: species.range,
@@ -162,7 +260,7 @@ export function AtlasView() {
               aria-pressed={showRealms}
               aria-label="Biogeographic Realms"
               onClick={() => setShowRealms((value) => !value)}
-              className={`btn-toggle inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs ${
+              className={`btn-toggle inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs ${
                 showRealms ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "hud-panel text-[var(--ink-primary)]"
               }`}
             >
@@ -173,7 +271,7 @@ export function AtlasView() {
               aria-pressed={earthForces}
               aria-label="Earth Forces"
               onClick={() => writeEarthForcesPreference(!earthForces)}
-              className={`btn-toggle inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs ${
+              className={`btn-toggle inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs ${
                 earthForces ? "bg-[var(--accent-brass-tint)] text-[var(--accent-brass)] border border-[var(--border-accent)]" : "hud-panel text-[var(--ink-primary)]"
               }`}
             >
@@ -184,7 +282,7 @@ export function AtlasView() {
               aria-expanded={keyOpen}
               aria-controls="atlas-globe-key"
               onClick={() => setKeyOpen((value) => !value)}
-              className="btn-toggle hud-panel inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs text-[var(--ink-primary)]"
+              className="btn-toggle hud-panel inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs text-[var(--ink-primary)]"
             >
               Key {keyOpen ? "▴" : "▾"}
             </button>
@@ -206,14 +304,14 @@ export function AtlasView() {
             </div>
           ) : null}
         </section>
-        <aside className="flex flex-col gap-3">
-          <div className="topo-card rounded-[24px] p-4">
+        <aside className="flex min-w-0 flex-col gap-3">
+          <div className="topo-card min-w-0 overflow-hidden rounded-[24px] p-4">
             <h1 className="font-serif text-[length:var(--text-2xl)]">Field Atlas</h1>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               {atlas.length} of {SPECIES_CATALOG.length} species discovered
             </p>
             <div className="mt-3" role="group" aria-label="Filter by biogeographic realm">
-              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">REALM</p>
+              <AtlasFilterHeading label="REALM" infoLabel="Open realm guide" onInfo={() => openGuide("realm")} />
               <div className="mt-2 flex flex-wrap gap-1.5">
               {(["All", ...WWF_REALMS] as const).map((item) => (
                 <button
@@ -221,7 +319,7 @@ export function AtlasView() {
                   type="button"
                   aria-pressed={realm === item}
                   onClick={() => setRealm(item)}
-                  className={`inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
+                  className={`${FILTER_CHIP} ${
                     realm === item ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                   }`}
                 >
@@ -229,9 +327,16 @@ export function AtlasView() {
                 </button>
               ))}
               </div>
+              {realm !== "All" ? (
+                <AtlasActiveStrip
+                  label={realm}
+                  blurb={atlasGuideItem("realm", realm)?.stripBlurb ?? ""}
+                  onLearnMore={() => openGuide("realm", realm)}
+                />
+              ) : null}
             </div>
             <div className="mt-[14px]" role="group" aria-label="Filter by taxon">
-              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">TAXON</p>
+              <AtlasFilterHeading label="TAXON" infoLabel="Open taxon guide" onInfo={() => openGuide("taxon")} />
               <div className="mt-2 flex flex-wrap gap-1.5">
               {(["All", ...TAXON_GROUPS] as const).map((item) => (
                 <button
@@ -239,7 +344,7 @@ export function AtlasView() {
                   type="button"
                   aria-pressed={taxon === item}
                   onClick={() => setTaxon(item)}
-                  className={`inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
+                  className={`${FILTER_CHIP} ${
                     taxon === item ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                   }`}
                 >
@@ -247,15 +352,22 @@ export function AtlasView() {
                 </button>
               ))}
               </div>
+              {taxon !== "All" ? (
+                <AtlasActiveStrip
+                  label={taxon}
+                  blurb={atlasGuideItem("taxon", taxon)?.stripBlurb ?? ""}
+                  onLearnMore={() => openGuide("taxon", taxon)}
+                />
+              ) : null}
             </div>
             <div className="mt-[14px]" role="group" aria-label="Filter by earth force">
-            <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">EARTH FORCES</p>
+            <AtlasFilterHeading label="EARTH FORCES" infoLabel="Open force guide" onInfo={() => openGuide("force")} />
             <div className="mt-2 flex flex-wrap gap-1.5 pb-1">
               <button
                 type="button"
                 aria-pressed={driver === "all"}
                 onClick={() => chooseDriver("all")}
-                className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)] ${
+                className={`${FILTER_CHIP} shrink-0 ${
                   driver === "all" ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]" : "bg-white/6 text-[var(--ink-secondary)]"
                 }`}
               >
@@ -273,7 +385,7 @@ export function AtlasView() {
                     type="button"
                     aria-pressed={driver === id}
                     onClick={() => chooseDriver(id)}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[length:var(--text-xs)]"
+                    className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[length:var(--text-xs)]"
                     style={{
                       color: driver === id ? "var(--ink-on-emerald)" : meta.color,
                       background: driver === id ? "var(--accent-emerald)" : meta.tint,
@@ -286,6 +398,13 @@ export function AtlasView() {
                 );
               })}
             </div>
+            {driver !== "all" ? (
+              <AtlasActiveStrip
+                label={DRIVERS[driver].label}
+                blurb={atlasGuideItem("force", driver)?.stripBlurb ?? DRIVERS[driver].blurb}
+                onLearnMore={() => openGuide("force", driver)}
+              />
+            ) : null}
             </div>
           </div>
           <RealmMasteryCard atlas={atlas} />
@@ -474,6 +593,71 @@ export function AtlasView() {
           </>
         )}
       </AccessibleDialog>
+      <AtlasFieldGuideSheet
+        open={guideOpen}
+        closing={guideClosing}
+        kind={guide?.kind ?? null}
+        highlightId={guide?.highlightId ?? null}
+        discoveredIds={discoveredIds}
+        activeId={activeGuideId}
+        onClose={closeGuide}
+        onFilter={applyGuideFilter}
+      />
+      <AtlasJumpPill visible={showJumpPill} discoveredCount={discoveredVisible.length} onJump={jumpToGlobe} />
     </AppShell>
+  );
+}
+
+function AtlasFilterHeading({
+  label,
+  infoLabel,
+  onInfo,
+}: {
+  label: string;
+  infoLabel: string;
+  onInfo: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">{label}</p>
+      <button
+        type="button"
+        aria-label={infoLabel}
+        data-testid={`atlas-info-${label.toLowerCase().replace(/\s+/g, "-")}`}
+        onClick={onInfo}
+        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-control)] bg-[var(--surface-elevated)] text-base font-semibold text-[var(--accent-brass)] shadow-[inset_0_0_0_1px_rgba(229,179,92,0.18)]"
+      >
+        <span aria-hidden="true">ⓘ</span>
+      </button>
+    </div>
+  );
+}
+
+function AtlasActiveStrip({
+  label,
+  blurb,
+  onLearnMore,
+}: {
+  label: string;
+  blurb: string;
+  onLearnMore: () => void;
+}) {
+  return (
+    <div
+      data-testid="atlas-active-strip"
+      className="mt-2 flex min-h-11 min-w-0 items-center gap-2 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-3 py-1"
+    >
+      <p className="min-w-0 flex-1 truncate text-sm text-[var(--ink-secondary)]">
+        <span className="font-medium text-[var(--ink-primary)]">{label}:</span> {blurb}
+      </p>
+      <button
+        type="button"
+        onClick={onLearnMore}
+        aria-label={`Learn more about ${label}`}
+        className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-[var(--accent-brass)]"
+      >
+        Learn more
+      </button>
+    </div>
   );
 }
