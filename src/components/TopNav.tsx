@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BioTapMark } from "@/components/art/BioTapIcons";
-import { FlightDownload } from "@/components/FlightDownload";
+import { FieldJournalDrawer } from "@/components/FieldJournalDrawer";
 
 const LINKS = [
   { href: "/play", label: "Daily 5" },
@@ -30,16 +30,13 @@ export function TopNav() {
   const onPlay = pathname === "/play";
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      setMenuOpen(false);
-      menuButtonRef.current?.focus();
+    const media = window.matchMedia("(min-width: 768px)");
+    const onChange = () => {
+      if (media.matches) setMenuOpen(false);
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#e8e3d5]/10 bg-[#09120e]/85 backdrop-blur-md">
@@ -105,36 +102,14 @@ export function TopNav() {
         </div>
       </div>
 
-      {menuOpen ? (
-        <nav
-          id="mobile-primary-nav"
-          aria-label="Primary mobile"
-          className="border-t border-[#e8e3d5]/10 px-3 py-2 md:hidden"
-        >
-          <ul className="flex flex-col">
-            {LINKS.map((link) => {
-              const active = linkIsActive(link.href, pathname, birdsMode);
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setMenuOpen(false)}
-                    className={`flex min-h-11 items-center text-sm ${
-                      active ? "text-[var(--accent-brass)]" : "text-[var(--ink-secondary)]"
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="mt-2 border-t border-[#e8e3d5]/10 pt-2">
-            <FlightDownload variant="compact" />
-          </div>
-        </nav>
-      ) : null}
+      <FieldJournalDrawer
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        chrome="site"
+        rootId="mobile-primary-nav"
+        drawerTestId="site-nav-drawer"
+        navLabel="Primary mobile"
+      />
     </header>
   );
 }
