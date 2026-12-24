@@ -15,6 +15,8 @@ type Props = {
   className?: string;
   closeOnBackdrop?: boolean;
   mobileFullscreen?: boolean;
+  overlayClassName?: string;
+  overlayShown?: boolean;
 };
 
 export function AccessibleDialog({
@@ -26,6 +28,8 @@ export function AccessibleDialog({
   className,
   closeOnBackdrop = true,
   mobileFullscreen = false,
+  overlayClassName,
+  overlayShown,
 }: Props) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
@@ -77,11 +81,12 @@ export function AccessibleDialog({
 
   return createPortal(
     <div
-      className={
+      data-shown={overlayShown === undefined ? undefined : overlayShown ? "true" : "false"}
+      className={`${
         mobileFullscreen
-          ? "fixed inset-0 z-[80] flex max-h-[100dvh] items-stretch justify-center overflow-y-auto overscroll-contain bg-[var(--surface-backdrop)] p-0 md:items-center md:p-4"
-          : "fixed inset-0 z-[80] flex max-h-[100dvh] items-end justify-center overflow-y-auto overscroll-contain bg-[var(--surface-backdrop)] p-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
-      }
+          ? "fixed inset-0 z-[80] flex max-h-[100dvh] items-stretch justify-center overflow-y-auto overscroll-contain p-0 md:items-center md:p-4"
+          : "fixed inset-0 z-[80] flex max-h-[100dvh] items-end justify-center overflow-y-auto overscroll-contain p-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
+      } ${overlayClassName ?? "bg-[var(--surface-backdrop)]"}`}
     >
       {closeOnBackdrop && (
         <div className="absolute inset-0 cursor-pointer" aria-hidden="true" onClick={onClose} />
