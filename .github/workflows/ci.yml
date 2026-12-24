@@ -9,12 +9,18 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
-  check:
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -22,9 +28,118 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**/*.ts', 'src/**/*.tsx', 'src/**/*.css', 'next.config.ts', 'package.json') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+            nextjs-${{ runner.os }}-
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: |
+            .next
+            !.next/cache
+            !.next/cache/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  ui-invariants:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      E2E_SHARD: ${{ matrix.shard }}/8
+      # Globe checks are SwiftShader/CPU bound; extra Chromium contexts on one
+      # runner slow each other down. Shard across jobs instead.
+      E2E_CONCURRENCY: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+          path: .next
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
+      - run: test -f .next/BUILD_ID
       - run: npm run test:e2e
-      - run: npm run test:wave20
-      - run: npm run test:wave21
-      - run: npm run test:offline
+
+  playwright:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+          path: .next
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - run: test -f .next/BUILD_ID
+      - run: npm run test:playwright
+
+  # Keep the required status check name `check` so existing branch protection
+  # and auto-merge rules continue to wait on a single aggregator job.
+  check:
+    if: always()
+    needs: [quality, build, ui-invariants, playwright]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require every CI job to succeed
+        env:
+          QUALITY: ${{ needs.quality.result }}
+          BUILD: ${{ needs.build.result }}
+          UI_INVARIANTS: ${{ needs.ui-invariants.result }}
+          PLAYWRIGHT: ${{ needs.playwright.result }}
+        run: |
+          echo "quality=$QUALITY"
+          echo "build=$BUILD"
+          echo "ui-invariants=$UI_INVARIANTS"
+          echo "playwright=$PLAYWRIGHT"
+          test "$QUALITY" = success
+          test "$BUILD" = success
+          test "$UI_INVARIANTS" = success
+          test "$PLAYWRIGHT" = success
