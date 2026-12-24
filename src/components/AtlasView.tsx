@@ -303,7 +303,7 @@ export function AtlasView() {
               {atlas.length} of {SPECIES_CATALOG.length} species discovered
             </p>
             <div className="mt-3" role="group" aria-label="Filter by biogeographic realm">
-              <AtlasFilterHeading label="REALM" infoLabel="About realms" onInfo={() => openGuide("realm")} />
+              <AtlasFilterHeading label="REALM" infoLabel="Open realm guide" onInfo={() => openGuide("realm")} />
               <div className="mt-2 flex flex-wrap gap-1.5">
               {(["All", ...WWF_REALMS] as const).map((item) => (
                 <button
@@ -328,7 +328,7 @@ export function AtlasView() {
               ) : null}
             </div>
             <div className="mt-[14px]" role="group" aria-label="Filter by taxon">
-              <AtlasFilterHeading label="TAXON" infoLabel="About taxa" onInfo={() => openGuide("taxon")} />
+              <AtlasFilterHeading label="TAXON" infoLabel="Open taxon guide" onInfo={() => openGuide("taxon")} />
               <div className="mt-2 flex flex-wrap gap-1.5">
               {(["All", ...TAXON_GROUPS] as const).map((item) => (
                 <button
@@ -353,7 +353,7 @@ export function AtlasView() {
               ) : null}
             </div>
             <div className="mt-[14px]" role="group" aria-label="Filter by earth force">
-            <AtlasFilterHeading label="EARTH FORCES" infoLabel="About Earth Forces" onInfo={() => openGuide("force")} />
+            <AtlasFilterHeading label="EARTH FORCES" infoLabel="Open force guide" onInfo={() => openGuide("force")} />
             <div className="mt-2 flex flex-wrap gap-1.5 pb-1">
               <button
                 type="button"

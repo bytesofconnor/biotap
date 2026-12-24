@@ -53,7 +53,7 @@ describe("Atlas field guide explainers", () => {
     const user = userEvent.setup();
     render(<AtlasView />);
 
-    for (const name of ["About realms", "About taxa", "About Earth Forces"]) {
+    for (const name of ["Open realm guide", "Open taxon guide", "Open force guide"]) {
       const info = screen.getByRole("button", { name });
       expect(info).toHaveClass("cursor-pointer");
       expect(info.className).toMatch(/h-11/);
@@ -77,7 +77,7 @@ describe("Atlas field guide explainers", () => {
   it("opens the Field Guide, filters from a card, and returns focus to the opener", async () => {
     const user = userEvent.setup();
     render(<AtlasView />);
-    const opener = screen.getByRole("button", { name: "About realms" });
+    const opener = screen.getByRole("button", { name: "Open realm guide" });
     opener.focus();
     await user.click(opener);
 
@@ -121,14 +121,14 @@ describe("Atlas field guide explainers", () => {
     const user = userEvent.setup();
     render(<AtlasView />);
     expect(screen.getByTestId("globe")).toHaveAttribute("data-frame-key", "0");
-    await user.click(screen.getByRole("button", { name: "About taxa" }));
+    await user.click(screen.getByRole("button", { name: "Open taxon guide" }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(screen.getByTestId("atlas-guide-card-Marine & Plants")).toHaveTextContent("Leopard Seal");
     await user.keyboard("{Escape}");
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
-    expect(screen.getByRole("button", { name: "About taxa" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Open taxon guide" })).toHaveFocus();
     expect(screen.getByTestId("globe")).toHaveAttribute("data-frame-key", "0");
     expect(screen.queryByTestId("atlas-jump-pill")).not.toBeInTheDocument();
   });
