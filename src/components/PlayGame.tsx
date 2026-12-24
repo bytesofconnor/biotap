@@ -1710,8 +1710,8 @@ function PlayGameReady(props: Props) {
           aria-hidden={!revealed}
         >
           <div
-            className={`flex cursor-grab items-center justify-center touch-none ${
-              sheetMini ? "h-5 shrink-0" : "min-h-11 shrink-0"
+            className={`flex cursor-grab items-center justify-center touch-none shrink-0 ${
+              sheetMini ? "h-5" : sheetPeek ? "h-7" : "min-h-11"
             }`}
             style={{ touchAction: "none" }}
             onPointerDown={(event) =>
@@ -1733,7 +1733,7 @@ function PlayGameReady(props: Props) {
                     : "Expand result sheet"
               }
               className={`flex w-full cursor-pointer items-center justify-center gap-2 ${
-                sheetMini ? "h-5" : "h-11"
+                sheetMini ? "h-5" : sheetPeek ? "h-7 min-h-11 -my-2" : "h-11"
               }`}
               onClick={() => applySheet({ type: "TAP_HANDLE" })}
               onKeyDown={(event) => {
@@ -1779,7 +1779,7 @@ function PlayGameReady(props: Props) {
             </div>
           ) : sheetPeek ? (
             <div
-              className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-1 pb-1"
+              className="flex min-h-0 flex-1 flex-col justify-between gap-1.5 overflow-hidden px-1 pb-1"
               onPointerDown={(event) => onSheetPointerDown("peek", event)}
               onPointerMove={onSheetPointerMove}
               onPointerUp={onSheetPointerUp}
@@ -1801,8 +1801,8 @@ function PlayGameReady(props: Props) {
                   {naturalistOneLiner(currentGuess.percent)}
                 </p>
               )}
-              <div className="flex items-center gap-3">
-                <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
                   <p className="tnum font-serif text-[22px] leading-none text-white">
                     {currentGuess.percent}%
                     <span className="ml-2 text-[13px] tabular text-[var(--accent-emerald)]">
@@ -1813,16 +1813,18 @@ function PlayGameReady(props: Props) {
                     type="button"
                     aria-expanded={false}
                     aria-controls="field-note-panel"
-                    className="inline-flex min-h-11 cursor-pointer items-center text-[13px] text-[var(--accent-brass)]"
+                    aria-label="Expand Note"
+                    data-testid="expand-note-button"
+                    className="inline-flex h-10 min-h-10 cursor-pointer items-center whitespace-nowrap px-1 text-[13px] text-[var(--accent-brass)]"
                     onClick={() => applySheet({ type: "TAP_EXPAND" })}
                   >
-                    Expand Note ↑
+                    Expand ↑
                   </button>
                 </div>
                 <button
                   type="button"
                   onClick={nextRound}
-                  className="btn-primary inline-flex h-10 min-w-[7.5rem] cursor-pointer items-center justify-center rounded-xl px-3 text-sm"
+                  className="btn-primary inline-flex h-10 min-h-10 min-w-[7.5rem] shrink-0 cursor-pointer items-center justify-center rounded-xl px-3 text-sm"
                 >
                   {tutorialActive
                     ? "Start Daily 5 →"
@@ -1859,17 +1861,23 @@ function PlayGameReady(props: Props) {
                   />
                 </div>
               )}
-              <div
-                className="min-h-0 flex-1 overflow-auto px-1 pb-3 text-left text-sm text-[var(--ink-secondary)]"
-                style={{ overscrollBehavior: "contain", touchAction: "pan-y" }}
-                onPointerDown={(event) => onSheetPointerDown("body", event)}
-                onPointerMove={onSheetPointerMove}
-                onPointerUp={onSheetPointerUp}
-                onPointerCancel={onSheetPointerCancel}
-              >
-                <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} />
+              <div className="relative min-h-0 flex-1">
+                <div
+                  className="field-note-sheet-scroll h-full overflow-auto px-1 pb-5 text-left text-sm text-[var(--ink-secondary)]"
+                  style={{ overscrollBehavior: "contain", touchAction: "pan-y" }}
+                  onPointerDown={(event) => onSheetPointerDown("body", event)}
+                  onPointerMove={onSheetPointerMove}
+                  onPointerUp={onSheetPointerUp}
+                  onPointerCancel={onSheetPointerCancel}
+                >
+                  <FieldNoteBody species={species} onLearnMore={() => setGuideOpen(true)} />
+                </div>
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--surface-card)] to-transparent"
+                />
               </div>
-              <div className="flex gap-2 px-1 pb-[max(8px,env(safe-area-inset-bottom))]">
+              <div className="relative z-[1] flex gap-2 border-t border-white/15 bg-[var(--surface-card)] px-1 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
                 <button
                   type="button"
                   onClick={() => applySheet({ type: "TAP_MINI" })}

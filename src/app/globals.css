@@ -451,7 +451,7 @@ body {
 }
 
 .field-note-sheet {
-  --sheet-height: 158px;
+  --sheet-height: 180px;
   --sheet-bottom: 0px;
   left: 0.75rem;
   right: 0.75rem;
@@ -470,6 +470,7 @@ body {
   touch-action: none;
   border-radius: 1.25rem;
 }
+
 
 .field-note-sheet[data-sheet-detent="expanded"] {
   left: 0;

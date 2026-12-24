@@ -136,7 +136,7 @@ test.describe("Field Specs dossier polish", () => {
     expect(box).toBeTruthy();
     await page.mouse.click(box!.x + box!.width * 0.52, box!.y + box!.height * 0.42);
     await page.getByRole("button", { name: /Next Round|See Score/i }).waitFor({ timeout: 15_000 });
-    const expand = page.getByRole("button", { name: /Expand Note/i });
+    const expand = page.getByRole("button", { name: /Expand Note|Expand ↑/i });
     if (await expand.isVisible().catch(() => false)) {
       await expand.click();
     }

@@ -16,7 +16,7 @@ export function EarthForceCallout({ species, scope, onScopeChange, compact = fal
   if (compact) {
     return (
       <div data-testid="earth-force-callout" className="text-left">
-        <p className="line-clamp-2 text-[13px] leading-snug text-[var(--ink-primary)]">
+        <p className="line-clamp-2 text-[12px] leading-snug text-[var(--ink-primary)]">
           <span
             className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle"
             style={{ background: copy.color }}

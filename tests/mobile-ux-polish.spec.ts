@@ -31,6 +31,27 @@ async function openGlobeAndReveal(page: Page) {
 }
 
 test.describe("mobile UX polish", () => {
+  for (const width of [360, 390, 430] as const) {
+    test(`peek Expand button fits inside sheet at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await seedPlay(page);
+      await page.goto("/play?specimen=whale-shark");
+      await openGlobeAndReveal(page);
+      const sheet = page.getByTestId("field-note-sheet");
+      await expect(sheet).toHaveAttribute("data-sheet-detent", "peek");
+      await expect(page.getByTestId("expand-note-button")).toBeVisible();
+      const fit = await page.evaluate(() => {
+        const sheetEl = document.querySelector("[data-testid='field-note-sheet']");
+        const btn = document.querySelector("[data-testid='expand-note-button']");
+        if (!sheetEl || !btn) return { ok: false };
+        const sr = sheetEl.getBoundingClientRect();
+        const br = btn.getBoundingClientRect();
+        return { ok: br.bottom <= sr.bottom - 4 && br.top >= sr.top + 2, gap: sr.bottom - br.bottom };
+      });
+      expect(fit.ok, `Expand clipped at ${width}px (gap=${fit.gap})`).toBeTruthy();
+    });
+  }
+
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("reveal sheet detents, Kuroshio copy, attribution clearance, and no hud scrim", async ({
@@ -53,15 +74,32 @@ test.describe("mobile UX polish", () => {
         attribClears: Boolean(ar && ar.bottom <= rect.top - 2),
       };
     });
-    expect(peek.height).toBeGreaterThanOrEqual(140);
-    expect(peek.height).toBeLessThanOrEqual(180);
+    expect(peek.height).toBeGreaterThanOrEqual(170);
+    expect(peek.height).toBeLessThanOrEqual(190);
     expect(peek.callout).toMatch(/Kuroshio Warm Current/);
     expect(peek.callout).not.toMatch(/Kuroshio Current Warm Current/);
     expect(peek.callout).toMatch(/Black Current|warm tropical water/i);
     expect(peek.callout).not.toMatch(/largest living fish/i);
     expect(peek.attribClears).toBeTruthy();
 
-    await page.getByRole("button", { name: /Expand Note/i }).click();
+    const expandBtn = page.getByTestId("expand-note-button");
+    await expect(expandBtn).toBeVisible();
+    const expandFit = await page.evaluate(() => {
+      const sheetEl = document.querySelector("[data-testid='field-note-sheet']");
+      const btn = document.querySelector("[data-testid='expand-note-button']");
+      if (!sheetEl || !btn) return { ok: false, reason: "missing" };
+      const sr = sheetEl.getBoundingClientRect();
+      const br = btn.getBoundingClientRect();
+      return {
+        ok: br.bottom <= sr.bottom - 4,
+        sheetBottom: sr.bottom,
+        buttonBottom: br.bottom,
+        gap: sr.bottom - br.bottom,
+      };
+    });
+    expect(expandFit.ok, `Expand clipped: gap=${expandFit.gap}`).toBeTruthy();
+
+    await expandBtn.click();
     await expect(sheet).toHaveAttribute("data-sheet-detent", "expanded");
     await expect(page.getByRole("button", { name: "This species" })).toBeVisible();
 

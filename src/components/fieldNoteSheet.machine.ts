@@ -38,7 +38,8 @@ export function sheetDetentHeights(viewportHeight: number): {
   const vh = Math.max(480, viewportHeight || 844);
   return {
     mini: 72,
-    peek: 158,
+    /** Tall enough for handle + compact callout + score/Expand/Next row without clipping. */
+    peek: 180,
     expanded: Math.round(Math.min(vh * 0.6, Math.max(vh * 0.55, 420))),
   };
 }
