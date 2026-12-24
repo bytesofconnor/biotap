@@ -300,7 +300,10 @@ function PlayGameReady(props: Props) {
   const challenge = challengeState.payload;
   const mode = resolveMode(modeParam, dateParam, packParam, challengeParam);
   const pack = packParam && isPackSlug(packParam) ? getPack(packParam) : undefined;
-  const audioFirst = mode === "birds" || Boolean(pack?.audioFirst);
+  // Birds Mode shows the specimen by default. Only a dedicated by-ear pack
+  // (Birdsong Masters) still hides the photo/3D model until a photo hint.
+  const listenFirst = mode === "birds" || Boolean(pack?.audioFirst);
+  const hideSpecimenVisuals = Boolean(pack?.audioFirst);
   const [replayNonce] = useState(() => {
     if (replayParam !== "1" || typeof window === "undefined") return 0;
     const key = `biotap.pack.replay.${packParam ?? "pack"}`;
@@ -746,14 +749,14 @@ function PlayGameReady(props: Props) {
         event.preventDefault();
         cycleForcesRef.current();
       }
-      if ((event.key === "r" || event.key === "R") && audioFirst && !revealed && !finished) {
+      if ((event.key === "r" || event.key === "R") && listenFirst && !revealed && !finished) {
         event.preventDefault();
         playSongRef.current();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, finished, mode, lightbox, specimenSheet, noteOpen, guideOpen, settingsOpen, hintsOpen, audioFirst, isMobile, latLines, earthForcesPref, forcesFocus, species]);
+  }, [revealed, finished, mode, lightbox, specimenSheet, noteOpen, guideOpen, settingsOpen, hintsOpen, listenFirst, isMobile, latLines, earthForcesPref, forcesFocus, species]);
 
   useEffect(() => {
     return () => {
@@ -771,15 +774,16 @@ function PlayGameReady(props: Props) {
     setRunStarted(true);
     setHintVisible(false);
     if (!alreadyPinned) void playPinDrop();
+    const usedPhotoHint = hideSpecimenVisuals && photoHint;
     const breakdown = scoreGuess({
       tap,
       species,
       multiplier: round.multiplier,
-      usedPhotoHint: photoHint,
+      usedPhotoHint,
       usedDeductionHints: deductionHints,
       realms: REALM_LOOKUP,
     });
-    const guess = toRoundGuess(species.id, tap, photoHint, breakdown, deductionHints);
+    const guess = toRoundGuess(species.id, tap, usedPhotoHint, breakdown, deductionHints);
     const nextGuesses = [...guesses, guess];
     setGuesses(nextGuesses);
     setPending(tap);
@@ -1151,6 +1155,11 @@ function PlayGameReady(props: Props) {
   const showInspectChip = !showWideSpecimenPanel && !isMobile;
   const canPlayCall =
     species.taxon === "Birds" && hasBirdModeRecording(species.id) && !songFailed && !revealed && !finished;
+  const specimenVisualsVisible = !hideSpecimenVisuals || photoHint || revealed;
+  const songCreditOnGlobe =
+    listenFirst &&
+    Boolean(displaySongCredit) &&
+    ((isMobile && mobileGlobeStep) || (!isMobile && !showWideSpecimenPanel && !specimenDrawerOpen && !specimenSheet));
   const playCall = () => {
     unlockAudioFromGesture();
     void playSong();
@@ -1249,7 +1258,7 @@ function PlayGameReady(props: Props) {
             <h1 className="play-species-name play-species-name--dossier shrink-0 font-serif text-[var(--ink-primary)]">{promptName}</h1>
             <FieldSpecimenCard
               species={species}
-              showPhoto={!audioFirst || photoHint || revealed}
+              showPhoto={specimenVisualsVisible}
               playingSong={playingSong}
               onInspectPhoto={() => setLightbox(true)}
               variant="dock"
@@ -1263,6 +1272,9 @@ function PlayGameReady(props: Props) {
               canPlayCall={canPlayCall}
               onPlayCall={playCall}
               revealed={revealed}
+              listenAlong={listenFirst}
+              songCredit={listenFirst ? displaySongCredit : null}
+              songAttributionUrl={listenFirst ? songAttributionUrl : null}
             />
           </div>
           <div className="play-bottom-chrome shrink-0 px-3.5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
@@ -1296,7 +1308,7 @@ function PlayGameReady(props: Props) {
           <div className="min-h-0 flex-1 overflow-auto">
             <FieldSpecimenCard
               species={species}
-              showPhoto={!audioFirst || photoHint || revealed}
+              showPhoto={specimenVisualsVisible}
               playingSong={playingSong}
               onInspectPhoto={() => setLightbox(true)}
               variant="dock"
@@ -1307,6 +1319,9 @@ function PlayGameReady(props: Props) {
               canPlayCall={canPlayCall}
               onPlayCall={playCall}
               revealed={revealed}
+              listenAlong={listenFirst}
+              songCredit={listenFirst ? displaySongCredit : null}
+              songAttributionUrl={listenFirst ? songAttributionUrl : null}
             />
           </div>
         </aside>
@@ -1371,7 +1386,7 @@ function PlayGameReady(props: Props) {
               </p>
             )}
             <div className={`flex items-start gap-2.5 md:gap-3 ${!revealed && !finished ? "" : "lg:w-full"}`}>
-              {!audioFirst || photoHint || revealed ? (
+              {specimenVisualsVisible ? (
                 <button
                   type="button"
                   data-testid="specimen-open"
@@ -1494,7 +1509,7 @@ function PlayGameReady(props: Props) {
             <div className="min-h-0 flex-1 overflow-auto">
               <FieldSpecimenCard
                 species={species}
-                showPhoto={!audioFirst || photoHint || revealed}
+                showPhoto={specimenVisualsVisible}
                 playingSong={playingSong}
                 onInspectPhoto={() => {
                   setSpecimenDrawerOpen(false);
@@ -1508,6 +1523,9 @@ function PlayGameReady(props: Props) {
                 canPlayCall={canPlayCall}
                 onPlayCall={playCall}
                 revealed={revealed}
+                listenAlong={listenFirst}
+                songCredit={listenFirst ? displaySongCredit : null}
+                songAttributionUrl={listenFirst ? songAttributionUrl : null}
               />
             </div>
           </aside>
@@ -1530,7 +1548,7 @@ function PlayGameReady(props: Props) {
                 reveal={reveal}
                 hook={speciesHabitatHook(species.whyHere)}
               />
-              {audioFirst && displaySongCredit && songAttributionUrl ? (
+              {listenFirst && displaySongCredit && songAttributionUrl ? (
                 <a
                   href={songAttributionUrl}
                   target="_blank"
@@ -1539,7 +1557,7 @@ function PlayGameReady(props: Props) {
                 >
                   {displaySongCredit}
                 </a>
-              ) : audioFirst && displaySongCredit ? (
+              ) : listenFirst && displaySongCredit ? (
                 <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{displaySongCredit}</p>
               ) : null}
               {forcesOnReveal && (
@@ -1688,7 +1706,7 @@ function PlayGameReady(props: Props) {
         />
       )}
 
-      {isMobile && mobileGlobeStep && !(audioFirst && !revealed) && (
+      {isMobile && mobileGlobeStep && !(hideSpecimenVisuals && !revealed) && (
         <p
           className={`hud-panel play-prompt-pill pointer-events-none absolute left-1/2 z-20 w-max max-w-[92vw] -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs tracking-[0.04em] text-[var(--ink-primary)] transition-opacity duration-500 ${
             hintVisible && !runStarted && !revealed ? "opacity-100" : "opacity-0"
@@ -1698,7 +1716,7 @@ function PlayGameReady(props: Props) {
         </p>
       )}
 
-      {audioFirst && !revealed && !(tapToConfirm && pending) && (
+      {hideSpecimenVisuals && !revealed && !(tapToConfirm && pending) && (
         <div className="hud-panel play-dock-offset absolute left-1/2 z-20 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl p-3 md:p-4">
           <div className="flex flex-nowrap items-center justify-between gap-2">
             <button
@@ -1723,6 +1741,25 @@ function PlayGameReady(props: Props) {
             </a>
           ) : displaySongCredit ? (
             <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{displaySongCredit}</p>
+          ) : null}
+        </div>
+      )}
+
+      {songCreditOnGlobe && !hideSpecimenVisuals && !revealed && !(tapToConfirm && pending) && (
+        <div className="hud-panel play-dock-offset absolute left-1/2 z-20 w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl p-3 md:p-4">
+          {displaySongCredit && songAttributionUrl ? (
+            <a
+              href={songAttributionUrl}
+              target="_blank"
+              rel="noreferrer"
+              title={displaySongCredit}
+              aria-label={displaySongCredit}
+              className="block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"
+            >
+              {displaySongCredit}
+            </a>
+          ) : displaySongCredit ? (
+            <p className="text-[11px] tracking-[0.04em] text-[#c5d2cb]">{displaySongCredit}</p>
           ) : null}
         </div>
       )}
@@ -1884,7 +1921,7 @@ function PlayGameReady(props: Props) {
           </h2>
           <FieldSpecimenCard
             species={species}
-            showPhoto={!audioFirst || photoHint || revealed}
+            showPhoto={specimenVisualsVisible}
             playingSong={playingSong}
             onInspectPhoto={() => {
               setSpecimenSheet(false);
@@ -1897,6 +1934,9 @@ function PlayGameReady(props: Props) {
             canPlayCall={canPlayCall}
             onPlayCall={playCall}
             revealed={revealed}
+            listenAlong={listenFirst}
+            songCredit={listenFirst ? displaySongCredit : null}
+            songAttributionUrl={listenFirst ? songAttributionUrl : null}
           />
           <button
             type="button"
@@ -1916,7 +1956,7 @@ function PlayGameReady(props: Props) {
       >
           <figure className="flex max-h-[100dvh] w-full max-w-5xl flex-col items-center">
             <h2 id="photo-lightbox-title" className="sr-only">{species.commonName} photo</h2>
-            {species.media.model3dUrl && settings.specimens3d !== false && (!audioFirst || photoHint || revealed) ? (
+            {species.media.model3dUrl && settings.specimens3d !== false && specimenVisualsVisible ? (
               <div className="w-full max-w-3xl overflow-hidden rounded-2xl">
                 <LazySpecimenViewer3D
                   speciesId={species.id}

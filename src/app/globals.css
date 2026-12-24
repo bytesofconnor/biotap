@@ -251,6 +251,32 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.atlas-species-list-scroll {
+  scrollbar-gutter: stable;
+}
+
+@media (min-width: 768px) {
+  .atlas-species-list-scroll {
+    max-height: min(58dvh, 38rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 1.15rem,
+      #000 calc(100% - 1.35rem),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 1.15rem,
+      #000 calc(100% - 1.35rem),
+      transparent 100%
+    );
+  }
+}
+
 .topo-card {
   background-color: var(--surface-card);
   background-image:
@@ -559,6 +585,10 @@ body {
   .atlas-guide-sheet.is-shown {
     transform: none;
   }
+
+  .globe-root .maplibregl-marker {
+    transition: none;
+  }
 }
 
 .arc-end {
@@ -592,14 +622,24 @@ body {
 .atlas-pin {
   width: 10px;
   height: 10px;
+  padding: 0;
   border-radius: 999px;
   background: #4ad691;
   border: 1px solid #eafff4;
   box-shadow: 0 0 10px rgba(74, 214, 145, 0.8);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .globe-root .maplibregl-marker {
-  opacity: 1 !important;
+  transition: none;
+}
+
+.globe-root .maplibregl-marker-covered {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none !important;
 }
 
 .km-badge {

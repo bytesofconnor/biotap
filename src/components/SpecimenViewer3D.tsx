@@ -16,6 +16,8 @@ type Props = {
   onInspect: () => void;
   hideInspectBadge?: boolean;
   fill?: boolean;
+  /** Allow vertical page/sheet scrolling to win over canvas capture. */
+  pageScroll?: boolean;
 };
 
 let sharedViewer: SpecimenViewer | null = null;
@@ -44,6 +46,7 @@ export function SpecimenViewer3D({
   onInspect,
   hideInspectBadge = false,
   fill = false,
+  pageScroll = false,
 }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [live, setLive] = useState(false);
@@ -77,7 +80,7 @@ export function SpecimenViewer3D({
       sharedCanvas.style.cursor = "grab";
       sharedCanvas.style.opacity = "0";
       sharedCanvas.style.transition = "opacity 200ms ease";
-      sharedCanvas.style.touchAction = inspect ? "none" : "pan-y";
+      sharedCanvas.style.touchAction = inspect && !pageScroll ? "none" : "pan-y";
       sharedCanvas.style.zIndex = "1";
     }
     host.appendChild(sharedCanvas);
@@ -104,7 +107,7 @@ export function SpecimenViewer3D({
       });
     }
 
-    sharedViewer.setMode(inspect ? "inspect" : "card");
+    sharedViewer.setMode(inspect ? "inspect" : "card", pageScroll);
     sharedViewer.resize();
     setHintVisible(hideInspectBadge || (!hintSeen && !inspect));
 
@@ -140,7 +143,7 @@ export function SpecimenViewer3D({
       if (sharedCanvas?.parentElement === host) host.removeChild(sharedCanvas);
       if (mounts === 0) disposeSpecimenSession();
     };
-  }, [commonName, enabled, failed, hideInspectBadge, inspect, modelUrl, speciesId]);
+  }, [commonName, enabled, failed, hideInspectBadge, inspect, modelUrl, pageScroll, speciesId]);
 
   const showCanvas = enabled && !failed && contextLosses < 2;
 
@@ -151,6 +154,7 @@ export function SpecimenViewer3D({
       className={`relative w-full overflow-hidden ${fill ? "h-full min-h-0" : "aspect-[4/3]"}`}
       style={{
         background: "radial-gradient(circle at 50% 35%, #1a241c 0%, #0c1611 70%)",
+        touchAction: inspect && !pageScroll ? "none" : "pan-y",
       }}
     >
       <SpecimenPhoto

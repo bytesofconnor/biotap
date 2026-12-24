@@ -41,6 +41,7 @@ import {
 import { GLOBE_SKY, GLOBE_STYLE } from "@/lib/globe-style";
 import { arcDurationFor, easeOutCubic, sliceArcByProgress } from "@/lib/geo/arcAnimation";
 import { LATITUDE_GUIDES, LATITUDE_GUIDE_LABELS, buildLatitudeGuidesGeoJSON } from "@/lib/geo/latitudeGuides";
+import { isGlobeLocationVisible, maplibreGlobeCameraDistanceRadii } from "@/lib/geo/globeHorizon";
 import {
   EARTH_FORCES_LAYER_IDS,
   EARTH_FORCES_SOURCE_ID,
@@ -56,6 +57,7 @@ export type AtlasOverlay = {
   id: string;
   range: RangeGeoJSON;
   centroid: LngLat;
+  label?: string;
 };
 
 export type GroupPeerPinMarker = {
@@ -67,6 +69,20 @@ export type GroupPeerPinMarker = {
 };
 
 const EMPTY_PEER_PINS: GroupPeerPinMarker[] = [];
+const GLOBE_MARKER_OPTIONS = { opacityWhenCovered: "0" } as const;
+
+function globeCameraDistanceRadii(map: MapLibreMap): number {
+  return maplibreGlobeCameraDistanceRadii({
+    zoom: map.getZoom(),
+    viewportHeight: map.getCanvas().clientHeight || 1,
+    latitude: map.getCenter().lat,
+  });
+}
+
+function isMapLocationVisible(map: MapLibreMap, point: LngLat): boolean {
+  const center = map.getCenter();
+  return isGlobeLocationVisible(point, { lng: center.lng, lat: center.lat }, globeCameraDistanceRadii(map));
+}
 
 /** MapLibre globe fitBounds breaks when camera padding eats too much of the canvas. */
 function safeCameraPadding(
@@ -100,6 +116,7 @@ export type GlobeCanvasProps = {
   atlasOverlays?: AtlasOverlay[];
   /** Increment to frame the current atlas overlays once. Chip taps must not change this. */
   atlasFrameKey?: number;
+  onAtlasSelect?: (speciesId: string) => void;
   showRealms?: boolean;
   flyTarget?: { pin: LngLat; range: RangeGeoJSON; percent?: number } | null;
   resetView?: boolean;
@@ -216,6 +233,7 @@ export function GlobeCanvas({
   kmLabel = null,
   atlasOverlays = [],
   atlasFrameKey = 0,
+  onAtlasSelect,
   showRealms = false,
   flyTarget = null,
   resetView = false,
@@ -253,6 +271,7 @@ export function GlobeCanvas({
   const atlasMarkersRef = useRef<Marker[]>([]);
   const atlasOverlaysRef = useRef(atlasOverlays);
   const onTapRef = useRef(onTap);
+  const onAtlasSelectRef = useRef(onAtlasSelect);
   const interactiveRef = useRef(interactive);
   const autoRotateRef = useRef(autoRotate);
   const idleDriftRef = useRef(idleDrift);
@@ -277,6 +296,9 @@ export function GlobeCanvas({
   useEffect(() => {
     onTapRef.current = onTap;
   }, [onTap]);
+  useEffect(() => {
+    onAtlasSelectRef.current = onAtlasSelect;
+  }, [onAtlasSelect]);
   useEffect(() => {
     dragGuardMsRef.current = dragGuardMs;
   }, [dragGuardMs]);
@@ -914,7 +936,7 @@ export function GlobeCanvas({
     if (!pin) return;
     const el = document.createElement("div");
     el.className = pinPending ? "globe-pin globe-pin-pending" : "globe-pin";
-    pinMarkerRef.current = new Marker({ element: el }).setLngLat([pin.lng, pin.lat]).addTo(map);
+    pinMarkerRef.current = new Marker({ element: el, ...GLOBE_MARKER_OPTIONS }).setLngLat([pin.lng, pin.lat]).addTo(map);
   }, [pin, pinPending]);
 
   useEffect(() => {
@@ -928,7 +950,7 @@ export function GlobeCanvas({
       el.textContent = peer.initials;
       el.title = `${peer.displayName} · ${Math.round(peer.distanceKm).toLocaleString("en-US")} km`;
       el.setAttribute("aria-label", `${peer.displayName} guessed ${Math.round(peer.distanceKm)} kilometers from the native range`);
-      return new Marker({ element: el }).setLngLat([peer.tap.lng, peer.tap.lat]).addTo(map);
+      return new Marker({ element: el, ...GLOBE_MARKER_OPTIONS }).setLngLat([peer.tap.lng, peer.tap.lat]).addTo(map);
     });
     return () => {
       peerMarkersRef.current.forEach((marker) => marker.remove());
@@ -947,7 +969,7 @@ export function GlobeCanvas({
     if (Math.abs(pin.lng - arcTo.lng) < 1e-6 && Math.abs(pin.lat - arcTo.lat) < 1e-6) return;
     const el = document.createElement("div");
     el.className = "arc-end";
-    arcEndMarkerRef.current = new Marker({ element: el }).setLngLat([arcTo.lng, arcTo.lat]).addTo(map);
+    arcEndMarkerRef.current = new Marker({ element: el, ...GLOBE_MARKER_OPTIONS }).setLngLat([arcTo.lng, arcTo.lat]).addTo(map);
   }, [pin, arcTo]);
 
   useEffect(() => {
@@ -965,15 +987,24 @@ export function GlobeCanvas({
       const height = canvas.clientHeight;
       const mobile = width < 640;
       const screens = samples.map((point) => map.project([point.lng, point.lat]));
+      const visibleScreens = screens.map((screen, index) =>
+        isMapLocationVisible(map, samples[index]!) ? screen : { x: Number.NaN, y: Number.NaN },
+      );
       const mid = midpoint(pin, arcTo);
+      const midOnGlobe = isMapLocationVisible(map, mid);
+      if (!midOnGlobe && !samples.some((point) => isMapLocationVisible(map, point))) {
+        badge.style.visibility = "hidden";
+        return;
+      }
       const midScreen = map.project([mid.lng, mid.lat]);
-      const index = chooseArcLabelIndex(screens, {
+      const index = chooseArcLabelIndex(visibleScreens, {
         minX: 56,
         maxX: mobile ? width - 72 : width - 400,
         minY: mobile ? 248 : 176,
         maxY: mobile ? height * 0.48 : height * 0.7,
       });
       const midVisible =
+        midOnGlobe &&
         midScreen.x > 56 &&
         midScreen.x < (mobile ? width - 72 : width - 400) &&
         midScreen.y > (mobile ? 248 : 176) &&
@@ -1036,9 +1067,19 @@ export function GlobeCanvas({
 
     atlasMarkersRef.current.forEach((marker) => marker.remove());
     atlasMarkersRef.current = atlasOverlays.map((overlay) => {
-      const el = document.createElement("div");
+      const el = document.createElement("button");
+      el.type = "button";
       el.className = "atlas-pin";
-      return new Marker({ element: el })
+      el.dataset.testid = `atlas-pin-${overlay.id}`;
+      el.dataset.speciesId = overlay.id;
+      el.setAttribute("aria-label", overlay.label ? `Open ${overlay.label}` : "Open discovered species");
+      el.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (el.closest(".maplibregl-marker-covered")) return;
+        onAtlasSelectRef.current?.(overlay.id);
+      });
+      return new Marker({ element: el, ...GLOBE_MARKER_OPTIONS })
         .setLngLat([overlay.centroid.lng, overlay.centroid.lat])
         .addTo(map);
     });
@@ -1273,7 +1314,7 @@ export function GlobeCanvas({
         el.className = "lat-guide-label";
         el.dataset.testid = `lat-guide-label-${guide.id}`;
         el.textContent = LATITUDE_GUIDE_LABELS[guide.id];
-        return new Marker({ element: el, anchor: "left" }).setLngLat([lng + 18, guide.lat]).addTo(map);
+        return new Marker({ element: el, anchor: "left", ...GLOBE_MARKER_OPTIONS }).setLngLat([lng + 18, guide.lat]).addTo(map);
       });
     };
     apply();

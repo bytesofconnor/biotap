@@ -141,4 +141,45 @@ describe("Atlas 3D preview list + modal", () => {
     await user.click(screen.getByRole("button", { name: "3D" }));
     expect(screen.getByTestId("specimen-3d-host")).toBeInTheDocument();
   });
+
+  it("keeps species copy in one sheet scroller under a slim close header", async () => {
+    const user = userEvent.setup();
+    seedAtlas(["african-grey-parrot"]);
+    render(<AtlasView />);
+
+    await user.click(screen.getByTestId("atlas-species-row-african-grey-parrot"));
+    const dialog = await screen.findByRole("dialog");
+    const header = screen.getByTestId("atlas-species-header");
+    const sheet = screen.getByTestId("atlas-species-sheet");
+    const copy = screen.getByTestId("atlas-species-copy");
+    const toggle = screen.getByTestId("atlas-specimen-view-toggle");
+    const modelButton = screen.getByRole("button", { name: "3D" });
+    const photoButton = screen.getByRole("button", { name: "Photo" });
+
+    expect(header).toContainElement(screen.getByRole("heading", { name: "African Grey Parrot" }));
+    expect(header).toContainElement(screen.getByTestId("atlas-species-close"));
+    expect(sheet).toContainElement(screen.getByTestId("atlas-species-3d"));
+    expect(sheet).toContainElement(toggle);
+    expect(sheet).toContainElement(copy);
+    expect(copy.className).not.toMatch(/overflow-y-auto|overflow-auto/);
+    expect(sheet.className).toMatch(/overflow-y-auto/);
+    expect(dialog.querySelectorAll(".overflow-y-auto")).toHaveLength(1);
+    expect(toggle.className).toMatch(/grid-cols-2/);
+    expect(modelButton.className).toMatch(/w-full/);
+    expect(photoButton.className).toMatch(/w-full/);
+    expect(modelButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("specimen-3d-host")).toBeInTheDocument();
+  });
+
+  it("lets the species list flow with the page on small screens and keeps a padded card header", () => {
+    seedAtlas();
+    render(<AtlasView />);
+    const list = screen.getByTestId("atlas-species-list");
+    const scroll = screen.getByTestId("atlas-species-list-scroll");
+    expect(list.className).not.toMatch(/max-h-\[40dvh\]/);
+    expect(list.className).not.toMatch(/overflow-auto/);
+    expect(scroll.className).toMatch(/pt-3/);
+    expect(screen.getByRole("heading", { name: "SPECIES" })).toBeInTheDocument();
+    expect(screen.getByText(/4 discovered/)).toBeInTheDocument();
+  });
 });
