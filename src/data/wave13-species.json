@@ -26382,10 +26382,10 @@
    "lat": -18.322
   },
   "media": {
-   "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/205682420/medium.jpg",
-   "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/205682420/small.jpg",
-   "photoCredit": "no rights reserved",
-   "photoLicense": "iNaturalist photo 205682420 · no rights reserved · CC0 · via iNaturalist"
+   "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Lobo-guar%C3%A1-PARNA_da_Chapada_dos_Veadeiros-Max_Raffi%28002%29.jpg",
+   "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Lobo-guar%C3%A1-PARNA_da_Chapada_dos_Veadeiros-Max_Raffi%28002%29.jpg/960px-Lobo-guar%C3%A1-PARNA_da_Chapada_dos_Veadeiros-Max_Raffi%28002%29.jpg",
+   "photoCredit": "Max Raffi · CC BY-SA 4.0 · Wikimedia Commons",
+   "photoLicense": ""
   },
   "storyTitle": "The Stilt-Legged Canid",
   "driverId": "equatorial-belt",

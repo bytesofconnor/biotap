@@ -989,10 +989,10 @@ const RAW_SPECIES: RawSpecies[] = [
       "lat": -8.302
     },
     "media": {
-      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg/3840px-006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg/960px-006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_%28cropped%29.jpg",
-      "photoCredit": "Wikimedia Commons",
-      "photoLicense": "Open license via Wikimedia Commons"
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/238348552/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/238348552/medium.jpg",
+      "photoCredit": "Paulo Mascaretti · CC0 · iNaturalist",
+      "photoLicense": ""
     },
     "storyTitle": "The Bill That Sheds Heat"
   },
@@ -1278,10 +1278,10 @@ const RAW_SPECIES: RawSpecies[] = [
       "lat": 1.002
     },
     "media": {
-      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg/3840px-Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg/960px-Shoebill_%28Balaeniceps_rex%29%2C_Uganda_%2852948709877%29.jpg",
-      "photoCredit": "Wikimedia Commons",
-      "photoLicense": "Open license via Wikimedia Commons"
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/110495071/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/110495071/medium.jpg",
+      "photoCredit": "Jean-Paul Boerekamps · CC0 · iNaturalist",
+      "photoLicense": ""
     },
     "storyTitle": "Stillness in the Papyrus"
   },
@@ -1452,10 +1452,10 @@ const RAW_SPECIES: RawSpecies[] = [
       "lat": 1.707
     },
     "media": {
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg/960px-Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg",
-      "photoCredit": "Wikimedia Commons",
-      "photoLicense": "Open license via Wikimedia Commons"
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/501168515/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/501168515/medium.jpeg",
+      "photoCredit": "Michel C · CC BY · iNaturalist",
+      "photoLicense": ""
     },
     "storyTitle": "A Nest Sealed in Wood"
   },
@@ -3630,10 +3630,10 @@ const RAW_SPECIES: RawSpecies[] = [
       "lat": -25.102
     },
     "media": {
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Gfp-red-kangaroo-side.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Gfp-red-kangaroo-side.jpg/960px-Gfp-red-kangaroo-side.jpg",
-      "photoCredit": "Wikimedia Commons",
-      "photoLicense": "Open license via Wikimedia Commons"
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/349636068/large.jpg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/349636068/medium.jpg",
+      "photoCredit": "Lachlan Copeland · CC BY-SA · iNaturalist",
+      "photoLicense": ""
     },
     "storyTitle": "Bounding the Red Interior"
   },
@@ -3776,10 +3776,10 @@ const RAW_SPECIES: RawSpecies[] = [
       "lat": -41.863
     },
     "media": {
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/Sarcophilus_harrisii_taranna.jpg",
-      "photoThumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sarcophilus_harrisii_taranna.jpg/960px-Sarcophilus_harrisii_taranna.jpg",
-      "photoCredit": "Wikimedia Commons",
-      "photoLicense": "Open license via Wikimedia Commons"
+      "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250404105/large.jpeg",
+      "photoThumbUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250404105/medium.jpeg",
+      "photoCredit": "Yoav Daniel Bar-Ness · CC BY · iNaturalist",
+      "photoLicense": ""
     },
     "storyTitle": "The Island's Night Scavenger"
   },
