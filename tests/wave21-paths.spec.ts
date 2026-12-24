@@ -167,6 +167,8 @@ test.describe("Wave 21 Learning Paths", () => {
     await expect(page.getByTestId("path-field-rule")).toBeVisible();
     await shot(page, "wave21-field-rule-390.png");
     await page.getByRole("button", { name: /Begin rounds/i }).click();
+    await expect(page.getByTestId("path-mobile-dossier")).toBeVisible();
+    await page.getByTestId("path-place-pin-cta").click();
 
     const canvas = page.locator(".maplibregl-canvas").first();
     await expect(canvas).toBeVisible({ timeout: 30_000 });
@@ -175,8 +177,8 @@ test.describe("Wave 21 Learning Paths", () => {
     await page.getByTestId("path-hint-button").click();
     await expect(page.getByTestId("path-hint-sheet")).toBeVisible();
     await shot(page, "wave21-hint-sheet-390.png");
-    // Second tap on Hint must close cleanly.
-    await page.getByTestId("path-hint-button").click();
+    // Field cues sits above the Hint bar; close via the dialog control.
+    await page.getByRole("button", { name: "Close" }).click();
     await expect(page.getByTestId("path-hint-sheet")).toHaveCount(0);
 
     const box = await canvas.boundingBox();
