@@ -73,6 +73,35 @@ body {
   --play-header-offset: calc(3.5rem + env(safe-area-inset-top));
 }
 
+.field-journal-backdrop {
+  opacity: 0;
+  transition: opacity 160ms var(--ease-calm);
+}
+.field-journal-root[data-open="true"] .field-journal-backdrop {
+  opacity: 1;
+}
+.field-journal-drawer {
+  transform: translateX(-104%);
+  transition: transform 280ms var(--ease-calm);
+}
+.field-journal-root[data-open="true"] .field-journal-drawer {
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-journal-backdrop,
+  .field-journal-drawer {
+    transition: opacity 160ms linear;
+  }
+  .field-journal-drawer {
+    transform: none;
+    opacity: 0;
+  }
+  .field-journal-root[data-open="true"] .field-journal-drawer {
+    opacity: 1;
+  }
+}
+
 .play-top-chrome {
   background: rgba(13, 25, 20, 0.95);
   border-bottom: 1px solid rgba(229, 213, 173, 0.14);

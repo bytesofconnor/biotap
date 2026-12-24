@@ -1,0 +1,113 @@
+import { expect, test, type Page } from "@playwright/test";
+import fs from "node:fs";
+
+const ARTIFACTS = "/opt/cursor/artifacts";
+
+async function seedFresh(page: Page) {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("biotap:v1:tutorialDone", "1");
+    window.localStorage.setItem(
+      "biotap:v1:settings",
+      JSON.stringify({
+        muted: true,
+        tapToConfirm: false,
+        holdToPlace: false,
+        dragGuardMs: 500,
+        pinchGuardMs: 500,
+        inertiaSensitivity: 0.7,
+        startOnTodaysGlobe: false,
+      }),
+    );
+  });
+}
+
+async function assertNoHorizontalOverflow(page: Page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  expect(overflow).toBeFalsy();
+}
+
+async function assertUniqueMarkIds(page: Page) {
+  const ids = await page.evaluate(() =>
+    [...document.querySelectorAll("linearGradient, radialGradient")].map((node) => node.id).filter(Boolean),
+  );
+  expect(ids.length).toBeGreaterThan(0);
+  expect(new Set(ids).size).toBe(ids.length);
+}
+
+async function waitForDrawerSettled(page: Page, testId: string) {
+  const drawer = page.getByTestId(testId);
+  await expect(drawer).toBeVisible();
+  await expect
+    .poll(async () => {
+      const box = await drawer.boundingBox();
+      return box?.x ?? -999;
+    })
+    .toBeGreaterThanOrEqual(0);
+}
+
+async function openSiteMenu(page: Page) {
+  await page.getByTestId("header-menu").click();
+  await expect(page.getByRole("dialog", { name: "BioTap" })).toBeVisible();
+  await waitForDrawerSettled(page, "site-nav-drawer");
+}
+
+test.describe("Field Journal mobile drawer", () => {
+  test.beforeAll(() => {
+    fs.mkdirSync(ARTIFACTS, { recursive: true });
+  });
+
+  for (const width of [360, 390] as const) {
+    test(`atlas and birds share the branded drawer at ${width}px`, async ({ page }) => {
+      await seedFresh(page);
+      await page.setViewportSize({ width, height: 844 });
+
+      await page.goto("/atlas");
+      await openSiteMenu(page);
+      const atlasDrawer = page.getByRole("dialog", { name: "BioTap" });
+      await expect(atlasDrawer.getByText("FIELD EDITION")).toBeVisible();
+      await expect(atlasDrawer.getByTestId("field-status-strip")).toContainText("0 day streak");
+      await expect(atlasDrawer.getByTestId("field-status-strip")).toContainText("Trail Scribe");
+      await expect(atlasDrawer.getByText(/0\/\d+ discovered · Start today's 5/)).toBeVisible();
+      await expect(atlasDrawer.getByRole("link", { name: /Field Atlas/ })).toHaveAttribute("aria-current", "page");
+      await expect(atlasDrawer.getByRole("link", { name: /Field Atlas/ })).toContainText("HERE");
+      await expect(page.getByTestId("download-for-flight")).toBeVisible();
+      await assertNoHorizontalOverflow(page);
+      await assertUniqueMarkIds(page);
+      const atlasBox = await atlasDrawer.boundingBox();
+      expect(atlasBox).toBeTruthy();
+      expect(atlasBox!.x).toBeGreaterThanOrEqual(0);
+      expect(atlasBox!.x + atlasBox!.width).toBeLessThanOrEqual(width + 1);
+      await page.screenshot({ path: `${ARTIFACTS}/field-journal-atlas-${width}.png` });
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog", { name: "BioTap" })).toHaveCount(0);
+
+      await page.goto("/birds");
+      await expect(page.getByTestId("play-menu-button")).toBeVisible();
+      await page.getByTestId("play-menu-button").click();
+      const birdsDrawer = page.getByTestId("play-nav-drawer");
+      await waitForDrawerSettled(page, "play-nav-drawer");
+      await expect(page.getByTestId("play-top-hud")).toBeVisible();
+      await expect(birdsDrawer.getByRole("link", { name: /Birds/ })).toHaveAttribute("aria-current", "page");
+      await expect(birdsDrawer.getByRole("link", { name: /Birds/ })).toContainText("HERE");
+      await expect(birdsDrawer.getByRole("button", { name: "Field Guide" })).toBeVisible();
+      await expect(birdsDrawer.getByText("FIELD EDITION")).toBeVisible();
+      await assertNoHorizontalOverflow(page);
+      await assertUniqueMarkIds(page);
+      await page.screenshot({ path: `${ARTIFACTS}/field-journal-birds-${width}.png` });
+
+      await birdsDrawer.getByRole("button", { name: "Field Guide" }).click();
+      await expect(page.getByTestId("play-nav-menu")).toHaveCount(0);
+      await expect(page.getByRole("heading", { name: "How to Read the Bare Planet" })).toBeVisible();
+    });
+  }
+
+  test("desktop TopNav stays a horizontal pill row", async ({ page }) => {
+    await seedFresh(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/atlas");
+    await expect(page.getByTestId("header-menu")).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Daily 5" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "BioTap" })).toHaveCount(0);
+    await page.screenshot({ path: `${ARTIFACTS}/field-journal-desktop-atlas.png` });
+  });
+});
