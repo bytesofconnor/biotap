@@ -32,6 +32,10 @@ type Props = {
   onPlayCall?: () => void;
   /** When true, always show binomial (Reveal / Field Guide). */
   revealed?: boolean;
+  /** Keep a compact call player beside the specimen when visuals are already visible. */
+  listenAlong?: boolean;
+  songCredit?: string | null;
+  songAttributionUrl?: string | null;
 };
 
 function SpecimenViewToggle({
@@ -129,6 +133,9 @@ export function FieldSpecimenCard({
   canPlayCall = false,
   onPlayCall,
   revealed = false,
+  listenAlong = false,
+  songCredit = null,
+  songAttributionUrl = null,
 }: Props) {
   const dossier = layout === "dossier";
   const mobile = layout === "mobile" || dossier;
@@ -191,7 +198,7 @@ export function FieldSpecimenCard({
               type="button"
               onClick={onInspectPhoto}
               aria-label={`Inspect ${species.commonName} photo`}
-              className={`group relative block w-full ${stacked ? "h-full" : "aspect-[4/3]"}`}
+              className={`group relative block w-full cursor-pointer ${stacked ? "h-full" : "aspect-[4/3]"}`}
             >
               <SpecimenPhoto
                 speciesId={species.id}
@@ -256,6 +263,25 @@ export function FieldSpecimenCard({
           </button>
         ) : null}
       </div>
+      {listenAlong && showPhoto && canPlayCall ? (
+        <div data-testid="birds-listen-player" className="mt-2 shrink-0">
+          <BirdWaveform playing={playingSong} className="h-8 w-full rounded-lg bg-black/25" />
+        </div>
+      ) : null}
+      {songCredit && songAttributionUrl ? (
+        <a
+          href={songAttributionUrl}
+          target="_blank"
+          rel="noreferrer"
+          title={songCredit}
+          aria-label={songCredit}
+          className="mt-2 block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"
+        >
+          {songCredit}
+        </a>
+      ) : songCredit ? (
+        <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{songCredit}</p>
+      ) : null}
       {dossier ? (
         <div className="shrink-0">
           <p
