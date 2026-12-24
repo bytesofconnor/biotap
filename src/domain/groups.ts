@@ -1,5 +1,6 @@
 export const GROUP_MIN_MEMBERS = 2;
 export const GROUP_MAX_MEMBERS = 20;
+export const GROUP_NAME_MAX = 40;
 export const INVITE_CODE_LENGTH = 8;
 
 const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -32,4 +33,23 @@ export function isPrivateGroupSize(memberCount: number): boolean {
 
 export function groupCapacityLabel(memberCount: number): string {
   return `${memberCount} / ${GROUP_MAX_MEMBERS} members · free private groups of ${GROUP_MIN_MEMBERS}–${GROUP_MAX_MEMBERS}`;
+}
+
+export function normalizeGroupName(name: string): string {
+  return name.replace(/\s+/g, " ").trim();
+}
+
+export function groupNameKey(name: string): string {
+  return normalizeGroupName(name).toLocaleLowerCase();
+}
+
+export function groupNamesMatch(left: string, right: string): boolean {
+  const a = groupNameKey(left);
+  const b = groupNameKey(right);
+  return Boolean(a) && a === b;
+}
+
+export function groupPagePath(inviteCode: string, notice?: "created" | "joined"): string {
+  const code = normalizeInviteCode(inviteCode);
+  return notice ? `/groups/${code}?${notice}=1` : `/groups/${code}`;
 }
