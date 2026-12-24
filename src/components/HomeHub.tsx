@@ -220,7 +220,7 @@ export function HomeHub() {
                   <Link
                     key={species.id}
                     href={`/atlas?species=${card.speciesId}`}
-                    className="card-interactive rounded-2xl p-2"
+                    className="card-interactive flex h-full flex-col rounded-2xl p-2"
                   >
                     <div className="relative mb-2 aspect-[4/3] overflow-hidden rounded-xl bg-black/30">
                       <SpecimenPhoto
@@ -234,14 +234,14 @@ export function HomeHub() {
                         {card.roundNumber}
                       </span>
                     </div>
-                    <p className="font-serif text-sm leading-snug text-[var(--ink-primary)]">{card.title}</p>
+                    <p className="mt-auto font-serif text-sm leading-snug text-[var(--ink-primary)]">{card.title}</p>
                   </Link>
                 );
               }
               return (
                 <article
                   key={`locked-${round.index}`}
-                  className="card-locked rounded-2xl p-2"
+                  className="card-locked flex h-full flex-col rounded-2xl p-2"
                 >
                   <span className="sr-only">Locked until today&apos;s Daily 5 is complete</span>
                   <div className="story-lock-plate relative mb-2 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
@@ -255,7 +255,7 @@ export function HomeHub() {
                       </svg>
                     </span>
                   </div>
-                  <p className="font-serif text-sm leading-snug text-[var(--ink-primary)]">{card.title}</p>
+                  <p className="mt-auto font-serif text-sm leading-snug text-[var(--ink-primary)]">{card.title}</p>
                 </article>
               );
             })}
@@ -266,7 +266,7 @@ export function HomeHub() {
         </section>
 
         <section className="grid gap-3 md:grid-cols-3">
-          <Link href="/play?mode=birds" className="card-interactive topo-card flex min-h-[156px] flex-col justify-between rounded-[24px] p-4">
+          <Link href="/play?mode=birds" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
             <div>
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">BIRDS MODE</p>
               <h3 className="font-serif mt-1 text-2xl">Birdsong</h3>
@@ -284,7 +284,7 @@ export function HomeHub() {
               ))}
             </div>
           </Link>
-          <Link href="/profile" className="card-interactive topo-card flex min-h-[156px] flex-col justify-between rounded-[24px] p-4">
+          <Link href="/profile" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
             <div>
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-emerald)]">NATURALIST RANK</p>
               <h3 className="font-serif mt-1 text-2xl">{rank.title}</h3>
@@ -296,7 +296,7 @@ export function HomeHub() {
               <div className="h-full bg-[var(--accent-emerald)]" style={{ width: `${mastery}%` }} />
             </div>
           </Link>
-          <Link href="/play?mode=endless" className="card-interactive topo-card flex min-h-[156px] flex-col justify-between rounded-[24px] p-4">
+          <Link href="/play?mode=endless" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
             <div>
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-secondary)]">PRACTICE</p>
               <h3 className="font-serif mt-1 text-2xl">Endless Field Run</h3>

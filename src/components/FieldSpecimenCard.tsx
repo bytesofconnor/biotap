@@ -12,7 +12,6 @@ import {
   taxonBadgeLabel,
 } from "@/domain/specimenCard";
 import type { Species } from "@/domain/types";
-import { detectDeviceTier, readDeviceSignals } from "@/lib/globeQuality";
 import { useInspectCopy } from "@/lib/inspectCopy";
 
 type Props = {
@@ -34,6 +33,39 @@ type Props = {
   /** When true, always show binomial (Reveal / Field Guide). */
   revealed?: boolean;
 };
+
+function SpecimenViewToggle({
+  prefer3d,
+  onPrefer3d,
+  overlay,
+}: {
+  prefer3d: boolean;
+  onPrefer3d: (next: boolean) => void;
+  overlay?: boolean;
+}) {
+  const segmentClass = (active: boolean) =>
+    `inline-flex h-11 min-h-11 w-full min-w-0 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-medium tracking-[0.02em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-1 ${
+      overlay ? "focus-visible:ring-offset-black/50" : "focus-visible:ring-offset-[var(--surface-card)]"
+    } ${active ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"}`;
+
+  return (
+    <div
+      className={`${
+        overlay ? "absolute bottom-2 left-2 z-[3] bg-black/55" : "mt-2 bg-white/5"
+      } inline-grid w-[10.5rem] grid-cols-2 rounded-full border border-white/10 p-1`}
+      data-testid="specimen-view-toggle"
+      role="group"
+      aria-label="Specimen view"
+    >
+      <button type="button" aria-pressed={prefer3d} onClick={() => onPrefer3d(true)} className={segmentClass(prefer3d)}>
+        3D
+      </button>
+      <button type="button" aria-pressed={!prefer3d} onClick={() => onPrefer3d(false)} className={segmentClass(!prefer3d)}>
+        Photo
+      </button>
+    </div>
+  );
+}
 
 function FieldSpecsStrip({
   range,
@@ -104,11 +136,14 @@ export function FieldSpecimenCard({
   const showBinomial = showBinomialOnSpecimenCard(species, revealed);
   const showHabitat = dossier || (!mobile && !compact);
   const modelUrl = species.media.model3dUrl;
-  const lowTier = typeof window !== "undefined" && detectDeviceTier(readDeviceSignals()) === "low";
-  const saveData =
-    typeof navigator !== "undefined" &&
-    Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
-  const [prefer3d, setPrefer3d] = useState(!(lowTier || saveData));
+  // Each species with a GLB opens on 3D. Photo is a per-species choice and
+  // does not persist across rounds, remounts, or prior visits.
+  const [prefer3d, setPrefer3d] = useState(true);
+  const [prefer3dSpeciesId, setPrefer3dSpeciesId] = useState(species.id);
+  if (prefer3dSpeciesId !== species.id) {
+    setPrefer3dSpeciesId(species.id);
+    setPrefer3d(true);
+  }
   const inspectCopy = useInspectCopy();
   const canShow3d = Boolean(showPhoto && modelUrl && specimens3d && prefer3d && stageActive);
   const cardPhotoUrl = species.media.photoThumbUrl || species.media.photoUrl;
@@ -177,64 +212,12 @@ export function FieldSpecimenCard({
           </div>
         )}
         {stacked && showPhoto && modelUrl && specimens3d && (
-          <div
-            className="absolute bottom-2 left-2 z-[3] inline-flex rounded-full border border-white/10 bg-black/55 p-1"
-            data-testid="specimen-view-toggle"
-            role="group"
-            aria-label="Specimen view"
-          >
-            <button
-              type="button"
-              aria-pressed={prefer3d}
-              onClick={() => setPrefer3d(true)}
-              className={`inline-flex h-11 min-h-11 items-center rounded-full px-3 text-xs ${
-                prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
-              }`}
-            >
-              3D
-            </button>
-            <button
-              type="button"
-              aria-pressed={!prefer3d}
-              onClick={() => setPrefer3d(false)}
-              className={`inline-flex h-11 min-h-11 items-center rounded-full px-3 text-xs ${
-                !prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
-              }`}
-            >
-              Photo
-            </button>
-          </div>
+          <SpecimenViewToggle prefer3d={prefer3d} onPrefer3d={setPrefer3d} overlay />
         )}
       </div>
 
       {showPhoto && modelUrl && specimens3d && !stacked && (
-        <div
-          className="mt-2 inline-flex rounded-full border border-white/10 bg-white/5 p-1"
-          data-testid="specimen-view-toggle"
-          role="group"
-          aria-label="Specimen view"
-        >
-          <button
-            type="button"
-            aria-pressed={prefer3d}
-            onClick={() => setPrefer3d(true)}
-            className={`inline-flex h-10 items-center rounded-full px-3 text-xs ${
-              prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
-            }`}
-          >
-            3D
-          </button>
-          <button
-            type="button"
-            aria-pressed={!prefer3d}
-            onClick={() => setPrefer3d(false)}
-            className={`inline-flex h-10 items-center rounded-full px-3 text-xs ${
-              !prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
-            }`}
-          >
-            Photo
-          </button>
-        </div>
+        <SpecimenViewToggle prefer3d={prefer3d} onPrefer3d={setPrefer3d} />
       )}
 
       {eyebrow && (

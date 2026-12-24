@@ -49,7 +49,7 @@ export function PracticePacksSection() {
       </div>
       <div
         ref={scroller}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-2 md:overflow-visible lg:grid-cols-3"
+        className="flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-2 md:overflow-visible lg:grid-cols-3"
         style={{ scrollPaddingLeft: 16, touchAction: "pan-x pan-y" }}
       >
         {PRACTICE_PACKS.map((pack, index) => {
@@ -59,7 +59,7 @@ export function PracticePacksSection() {
           const card = (
             <article
               data-pack-card
-              className={`${playable ? "card-interactive" : "card-locked"} topo-card min-h-[148px] w-[240px] shrink-0 snap-start rounded-[18px] p-4 md:w-auto ${
+              className={`${playable ? "card-interactive" : "card-locked"} topo-card flex h-full min-h-[168px] w-full flex-col rounded-[18px] p-4 ${
                 playable ? "" : "opacity-50"
               }`}
             >
@@ -67,20 +67,22 @@ export function PracticePacksSection() {
                 <PackIcon pack={pack} />
                 <span className="tnum text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">{String(index + 1).padStart(2, "0")}</span>
               </div>
-              <h3 className="font-serif mt-3 text-[22px] leading-tight text-white">{pack.title}</h3>
-              <p className="mt-1 line-clamp-2 text-sm text-[var(--ink-secondary)]">{pack.tagline}</p>
-              <p className="mt-3 text-[length:var(--text-xs)] text-[var(--ink-secondary)]">
+              <h3 className="font-serif mt-3 line-clamp-2 min-h-[2.5em] text-[22px] leading-tight text-white">{pack.title}</h3>
+              <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm text-[var(--ink-secondary)]">{pack.tagline}</p>
+              <p className="mt-auto pt-3 text-[length:var(--text-xs)] text-[var(--ink-secondary)]">
                 {playable ? (stat?.plays ? `Best ${stat.best}` : "Not played yet") : "More species coming soon"}
                 {doneToday ? " · ✓ Today" : ""}
               </p>
             </article>
           );
           return playable ? (
-            <Link key={pack.slug} href={`/play?pack=${pack.slug}`} className="block">
+            <Link key={pack.slug} href={`/play?pack=${pack.slug}`} className="flex w-[240px] shrink-0 snap-start self-stretch md:h-full md:w-auto">
               {card}
             </Link>
           ) : (
-            <div key={pack.slug}>{card}</div>
+            <div key={pack.slug} className="flex w-[240px] shrink-0 snap-start self-stretch md:h-full md:w-auto">
+              {card}
+            </div>
           );
         })}
       </div>

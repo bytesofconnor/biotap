@@ -85,6 +85,71 @@ describe("mobile play specimen card", () => {
     expect(clue.className).not.toMatch(/truncate|line-clamp-1/);
   });
 
+  it("defaults a registered 3D species to the model and keeps the 3D/Photo segments equal", async () => {
+    const user = userEvent.setup();
+    const species = getSpecies("african-grey-parrot");
+    render(
+      <FieldSpecimenCard
+        species={species}
+        showPhoto
+        playingSong={false}
+        onInspectPhoto={() => undefined}
+        variant="dock"
+        hideTitle
+        layout="dossier"
+      />,
+    );
+    expect(screen.getByTestId("specimen-3d-canvas")).toBeInTheDocument();
+    const toggle = screen.getByTestId("specimen-view-toggle");
+    const modelButton = screen.getByRole("button", { name: "3D" });
+    const photoButton = screen.getByRole("button", { name: "Photo" });
+    expect(modelButton).toHaveAttribute("aria-pressed", "true");
+    expect(photoButton).toHaveAttribute("aria-pressed", "false");
+    expect(toggle.className).toMatch(/grid-cols-2/);
+    expect(modelButton.className).toMatch(/w-full/);
+    expect(photoButton.className).toMatch(/w-full/);
+    expect(modelButton.className).toMatch(/min-h-11/);
+    expect(photoButton.className).toMatch(/min-h-11/);
+
+    await user.click(photoButton);
+    expect(screen.queryByTestId("specimen-3d-canvas")).not.toBeInTheDocument();
+    expect(photoButton).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("resets to 3D when the species changes after Photo was selected", async () => {
+    const user = userEvent.setup();
+    const parrot = getSpecies("african-grey-parrot");
+    const shoebill = getSpecies("shoebill");
+    const { rerender } = render(
+      <FieldSpecimenCard
+        species={parrot}
+        showPhoto
+        playingSong={false}
+        onInspectPhoto={() => undefined}
+        variant="dock"
+        hideTitle
+        layout="dossier"
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Photo" }));
+    expect(screen.getByRole("button", { name: "Photo" })).toHaveAttribute("aria-pressed", "true");
+
+    rerender(
+      <FieldSpecimenCard
+        species={shoebill}
+        showPhoto
+        playingSong={false}
+        onInspectPhoto={() => undefined}
+        variant="dock"
+        hideTitle
+        layout="dossier"
+      />,
+    );
+    expect(screen.getByRole("button", { name: "3D" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("specimen-3d-canvas")).toBeInTheDocument();
+    expect(SPECIMEN_MODELS.shoebill?.file).toBe("shoebill.48c79813.glb");
+  });
+
   it("shows Field Specs on the dossier and hides geographic binomials pre-guess", () => {
     const whale = getSpecies("whale-shark");
     const { rerender } = render(
