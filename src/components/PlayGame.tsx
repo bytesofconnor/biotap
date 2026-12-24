@@ -9,6 +9,7 @@ import { ChallengeError } from "@/components/ChallengeError";
 import { DriverBadge } from "@/components/DriverBadge";
 import { EarthForceCallout } from "@/components/EarthForceCallout";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { ArchiveDateNotice } from "@/components/ArchiveDateNotice";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { FieldSpecimenCard } from "@/components/FieldSpecimenCard";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
@@ -35,6 +36,13 @@ import { RevealOutcome } from "@/components/RevealOutcome";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { REALM_LOOKUP, SPECIES_BY_ID, SPECIES_CATALOG, getSpecies } from "@/data";
+import {
+  dailyDateIssue,
+  findDailyHistoryRun,
+  formatArchiveDayLabel,
+  shouldApplyLiveStreak,
+  shouldPersistFinishedRun,
+} from "@/domain/archive";
 import { discoverSpecies } from "@/domain/atlas";
 import {
   applyStreak,
@@ -85,6 +93,7 @@ import { playPinDrop, playRevealCue, playRoundAdvance } from "@/lib/sfx";
 import {
   findRunSafe,
   loadAtlas,
+  loadRuns,
   loadStats,
   persistAtlasRemote,
   persistRunRemote,
@@ -126,8 +135,8 @@ type Props = {
 };
 
 function resolveMode(
-  modeParam?: string,
-  dateParam?: string,
+  modeParam: string | undefined,
+  date: string,
   packParam?: string,
   challengeParam?: string,
 ): GameMode {
@@ -135,8 +144,14 @@ function resolveMode(
   if (packParam && isPackSlug(packParam)) return "pack";
   if (modeParam === "birds") return "birds";
   if (modeParam === "endless") return "endless";
-  if (dateParam && dateParam !== todayIso()) return "archive";
+  if (date !== todayIso()) return "archive";
   return "daily";
+}
+
+function existingDailyOrArchiveRun(date: string, mode: GameMode) {
+  if (mode === "birds") return findRunSafe(date, "birds");
+  if (mode === "daily" || mode === "archive") return findDailyHistoryRun(loadRuns(), date);
+  return undefined;
 }
 
 function readChallenge(challengeParam?: string): { payload: ChallengePayload | null; error: string | null } {
@@ -296,10 +311,19 @@ function PlayGameReady(props: Props) {
   const challengeParam = query.get("challenge") ?? props.challengeParam;
   const specimenParam = query.get("specimen") ?? props.specimenParam;
   const today = todayIso();
-  const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : today;
+  const guardArchiveDate =
+    Boolean(dateParam) &&
+    (modeParam ?? undefined) !== "birds" &&
+    !(packParam ?? undefined) &&
+    !(challengeParam ?? undefined) &&
+    !(specimenParam ?? undefined);
+  const dateIssue = guardArchiveDate && dateParam ? dailyDateIssue(dateParam, today) : null;
+  const date = dateParam && !dateIssue ? dateParam : today;
   const challengeState = readChallenge(challengeParam);
   const challenge = challengeState.payload;
-  const mode = resolveMode(modeParam, dateParam, packParam, challengeParam);
+  const mode = resolveMode(modeParam ?? undefined, date, packParam ?? undefined, challengeParam ?? undefined);
+  const savedDailyRun = existingDailyOrArchiveRun(date, mode);
+  const practiceReplay = replayParam === "1" && Boolean(savedDailyRun) && (mode === "daily" || mode === "archive" || mode === "birds");
   const pack = packParam && isPackSlug(packParam) ? getPack(packParam) : undefined;
   // Birds Mode shows the specimen by default. Only a dedicated by-ear pack
   // (Birdsong Masters) still hides the photo/3D model until a photo hint.
@@ -371,9 +395,8 @@ function PlayGameReady(props: Props) {
   }, [challenge, date, mode, pack, replayParam, replayNonce, specimenParam, specimenPreview]);
 
   const boot = useMemo(() => {
-    const replay = replayParam === "1";
-    if (!specimenPreview && (mode === "daily" || mode === "birds") && !replay) {
-      const existing = findRunSafe(date, mode);
+    if (!specimenPreview && (mode === "daily" || mode === "birds" || mode === "archive") && !practiceReplay) {
+      const existing = savedDailyRun;
       if (existing && existing.guesses.length >= puzzle.rounds.length) {
         return {
           finished: existing,
@@ -396,6 +419,7 @@ function PlayGameReady(props: Props) {
         packSlug: pack?.slug,
         specimenId: specimenPreview ? specimenParam : undefined,
         challenge: challengeParam,
+        replay: practiceReplay,
       }) &&
       sessionFitsRounds(session, puzzle.rounds)
     ) {
@@ -427,8 +451,9 @@ function PlayGameReady(props: Props) {
     date,
     mode,
     pack?.slug,
+    practiceReplay,
     puzzle.rounds,
-    replayParam,
+    savedDailyRun,
     specimenParam,
     specimenPreview,
   ]);
@@ -593,6 +618,7 @@ function PlayGameReady(props: Props) {
       packSlug: pack?.slug,
       specimenId: specimenPreview ? specimenParam : undefined,
       challenge: challengeParam,
+      replay: practiceReplay,
       roundIndex,
       guesses,
       pending,
@@ -606,6 +632,7 @@ function PlayGameReady(props: Props) {
     challengeParam,
     date,
     deductionHints,
+    practiceReplay,
     finished,
     guesses,
     mobilePhase,
@@ -842,19 +869,24 @@ function PlayGameReady(props: Props) {
       perfects: finalGuesses.filter((guess) => guess.percent >= 95).length,
       completedAt: new Date().toISOString(),
     };
-    upsertRun(result);
-    void persistRunRemote(result);
-    const stats = loadStats();
-    const streak =
-      mode === "daily" || mode === "birds" ? applyStreak(stats.streak, date) : stats.streak;
-    if (mode !== "pack" && mode !== "challenge" && !specimenPreview) {
-      saveStats({
-        streak: mode === "daily" ? streak : stats.streak,
-        totalRuns: stats.totalRuns + 1,
-        totalPerfects: stats.totalPerfects + result.perfects,
-        bestDailyScore: mode === "daily" ? Math.max(stats.bestDailyScore, result.totalScore) : stats.bestDailyScore,
-        birdsRuns: mode === "birds" ? stats.birdsRuns + 1 : stats.birdsRuns,
-      });
+    if (shouldPersistFinishedRun(practiceReplay)) {
+      upsertRun(result);
+      void persistRunRemote(result);
+      const stats = loadStats();
+      const applyLiveStreak = shouldApplyLiveStreak(mode, date, today, practiceReplay);
+      const streak = applyLiveStreak || mode === "birds" ? applyStreak(stats.streak, date) : stats.streak;
+      if (mode !== "pack" && mode !== "challenge" && !specimenPreview) {
+        saveStats({
+          streak: applyLiveStreak ? streak : stats.streak,
+          totalRuns: stats.totalRuns + 1,
+          totalPerfects: stats.totalPerfects + result.perfects,
+          bestDailyScore:
+            mode === "daily" || mode === "archive"
+              ? Math.max(stats.bestDailyScore, result.totalScore)
+              : stats.bestDailyScore,
+          birdsRuns: mode === "birds" ? stats.birdsRuns + 1 : stats.birdsRuns,
+        });
+      }
     }
     if (mode === "pack" && pack) {
       savePackStats(recordPackPlay(loadPackStats(), pack.slug, result.totalScore, date));
@@ -1114,6 +1146,10 @@ function PlayGameReady(props: Props) {
     return <ChallengeError message={challengeState.error} />;
   }
 
+  if (dateIssue) {
+    return <ArchiveDateNotice issue={dateIssue} />;
+  }
+
   if (!round || !species) return null;
 
   const kmLabel = currentGuess ? formatKm(currentGuess.distanceKm) : null;
@@ -1191,6 +1227,11 @@ function PlayGameReady(props: Props) {
       : mode === "challenge"
         ? "Challenge"
         : null;
+  const archiveBanner = practiceReplay
+    ? "Practice replay"
+    : mode === "archive"
+      ? `Archive · ${formatArchiveDayLabel(date)} · #${puzzle.puzzleNumber}`
+      : null;
   const mobileSpeciesPill =
     isMobile && mobileGlobeStep ? (
       <button
@@ -1249,6 +1290,14 @@ function PlayGameReady(props: Props) {
         modeLabel={playModeLabel}
         raiseForMenu={menuOpen}
       />
+      {archiveBanner && (
+        <p
+          data-testid="play-archive-banner"
+          className="shrink-0 truncate px-3.5 pb-1 text-center text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)] sm:px-5"
+        >
+          {archiveBanner}
+        </p>
+      )}
       <div className={`flex min-h-0 min-w-0 flex-1 ${isMobile ? "flex-col" : ""}`}>
       {isMobile && !finished && mobileDossier && (
         <section
@@ -2096,6 +2145,7 @@ function PlayGameReady(props: Props) {
             setNoteOpen(true);
           }}
           onToast={setToast}
+          practiceReplay={practiceReplay}
         />
       )}
 
