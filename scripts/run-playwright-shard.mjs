@@ -65,34 +65,91 @@ function listTests(files) {
   return tests;
 }
 
+// Measured CI seconds from the green 8-shard run, rounded up. Greedy packing
+// uses these so the slow globe and sheet specs stay spread across shards.
+const TEST_WEIGHTS = {
+  "Atlas 3D preview spacing and modal \u203a binomial and 3D Preview badge keep a non-zero gap without overflow on phone": 1,
+  "Atlas 3D preview spacing and modal \u203a clicking a 3D species opens the interactive preview and closes via button and Escape": 14,
+  "Atlas 3D preview spacing and modal \u203a desktop list and modal stay within the viewport": 6,
+  "Atlas 3D preview spacing and modal \u203a mobile species list uses page scroll instead of a clipped inner pane": 1,
+  "Atlas 3D preview spacing and modal \u203a species modal uses one sheet scroll and equal 3D/Photo toggle at 360px": 8,
+  "Atlas 3D preview spacing and modal \u203a species modal uses one sheet scroll and equal 3D/Photo toggle at 390px": 8,
+  "Atlas field guide and globe jump \u203a desktop keeps the globe beside filters and hides the jump pill": 1,
+  "Atlas field guide and globe jump \u203a info buttons, active strip, and sheet stay tappable at 390px": 9,
+  "Atlas field guide and globe jump \u203a jump pill appears only past the globe on a phone and frames once": 7,
+  "Birds Mode visuals \u203a 360px /birds stays proportional and can open a photo-only bird": 20,
+  "Birds Mode visuals \u203a 390px /birds shows toucan 3D, Play Call, and no photo hint": 18,
+  "Birds Mode visuals \u203a desktop /birds shows the specimen panel beside the globe": 14,
+  "Field Journal mobile drawer \u203a atlas and birds share the branded drawer at 360px": 14,
+  "Field Journal mobile drawer \u203a atlas and birds share the branded drawer at 390px": 14,
+  "Field Journal mobile drawer \u203a desktop TopNav stays a horizontal pill row": 1,
+  "Pack cards mobile overflow / truncation / border clip \u203a home packs + paths heading @ 1280\u00d7800": 2,
+  "Pack cards mobile overflow / truncation / border clip \u203a home packs + paths heading @ 360\u00d7780": 1,
+  "Pack cards mobile overflow / truncation / border clip \u203a home packs + paths heading @ 390\u00d7844": 1,
+  "Pack cards mobile overflow / truncation / border clip \u203a home packs + paths heading @ 402\u00d7874": 1,
+  "Pack cards mobile overflow / truncation / border clip \u203a home packs + paths heading @ 768\u00d71024": 1,
+  "Pack cards mobile overflow / truncation / border clip \u203a paths practice drills @ 1280\u00d7800": 2,
+  "Pack cards mobile overflow / truncation / border clip \u203a paths practice drills @ 360\u00d7780": 1,
+  "Pack cards mobile overflow / truncation / border clip \u203a paths practice drills @ 390\u00d7844": 1,
+  "Pack cards mobile overflow / truncation / border clip \u203a paths practice drills @ 402\u00d7874": 1,
+  "Pack cards mobile overflow / truncation / border clip \u203a paths practice drills @ 768\u00d71024": 1,
+  "Paths mobile polish (Option A) \u203a zero truncation + layout @ 1280\u00d7800": 1,
+  "Paths mobile polish (Option A) \u203a zero truncation + layout @ 360\u00d7780": 1,
+  "Paths mobile polish (Option A) \u203a zero truncation + layout @ 390\u00d7844": 1,
+  "Paths mobile polish (Option A) \u203a zero truncation + layout @ 402\u00d7874": 1,
+  "Paths mobile polish (Option A) \u203a zero truncation + layout @ 768\u00d71024": 1,
+  "Paths round layout (BIO-66) \u203a header, dossier/globe, and Field cues @ 1280\u00d7800": 42,
+  "Paths round layout (BIO-66) \u203a header, dossier/globe, and Field cues @ 360\u00d7780": 25,
+  "Paths round layout (BIO-66) \u203a header, dossier/globe, and Field cues @ 390\u00d7844": 32,
+  "Paths round layout (BIO-66) \u203a header, dossier/globe, and Field cues @ 402\u00d7874": 44,
+  "Paths round layout (BIO-66) \u203a header, dossier/globe, and Field cues @ 768\u00d71024": 25,
+  "Wave 20 profile, header, and atlas UX \u203a atlas mobile globe keeps toggles and key below the canvas": 7,
+  "Wave 20 profile, header, and atlas UX \u203a atlas species close stays compact": 1,
+  "Wave 20 profile, header, and atlas UX \u203a empty profile stays honest on mobile": 1,
+  "Wave 20 profile, header, and atlas UX \u203a legacy /stats redirects to /profile after the service worker is active": 1,
+  "Wave 20 profile, header, and atlas UX \u203a mobile header uses a Play pill and hamburger": 2,
+  "Wave 20 profile, header, and atlas UX \u203a populated profile shows real local scores": 1,
+  "Wave 21 Learning Paths \u203a exam plates, unit plate, offline paths fallback": 2,
+  "Wave 21 Learning Paths \u203a home card, profile certifications, storage isolation": 5,
+  "Wave 21 Learning Paths \u203a hub and detail screenshots + overflow": 6,
+  "Wave 21 Learning Paths \u203a session field rule, hint toggle, pin reveal": 24,
+  "daily persistence \u203a finishing Daily 5 survives reload, home, and return to play": 35,
+  "field scientist rankings \u203a rankings controls and honest offline state at 360": 1,
+  "field scientist rankings \u203a rankings controls and honest offline state at 390": 2,
+  "field scientist rankings \u203a rankings controls and honest offline state at desktop": 1,
+  "globe horizon occlusion \u203a atlas dots stay on the facing hemisphere and hide after a 180\u00b0 spin": 14,
+  "globe horizon occlusion \u203a play guess pin hides when the globe is spun to the far side": 9,
+  "mobile /play UX \u203a 3D snow leopard fills the dossier then the globe": 14,
+  "mobile /play UX \u203a Field Guide uses opaque header and footer that never cover scrolled rules": 10,
+  "mobile /play UX \u203a Hints opens an opaque sheet that stays open and toggles closed": 51,
+  "mobile /play UX \u203a MENU opens an opaque drawer that stays open and closes cleanly": 46,
+  "mobile /play UX \u203a clean dock keeps one unobstructed prompt above Hints and Settings": 12,
+  "mobile /play UX \u203a globe settings opens as an in-viewport opaque sheet": 32,
+  "mobile /play UX \u203a photo species starts on a full-screen dossier then a huge globe": 6,
+  "mobile /play UX \u203a species pill returns to the dossier without losing the round": 3,
+  "mobile /play audio \u203a Birds mode Play Call starts without a rejected play promise": 1,
+  "mobile /play audio \u203a bird mp3s serve audio/mpeg and 206 range responses": 6,
+  "mobile /play audio \u203a pin drop runs without rejected play promises and Sound stays hidden": 2,
+  "mobile UX polish \u203a dossier title hierarchy and slim 3D/Photo toggle": 1,
+  "mobile UX polish \u203a peek Field note toggle fits inside sheet at 360px": 4,
+  "mobile UX polish \u203a peek Field note toggle fits inside sheet at 390px": 12,
+  "mobile UX polish \u203a peek Field note toggle fits inside sheet at 430px": 6,
+  "mobile UX polish \u203a reveal sheet detents, whale shark copy, attribution clearance, and no hud scrim": 7,
+  "opens /play?specimen=snow-leopard offline from a cached /play shell": 6,
+  "play reveal and field note sheet \u203a This species reframes the camera and Hide forces clears the overlay": 13,
+  "play reveal and field note sheet \u203a peek hit and miss reveals stay readable at 390x844": 11,
+  "play reveal and field note sheet \u203a reveal sheet stays readable at 1280x800": 15,
+  "play reveal and field note sheet \u203a reveal sheet stays readable at 360x740": 8,
+  "play reveal and field note sheet \u203a reveal sheet stays readable at 390x844": 14,
+  "play reveal and field note sheet \u203a reveal sheet stays readable at 402x874": 12,
+  "play reveal and field note sheet \u203a reveal sheet stays readable at 768x1024": 13,
+  "play reveal and field note sheet \u203a scrolling the field note does not move the globe camera": 10,
+  "play reveal and field note sheet \u203a settings sheet exposes the Latitude guides toggle": 6,
+  "plays Daily 5 offline after Download for Flight": 32,
+};
+
 function testWeight(file, title) {
-  // Weights are rough CI seconds so greedy packing spreads the SwiftShader
-  // globe specs instead of leaving them clustered on one alphabetical shard.
-  if (file.includes("paths-round-layout")) return 120;
-  if (/MENU opens|globe settings opens|Hints opens|Daily 5 survives/.test(title)) return 110;
-  if (/clean dock/.test(title)) return 55;
-  if (/session field rule/.test(title)) return 50;
-  if (file.includes("play-reveal-sheet")) return 35;
-  if (file === "offline.spec.ts") return 25;
-  if (
-    file.includes("atlas-horizon") ||
-    file.includes("atlas-field-guide") ||
-    file.includes("birds-mode") ||
-    file.includes("atlas-3d") ||
-    file.includes("play-mobile-ux") ||
-    file.includes("field-journal-nav")
-  ) {
-    return 20;
-  }
-  if (
-    file.includes("wave21") ||
-    file.includes("mobile-ux-polish") ||
-    file.includes("wave20") ||
-    file.includes("rankings")
-  ) {
-    return 12;
-  }
-  return 4;
+  return TEST_WEIGHTS[title] ?? 20;
 }
 
 function assignShards(tests, total) {
