@@ -1,6 +1,6 @@
 # 3D Specimen Model Attribution
 
-Most BioTap specimen GLBs under `/public/models/` are **CC0 1.0 Universal** (Public Domain Dedication). The Whale Shark model and the Wave 24 TRELLIS.2 models are **not** CC0 1.0; see the separate non-CC0 section below.
+Most BioTap specimen GLBs under `/public/models/` are **CC0 1.0 Universal** (Public Domain Dedication). The Whale Shark model and the Wave 24–25 TRELLIS.2 models are **not** CC0 1.0; see the separate non-CC0 section below.
 
 ## Wave 22 — Grab3D CC0 batch (14 models)
 
@@ -95,7 +95,7 @@ Verified 2026-12-23. 47 models sourced from Mint.gg free CC0 releases and 1 (Ame
 
 Includes previously held heroes Giant River Otter, Komodo Dragon, and Platypus.
 
-## Separate Non-CC0 / AI-Generated models (4)
+## Separate Non-CC0 / AI-Generated models (6)
 
 These assets are **not** CC0 1.0. Keep them labeled separately from the CC0 roster.
 
@@ -105,6 +105,8 @@ These assets are **not** CC0 1.0. Keep them labeled separately from the CC0 rost
 | African Grey Parrot (`Psittacus erithacus`) | `african-grey-parrot.c8e63df4.glb` | 351956 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
 | Clouded Leopard (`Neofelis nebulosa`) | `clouded-leopard.1f2a0b1c.glb` | 471092 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
 | Maned Wolf (`Chrysocyon brachyurus`) | `maned-wolf.91f342f2.glb` | 256304 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Fennec Fox (`Vulpes zerda`) | `fennec-fox.3c825b77.glb` | 342512 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Keel-billed Toucan (`Ramphastos sulfuratus`) | `keel-billed-toucan.b3678a5a.glb` | 443076 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
 
 Shared TRELLIS.2 provenance:
 
@@ -119,5 +121,7 @@ Reference photos:
 - African Grey Parrot: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) — Toumoto(おぴ～＠コザクラインコ)　-> http://opi.toumoto.net — [https://commons.wikimedia.org/wiki/File:2007-10-28_AfricanGrayParrot_SideView_Meru.jpg](https://commons.wikimedia.org/wiki/File:2007-10-28_AfricanGrayParrot_SideView_Meru.jpg).
 - Clouded Leopard: [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — Daderot — [https://commons.wikimedia.org/wiki/File:Neofelis_nebulosa_macrosceloides_-_Museo_Civico_di_Storia_Naturale_Giacomo_Doria_-_Genoa,_Italy_-_DSC02745.JPG](https://commons.wikimedia.org/wiki/File:Neofelis_nebulosa_macrosceloides_-_Museo_Civico_di_Storia_Naturale_Giacomo_Doria_-_Genoa,_Italy_-_DSC02745.JPG).
 - Maned Wolf: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) — Jonathan Wilkins — [https://commons.wikimedia.org/wiki/File:Maned_wolf_walking_in_the_Serra_da_Canastra_against_a_white_background.png](https://commons.wikimedia.org/wiki/File:Maned_wolf_walking_in_the_Serra_da_Canastra_against_a_white_background.png).
+- Fennec Fox: [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) — Daderot — [https://commons.wikimedia.org/wiki/File:Vulpes_zerda_(Fennecus_zerda)_-_Museo_Civico_di_Storia_Naturale_Giacomo_Doria_-_Genoa,_Italy_-_DSC02615.JPG](https://commons.wikimedia.org/wiki/File:Vulpes_zerda_(Fennecus_zerda)_-_Museo_Civico_di_Storia_Naturale_Giacomo_Doria_-_Genoa,_Italy_-_DSC02615.JPG).
+- Keel-billed Toucan: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) — Nicolás Díez Cruz — [https://commons.wikimedia.org/wiki/File:Colores_en_Tuchín.jpg](https://commons.wikimedia.org/wiki/File:Colores_en_Tuchín.jpg).
 
-`european-bison.glb` was generated in the same Wave 24 batch and is intentionally unwired: the reference photo is black-and-white, so the texture is grayscale pending a color regeneration.
+`european-bison.glb` was generated in the same Wave 24 batch and is intentionally unwired: the reference photo is black-and-white, so the texture is grayscale pending a color regeneration. Wave 25 holds remaining: `blue-whale` (flat back slice), `hyacinth-macaw` (cropped tail), `rhinoceros-hornbill` (photo re-pick).

@@ -49,6 +49,8 @@ describe("daily selection", () => {
     expect(pool.some((species) => species.id === "african-grey-parrot")).toBe(true);
     expect(pool.some((species) => species.id === "clouded-leopard")).toBe(true);
     expect(pool.some((species) => species.id === "maned-wolf")).toBe(true);
+    expect(pool.some((species) => species.id === "fennec-fox")).toBe(true);
+    expect(pool.some((species) => species.id === "keel-billed-toucan")).toBe(true);
     expect(pool.some((species) => species.id === "european-bison")).toBe(false);
     expect(SPECIES_CATALOG.some((species) => species.id === "california-condor")).toBe(true);
     expect(pool.some((species) => species.id === "california-condor")).toBe(false);
