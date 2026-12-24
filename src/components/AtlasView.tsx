@@ -7,6 +7,7 @@ import { DriverIcon } from "@/components/art/BioTapIcons";
 import { artDriverId } from "@/components/art/artIds";
 import { EarthForcesLegend } from "@/components/EarthForcesLegend";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
+import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import { RealmMasteryCard } from "@/components/MasteryDashboard";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
@@ -30,6 +31,35 @@ import {
 } from "@/lib/earthForces/preference";
 import { readLatLinesPreference, subscribeLatLines } from "@/lib/geo/latitudeGuides";
 import { usePlayerStore } from "@/lib/player-store";
+
+function AtlasSpecimenViewToggle({
+  prefer3d,
+  onPrefer3d,
+}: {
+  prefer3d: boolean;
+  onPrefer3d: (next: boolean) => void;
+}) {
+  const segmentClass = (active: boolean) =>
+    `inline-flex h-11 min-h-11 w-full min-w-0 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-medium tracking-[0.02em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-card)] ${
+      active ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
+    }`;
+
+  return (
+    <div
+      className="mt-2 inline-grid w-[10.5rem] grid-cols-2 rounded-full border border-white/10 bg-white/5 p-1"
+      data-testid="atlas-specimen-view-toggle"
+      role="group"
+      aria-label="Specimen view"
+    >
+      <button type="button" aria-pressed={prefer3d} onClick={() => onPrefer3d(true)} className={segmentClass(prefer3d)}>
+        3D
+      </button>
+      <button type="button" aria-pressed={!prefer3d} onClick={() => onPrefer3d(false)} className={segmentClass(!prefer3d)}>
+        Photo
+      </button>
+    </div>
+  );
+}
 
 const DRIVER_SESSION_KEY = "biotap.atlas.driver";
 
@@ -65,6 +95,18 @@ export function AtlasView() {
       return null;
     }
   });
+  const [prefer3d, setPrefer3d] = useState(true);
+  const [prefer3dSpeciesId, setPrefer3dSpeciesId] = useState<string | null>(null);
+  if (selected && prefer3dSpeciesId !== selected.id) {
+    setPrefer3dSpeciesId(selected.id);
+    setPrefer3d(true);
+  }
+
+  const closeSelected = () => {
+    // Unmounting LazySpecimenViewer3D runs SpecimenViewer3D cleanup, which
+    // disposes the shared WebGL session when no mounts remain (iOS-safe).
+    setSelected(null);
+  };
 
   const chooseDriver = (next: DriverId | "all") => {
     window.sessionStorage.setItem(DRIVER_SESSION_KEY, next);
@@ -279,23 +321,37 @@ export function AtlasView() {
                     key={species.id}
                     type="button"
                     onClick={() => setSelected(species)}
-                    className="mb-2 flex min-h-11 w-full items-center gap-3 rounded-xl bg-black/20 p-2 text-left hover:bg-black/30"
+                    data-testid={`atlas-species-row-${species.id}`}
+                    aria-label={
+                      species.media.model3dUrl
+                        ? `${species.commonName}, open 3D preview`
+                        : `Open ${species.commonName}`
+                    }
+                    className="mb-2 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl bg-black/20 p-2 text-left hover:bg-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)]"
                   >
                     <SpecimenPhoto
                       speciesId={species.id}
                       src={species.media.photoThumbUrl}
-                      alt={species.commonName}
+                      alt=""
                       variant="thumb"
-                      className="h-12 w-12 rounded-lg"
+                      className="h-12 w-12 shrink-0 rounded-lg"
                     />
-                    <span>
+                    <span className="min-w-0 flex-1">
                       <span className="block font-serif">{species.commonName}</span>
-                      <span className="text-xs italic text-[#9aaba3]">{species.binomial}</span>
-                      {species.media.model3dUrl && (
-                        <span className="mt-0.5 inline-flex rounded-full border border-[#e6a84c]/35 px-1.5 text-[11px] tracking-[0.04em] text-[#e6a84c]">
-                          3D Preview
-                        </span>
-                      )}
+                      <span
+                        data-testid={`atlas-species-meta-${species.id}`}
+                        className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1"
+                      >
+                        <span className="text-xs italic text-[#9aaba3]">{species.binomial}</span>
+                        {species.media.model3dUrl ? (
+                          <span
+                            data-testid={`atlas-3d-badge-${species.id}`}
+                            className="inline-flex shrink-0 rounded-full border border-[#e6a84c]/35 bg-[#e6a84c]/12 px-1.5 py-0.5 text-[11px] tracking-[0.04em] text-[#e6a84c]"
+                          >
+                            3D Preview
+                          </span>
+                        ) : null}
+                      </span>
                     </span>
                   </button>
                 ))}
@@ -320,35 +376,69 @@ export function AtlasView() {
       </div>
       <AccessibleDialog
         open={Boolean(selected)}
-        onClose={() => setSelected(null)}
+        onClose={closeSelected}
         labelledBy="atlas-species-title"
-        className="topo-card relative z-10 w-full max-w-3xl rounded-[24px] p-4"
+        describedBy="atlas-species-desc"
+        className="topo-card relative z-10 flex max-h-[min(92dvh,calc(100dvh-1.5rem))] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] p-4"
       >
         {selected && (
           <>
-            <div className="flex items-start gap-3">
+            <div className="flex shrink-0 items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <h2 id="atlas-species-title" className="font-serif text-2xl leading-tight">
+                  {selected.commonName}
+                </h2>
+                <p className="text-sm italic text-[var(--ink-secondary)]">{selected.binomial}</p>
+                <p
+                  id="atlas-species-desc"
+                  className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)]"
+                >
+                  {selected.realm} · {selected.fieldNote.family} · {selected.biomeCue}
+                </p>
+              </div>
+              <ModalCloseButton onClick={closeSelected} testId="atlas-species-close" />
+            </div>
+            {selected.media.model3dUrl ? (
+              <div data-testid="atlas-species-3d" className="mt-3 min-h-0 shrink-0 overflow-hidden rounded-xl">
+                {prefer3d ? (
+                  <LazySpecimenViewer3D
+                    speciesId={selected.id}
+                    modelUrl={selected.media.model3dUrl}
+                    photoUrl={selected.media.photoThumbUrl || selected.media.photoUrl}
+                    commonName={selected.commonName}
+                    enabled
+                    inspect
+                    hideInspectBadge
+                    onInspect={() => setPrefer3d(false)}
+                  />
+                ) : (
+                  <SpecimenPhoto
+                    speciesId={selected.id}
+                    src={selected.media.photoThumbUrl || selected.media.photoUrl}
+                    alt={selected.commonName}
+                    variant="plate"
+                    className="aspect-[4/3] w-full rounded-xl"
+                  />
+                )}
+                <AtlasSpecimenViewToggle prefer3d={prefer3d} onPrefer3d={setPrefer3d} />
+              </div>
+            ) : (
               <SpecimenPhoto
                 speciesId={selected.id}
                 src={selected.media.photoThumbUrl}
                 alt={selected.commonName}
                 variant="thumb"
-                className="h-20 w-20 shrink-0 rounded-xl"
+                className="mt-3 h-20 w-20 rounded-xl"
               />
-              <div className="min-w-0 flex-1">
-                <h2 id="atlas-species-title" className="font-serif text-2xl">{selected.commonName}</h2>
-                <p className="text-sm italic text-[var(--ink-secondary)]">{selected.binomial}</p>
-                <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-emerald)]">
-                  {selected.realm} · {selected.fieldNote.family} · {selected.biomeCue}
-                </p>
-              </div>
-              <ModalCloseButton onClick={() => setSelected(null)} testId="atlas-species-close" />
-            </div>
-            <p className="mt-3 text-sm text-[var(--ink-primary)]">{selected.whyHere}</p>
-            <p className="mt-2 text-sm text-[var(--ink-secondary)]">{selected.fieldNote.fieldCues}</p>
-            <p className="mt-2 text-sm text-[var(--ink-secondary)]">{selected.fieldNote.body}</p>
-            {selected.provenanceLabel && (
-              <p className="mt-2 text-[length:var(--text-xs)] text-[var(--ink-muted)]">{selected.provenanceLabel}</p>
             )}
+            <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
+              <p className="text-sm text-[var(--ink-primary)]">{selected.whyHere}</p>
+              <p className="mt-2 text-sm text-[var(--ink-secondary)]">{selected.fieldNote.fieldCues}</p>
+              <p className="mt-2 text-sm text-[var(--ink-secondary)]">{selected.fieldNote.body}</p>
+              {selected.provenanceLabel ? (
+                <p className="mt-2 text-[length:var(--text-xs)] text-[var(--ink-muted)]">{selected.provenanceLabel}</p>
+              ) : null}
+            </div>
           </>
         )}
       </AccessibleDialog>

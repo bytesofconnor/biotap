@@ -83,7 +83,7 @@ export function AccessibleDialog({
       }
     >
       {closeOnBackdrop && (
-        <div className="absolute inset-0 cursor-default" aria-hidden="true" onClick={onClose} />
+        <div className="absolute inset-0 cursor-pointer" aria-hidden="true" onClick={onClose} />
       )}
       <div
         ref={dialogRef}
