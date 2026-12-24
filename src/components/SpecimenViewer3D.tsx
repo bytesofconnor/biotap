@@ -116,7 +116,7 @@ export function SpecimenViewer3D({
         const buffer = await response.arrayBuffer();
         if (cancelled || !sharedViewer) return;
         sharedViewer.clear();
-        await sharedViewer.load(buffer);
+        await sharedViewer.load(buffer, speciesId);
       } catch {
         if (!cancelled) {
           setFailed(true);

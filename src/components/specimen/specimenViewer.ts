@@ -16,7 +16,7 @@ export type SpecimenViewerOptions = {
 
 export type SpecimenViewer = {
   canvas: HTMLCanvasElement;
-  load: (glb: ArrayBuffer) => Promise<void>;
+  load: (glb: ArrayBuffer, speciesId?: string) => Promise<void>;
   clear: () => void;
   setMode: (mode: "card" | "inspect") => void;
   introSwivel: () => void;
@@ -25,6 +25,35 @@ export type SpecimenViewer = {
   renderOnce: () => void;
   dispose: () => void;
 };
+
+/** Shared card/inspect camera yaw. Species offsets are added on top of this. */
+export const SPECIMEN_BASE_AZIMUTH = Math.PI * 0.72;
+
+/**
+ * Per-species yaw so a model's authored forward axis faces the camera.
+ * Snow Leopard's GLB is authored ~130° off the shared default, which otherwise
+ * opens on the tail / 3-quarter rear.
+ */
+const SPECIES_DEFAULT_AZIMUTH_OFFSET: Record<string, number> = {
+  "snow-leopard": -Math.PI * 0.72,
+};
+
+export function specimenDefaultAzimuth(speciesId?: string | null): number {
+  if (!speciesId) return SPECIMEN_BASE_AZIMUTH;
+  return SPECIMEN_BASE_AZIMUTH + (SPECIES_DEFAULT_AZIMUTH_OFFSET[speciesId] ?? 0);
+}
+
+/** Intro yaw. Snow Leopard completes a full turn so load and reset both settle front-facing. */
+const SPECIES_INTRO_SWEEP: Record<string, number> = {
+  "snow-leopard": Math.PI * 2,
+};
+
+const DEFAULT_INTRO_SWEEP = THREE.MathUtils.degToRad(300);
+
+export function specimenIntroSweep(speciesId?: string | null): number {
+  if (!speciesId) return DEFAULT_INTRO_SWEEP;
+  return SPECIES_INTRO_SWEEP[speciesId] ?? DEFAULT_INTRO_SWEEP;
+}
 
 function contactShadowTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -126,7 +155,8 @@ export function createSpecimenViewer(canvas: HTMLCanvasElement, options: Specime
   let introActive = false;
   let lost = false;
   let disposed = false;
-  const defaultAzimuth = Math.PI * 0.72;
+  let defaultAzimuth = SPECIMEN_BASE_AZIMUTH;
+  let introSweep = DEFAULT_INTRO_SWEEP;
   const defaultPolar = THREE.MathUtils.degToRad(74);
 
   const invalidate = () => {
@@ -146,7 +176,7 @@ export function createSpecimenViewer(canvas: HTMLCanvasElement, options: Specime
       const t = Math.min(1, intro);
       const eased = 1 - (1 - t) ** 3;
       const spherical = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-      spherical.theta = defaultAzimuth + THREE.MathUtils.degToRad(300) * eased;
+      spherical.theta = defaultAzimuth + introSweep * eased;
       spherical.phi = defaultPolar;
       camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(spherical));
       camera.lookAt(controls.target);
@@ -205,7 +235,9 @@ export function createSpecimenViewer(canvas: HTMLCanvasElement, options: Specime
 
   return {
     canvas,
-    async load(glb: ArrayBuffer) {
+    async load(glb: ArrayBuffer, speciesId?: string) {
+      defaultAzimuth = specimenDefaultAzimuth(speciesId);
+      introSweep = specimenIntroSweep(speciesId);
       const parsed = await loader.parseAsync(glb, "");
       if (model) {
         disposeObject3D(model);
