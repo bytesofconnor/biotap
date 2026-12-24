@@ -67,9 +67,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     env:
-      E2E_SHARD: ${{ matrix.shard }}/4
+      E2E_SHARD: ${{ matrix.shard }}/5
       # Globe checks are SwiftShader/CPU bound; extra Chromium contexts on one
       # runner slow each other down. Shard across jobs instead.
       E2E_CONCURRENCY: "1"
@@ -113,7 +113,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -146,10 +146,11 @@ jobs:
       # precache list so offline install can finish.
       - run: node scripts/generate-offline-manifest.mjs
       # Duration-balanced shards keep the slow globe specs from clustering.
-      # Four Playwright shards plus four UI-invariant shards leave each job
-      # under 5 minutes and cut the runner queue that more jobs created.
+      # Five Playwright shards plus five UI-invariant shards keep each job
+      # well under 5 minutes. Four shards left the slowest UI job at 261s,
+      # and the overall check then waited on that job.
       # One worker avoids SwiftShader/CPU contention on the 4-vCPU runner.
-      - run: npm run test:playwright:shard -- --shard=${{ matrix.shard }}/4 --workers=1 --reporter=list
+      - run: npm run test:playwright:shard -- --shard=${{ matrix.shard }}/5 --workers=1 --reporter=list
 
   # Keep the required status check name `check` so existing branch protection
   # and auto-merge rules continue to wait on a single aggregator job.
