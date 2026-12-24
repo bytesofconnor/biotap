@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
 import { careerRankCrestId } from "@/components/art/artIds";
+import { ArchiveCalendar } from "@/components/ArchiveCalendar";
 import { FieldLogStrip } from "@/components/MasteryDashboard";
 import { ProfilePathsSection } from "@/components/paths/ProfilePathsSection";
 import { AppShell } from "@/components/AppShell";
@@ -285,12 +286,7 @@ export function ProfileView() {
           )}
         </section>
 
-        {/*
-          PR #28 ArchiveCalendar seam:
-          Once cursor/archive-calendar-99f8 merges, mount <ArchiveCalendar /> here as a
-          stacked section directly under Recent Daily scores. Do not duplicate that
-          calendar in this redesign, and do not pull PR #28 commits onto this branch.
-        */}
+        <ArchiveCalendar />
 
         <section className="topo-card rounded-[24px] p-4">
           <h2 className="font-serif text-[length:var(--text-lg)]">Accuracy & scoring</h2>
@@ -330,6 +326,9 @@ export function ProfileView() {
           <p className="mt-2 flex items-center gap-1.5 text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
             <TargetIcon />
             Bullseyes land within 250 km or score 90%+.
+          </p>
+          <p className="mt-1 text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
+            Avg Daily 5 includes live days and catch-up archive plays.
           </p>
         </section>
 
