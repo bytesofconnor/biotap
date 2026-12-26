@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -203,10 +204,18 @@ async function requireOwner(
   return member;
 }
 
+async function requireSignedInUser(ctx: MutationCtx) {
+  const userId = await getAuthUserId(ctx);
+  if (!userId) throw new Error("Sign in to use this group action.");
+  const user = await ctx.db.get("users", userId);
+  if (!user) throw new Error("Sign in to use this group action.");
+  return { userId, user };
+}
+
 export const createGroup = mutation({
   args: {
     name: v.string(),
-    ownerId: v.id("users"),
+    ownerId: v.optional(v.id("users")),
     description: v.optional(v.string()),
     emblem: v.optional(v.string()),
   },
@@ -215,15 +224,14 @@ export const createGroup = mutation({
     inviteCode: v.string(),
   }),
   handler: async (ctx, args) => {
-    const owner = await ctx.db.get("users", args.ownerId);
-    if (!owner) throw new Error("Sign in to create a group.");
+    const { userId: ownerId, user: owner } = await requireSignedInUser(ctx);
     const name = validateGroupName(args.name.trim() || "Field Circle");
     const inviteCode = await uniqueInviteCode(ctx);
     const createdAt = nowIso();
     const groupId = await ctx.db.insert("groups", {
       name,
       inviteCode,
-      ownerId: args.ownerId,
+      ownerId,
       description: validateGroupDescription(args.description),
       emblem: normalizeGroupEmblem(args.emblem),
       maxMembers: GROUP_MAX_MEMBERS,
@@ -232,8 +240,8 @@ export const createGroup = mutation({
     });
     await ctx.db.insert("groupMembers", {
       groupId,
-      userId: args.ownerId,
-      displayName: owner.displayName,
+      userId: ownerId,
+      displayName: owner.displayName ?? owner.name,
       role: "owner",
       joinedAt: createdAt,
     });
@@ -244,27 +252,27 @@ export const createGroup = mutation({
 export const joinGroupByCode = mutation({
   args: {
     inviteCode: v.string(),
-    userId: v.id("users"),
+    userId: v.optional(v.id("users")),
   },
   returns: v.id("groups"),
   handler: async (ctx, args) => {
+    const { userId, user } = await requireSignedInUser(ctx);
     const inviteCode = normalizeInviteCode(args.inviteCode);
     const group = await findGroupByInvite(ctx, inviteCode);
     if (!group) throw new Error("No group matches that invite code.");
     const existing = await ctx.db
       .query("groupMembers")
-      .withIndex("by_group_user", (q) => q.eq("groupId", group._id).eq("userId", args.userId))
+      .withIndex("by_group_user", (q) => q.eq("groupId", group._id).eq("userId", userId))
       .unique();
     if (existing) return group._id;
     const members = await loadMembers(ctx, group._id);
     if (members.length >= Math.min(group.maxMembers, GROUP_MAX_MEMBERS)) {
       throw new Error("This group has reached its maximum of 20 members.");
     }
-    const user = await ctx.db.get("users", args.userId);
     await ctx.db.insert("groupMembers", {
       groupId: group._id,
-      userId: args.userId,
-      displayName: user?.displayName,
+      userId,
+      displayName: user.displayName ?? user.name,
       role: "member",
       joinedAt: nowIso(),
     });
@@ -289,6 +297,7 @@ export const createPlayerGroup = mutation({
   }),
   handler: async (ctx, args) => {
     const playerKey = requirePlayerKey(args.playerKey);
+    const userId = (await getAuthUserId(ctx)) ?? undefined;
     const name = validateGroupName(args.name);
     const duplicate = await ownerDuplicate(ctx, playerKey, name);
     if (duplicate) throw new Error(`A group named "${duplicate.name}" already exists.`);
@@ -297,7 +306,7 @@ export const createPlayerGroup = mutation({
     const groupId = await ctx.db.insert("groups", {
       name,
       inviteCode,
-      ownerId: args.userId,
+      ownerId: userId,
       ownerPlayerKey: playerKey,
       description: validateGroupDescription(args.description),
       emblem: normalizeGroupEmblem(args.emblem),
@@ -307,7 +316,7 @@ export const createPlayerGroup = mutation({
     });
     await ctx.db.insert("groupMembers", {
       groupId,
-      userId: args.userId,
+      userId,
       playerKey,
       displayName: args.displayName.trim() || "Naturalist",
       avatarEmblem: args.avatarEmblem,
@@ -335,11 +344,12 @@ export const joinPlayerGroup = mutation({
   }),
   handler: async (ctx, args) => {
     const playerKey = requirePlayerKey(args.playerKey);
+    const userId = (await getAuthUserId(ctx)) ?? undefined;
     const inviteCode = normalizeInviteCode(args.inviteCode);
     if (!isValidInviteCode(inviteCode)) throw new Error("Enter a valid 8-character invite code.");
     const group = await findGroupByInvite(ctx, inviteCode);
     if (!group) throw new Error("No group matches that invite code.");
-    const existing = await findMembership(ctx, group._id, playerKey, args.userId);
+    const existing = await findMembership(ctx, group._id, playerKey, userId);
     if (existing) {
       if (!existing.playerKey) {
         await ctx.db.patch("groupMembers", existing._id, {
@@ -355,7 +365,7 @@ export const joinPlayerGroup = mutation({
     }
     await ctx.db.insert("groupMembers", {
       groupId: group._id,
-      userId: args.userId,
+      userId,
       playerKey,
       displayName: args.displayName.trim() || "Naturalist",
       avatarEmblem: args.avatarEmblem,

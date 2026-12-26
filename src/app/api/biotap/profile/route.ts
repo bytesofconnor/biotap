@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ConvexHttpClient } from "convex/browser";
+import { createConvexServerClient } from "@/lib/convexServer";
 import { makeFunctionReference } from "convex/server";
 
 type RemoteProfile = {
@@ -54,7 +54,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "A field notebook key is required." }, { status: 400 });
   }
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     const profile = await client.query(getPlayerProfile, { playerKey });
     return NextResponse.json({ ok: true, mode: "convex", profile });
   } catch {
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "A field notebook key is required." }, { status: 400 });
   }
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     const profile = await client.mutation(updatePlayerProfile, {
       playerKey,
       displayName: asString(body.displayName),
@@ -107,7 +107,7 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ ok: false, error: "A field notebook key is required." }, { status: 400 });
   }
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     const result = await client.mutation(deletePlayerProfile, { playerKey });
     return NextResponse.json({ ok: true, mode: "convex", ...result });
   } catch {

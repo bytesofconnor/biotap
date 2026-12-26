@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
+import { createConvexServerClient } from "@/lib/convexServer";
 import { isModeRunMode, validateModeRun, type ModeRunMode } from "@/domain/modeRuns";
 import { isValidDateKey, utcDateKey } from "@/domain/rankings";
 
@@ -151,7 +152,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const client = new ConvexHttpClient(convexUrl()!);
+    const client = await createConvexServerClient(convexUrl()!);
     const result = await client.mutation(submitModeRun, {
       mode,
       playerKey,

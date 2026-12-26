@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
@@ -129,13 +130,21 @@ export const upsertEntry = mutation({
     const bestPercent = assertBestPercent(args.bestPercent);
     const bestPoints = assertBestPoints(args.bestPoints);
     const timesSeen = assertTimesSeen(args.timesSeen);
+    const userId = (await getAuthUserId(ctx)) ?? undefined;
 
-    const existing = await ctx.db
+    const existingByPlayer = await ctx.db
       .query("atlasEntries")
       .withIndex("by_player_species", (q) =>
         q.eq("playerKey", playerKey).eq("speciesId", speciesId),
       )
       .unique();
+    const existingByUser = userId
+      ? await ctx.db
+          .query("atlasEntries")
+          .withIndex("by_user_species", (q) => q.eq("userId", userId).eq("speciesId", speciesId))
+          .unique()
+      : null;
+    const existing = existingByPlayer ?? existingByUser;
 
     if (existing) {
       const nextPercent = Math.max(existing.bestPercent ?? existing.bestPct ?? 0, bestPercent);
@@ -147,12 +156,15 @@ export const upsertEntry = mutation({
         timesSeen: Math.max(existing.timesSeen ?? 0, timesSeen),
         lastMode: args.lastMode,
         discoveredAt: earlierIso(existing.discoveredAt, discoveredAt),
+        userId: userId ?? existing.userId,
+        playerKey: existing.playerKey ?? playerKey,
       });
       return existing._id;
     }
 
     return await ctx.db.insert("atlasEntries", {
       playerKey,
+      userId,
       speciesId,
       discoveredAt,
       bestPercent,

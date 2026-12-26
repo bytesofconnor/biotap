@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
+import { createConvexServerClient } from "@/lib/convexServer";
 
 type RemoteGroup = {
   groupId: string;
@@ -115,7 +115,7 @@ export async function GET(request: Request) {
   const code = params.get("code")?.trim() ?? "";
   const dateKey = params.get("dateKey")?.trim() || undefined;
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     if (code) {
       const group = await client.query(getPlayerGroup, { inviteCode: code, dateKey });
       return NextResponse.json({ ok: true, mode: "convex", group });
@@ -145,7 +145,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "A field notebook key is required." }, { status: 400 });
   }
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     if (action === "create") {
       const result = await client.mutation(createPlayerGroup, {
         playerKey,
