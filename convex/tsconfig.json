@@ -20,6 +20,6 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["./**/*", "../src/domain/rankings.ts", "../src/domain/percentile.ts"],
+  "include": ["./**/*", "../src/domain/rankings.ts", "../src/domain/percentile.ts", "../src/domain/groups.ts", "../src/domain/fieldDossier.ts", "../src/domain/types.ts"],
   "exclude": ["./_generated"]
 }

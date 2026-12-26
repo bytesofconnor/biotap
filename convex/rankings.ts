@@ -421,14 +421,30 @@ async function refreshGroupBoards(
   userId: Id<"users"> | undefined,
   mode: RankingMode,
   dateKey: string,
+  playerKey?: string,
 ): Promise<void> {
-  if (!userId) return;
-  const memberships = await ctx.db
-    .query("groupMembers")
-    .withIndex("by_user", (q) => q.eq("userId", userId))
-    .take(GROUP_MEMBER_CAP);
-  for (const membership of memberships) {
-    await refreshOneGroup(ctx, membership.groupId, mode, dateKey);
+  const seen = new Set<string>();
+  if (userId) {
+    const memberships = await ctx.db
+      .query("groupMembers")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .take(GROUP_MEMBER_CAP);
+    for (const membership of memberships) {
+      if (seen.has(membership.groupId)) continue;
+      seen.add(membership.groupId);
+      await refreshOneGroup(ctx, membership.groupId, mode, dateKey);
+    }
+  }
+  if (playerKey) {
+    const memberships = await ctx.db
+      .query("groupMembers")
+      .withIndex("by_playerKey", (q) => q.eq("playerKey", playerKey))
+      .take(GROUP_MEMBER_CAP);
+    for (const membership of memberships) {
+      if (seen.has(membership.groupId)) continue;
+      seen.add(membership.groupId);
+      await refreshOneGroup(ctx, membership.groupId, mode, dateKey);
+    }
   }
 }
 
@@ -453,9 +469,10 @@ async function refreshOneGroup(
   const monthPeriod = monthKey(dateKey);
 
   for (const member of members) {
-    const playerKey = await playerKeyForUser(ctx, member.userId);
+    const playerKey =
+      member.playerKey ?? (member.userId ? await playerKeyForUser(ctx, member.userId) : null);
     if (!playerKey) {
-      dayScores.push({ playerKey: member.userId, score: null });
+      dayScores.push({ playerKey: member.userId ?? member._id, score: null });
       monthAvgs.push(null);
       allAvgs.push(null);
       continue;
@@ -779,7 +796,7 @@ export const submitOfficialDailyRun = mutation({
     await upsertDayEntry(ctx, rollup);
     await upsertMonthEntry(ctx, rollup);
     await upsertAllTimeEntry(ctx, rollup);
-    await refreshGroupBoards(ctx, args.userId, args.mode, args.dateKey);
+    await refreshGroupBoards(ctx, args.userId, args.mode, args.dateKey, playerKey);
 
     if (!runId) throw new Error("Failed to record official daily run.");
     return { ok: true, reason: null, firstFinish: true, runId };

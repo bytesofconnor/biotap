@@ -111,20 +111,33 @@ export default defineSchema({
   groups: defineTable({
     name: v.string(),
     inviteCode: v.string(),
-    ownerId: v.id("users"),
+    ownerId: v.optional(v.id("users")),
+    ownerPlayerKey: v.optional(v.string()),
+    description: v.optional(v.string()),
+    emblem: v.optional(v.string()),
+    archivedAt: v.optional(v.string()),
+    updatedAt: v.optional(v.string()),
     maxMembers: v.number(),
     createdAt: v.string(),
-  }).index("by_invite", ["inviteCode"]),
+  })
+    .index("by_invite", ["inviteCode"])
+    .index("by_ownerPlayerKey", ["ownerPlayerKey"]),
 
   groupMembers: defineTable({
     groupId: v.id("groups"),
-    userId: v.id("users"),
+    userId: v.optional(v.id("users")),
+    playerKey: v.optional(v.string()),
+    displayName: v.optional(v.string()),
+    avatarEmblem: v.optional(v.string()),
+    avatarColor: v.optional(v.string()),
     role: v.union(v.literal("owner"), v.literal("member")),
     joinedAt: v.string(),
   })
     .index("by_group", ["groupId"])
     .index("by_user", ["userId"])
-    .index("by_group_user", ["groupId", "userId"]),
+    .index("by_group_user", ["groupId", "userId"])
+    .index("by_playerKey", ["playerKey"])
+    .index("by_group_playerKey", ["groupId", "playerKey"]),
 
   dailyStats: defineTable({
     dateKey: v.string(),
@@ -138,6 +151,11 @@ export default defineSchema({
     playerKey: v.string(),
     displayName: v.string(),
     userId: v.optional(v.id("users")),
+    bio: v.optional(v.string()),
+    homeRealm: v.optional(v.string()),
+    favoriteTaxon: v.optional(v.string()),
+    avatarEmblem: v.optional(v.string()),
+    avatarColor: v.optional(v.string()),
     createdAt: v.string(),
     updatedAt: v.string(),
   })
@@ -166,6 +184,7 @@ export default defineSchema({
     sortAvg: v.string(),
     sortStreak: v.string(),
   })
+    .index("by_player", ["playerKey"])
     .index("by_player_board", ["playerKey", "mode", "period", "periodKey"])
     .index("by_board_points", ["mode", "period", "periodKey", "sortPoints"])
     .index("by_board_avg", ["mode", "period", "periodKey", "avgEligible", "sortAvg"])
