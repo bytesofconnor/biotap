@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { HomePathsCard } from "@/components/paths/HomePathsCard";
 import { PracticePacksSection } from "@/components/PracticePacksSection";
@@ -27,6 +27,20 @@ import { flushAtlasRetryQueue, flushRunRetryQueue } from "@/lib/storage";
 import { usePlayerStore } from "@/lib/player-store";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { FlightDownload } from "@/components/FlightDownload";
+import { dailyModeCta, readDailyModeStatus } from "@/lib/dailyModeStatus";
+
+function subscribeDailyModeStatus(listener: () => void) {
+  window.addEventListener("storage", listener);
+  window.addEventListener("biotap-storage", listener);
+  window.addEventListener("focus", listener);
+  return () => {
+    window.removeEventListener("storage", listener);
+    window.removeEventListener("biotap-storage", listener);
+    window.removeEventListener("focus", listener);
+  };
+}
+
+const IDLE_MODE_STATUS = JSON.stringify({ connections: "idle", cousins: "idle", transect: "idle" });
 
 export function HomeHub() {
   const { runs, atlas, stats, settings } = usePlayerStore();
@@ -35,6 +49,12 @@ export function HomeHub() {
   const [priorOpen, setPriorOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [liveStats, setLiveStats] = useState<{ avgScore: number; percentile: number | null } | null>(null);
+  const modeStatus = useSyncExternalStore(
+    subscribeDailyModeStatus,
+    () => JSON.stringify(readDailyModeStatus(today)),
+    () => IDLE_MODE_STATUS,
+  );
+  const parsedModeStatus = JSON.parse(modeStatus) as ReturnType<typeof readDailyModeStatus>;
   const router = useRouter();
   const warmPlay = () => {
     router.prefetch("/play");
@@ -279,7 +299,9 @@ export function HomeHub() {
                 Sort sixteen species into four nature groups. A new field puzzle every day.
               </p>
             </div>
-            <p className="mt-4 text-sm text-[var(--accent-brass)]">Play today’s grid →</p>
+            <p className="mt-4 text-sm text-[var(--accent-brass)]">
+              {dailyModeCta(parsedModeStatus.connections, "Play today’s grid →", "Continue today’s grid →", "Review today’s grid →")}
+            </p>
           </Link>
           <Link href="/cousins" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
             <div>
@@ -289,7 +311,9 @@ export function HomeHub() {
                 Swivel two lookalike animals and call shared ancestor or lookalike evolution.
               </p>
             </div>
-            <p className="mt-4 text-sm text-[var(--accent-brass)]">Play today&apos;s 5 →</p>
+            <p className="mt-4 text-sm text-[var(--accent-brass)]">
+              {dailyModeCta(parsedModeStatus.cousins, "Play today's 5 →", "Continue face-off →", "Review face-off →")}
+            </p>
           </Link>
           <Link href="/play?mode=birds" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
             <div>
@@ -345,7 +369,9 @@ export function HomeHub() {
               Place five species on Earth’s vertical slice, from deep ocean water to high alpine ridges.
             </p>
           </div>
-          <p className="mt-4 text-sm text-[var(--accent-brass)]">Play Transect →</p>
+          <p className="mt-4 text-sm text-[var(--accent-brass)]">
+            {dailyModeCta(parsedModeStatus.transect, "Play Transect →", "Continue Transect →", "Review Transect →")}
+          </p>
         </Link>
 
         <HomePathsCard />

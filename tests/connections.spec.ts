@@ -5,6 +5,7 @@ import { todayIso } from "../src/domain/daily";
 const VIEWPORTS = [
   { name: "360", width: 360, height: 780 },
   { name: "390", width: 390, height: 844 },
+  { name: "390-chrome", width: 390, height: 680 },
   { name: "1280", width: 1280, height: 800 },
 ] as const;
 
@@ -84,12 +85,27 @@ async function selectSpecies(page: Page, ids: readonly string[]) {
 
 test.describe("BioConnections daily grid", () => {
   for (const viewport of VIEWPORTS) {
-    test(`plays, solves, and stays tappable at ${viewport.name}px`, async ({ page }) => {
+    test(`plays, solves, and stays tappable at ${viewport.width}x${viewport.height}`, async ({ page }) => {
       await seedFresh(page);
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/connections");
       await expect(page.getByRole("heading", { name: "BioConnections" })).toBeVisible();
       await expect(page.getByTestId("connections-grid").locator("button")).toHaveCount(16);
+      await expect(page.locator("[data-testid='connections-grid'] canvas")).toHaveCount(0);
+
+      const tileBox = await page.getByTestId("connections-grid").locator("button").first().boundingBox();
+      expect(tileBox?.width ?? 0).toBeGreaterThan(64);
+      expect(Math.abs((tileBox?.width ?? 0) - (tileBox?.height ?? 0))).toBeLessThan(3);
+      const photoBox = await page.getByTestId("connections-grid").locator(".connections-tile-photo").first().boundingBox();
+      expect(Math.abs((photoBox?.width ?? 0) - (tileBox?.width ?? 0))).toBeLessThanOrEqual(4);
+      expect(Math.abs((photoBox?.height ?? 0) - (tileBox?.height ?? 0))).toBeLessThanOrEqual(4);
+
+      if (viewport.height <= 680) {
+        const submitBox = await page.getByTestId("connections-submit").boundingBox();
+        expect((submitBox?.y ?? 0) + (submitBox?.height ?? 0)).toBeLessThanOrEqual(viewport.height + 1);
+        const shuffleBox = await page.getByTestId("connections-shuffle").boundingBox();
+        expect((shuffleBox?.y ?? 0) + (shuffleBox?.height ?? 0)).toBeLessThanOrEqual(viewport.height + 1);
+      }
 
       const puzzle = connectionsPuzzleForDate(todayIso());
       const easy = puzzle.groups[0];
@@ -117,6 +133,13 @@ test.describe("BioConnections daily grid", () => {
 
       await page.getByTestId("connections-shuffle").click();
       await expect(page.getByTestId("connections-grid").locator("button")).toHaveCount(12);
+
+      await page.getByTestId("connections-grid").locator("button").first().click();
+      await page.getByTestId("connections-inspect").click();
+      await expect(page.getByTestId("connections-inspect-sheet")).toBeVisible();
+      await expect(page.getByTestId("connections-inspect-sheet")).toContainText("SPECIMEN INSPECT");
+      await page.getByTestId("connections-inspect-close").click();
+      await expect(page.getByTestId("connections-inspect-sheet")).toHaveCount(0);
 
       await assertNoHorizontalOverflow(page);
       await assertPointerAndFit(page);

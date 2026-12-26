@@ -100,7 +100,7 @@ export function EarthColumn({ meters, onChange, locked, reveal, guessMeters }: P
         ref={trackRef}
         role="slider"
         tabIndex={locked ? -1 : 0}
-        aria-label="Guessed altitude or depth"
+        aria-label="Guessed altitude or depth. Tap or drag to place."
         aria-valuemin={TRANSECT_MIN_METERS}
         aria-valuemax={TRANSECT_MAX_METERS}
         aria-valuenow={locked && guessMeters != null ? guessMeters : meters}

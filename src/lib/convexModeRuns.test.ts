@@ -20,6 +20,15 @@ describe("mode run Convex client fallback", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     await persistModeRunRemote({
+      mode: "connections",
+      dateKey: "2026-12-26",
+      score: 4,
+      maxScore: 4,
+      perfectCount: 1,
+      mistakes: 0,
+      completedAt: "2026-12-26T12:00:00.000Z",
+    });
+    await persistModeRunRemote({
       mode: "cousins",
       dateKey: "2026-12-26",
       score: 4,
@@ -29,6 +38,11 @@ describe("mode run Convex client fallback", () => {
       completedAt: "2026-12-26T12:00:00.000Z",
     });
     expect(fetchMock).not.toHaveBeenCalled();
+    await expect(fetchModeDailyStanding("connections", "2026-12-26", 4)).resolves.toMatchObject({
+      live: false,
+      percentile: null,
+      betterThanCopy: null,
+    });
     await expect(fetchModeDailyStanding("cousins", "2026-12-26", 4)).resolves.toMatchObject({
       live: false,
       percentile: null,

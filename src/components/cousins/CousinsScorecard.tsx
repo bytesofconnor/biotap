@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { NextDailyMode } from "@/components/NextDailyMode";
 import {
+  cousinsShareEmojiRow,
   formatCousinsShareText,
   type CousinsGuess,
   type CousinsPair,
@@ -92,6 +94,20 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
           );
         })}
       </ol>
+      <div data-testid="cousins-share-grid" className="mt-4 flex items-center gap-1.5" aria-label="Spoiler-free round results">
+        {guesses.map((guess, index) => (
+          <span
+            key={`${guess.pairId}-share-${index}`}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-md text-sm ${
+              guess.correct ? "bg-[var(--accent-emerald)]/20" : "bg-white/8"
+            }`}
+            aria-hidden="true"
+          >
+            {guess.correct ? "🟩" : "⬛"}
+          </span>
+        ))}
+        <span className="sr-only">{cousinsShareEmojiRow(guesses)}</span>
+      </div>
       <figure className="mt-4 rounded-2xl border border-white/10 bg-black/25 px-3 py-3" data-testid="cousins-share-preview">
         <figcaption className="text-[11px] tracking-[0.08em] text-[#9aaba3]">SHARE TEXT</figcaption>
         <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-[#f4efe4]">{shareText}</pre>
@@ -125,6 +141,13 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
           Practice replay
         </button>
       </div>
+      {!practice ? (
+        <NextDailyMode
+          href="/transect"
+          title="Vertical Transect"
+          detail="Place five species on Earth’s slice, from deep ocean to high peaks."
+        />
+      ) : null}
     </section>
   );
 }

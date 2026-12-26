@@ -32,7 +32,7 @@ export function WhyHereBeat({
   onChoose,
   onSkip,
   onContinue,
-  continueLabel = "Continue →",
+  continueLabel = "See pin reveal →",
 }: Props) {
   const answered = outcome === "correct" || outcome === "wrong";
   const [chosenId, setChosenId] = useState<string | null>(null);
