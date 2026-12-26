@@ -7,6 +7,10 @@ import {
   joinLocalGroup,
   loadLocalGroups,
   resetLocalGroupsCache,
+  transferLocalOwnership,
+  rotateLocalInvite,
+  archiveLocalGroup,
+  findLocalGroupByCode,
 } from "@/lib/localGroups";
 
 describe("local groups", () => {
@@ -48,6 +52,27 @@ describe("local groups", () => {
     expect(joined.members).toHaveLength(2);
     expect(() => joinLocalGroup("")).toThrow("Enter an invite code.");
     expect(() => joinLocalGroup("nope")).toThrow("Enter a valid 8-character invite code.");
-    expect(() => joinLocalGroup("ABCDEFGH")).toThrow(/No local group matches/);
+    expect(() => joinLocalGroup("ABCDEFGH")).toThrow(/No group matches/);
+  });
+
+  it("lets a member leave and lets the owner transfer, rotate, and delete", () => {
+    const group = createLocalGroup("Night Herons", "You", { description: "After dusk", emblem: "heron" });
+    expect(group.description).toBe("After dusk");
+    expect(group.emblem).toBe("heron");
+    window.localStorage.setItem("biotap:v1:player", "second-naturalist");
+    resetLocalGroupsCache();
+    joinLocalGroup(group.inviteCode, "Ridge");
+    window.localStorage.setItem("biotap:v1:player", group.ownerId);
+    resetLocalGroupsCache();
+    const transferred = transferLocalOwnership(group.inviteCode, "second-naturalist");
+    expect(transferred.ownerPlayerKey).toBe("second-naturalist");
+    expect(transferred.members.find((member) => member.playerKey === "second-naturalist")?.role).toBe("owner");
+    window.localStorage.setItem("biotap:v1:player", "second-naturalist");
+    resetLocalGroupsCache();
+    const rotated = rotateLocalInvite(group.inviteCode);
+    expect(rotated.inviteCode).not.toBe(group.inviteCode);
+    expect(findLocalGroupByCode(group.inviteCode)).toBeUndefined();
+    archiveLocalGroup(rotated.inviteCode);
+    expect(loadLocalGroups()).toHaveLength(0);
   });
 });

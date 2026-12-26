@@ -25,7 +25,10 @@
     "../src/domain/rankings.ts",
     "../src/domain/percentile.ts",
     "../src/domain/speciesStats.ts",
-    "../src/domain/modeRuns.ts"
+    "../src/domain/modeRuns.ts",
+    "../src/domain/groups.ts",
+    "../src/domain/fieldDossier.ts",
+    "../src/domain/types.ts"
   ],
   "exclude": ["./_generated"]
 }
