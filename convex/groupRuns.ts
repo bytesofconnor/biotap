@@ -1,7 +1,17 @@
 import { query } from "./_generated/server";
 import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
+import type { QueryCtx } from "./_generated/server";
 
 const GROUP_MAX_MEMBERS = 20;
+
+async function playerKeyForUser(ctx: QueryCtx, userId: Id<"users">): Promise<string | null> {
+  const profiles = await ctx.db
+    .query("playerProfiles")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .take(2);
+  return profiles[0]?.playerKey ?? null;
+}
 
 export const groupRuns = query({
   args: {
@@ -28,18 +38,33 @@ export const groupRuns = query({
       .take(GROUP_MAX_MEMBERS);
     const pins = [];
     for (const member of members) {
-      const user = await ctx.db.get("users", member.userId);
-      const run = await ctx.db
-        .query("dailyRuns")
-        .withIndex("by_user_date_mode", (q) =>
-          q.eq("userId", member.userId).eq("dateKey", args.dateKey).eq("mode", args.mode),
-        )
-        .unique();
+      const playerKey = member.playerKey ?? (member.userId ? await playerKeyForUser(ctx, member.userId) : null);
+      let displayName = member.displayName ?? "Naturalist";
+      if (member.userId && !member.displayName) {
+        const user = await ctx.db.get("users", member.userId);
+        displayName = user?.displayName ?? displayName;
+      }
+      let run = playerKey
+        ? await ctx.db
+            .query("dailyRuns")
+            .withIndex("by_player_date_mode", (q) =>
+              q.eq("playerKey", playerKey).eq("dateKey", args.dateKey).eq("mode", args.mode),
+            )
+            .unique()
+        : null;
+      if (!run && member.userId) {
+        run = await ctx.db
+          .query("dailyRuns")
+          .withIndex("by_user_date_mode", (q) =>
+            q.eq("userId", member.userId).eq("dateKey", args.dateKey).eq("mode", args.mode),
+          )
+          .unique();
+      }
       const guess = run?.roundGuesses?.[args.roundIndex];
       if (!guess) continue;
       pins.push({
-        id: member.userId,
-        displayName: user?.displayName ?? "Naturalist",
+        id: playerKey ?? member.userId ?? member._id,
+        displayName,
         lng: guess.lng,
         lat: guess.lat,
         distanceKm: guess.distanceKm,

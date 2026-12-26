@@ -59,10 +59,17 @@ describe("Google sign-in Coming soon card", () => {
     expect(window.localStorage.getItem("biotap:v1:googlePromptDismissed")).toBe("1");
   });
 
-  it("keeps Groups guest mode live beside the Coming soon card", () => {
+  it("keeps Groups guest mode live without a Google blocker", () => {
     render(<GroupsView />);
     expect(screen.getByText("Groups are saved on this device for now.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Create free group" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Continue with Google" })).not.toBeInTheDocument();
+  });
+
+  it("parks Google sign-in on a status card without a dismiss control", () => {
+    render(<GoogleSignInCard parked />);
+    expect(screen.getByTestId("coming-soon-badge")).toHaveTextContent("Coming soon");
+    expect(screen.queryByRole("button", { name: "Not now" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
   });
 });

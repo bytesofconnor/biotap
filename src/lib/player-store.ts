@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import type { AtlasEntry, PlayerStats, RunResult } from "@/domain/types";
+import { loadFieldDossier } from "./fieldDossier";
+import type { FieldDossier } from "@/domain/fieldDossier";
 import {
   DEFAULT_DISPLAY_NAME,
   loadAtlas,
@@ -18,6 +20,7 @@ type Snapshot = {
   stats: PlayerStats;
   settings: PlayerSettings;
   displayName: string;
+  dossier: FieldDossier;
 };
 
 const SERVER_SNAPSHOT: Snapshot = {
@@ -41,6 +44,14 @@ const SERVER_SNAPSHOT: Snapshot = {
     specimens3d: true,
   },
   displayName: DEFAULT_DISPLAY_NAME,
+  dossier: {
+    displayName: DEFAULT_DISPLAY_NAME,
+    bio: "",
+    homeRealm: "",
+    favoriteTaxon: "",
+    avatarEmblem: "compass",
+    avatarColor: "brass",
+  },
 };
 
 let cached: Snapshot | null = null;
@@ -54,6 +65,7 @@ function readSnapshot(): Snapshot {
       stats: loadStats(),
       settings: loadSettings(),
       displayName: loadDisplayName(),
+      dossier: loadFieldDossier(),
     };
   }
   return cached;
