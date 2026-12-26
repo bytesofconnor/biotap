@@ -42,7 +42,7 @@ export function SiteFooter() {
           <ul className="mt-3 flex flex-col gap-2">
             {MODE_LINKS.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="inline-flex min-h-11 items-center text-sm text-[var(--ink-secondary)] hover:text-[#f3ead7]">
+                <Link href={link.href} className="inline-flex min-h-11 min-w-11 items-center text-sm text-[var(--ink-secondary)] hover:text-[#f3ead7]">
                   {link.label}
                 </Link>
               </li>
@@ -59,7 +59,7 @@ export function SiteFooter() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center text-sm text-[var(--ink-primary)] hover:text-[#f3ead7]"
+                  className="inline-flex min-h-11 min-w-11 items-center text-sm text-[var(--ink-primary)] hover:text-[#f3ead7]"
                 >
                   {link.label}
                 </a>

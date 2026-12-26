@@ -27,7 +27,7 @@ export function EarthForceCallout({ species, scope, onScopeChange, onClearForces
             type="button"
             data-testid="hide-forces-chip"
             onClick={onClearForces}
-            className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border border-white/15 px-2.5 text-[11px] text-[var(--ink-secondary)]"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-white/15 px-3 text-[12px] text-[var(--ink-secondary)]"
           >
             Hide forces
           </button>
@@ -44,7 +44,7 @@ export function EarthForceCallout({ species, scope, onScopeChange, onClearForces
           type="button"
           aria-pressed={scope === "species"}
           onClick={() => onScopeChange("species")}
-          className={`inline-flex h-10 cursor-pointer items-center rounded-full px-3 text-xs ${
+          className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-xs ${
             scope === "species" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
           }`}
         >
@@ -54,7 +54,7 @@ export function EarthForceCallout({ species, scope, onScopeChange, onClearForces
           type="button"
           aria-pressed={scope === "all"}
           onClick={() => onScopeChange("all")}
-          className={`inline-flex h-10 cursor-pointer items-center rounded-full px-3 text-xs ${
+          className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-xs ${
             scope === "all" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
           }`}
         >

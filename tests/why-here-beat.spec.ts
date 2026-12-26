@@ -85,7 +85,9 @@ test.describe("Why Here second beat", () => {
       await page.goto("/play?specimen=snow-leopard");
       await openGlobe(page);
       await dropPin(page);
-      await expect(page.getByTestId("why-here-question")).toContainText("Why does the Snow Leopard thrive here?");
+      await expect(page.getByTestId("why-here-question")).toHaveText(
+        /Why does the Snow Leopard (thrive here|live where it does)\?/,
+      );
       await expect(page.getByTestId("why-here-pin-score")).toContainText(/Pin \d+\/100/);
       await expect(page.locator(".why-here-option")).toHaveCount(3);
       await assertBeatFits(page);

@@ -1163,8 +1163,8 @@ async function inspectWave20(browser, viewport) {
   const play = page.getByTestId("header-play");
   const playBox = await play.boundingBox();
   if (!playBox) errors.push("header Play missing");
-  else if (viewport.width < 768 && (playBox.height < 36 || playBox.height > 38)) {
-    errors.push(`mobile Play height ${Math.round(playBox.height)} not in 36-38`);
+  else if (viewport.width < 768 && (playBox.height < 44 || playBox.width < 44)) {
+    errors.push(`mobile Play target ${Math.round(playBox.width)}x${Math.round(playBox.height)} < 44`);
   }
   if (viewport.width < 768) {
     const menu = page.getByRole("button", { name: "Open menu" });

@@ -1056,8 +1056,9 @@ function PlayGameReady(props: Props) {
       species,
       date: specimenPreview || mode === "pack" || mode === "endless" || mode === "challenge" ? undefined : date,
       mode,
+      insideRange: currentGuess?.insideRange,
     });
-  }, [species, specimenPreview, mode, date]);
+  }, [species, specimenPreview, mode, date, currentGuess?.insideRange]);
   const currentWhyHereOutcome = currentGuess?.whyHereOutcome ?? null;
   const sheetOpen = isMobile && revealed && !beat2Open && sheet.state !== "hidden";
   const settledSheetDetent: SheetDetent | null = isSheetDetent(sheet.state)
@@ -1299,7 +1300,7 @@ function PlayGameReady(props: Props) {
           if (reviewingComplete) return;
           setMobilePhase("dossier");
         }}
-        className="flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-[10px] border border-white/[0.12] bg-white/[0.06] px-1.5 py-1 text-left sm:gap-2 sm:px-2"
+        className="flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-[10px] border border-white/[0.12] bg-white/[0.06] px-1.5 py-1 text-left sm:gap-2 sm:px-2"
       >
         <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-md border border-white/12 bg-black/30">
           <SpecimenPhoto
@@ -1407,7 +1408,7 @@ function PlayGameReady(props: Props) {
               type="button"
               data-testid="specimen-panel-toggle"
               onClick={() => setSpecimenPanelOpen(false)}
-              className="inline-flex h-10 items-center rounded-xl border border-white/12 px-3 text-xs text-[var(--ink-primary)]"
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-white/12 px-3 text-xs text-[var(--ink-primary)]"
             >
               Focus Globe
             </button>
@@ -1482,9 +1483,9 @@ function PlayGameReady(props: Props) {
       <div className="hud-scrim" />
       {!isMobile && (
         <div
-          className={`pointer-events-none absolute inset-x-0 top-0 px-4 pb-2 pt-3 ${
-            settingsOpen || hintsOpen ? "z-50" : "z-10"
-          }`}
+          className={`pointer-events-none absolute inset-x-0 top-0 pb-2 pt-3 ${
+            isWideDesktop && !specimenPanelOpen && !revealed && !finished ? "pl-[7.5rem] pr-4" : "px-4"
+          } ${settingsOpen || hintsOpen ? "z-50" : "z-10"}`}
         >
           <div className="pointer-events-auto w-full">
             {mode === "challenge" && challenge && (
@@ -1583,7 +1584,7 @@ function PlayGameReady(props: Props) {
           type="button"
           data-testid="specimen-panel-toggle"
           onClick={() => setSpecimenPanelOpen(true)}
-          className="absolute left-4 top-4 z-20 inline-flex h-10 items-center rounded-xl border border-white/12 bg-[#0a130f]/92 px-3 text-xs text-[var(--ink-primary)]"
+          className="absolute left-4 top-4 z-20 inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-white/12 bg-[#0a130f]/92 px-3 text-xs text-[var(--ink-primary)]"
         >
           Split View
         </button>
@@ -1711,14 +1712,14 @@ function PlayGameReady(props: Props) {
                   aria-expanded={noteOpen}
                   aria-controls="field-note-panel"
                   onClick={() => setNoteOpen((value) => !value)}
-                  className="btn-ghost inline-flex h-10 items-center rounded-xl px-3 text-sm"
+                  className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-xl px-3 text-sm"
                 >
                   Field Note {noteOpen ? "↑" : "↓"}
                 </button>
                 <button
                   type="button"
                   onClick={nextRound}
-                  className="btn-primary inline-flex h-10 items-center rounded-xl px-4 text-sm"
+                  className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-xl px-4 text-sm"
                 >
                   {tutorialActive ? "Start Daily 5 →" : roundIndex >= puzzle.rounds.length - 1 ? "See Score →" : "Next Round →"}
                 </button>
@@ -1905,7 +1906,7 @@ function PlayGameReady(props: Props) {
         <div
           ref={whyHereCardRef}
           data-testid="why-here-card"
-          className="why-here-card fixed left-3 right-3 z-40 max-h-[min(62dvh,560px)] overflow-y-auto rounded-[1.25rem] border border-white/12 bg-[rgba(10,19,15,0.92)] p-3 shadow-[0_-18px_50px_rgba(0,0,0,0.45)] backdrop-blur-md"
+          className="why-here-card fixed left-3 right-3 z-40 max-h-[min(56dvh,calc(100dvh-11.5rem))] overflow-y-auto rounded-[1.25rem] border border-white/12 bg-[rgba(10,19,15,0.92)] p-3 shadow-[0_-18px_50px_rgba(0,0,0,0.45)] backdrop-blur-md"
           style={{ bottom: `calc(${MOBILE_DOCK_CLEARANCE}px + env(safe-area-inset-bottom))` }}
         >
           <WhyHereBeat

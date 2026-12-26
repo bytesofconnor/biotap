@@ -218,7 +218,7 @@ export function GroupsView() {
                       </div>
                       <p className="tnum text-sm text-[var(--accent-brass)]">{group.inviteCode}</p>
                     </div>
-                    <p className="mt-2 break-all text-xs text-[var(--ink-secondary)]">{inviteLinkFor(group.inviteCode, origin)}</p>
+                    <p className="mt-2 break-all text-[11px] leading-relaxed text-[var(--ink-secondary)]">{inviteLinkFor(group.inviteCode, origin)}</p>
                     <p className="mt-3 text-sm font-semibold text-[var(--accent-brass)]">Open group</p>
                     <div className="mt-3 space-y-1 text-sm text-[var(--ink-secondary)]">
                       {group.members.map((member) => (

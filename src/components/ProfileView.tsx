@@ -475,9 +475,9 @@ function KpiCell({
   return (
     <div className={`flex min-w-0 flex-col gap-1 px-2 py-2.5 sm:px-3 sm:py-3 ${className}`}>
       <p className="tnum min-w-0 font-serif text-[1.35rem] leading-none text-[var(--accent-brass)] sm:text-2xl">{value}</p>
-      <p className={`${EYEBROW} flex items-center gap-1 whitespace-nowrap`}>
-        {icon}
-        {label}
+      <p className={`${EYEBROW} flex min-w-0 flex-col items-start gap-0.5 tracking-[0.04em] sm:flex-row sm:items-center sm:gap-1`}>
+        <span className="shrink-0">{icon}</span>
+        <span className="min-w-0 leading-snug">{label}</span>
       </p>
     </div>
   );

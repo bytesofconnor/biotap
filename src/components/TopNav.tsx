@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/atlas", label: "Atlas" },
   { href: "/profile", label: "Profile" },
   { href: "/groups", label: "Groups" },
+  { href: "/rankings", label: "Rankings" },
 ];
 
 function linkIsActive(href: string, pathname: string, birdsMode: boolean) {
@@ -82,7 +83,7 @@ export function TopNav() {
           <Link
             href="/play"
             data-testid="header-play"
-            className="btn-primary inline-flex h-[37px] min-h-[37px] items-center whitespace-nowrap rounded-full px-3.5 text-sm shadow-[0_4px_14px_rgba(229,179,92,0.22)] md:h-11 md:min-h-11 md:px-4"
+            className="btn-primary inline-flex h-11 min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-sm shadow-[0_4px_14px_rgba(229,179,92,0.22)] md:px-4"
           >
             <span className="md:hidden">Play</span>
             <span className="hidden md:inline">{onPlay ? "Playing" : "Play Today's 5"}</span>

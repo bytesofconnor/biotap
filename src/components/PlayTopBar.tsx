@@ -46,7 +46,7 @@ function GuideGlyph() {
 }
 
 const chromeBtn =
-  "play-chrome-btn inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-white/[0.12] bg-white/[0.06] px-2.5 text-[13px] font-medium tracking-[0.01em] text-[var(--ink-primary)] shadow-[inset_0_1px_0_rgba(244,239,226,0.06)] transition-[background-color,border-color,transform] duration-150 hover:border-white/[0.2] hover:bg-white/[0.1] active:translate-y-px";
+  "play-chrome-btn inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-white/[0.12] bg-white/[0.06] px-2.5 text-[13px] font-medium tracking-[0.01em] text-[var(--ink-primary)] shadow-[inset_0_1px_0_rgba(244,239,226,0.06)] transition-[background-color,border-color,transform] duration-150 hover:border-white/[0.2] hover:bg-white/[0.1] active:translate-y-px";
 
 export function PlayTopBar({
   menuOpen,

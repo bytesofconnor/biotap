@@ -133,6 +133,15 @@ function ProfileIcon() {
   );
 }
 
+function RankingsIcon() {
+  return (
+    <NavIcon>
+      <path d="M4 15.5V9.2M10 15.5V4.5M16 15.5v-4.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M3.2 15.5h13.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </NavIcon>
+  );
+}
+
 function HomeIcon() {
   return (
     <NavIcon>
@@ -229,7 +238,7 @@ export function FieldJournalDrawer({
     if (!open || !present) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
+    (closeRef.current ?? drawerRef.current)?.focus();
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -284,6 +293,7 @@ export function FieldJournalDrawer({
     },
     { id: "groups", href: "/groups", label: "Groups", subtitle: "Play with friends", icon: <GroupsIcon /> },
     { id: "profile", href: "/profile", label: "Profile", subtitle: "Scores & archive", icon: <ProfileIcon /> },
+    { id: "rankings", href: "/rankings", label: "Rankings", subtitle: "Field scientist ladders", icon: <RankingsIcon /> },
   ];
 
   const topClass =
@@ -328,15 +338,19 @@ export function FieldJournalDrawer({
               </p>
             </div>
           </div>
-          <button
-            ref={closeRef}
-            type="button"
-            aria-label="Close menu"
-            onClick={onClose}
-            className="inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-control)] text-lg text-[var(--ink-primary)]"
-          >
-            ×
-          </button>
+          {chrome === "play" ? (
+            <button
+              ref={closeRef}
+              type="button"
+              aria-label="Close menu"
+              onClick={onClose}
+              className="inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-control)] text-lg text-[var(--ink-primary)]"
+            >
+              ×
+            </button>
+          ) : (
+            <span className="h-11 w-11 shrink-0" aria-hidden="true" />
+          )}
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-2">

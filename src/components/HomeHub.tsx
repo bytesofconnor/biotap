@@ -141,10 +141,10 @@ export function HomeHub() {
                     return (
                       <div
                         key={round.speciesId}
-                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-2 text-center"
+                        className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-1 py-2 text-center sm:px-2"
                       >
                         <p className="tnum text-lg text-[var(--accent-emerald)]">{guess ? guess.percent : "—"}</p>
-                        <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">
+                        <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.02em] text-[var(--ink-muted)]">
                           ROUND {round.index + 1}
                         </p>
                       </div>
