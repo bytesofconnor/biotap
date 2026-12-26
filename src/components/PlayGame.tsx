@@ -36,6 +36,7 @@ import { getPack, isPackSlug, type PackSlug } from "@/content/practicePacks";
 import { RevealOutcome } from "@/components/RevealOutcome";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
+import { safeExternalHref } from "@/lib/safeUrl";
 import { REALM_LOOKUP, SPECIES_BY_ID, SPECIES_CATALOG, getSpecies } from "@/data";
 import {
   dailyDateIssue,
@@ -1011,7 +1012,7 @@ function PlayGameReady(props: Props) {
     try {
       const playback = await playBirdsong(species.id);
       setSongCaption(playback.caption);
-      setSongAttributionUrl(playback.attributionUrl);
+      setSongAttributionUrl(safeExternalHref(playback.attributionUrl));
       songTimerRef.current = window.setTimeout(() => {
         setPlayingSong(false);
       }, playback.durationMs);
@@ -1696,7 +1697,7 @@ function PlayGameReady(props: Props) {
                 <a
                   href={songAttributionUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="mt-2 block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"
                 >
                   {displaySongCredit}
@@ -1876,7 +1877,7 @@ function PlayGameReady(props: Props) {
             <a
               href={songAttributionUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               title={displaySongCredit}
               aria-label={displaySongCredit}
               className="mt-2 block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"
@@ -1895,7 +1896,7 @@ function PlayGameReady(props: Props) {
             <a
               href={songAttributionUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               title={displaySongCredit}
               aria-label={displaySongCredit}
               className="block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"

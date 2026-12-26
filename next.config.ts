@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
+import { buildSecurityHeaders } from "./src/lib/securityHeaders";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: false,
   devIndicators: false,
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {
@@ -22,7 +23,12 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const securityHeaders = buildSecurityHeaders();
     return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
+      },
       {
         source: "/sw.js",
         headers: [

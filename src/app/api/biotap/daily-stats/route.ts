@@ -37,7 +37,7 @@ export async function GET(request: Request) {
   let score: number | undefined;
   if (scoreParam != null && scoreParam !== "") {
     const parsed = Number(scoreParam);
-    if (!Number.isFinite(parsed)) {
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1000) {
       return NextResponse.json({ error: "invalid_score" }, { status: 400 });
     }
     score = parsed;

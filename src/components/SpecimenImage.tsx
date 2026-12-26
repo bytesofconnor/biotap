@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { safeImageSrc } from "@/lib/safeUrl";
 
 type Props = {
   src: string;
@@ -11,7 +12,9 @@ type Props = {
 export function SpecimenImage({ src, alt, className }: Props) {
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
+  const safeSrc = safeImageSrc(src);
+
+  if (failed || !safeSrc) {
     return (
       <div
         className={`flex items-center justify-center bg-[#0c1412] ${className ?? ""}`}
@@ -31,7 +34,7 @@ export function SpecimenImage({ src, alt, className }: Props) {
     // External Wikimedia photos; fallback SVG covers load failures.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={safeSrc}
       alt={alt}
       className={className}
       onError={() => setFailed(true)}

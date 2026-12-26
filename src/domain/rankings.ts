@@ -1,4 +1,5 @@
 import { MIN_PERCENTILE_SAMPLE } from "./percentile";
+import { parsePlayerKey } from "./playerKey";
 
 const DAILY_MAX_SCORE = 1000;
 const DAILY_MULTIPLIERS = [1, 1, 2, 3, 3] as const;
@@ -569,7 +570,8 @@ export function parseRankingsQuery(
     limit = Math.min(parsed, RANKINGS_PAGE_CAP);
   }
 
-  const playerKey = playerKeyParam && playerKeyParam.trim() ? playerKeyParam.trim().slice(0, 80) : null;
+  const playerKey = playerKeyParam && playerKeyParam.trim() ? parsePlayerKey(playerKeyParam) : null;
+  if (playerKeyParam && playerKeyParam.trim() && !playerKey) return { ok: false, reason: "player_key_invalid" };
   const groupId = groupIdParam && groupIdParam.trim() ? groupIdParam.trim().slice(0, 80) : null;
 
   return {

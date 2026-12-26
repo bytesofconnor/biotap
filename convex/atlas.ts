@@ -1,5 +1,10 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import {
+  assertIsoTimestamp,
+  assertPlayerKey,
+  assertSpeciesId,
+} from "./lib/validate";
 
 const mode = v.union(
   v.literal("daily"),
@@ -8,43 +13,11 @@ const mode = v.union(
   v.literal("archive"),
 );
 
-const PLAYER_KEY_MAX = 128;
-const SPECIES_ID_MAX = 80;
 const BEST_POINTS_MAX = 300;
 const TIMES_SEEN_MAX = 10_000;
-const PLAYER_KEY_PATTERN = /^[A-Za-z0-9._:-]+$/;
-const SPECIES_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-function assertPlayerKey(playerKey: string): string {
-  const cleaned = playerKey.trim();
-  if (
-    cleaned.length < 1 ||
-    cleaned.length > PLAYER_KEY_MAX ||
-    !PLAYER_KEY_PATTERN.test(cleaned)
-  ) {
-    throw new Error("Invalid playerKey");
-  }
-  return cleaned;
-}
-
-function assertSpeciesId(speciesId: string): string {
-  const cleaned = speciesId.trim();
-  if (
-    cleaned.length < 1 ||
-    cleaned.length > SPECIES_ID_MAX ||
-    !SPECIES_ID_PATTERN.test(cleaned)
-  ) {
-    throw new Error("Invalid speciesId");
-  }
-  return cleaned;
-}
 
 function assertDiscoveredAt(discoveredAt: string): string {
-  const cleaned = discoveredAt.trim();
-  if (cleaned.length < 10 || cleaned.length > 40 || Number.isNaN(Date.parse(cleaned))) {
-    throw new Error("Invalid discoveredAt");
-  }
-  return cleaned;
+  return assertIsoTimestamp(discoveredAt, "discoveredAt");
 }
 
 function assertBestPercent(bestPercent: number): number {

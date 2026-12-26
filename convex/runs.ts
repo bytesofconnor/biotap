@@ -1,5 +1,12 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
+import {
+  assertDateKey,
+  assertGuessesJson,
+  assertIntegerInRange,
+  assertIsoTimestamp,
+  assertPlayerKey,
+} from "./lib/validate";
 
 const mode = v.union(
   v.literal("daily"),
@@ -8,7 +15,7 @@ const mode = v.union(
   v.literal("archive"),
 );
 
-export const listByPlayer = query({
+export const listByPlayer = internalQuery({
   args: { playerKey: v.string() },
   returns: v.array(
     v.object({
@@ -26,15 +33,16 @@ export const listByPlayer = query({
     }),
   ),
   handler: async (ctx, args) => {
+    const playerKey = assertPlayerKey(args.playerKey);
     return await ctx.db
       .query("runs")
-      .withIndex("by_player", (q) => q.eq("playerKey", args.playerKey))
+      .withIndex("by_player", (q) => q.eq("playerKey", playerKey))
       .order("desc")
       .take(100);
   },
 });
 
-export const saveRun = mutation({
+export const saveRun = internalMutation({
   args: {
     playerKey: v.string(),
     date: v.string(),
@@ -48,25 +56,40 @@ export const saveRun = mutation({
   },
   returns: v.id("runs"),
   handler: async (ctx, args) => {
+    const playerKey = assertPlayerKey(args.playerKey);
+    const date = args.mode === "endless" ? args.date.trim().slice(0, 32) : assertDateKey(args.date);
+    if (!date) throw new Error("Invalid date");
+    const payload = {
+      playerKey,
+      date,
+      mode: args.mode,
+      puzzleNumber: assertIntegerInRange(args.puzzleNumber, 0, 100_000, "puzzleNumber"),
+      totalScore: assertIntegerInRange(args.totalScore, 0, 100_000, "totalScore"),
+      maxScore: assertIntegerInRange(args.maxScore, 0, 100_000, "maxScore"),
+      perfects: assertIntegerInRange(args.perfects, 0, 50, "perfects"),
+      completedAt: assertIsoTimestamp(args.completedAt, "completedAt"),
+      guessesJson: assertGuessesJson(args.guessesJson),
+    };
+
     const existing = await ctx.db
       .query("runs")
       .withIndex("by_player_date_mode", (q) =>
-        q.eq("playerKey", args.playerKey).eq("date", args.date).eq("mode", args.mode),
+        q.eq("playerKey", payload.playerKey).eq("date", payload.date).eq("mode", payload.mode),
       )
       .unique();
 
-    if (existing && args.mode !== "endless") {
+    if (existing && payload.mode !== "endless") {
       await ctx.db.patch("runs", existing._id, {
-        totalScore: args.totalScore,
-        maxScore: args.maxScore,
-        perfects: args.perfects,
-        completedAt: args.completedAt,
-        guessesJson: args.guessesJson,
-        puzzleNumber: args.puzzleNumber,
+        totalScore: payload.totalScore,
+        maxScore: payload.maxScore,
+        perfects: payload.perfects,
+        completedAt: payload.completedAt,
+        guessesJson: payload.guessesJson,
+        puzzleNumber: payload.puzzleNumber,
       });
       return existing._id;
     }
 
-    return await ctx.db.insert("runs", args);
+    return await ctx.db.insert("runs", payload);
   },
 });

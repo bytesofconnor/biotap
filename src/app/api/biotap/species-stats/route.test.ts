@@ -19,4 +19,9 @@ describe("GET /api/biotap/species-stats", () => {
       reason: "convex_unconfigured",
     });
   });
+
+  it("rejects malformed species ids", async () => {
+    const response = await GET(new Request("http://localhost/api/biotap/species-stats?speciesId=Snow_Leopard"));
+    expect(response.status).toBe(400);
+  });
 });

@@ -9,10 +9,11 @@ import {
   isValidInviteCode,
   normalizeGroupEmblem,
   normalizeInviteCode,
-  sanitizePlayerKey,
   validateGroupDescription,
   validateGroupName,
 } from "../src/domain/groups";
+import { parsePlayerKey } from "../src/domain/playerKey";
+import { assertDateKey } from "./lib/validate";
 
 const memberPublic = v.object({
   playerKey: v.string(),
@@ -43,7 +44,7 @@ function nowIso(): string {
 }
 
 function requirePlayerKey(value: string): string {
-  const playerKey = sanitizePlayerKey(value);
+  const playerKey = parsePlayerKey(value);
   if (!playerKey) throw new Error("A field notebook key is required.");
   return playerKey;
 }
@@ -520,8 +521,9 @@ export const listPlayerGroups = query({
   },
   returns: v.array(groupPublic),
   handler: async (ctx, args) => {
-    const playerKey = sanitizePlayerKey(args.playerKey);
+    const playerKey = parsePlayerKey(args.playerKey);
     if (!playerKey) return [];
+    const dateKey = args.dateKey ? assertDateKey(args.dateKey) : undefined;
     const memberships = await ctx.db
       .query("groupMembers")
       .withIndex("by_playerKey", (q) => q.eq("playerKey", playerKey))
@@ -530,7 +532,7 @@ export const listPlayerGroups = query({
     for (const membership of memberships) {
       const group = await ctx.db.get("groups", membership.groupId);
       if (!group || group.archivedAt) continue;
-      groups.push(await serializeGroup(ctx, group, args.dateKey));
+      groups.push(await serializeGroup(ctx, group, dateKey));
     }
     return groups;
   },
@@ -544,10 +546,11 @@ export const getPlayerGroup = query({
   returns: v.union(groupPublic, v.null()),
   handler: async (ctx, args) => {
     const inviteCode = normalizeInviteCode(args.inviteCode);
-    if (!inviteCode) return null;
+    if (!isValidInviteCode(inviteCode)) return null;
     const group = await findGroupByInvite(ctx, inviteCode);
     if (!group) return null;
-    return await serializeGroup(ctx, group, args.dateKey);
+    const dateKey = args.dateKey ? assertDateKey(args.dateKey) : undefined;
+    return await serializeGroup(ctx, group, dateKey);
   },
 });
 
@@ -565,6 +568,7 @@ export const getGroupDailyBoard = query({
     }),
   ),
   handler: async (ctx, args) => {
+    const dateKey = assertDateKey(args.dateKey);
     const members = await loadMembers(ctx, args.groupId);
     const rows = [];
     for (const member of members) {
@@ -579,7 +583,7 @@ export const getGroupDailyBoard = query({
         const run = await ctx.db
           .query("dailyRuns")
           .withIndex("by_player_date_mode", (q) =>
-            q.eq("playerKey", playerKey).eq("dateKey", args.dateKey).eq("mode", "daily"),
+            q.eq("playerKey", playerKey).eq("dateKey", dateKey).eq("mode", "daily"),
           )
           .unique();
         score = run?.totalScore ?? null;
@@ -588,7 +592,7 @@ export const getGroupDailyBoard = query({
         const run = await ctx.db
           .query("dailyRuns")
           .withIndex("by_user_date_mode", (q) =>
-            q.eq("userId", member.userId).eq("dateKey", args.dateKey).eq("mode", "daily"),
+            q.eq("userId", member.userId).eq("dateKey", dateKey).eq("mode", "daily"),
           )
           .unique();
         score = run?.totalScore ?? null;

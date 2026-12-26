@@ -1,5 +1,12 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
+import { validateOfficialRun } from "../src/domain/rankings";
+import {
+  assertDateKey,
+  assertIsoTimestamp,
+  assertLatLng,
+  assertOptionalPlayerKey,
+} from "./lib/validate";
 import { recordSpeciesGuesses } from "./speciesStats";
 
 const DAILY_HISTOGRAM_BUCKETS = 21;
@@ -26,7 +33,7 @@ function computePercentile(score: number, buckets: number[]): number | null {
 
 const mode = v.union(v.literal("daily"), v.literal("birds"));
 
-export const submitDailyRun = mutation({
+export const submitDailyRun = internalMutation({
   args: {
     userId: v.optional(v.id("users")),
     guestId: v.optional(v.string()),
@@ -56,36 +63,68 @@ export const submitDailyRun = mutation({
     if (!args.userId && !args.guestId) {
       throw new Error("A daily run needs a userId or guestId.");
     }
+    const guestId = assertOptionalPlayerKey(args.guestId);
+    const dateKey = assertDateKey(args.dateKey);
+    const completedAt = assertIsoTimestamp(args.completedAt, "completedAt");
+    if (args.roundGuesses) {
+      for (const guess of args.roundGuesses) {
+        assertLatLng(guess.lat, guess.lng);
+      }
+    }
+    const validation = validateOfficialRun({
+      dateKey,
+      mode: args.mode,
+      totalScore: args.totalScore,
+      roundScores: args.roundScores,
+      roundGuesses: args.roundGuesses,
+      completedAt,
+      source: "official",
+    });
+    if (!validation.ok) {
+      throw new Error(validation.reason);
+    }
 
     const existing = args.userId
       ? await ctx.db
           .query("dailyRuns")
           .withIndex("by_user_date_mode", (q) =>
-            q.eq("userId", args.userId).eq("dateKey", args.dateKey).eq("mode", args.mode),
+            q.eq("userId", args.userId).eq("dateKey", dateKey).eq("mode", args.mode),
           )
           .unique()
       : await ctx.db
           .query("dailyRuns")
           .withIndex("by_guest_date_mode", (q) =>
-            q.eq("guestId", args.guestId).eq("dateKey", args.dateKey).eq("mode", args.mode),
+            q.eq("guestId", guestId).eq("dateKey", dateKey).eq("mode", args.mode),
           )
           .unique();
 
     let runId = existing?._id;
     const isFirstFinish = !existing;
+    const payload = {
+      userId: args.userId,
+      guestId,
+      dateKey,
+      mode: args.mode,
+      totalScore: args.totalScore,
+      roundScores: args.roundScores,
+      roundGuesses: args.roundGuesses,
+      completedAt,
+      instinctScore: args.instinctScore,
+      instinctTotal: args.instinctTotal,
+    };
     if (existing) {
       if (args.totalScore > existing.totalScore) {
         await ctx.db.patch("dailyRuns", existing._id, {
-          totalScore: args.totalScore,
-          roundScores: args.roundScores,
-          roundGuesses: args.roundGuesses,
-          completedAt: args.completedAt,
-          instinctScore: args.instinctScore,
-          instinctTotal: args.instinctTotal,
+          totalScore: payload.totalScore,
+          roundScores: payload.roundScores,
+          roundGuesses: payload.roundGuesses,
+          completedAt: payload.completedAt,
+          instinctScore: payload.instinctScore,
+          instinctTotal: payload.instinctTotal,
         });
       }
     } else {
-      runId = await ctx.db.insert("dailyRuns", args);
+      runId = await ctx.db.insert("dailyRuns", payload);
     }
 
     if (isFirstFinish) {
@@ -94,7 +133,7 @@ export const submitDailyRun = mutation({
       }
       const stats = await ctx.db
         .query("dailyStats")
-        .withIndex("by_date_mode", (q) => q.eq("dateKey", args.dateKey).eq("mode", args.mode))
+        .withIndex("by_date_mode", (q) => q.eq("dateKey", dateKey).eq("mode", args.mode))
         .unique();
       const buckets = stats?.histogramBuckets ?? emptyHistogram();
       const index = bucketIndexForScore(args.totalScore);
@@ -109,7 +148,7 @@ export const submitDailyRun = mutation({
         });
       } else {
         await ctx.db.insert("dailyStats", {
-          dateKey: args.dateKey,
+          dateKey,
           mode: args.mode,
           histogramBuckets: buckets,
           totalPlayers,
@@ -123,7 +162,7 @@ export const submitDailyRun = mutation({
   },
 });
 
-export const getDailyStanding = query({
+export const getDailyStanding = internalQuery({
   args: {
     dateKey: v.string(),
     mode,
@@ -137,9 +176,18 @@ export const getDailyStanding = query({
     betterThanCopy: v.union(v.string(), v.null()),
   }),
   handler: async (ctx, args) => {
+    let dateKey: string;
+    try {
+      dateKey = assertDateKey(args.dateKey);
+    } catch {
+      return { live: false, avgScore: null, totalPlayers: 0, percentile: null, betterThanCopy: null };
+    }
+    if (!Number.isFinite(args.score) || args.score < 0 || args.score > 1000) {
+      return { live: false, avgScore: null, totalPlayers: 0, percentile: null, betterThanCopy: null };
+    }
     const stats = await ctx.db
       .query("dailyStats")
-      .withIndex("by_date_mode", (q) => q.eq("dateKey", args.dateKey).eq("mode", args.mode))
+      .withIndex("by_date_mode", (q) => q.eq("dateKey", dateKey).eq("mode", args.mode))
       .unique();
     if (!stats || stats.totalPlayers <= 0) {
       return { live: false, avgScore: null, totalPlayers: 0, percentile: null, betterThanCopy: null };

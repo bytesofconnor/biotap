@@ -61,6 +61,53 @@ function canUseDom(): boolean {
 let cachedGroups: LocalGroup[] | null = null;
 export const EMPTY_LOCAL_GROUPS: LocalGroup[] = [];
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function recoverLocalGroups(value: unknown): LocalGroup[] {
+  if (!Array.isArray(value)) return EMPTY_LOCAL_GROUPS;
+  const groups: LocalGroup[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    if (typeof entry.id !== "string" || typeof entry.name !== "string" || typeof entry.inviteCode !== "string") continue;
+    if (typeof entry.ownerId !== "string" || typeof entry.createdAt !== "string") continue;
+    if (!Array.isArray(entry.members)) continue;
+    const members: LocalGroupMember[] = [];
+    for (const member of entry.members) {
+      if (!isRecord(member)) continue;
+      const userId = typeof member.userId === "string" ? member.userId : typeof member.playerKey === "string" ? member.playerKey : "";
+      if (!userId || typeof member.displayName !== "string") continue;
+      if (member.role !== "owner" && member.role !== "member") continue;
+      if (typeof member.joinedAt !== "string") continue;
+      members.push({
+        userId,
+        playerKey: typeof member.playerKey === "string" ? member.playerKey : undefined,
+        displayName: member.displayName,
+        role: member.role,
+        joinedAt: member.joinedAt,
+        avatarEmblem: typeof member.avatarEmblem === "string" ? member.avatarEmblem : undefined,
+        avatarColor: typeof member.avatarColor === "string" ? member.avatarColor : undefined,
+        score: typeof member.score === "number" ? member.score : member.score === null ? null : undefined,
+      });
+    }
+    groups.push({
+      id: entry.id,
+      name: entry.name,
+      inviteCode: entry.inviteCode,
+      ownerId: entry.ownerId,
+      ownerPlayerKey: typeof entry.ownerPlayerKey === "string" ? entry.ownerPlayerKey : undefined,
+      description: typeof entry.description === "string" ? entry.description : undefined,
+      emblem: typeof entry.emblem === "string" ? entry.emblem : undefined,
+      archivedAt: typeof entry.archivedAt === "string" ? entry.archivedAt : undefined,
+      maxMembers: GROUP_MAX_MEMBERS,
+      createdAt: entry.createdAt,
+      members,
+    });
+  }
+  return groups;
+}
+
 export function resetLocalGroupsCache(): void {
   cachedGroups = null;
 }
@@ -97,8 +144,8 @@ export function loadLocalGroups(): LocalGroup[] {
   if (cachedGroups) return cachedGroups;
   try {
     const raw = window.localStorage.getItem(GROUPS_KEY);
-    const parsed = raw ? (JSON.parse(raw) as LocalGroup[]) : EMPTY_LOCAL_GROUPS;
-    cachedGroups = parsed.filter((group) => !group.archivedAt).map(hydrateGroup);
+    const recovered = raw ? recoverLocalGroups(JSON.parse(raw) as unknown) : EMPTY_LOCAL_GROUPS;
+    cachedGroups = recovered.filter((group) => !group.archivedAt).map(hydrateGroup);
     return cachedGroups;
   } catch {
     cachedGroups = EMPTY_LOCAL_GROUPS;
