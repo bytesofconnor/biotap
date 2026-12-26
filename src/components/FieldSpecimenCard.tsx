@@ -173,7 +173,7 @@ export function FieldSpecimenCard({
         data-model-slot={modelUrl ? "ready" : "photo"}
         className={`relative overflow-hidden bg-black/30 ${
           dossier
-            ? "specimen-museum-plate min-h-[210px] max-h-[calc(100dvh-21.5rem)] flex-1"
+            ? "specimen-museum-plate aspect-[4/3] w-full shrink-0"
             : mobile
               ? "h-[clamp(170px,24dvh,210px)] shrink-0 rounded-xl border border-[#e8e3d5]/12"
               : compact

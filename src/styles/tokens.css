@@ -148,7 +148,11 @@ button:not(:disabled),
   transform: translateY(0.5px) scale(0.985);
 }
 .btn-toggle[aria-pressed="true"],
-.btn-toggle[aria-expanded="true"] {
+.btn-toggle[aria-expanded="true"],
+.btn-toggle[aria-selected="true"],
+.btn-toggle[aria-pressed="true"]:hover:not(:disabled),
+.btn-toggle[aria-expanded="true"]:hover:not(:disabled),
+.btn-toggle[aria-selected="true"]:hover:not(:disabled) {
   background: var(--accent-brass-tint);
   border-color: var(--border-accent);
   color: var(--accent-brass);

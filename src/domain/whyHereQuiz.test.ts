@@ -47,6 +47,9 @@ describe("Why Here nature drivers", () => {
       expect(round.options.filter((option) => option.correct)).toHaveLength(1);
       expect(round.options.find((option) => option.correct)?.id).toBe(round.correctId);
       expect(round.question).toBe(whyHereQuestion(species.commonName));
+      expect(buildWhyHereRound({ species, date: "2026-12-26", mode: "daily", insideRange: false }).question).toBe(
+        whyHereQuestion(species.commonName, false),
+      );
       const pool = whyHereDistractorPool(round.correctId);
       for (const option of round.options) {
         if (!option.correct) expect(pool).toContain(option.id);

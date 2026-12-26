@@ -153,7 +153,7 @@ export function SpecimenViewer3D({
       data-testid="specimen-3d-host"
       className={`relative w-full overflow-hidden ${fill ? "h-full min-h-0" : "aspect-[4/3]"}`}
       style={{
-        background: "radial-gradient(circle at 50% 35%, #1a241c 0%, #0c1611 70%)",
+        background: "radial-gradient(circle at 50% 32%, #2a3a30 0%, #15241c 72%)",
         touchAction: inspect && !pageScroll ? "none" : "pan-y",
       }}
     >
