@@ -111,8 +111,6 @@ function asString(value: unknown): string {
 }
 
 export async function GET(request: Request) {
-  const url = convexUrl();
-  if (!url) return NextResponse.json({ ok: true, mode: "local", groups: [], group: null });
   const params = new URL(request.url).searchParams;
   const playerKey = parsePlayerKey(params.get("playerKey"));
   const code = normalizeInviteCode(params.get("code") ?? "");
@@ -124,6 +122,11 @@ export async function GET(request: Request) {
   if (dateKeyRaw && !dateKey) {
     return NextResponse.json({ ok: false, error: "Invalid date" }, { status: 400 });
   }
+  if (!params.get("code") && params.get("playerKey") && !playerKey) {
+    return NextResponse.json({ ok: false, error: "A field notebook key is required." }, { status: 400 });
+  }
+  const url = convexUrl();
+  if (!url) return NextResponse.json({ ok: true, mode: "local", groups: [], group: null });
   try {
     const client = new ConvexHttpClient(url);
     if (code) {
@@ -141,8 +144,6 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const url = convexUrl();
-  if (!url) return NextResponse.json({ ok: true, mode: "local" });
   let body: Record<string, unknown> = {};
   try {
     body = (await request.json()) as Record<string, unknown>;
@@ -154,6 +155,8 @@ export async function POST(request: Request) {
   if (!playerKey) {
     return NextResponse.json({ ok: false, error: "A field notebook key is required." }, { status: 400 });
   }
+  const url = convexUrl();
+  if (!url) return NextResponse.json({ ok: true, mode: "local" });
   try {
     const client = new ConvexHttpClient(url);
     if (action === "create") {
