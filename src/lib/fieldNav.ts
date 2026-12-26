@@ -8,6 +8,7 @@ export type FieldNavItemId =
   | "atlas"
   | "groups"
   | "profile"
+  | "rankings"
   | "home";
 
 export function fieldNavItemIsActive(
@@ -28,6 +29,7 @@ export function fieldNavItemIsActive(
   if (id === "atlas") return pathname === "/atlas" || pathname.startsWith("/atlas/");
   if (id === "groups") return pathname === "/groups" || pathname.startsWith("/groups/");
   if (id === "profile") return pathname === "/profile" || pathname.startsWith("/profile/");
+  if (id === "rankings") return pathname === "/rankings" || pathname.startsWith("/rankings/");
   if (id === "home") return pathname === "/";
   return false;
 }

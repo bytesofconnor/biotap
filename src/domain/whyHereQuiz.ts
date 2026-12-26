@@ -287,7 +287,8 @@ export function whyHereDriverForSpecies(speciesId: string): WhyHereDriver {
   return WHY_HERE_DRIVERS[driverId];
 }
 
-export function whyHereQuestion(commonName: string): string {
+export function whyHereQuestion(commonName: string, insideRange = true): string {
+  if (!insideRange) return `Why does the ${commonName} live where it does?`;
   return `Why does the ${commonName} thrive here?`;
 }
 
@@ -315,6 +316,7 @@ export function buildWhyHereRound(input: {
   species: Pick<Species, "id" | "commonName">;
   date?: string;
   mode?: GameMode | string;
+  insideRange?: boolean;
 }): WhyHereRound {
   const correct = whyHereDriverForSpecies(input.species.id);
   const seed = whyHereSeed({ speciesId: input.species.id, date: input.date, mode: input.mode });
@@ -332,7 +334,7 @@ export function buildWhyHereRound(input: {
   return {
     speciesId: input.species.id,
     seed,
-    question: whyHereQuestion(input.species.commonName),
+    question: whyHereQuestion(input.species.commonName, input.insideRange !== false),
     correctId: correct.id,
     options,
   };

@@ -6,6 +6,8 @@ describe("fieldNavItemIsActive", () => {
     expect(fieldNavItemIsActive("daily", "/play", new URLSearchParams("mode=birds"))).toBe(false);
     expect(fieldNavItemIsActive("daily", "/play", new URLSearchParams("mode=endless"))).toBe(false);
     expect(fieldNavItemIsActive("birds", "/play", new URLSearchParams("mode=birds"))).toBe(true);
+    expect(fieldNavItemIsActive("rankings", "/rankings", new URLSearchParams())).toBe(true);
+    expect(fieldNavItemIsActive("rankings", "/profile", new URLSearchParams())).toBe(false);
     expect(fieldNavItemIsActive("transect", "/transect", new URLSearchParams())).toBe(true);
     expect(fieldNavItemIsActive("daily", "/transect", new URLSearchParams())).toBe(false);
     expect(fieldNavItemIsActive("cousins", "/cousins", new URLSearchParams())).toBe(true);

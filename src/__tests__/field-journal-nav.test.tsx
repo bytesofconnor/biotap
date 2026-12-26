@@ -73,7 +73,9 @@ describe("unified Field Journal drawer", () => {
     expect(within(drawer).getByText(`0/${SPECIES_CATALOG.length} discovered · Start today's 5`)).toBeInTheDocument();
     expect(within(drawer).getByRole("link", { name: /Daily 5/ })).toHaveAttribute("href", "/play");
     expect(within(drawer).getByRole("link", { name: /Birds/ })).toHaveAttribute("href", "/birds");
+    expect(within(drawer).getByRole("link", { name: /Rankings/ })).toHaveAttribute("href", "/rankings");
     expect(within(drawer).queryByRole("button", { name: "Field Guide" })).not.toBeInTheDocument();
+    expect(within(drawer).queryByRole("button", { name: "Close menu" })).not.toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Primary mobile" })).toBeTruthy();
   });
 

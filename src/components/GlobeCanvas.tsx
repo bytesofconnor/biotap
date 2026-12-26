@@ -101,6 +101,40 @@ function safeCameraPadding(
   };
 }
 
+function fitBoundsOrEase(
+  map: MapLibreMap,
+  bounds: [[number, number], [number, number]],
+  options: {
+    padding: { top: number; right: number; bottom: number; left: number };
+    maxZoom: number;
+  },
+  fallback: { center: [number, number]; zoom: number },
+) {
+  const camera =
+    map.cameraForBounds(bounds, {
+      padding: options.padding,
+      maxZoom: options.maxZoom,
+    }) ??
+    map.cameraForBounds(bounds, {
+      padding: 28,
+      maxZoom: options.maxZoom,
+    });
+  // Globe fitBounds/easeTo can warn or get cancelled and leave the camera on
+  // the guess hemisphere, so apply the reveal camera immediately.
+  if (camera?.center != null && camera.zoom != null) {
+    map.jumpTo({
+      center: camera.center,
+      zoom: camera.zoom,
+      bearing: camera.bearing ?? 0,
+    });
+    return;
+  }
+  map.jumpTo({
+    center: fallback.center,
+    zoom: fallback.zoom,
+  });
+}
+
 export type GlobeCanvasProps = {
   className?: string;
   interactive?: boolean;
@@ -1189,9 +1223,6 @@ export function GlobeCanvas({
     const missKm = haversineKm(flyTarget.pin, nearest);
     const sheetPad = Math.max(0, Math.round(bottomPaddingRef.current));
     const headerPad = Math.max(8, Math.round(topPaddingRef.current));
-    const reduced =
-      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduced ? 0 : 1400;
     const fitPad = (base: number) =>
       safeCameraPadding(map, {
         top: Math.max(base, headerPad),
@@ -1203,50 +1234,50 @@ export function GlobeCanvas({
     const west = Math.min(bounds.west, flyTarget.pin.lng, nearest.lng);
     const east = Math.max(bounds.east, flyTarget.pin.lng, nearest.lng);
     if (!closeGuess && east - west > 180) {
-      map.easeTo({
+      map.jumpTo({
         center: [(flyTarget.pin.lng + nearest.lng) / 2, (flyTarget.pin.lat + nearest.lat) / 2],
         zoom: Math.min(playZoomRef.current, missKm > 2500 ? 1.35 : 2.1),
-        padding: safeCameraPadding(map, { top: headerPad, right: 0, left: 0, bottom: sheetPad }),
-        duration,
-        essential: true,
       });
       return;
     }
     if (!closeGuess) {
-      map.fitBounds(
+      fitBoundsOrEase(
+        map,
         [
           [west, Math.min(bounds.south, flyTarget.pin.lat, nearest.lat)],
           [east, Math.max(bounds.north, flyTarget.pin.lat, nearest.lat)],
         ],
         {
           padding: fitPad(missKm > 2500 ? 72 : 96),
-          duration,
           maxZoom: Math.min(playZoomRef.current + 0.9, 3.6),
-          essential: true,
+        },
+        {
+          center: [(flyTarget.pin.lng + nearest.lng) / 2, (flyTarget.pin.lat + nearest.lat) / 2],
+          zoom: Math.min(playZoomRef.current, missKm > 2500 ? 1.2 : 1.7),
         },
       );
       return;
     }
     if (spanLng > 90 || spanLat > 50 || Math.abs(centroid.lat) > 58) {
-      map.easeTo({
+      map.jumpTo({
         center: [camera.lng, camera.lat],
         zoom: playZoomRef.current,
-        padding: safeCameraPadding(map, { top: headerPad, right: 0, left: 0, bottom: sheetPad }),
-        duration,
-        essential: true,
       });
       return;
     }
-    map.fitBounds(
+    fitBoundsOrEase(
+      map,
       [
         [Math.min(bounds.west, flyTarget.pin.lng), Math.min(bounds.south, flyTarget.pin.lat)],
         [Math.max(bounds.east, flyTarget.pin.lng), Math.max(bounds.north, flyTarget.pin.lat)],
       ],
       {
         padding: fitPad(72),
-        duration,
         maxZoom: Math.min(zoom + 0.55, playZoomRef.current + 1.15),
-        essential: true,
+      },
+      {
+        center: [camera.lng, camera.lat],
+        zoom,
       },
     );
   }, [flyTarget, forceFrameKey, bottomPadding, topPadding]);

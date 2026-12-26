@@ -84,7 +84,7 @@ export function AccessibleDialog({
       data-shown={overlayShown === undefined ? undefined : overlayShown ? "true" : "false"}
       className={`${
         mobileFullscreen
-          ? "fixed inset-0 z-[80] flex max-h-[100dvh] items-stretch justify-center overflow-y-auto overscroll-contain p-0 md:items-center md:p-4"
+          ? "fixed inset-0 z-[80] flex max-h-[100dvh] items-stretch justify-center overflow-y-auto overscroll-contain p-0 md:items-center md:p-6"
           : "fixed inset-0 z-[80] flex max-h-[100dvh] items-end justify-center overflow-y-auto overscroll-contain p-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
       } ${overlayClassName ?? "bg-[var(--surface-backdrop)]"}`}
     >

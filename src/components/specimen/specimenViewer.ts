@@ -95,7 +95,7 @@ export function createSpecimenViewer(canvas: HTMLCanvasElement, options: Specime
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1;
+  renderer.toneMappingExposure = 1.38;
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, options.pixelRatioCap, 2));
 
@@ -106,13 +106,13 @@ export function createSpecimenViewer(canvas: HTMLCanvasElement, options: Specime
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = environment.texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.95;
   pmrem.dispose();
 
-  const key = new THREE.DirectionalLight(0xffe2bd, 2.2);
+  const key = new THREE.DirectionalLight(0xffe2bd, 3.1);
   key.position.set(-2.5, 3.5, 3.0);
-  const fill = new THREE.HemisphereLight(0xcfdcea, 0x3a2f22, 0.55);
-  const rim = new THREE.DirectionalLight(0xdfe9ff, 1.1);
+  const fill = new THREE.HemisphereLight(0xcfdcea, 0x3a2f22, 0.95);
+  const rim = new THREE.DirectionalLight(0xdfe9ff, 1.45);
   rim.position.set(2.0, 2.2, -3.5);
   scene.add(key, fill, rim);
 

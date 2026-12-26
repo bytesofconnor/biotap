@@ -116,8 +116,8 @@ test.describe("Wave 20 profile, header, and atlas UX", () => {
     const play = page.getByTestId("header-play");
     const playBox = await play.boundingBox();
     expect(playBox).toBeTruthy();
-    expect(playBox!.height).toBeGreaterThanOrEqual(36);
-    expect(playBox!.height).toBeLessThanOrEqual(38);
+    expect(playBox!.height).toBeGreaterThanOrEqual(44);
+    expect(playBox!.width).toBeGreaterThanOrEqual(44);
     const menu = page.getByRole("button", { name: "Open menu" });
     await expect(menu).toBeVisible();
     await expect(menu).not.toHaveText(/Menu/);

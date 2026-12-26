@@ -135,7 +135,9 @@ export function WhyHereBeat({
           type="button"
           data-testid="why-here-skip"
           onClick={onSkip}
-          className="mt-2 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl px-3 text-[13px] text-[var(--ink-muted)]"
+          className={`mt-2 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl px-3 text-[13px] text-[var(--ink-muted)] ${
+            compact ? "sticky bottom-0 bg-[rgba(10,19,15,0.96)]" : ""
+          }`}
         >
           Skip to reveal
         </button>
@@ -146,7 +148,9 @@ export function WhyHereBeat({
           type="button"
           data-testid="why-here-continue"
           onClick={onContinue}
-          className="btn-primary mt-2 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl px-4 text-sm"
+          className={`btn-primary mt-2 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl px-4 text-sm ${
+            compact ? "sticky bottom-0" : ""
+          }`}
         >
           {continueLabel}
         </button>
