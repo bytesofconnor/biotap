@@ -86,6 +86,16 @@ function BirdsIcon() {
   );
 }
 
+function CousinsIcon() {
+  return (
+    <NavIcon>
+      <circle cx="7" cy="10" r="3.1" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="13" cy="10" r="3.1" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M9.4 10h1.2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+    </NavIcon>
+  );
+}
+
 function PracticeIcon() {
   return (
     <NavIcon>
@@ -272,6 +282,7 @@ export function FieldJournalDrawer({
   const playItems: NavItem[] = [
     { id: "daily", href: "/play", label: "Daily 5", subtitle: "Today's 5 species", icon: <DailyIcon /> },
     { id: "birds", href: "/birds", label: "Birds", subtitle: "Listen by ear", icon: <BirdsIcon /> },
+    { id: "cousins", href: "/cousins", label: "Cousins or Twins", subtitle: "3D lookalike face-off", icon: <CousinsIcon /> },
     { id: "practice", href: "/play?mode=endless", label: "Practice", subtitle: "Endless & themed", icon: <PracticeIcon /> },
   ];
   const exploreItems: NavItem[] = [
