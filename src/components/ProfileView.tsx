@@ -492,7 +492,7 @@ export function ProfileView() {
             Cousins or Twins and Vertical Transect stay on this device first, then sync when the live field log is reachable.
           </p>
           {cousinsRuns.length === 0 && transectRuns.length === 0 && syncedModeRuns.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--ink-secondary)]">No Cousins or Twins or Vertical Transect finishes yet</p>
+            <p className="mt-3 text-sm text-[var(--ink-secondary)]">No field-mode finishes yet</p>
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5">
               {(syncedModeRuns.length > 0

@@ -188,7 +188,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
 
   if (complete && finishedRun && showSummary) {
     return (
-      <section className="mx-auto flex w-full max-w-xl flex-col gap-4" data-testid="transect-summary">
+      <section className="mx-auto flex w-full min-w-0 max-w-xl flex-col gap-4" data-testid="transect-summary">
         <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
           {mode === "practice" ? "PRACTICE TRANSECT" : `DAILY TRANSECT #${puzzle.puzzleNumber}`}
         </p>
@@ -204,16 +204,16 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
             {percentileCopy}
           </p>
         ) : null}
-        <ol className="grid gap-2">
+        <ol className="grid min-w-0 gap-2">
           {finishedRun.guesses.map((guess, index) => {
             const species = getSpecies(guess.speciesId);
             const entry = getTransectSpecies(guess.speciesId);
             return (
               <li
                 key={`${guess.speciesId}-${index}`}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-3"
+                className="flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-3"
               >
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate font-serif text-[var(--ink-primary)]">{species.commonName}</p>
                   <p className="truncate text-sm text-[var(--ink-secondary)]">
                     {formatMeters(guess.meters)} · real band {formatMeters(entry.minMeters)} to {formatMeters(entry.maxMeters)}
