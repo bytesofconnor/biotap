@@ -8,5 +8,5 @@ export const FLIGHT_PACK_COUNT_KEY = "biotap.flightPackCount";
 
 export const CACHE_NAMES = [SHELL_CACHE, ASSETS_CACHE, MEDIA_CACHE, TILES_CACHE] as const;
 
-export const APP_ROUTES = ["/", "/play", "/atlas", "/profile", "/stats", "/archive", "/groups", "/birds", "/connections", "/cousins"] as const;
+export const APP_ROUTES = ["/", "/play", "/atlas", "/profile", "/stats", "/archive", "/groups", "/birds", "/connections", "/transect", "/cousins"] as const;
 export const PLAY_QUERY_ROUTES = ["/play?specimen=snow-leopard"] as const;

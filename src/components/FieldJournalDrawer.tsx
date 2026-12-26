@@ -97,6 +97,16 @@ function ConnectionsIcon() {
   );
 }
 
+function TransectIcon() {
+  return (
+    <NavIcon>
+      <path d="M10 3.2v13.6" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+      <path d="M6.4 6.2h7.2M5.6 10h8.8M6.8 13.8h6.4" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+      <circle cx="10" cy="10" r="1.35" fill="currentColor" />
+    </NavIcon>
+  );
+}
+
 function CousinsIcon() {
   return (
     <NavIcon>
@@ -296,6 +306,7 @@ export function FieldJournalDrawer({
     { id: "cousins", href: "/cousins", label: "Cousins or Twins", subtitle: "3D lookalike face-off", icon: <CousinsIcon /> },
     { id: "practice", href: "/play?mode=endless", label: "Practice", subtitle: "Endless & themed", icon: <PracticeIcon /> },
     { id: "connections", href: "/connections", label: "Connections", subtitle: "Daily 4×4 nature grid", icon: <ConnectionsIcon /> },
+    { id: "transect", href: "/transect", label: "Transect", subtitle: "Depth to peaks", icon: <TransectIcon /> },
   ];
   const exploreItems: NavItem[] = [
     {
