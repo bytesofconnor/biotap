@@ -39,7 +39,7 @@ export function FieldGuideModal({ open, onClose }: Props) {
       labelledBy="field-guide-title"
       describedBy="field-guide-desc"
       mobileFullscreen
-      className="topo-card relative z-10 flex h-[100dvh] w-full max-w-none flex-col overflow-hidden rounded-none md:h-auto md:max-h-[min(90dvh,calc(100dvh-2rem))] md:w-[calc(100vw-2rem)] md:max-w-5xl md:rounded-[28px]"
+      className="topo-card relative z-10 flex h-[100dvh] w-full max-w-none flex-col overflow-hidden rounded-none md:h-auto md:max-h-[min(90dvh,calc(100dvh-3rem))] md:w-[min(64rem,calc(100vw-3rem))] md:max-w-5xl md:rounded-[28px]"
     >
       <header
         data-testid="field-guide-header"

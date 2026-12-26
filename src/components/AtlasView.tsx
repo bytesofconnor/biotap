@@ -38,7 +38,7 @@ import { atlasChipForStats, fetchSpeciesStats } from "@/lib/convexSpeciesStats";
 import { usePlayerStore } from "@/lib/player-store";
 
 const FILTER_CHIP =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)]";
+  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)]";
 
 function AtlasSpecimenViewToggle({
   prefer3d,
@@ -90,6 +90,7 @@ export function AtlasView() {
   const { atlas } = usePlayerStore();
   const [realm, setRealm] = useState<BiogeographicRealm | "All">("All");
   const [taxon, setTaxon] = useState<TaxonGroup | "All">("All");
+  const [query, setQuery] = useState("");
   const driver = useSyncExternalStore(subscribeAtlasDriver, readAtlasDriver, () => "all" as const);
   const [showRealms, setShowRealms] = useState(false);
   const [keyOpen, setKeyOpen] = useState(false);
@@ -145,12 +146,17 @@ export function AtlasView() {
 
   const discoveredIds = useMemo(() => new Set(atlas.map((entry) => entry.speciesId)), [atlas]);
   const realmTaxon = filterCatalog(SPECIES_CATALOG, realm, taxon);
+  const needle = query.trim().toLowerCase();
+  const matchesQuery = (species: Species) =>
+    !needle ||
+    species.commonName.toLowerCase().includes(needle) ||
+    species.binomial.toLowerCase().includes(needle);
   const discoveredVisible = realmTaxon.filter((species) => {
     if (!discoveredIds.has(species.id)) return false;
-    if (driver === "all") return true;
-    return driverForSpecies(species).driverId === driver;
+    if (driver === "all") return matchesQuery(species);
+    return driverForSpecies(species).driverId === driver && matchesQuery(species);
   });
-  const silhouettes = realmTaxon.filter((species) => !discoveredIds.has(species.id));
+  const silhouettes = realmTaxon.filter((species) => !discoveredIds.has(species.id) && matchesQuery(species));
   const forcesFocus = driver === "all" ? "all" : (forceCategoryForDriver(driver) ?? "all");
   const sheetOpen = Boolean(selected) || guideOpen;
   const showJumpPill = globeOutOfView && !sheetOpen;
@@ -327,6 +333,19 @@ export function AtlasView() {
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               {atlas.length} of {SPECIES_CATALOG.length} species discovered
             </p>
+            <label className="mt-3 block text-sm text-[var(--ink-secondary)]" htmlFor="atlas-species-search">
+              Search species
+              <input
+                id="atlas-species-search"
+                data-testid="atlas-species-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Name or scientific name"
+                autoComplete="off"
+                className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border-control)] bg-black/20 px-3 py-2 text-[var(--ink-primary)]"
+              />
+            </label>
             <div className="mt-3" role="group" aria-label="Filter by biogeographic realm">
               <AtlasFilterHeading label="REALM" infoLabel="Open realm guide" onInfo={() => openGuide("realm")} />
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -443,13 +462,14 @@ export function AtlasView() {
               <div className="p-2">
                 <p className="font-serif text-xl text-white">No species match these filters.</p>
                 <p className="mt-2 text-sm leading-relaxed text-[#c5d2cb]">
-                  Try another realm, taxon, or Earth force, or clear the filters.
+                  Try another realm, taxon, Earth force, or search, or clear the filters.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setRealm("All");
                     setTaxon("All");
+                    setQuery("");
                     chooseDriver("all");
                   }}
                   className="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"

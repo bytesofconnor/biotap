@@ -71,8 +71,8 @@ export function ArchiveCalendar({ heading = "Daily 5 Archive" }: { heading?: str
   const selectedStatus = selected ? calendarDayStatus(selected, today, runs) : null;
 
   return (
-    <section className="topo-card rounded-[24px] p-3 sm:p-4" data-testid="archive-calendar">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className="topo-card rounded-[24px] px-1 py-2 sm:p-4" data-testid="archive-calendar">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-2 sm:px-0">
         <div className="min-w-0">
           <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
             FREE ARCHIVE
@@ -87,7 +87,7 @@ export function ArchiveCalendar({ heading = "Daily 5 Archive" }: { heading?: str
         </Link>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="mt-4 flex items-center justify-between gap-2 px-2 sm:px-0">
         <button
           type="button"
           className="btn-icon h-11 w-11 cursor-pointer rounded-full"
@@ -112,7 +112,7 @@ export function ArchiveCalendar({ heading = "Daily 5 Archive" }: { heading?: str
       </div>
 
       <div
-        className="mt-3 grid grid-cols-7 gap-1"
+        className="mt-3 grid grid-cols-7 gap-0 sm:gap-1"
         role="grid"
         aria-label={`${formatArchiveMonthLabel(visibleMonth)} Daily 5 calendar`}
       >
@@ -175,7 +175,9 @@ export function ArchiveCalendar({ heading = "Daily 5 Archive" }: { heading?: str
                     ) : status === "unplayed" || status === "today-unplayed" ? (
                       <>
                         {" "}
-                        <span className="text-[length:var(--text-2xs)] leading-none text-[var(--accent-brass)]">Play</span>
+                        <span className="hidden text-[length:var(--text-2xs)] leading-none text-[var(--accent-brass)] min-[400px]:inline">
+                          Play
+                        </span>
                       </>
                     ) : null}
                   </button>
