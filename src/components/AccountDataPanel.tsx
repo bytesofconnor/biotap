@@ -48,8 +48,9 @@ export function AccountDataPanel() {
             ref={fileRef}
             type="file"
             accept="application/json"
-            className="sr-only"
-            aria-label="Import field backup"
+            hidden
+            tabIndex={-1}
+            aria-hidden="true"
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = "";
