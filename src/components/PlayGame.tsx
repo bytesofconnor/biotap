@@ -1228,13 +1228,23 @@ function PlayGameReady(props: Props) {
         );
   const forcesOnReveal = Boolean(revealed && !finished && earthForcesPref);
   const promptName = playSpeciesName(species, tutorialActive);
+  const whyHereAnnouncement =
+    currentGuess?.whyHereOutcome === "correct"
+      ? " Why Here: Field Instinct Earned."
+      : currentGuess?.whyHereOutcome === "wrong"
+        ? " Why Here: Good Guess — See Why."
+        : currentGuess?.whyHereOutcome === "skipped"
+          ? " Why Here skipped."
+          : revealed
+            ? " Why Here? Choose the nature instinct that explains this range."
+            : "";
   const announce =
     finished && scorecardOpen
       ? ""
       : finished
         ? `Daily complete. Score ${finished.totalScore} of ${finished.maxScore}.`
       : revealed && currentGuess && reveal
-        ? `${currentGuess.percent}% accuracy, ${Math.round(currentGuess.distanceKm).toLocaleString("en-US")} kilometers from nearest native range, plus ${currentGuess.points} points. ${reveal.badge}.`
+        ? `${currentGuess.percent}% accuracy, ${Math.round(currentGuess.distanceKm).toLocaleString("en-US")} kilometers from nearest native range, plus ${currentGuess.points} points. ${reveal.badge}.${whyHereAnnouncement}`
         : tutorialActive
           ? `Warm-up round: Find ${promptName}. Clues: ${species.fieldHook}.`
           : `Round ${roundIndex + 1} of 5: Find ${species.commonName}. Clues: ${species.fieldHook}.`;
@@ -1354,14 +1364,24 @@ function PlayGameReady(props: Props) {
           {archiveBanner}
         </p>
       )}
-      <div className={`flex min-h-0 min-w-0 flex-1 ${isMobile ? "flex-col" : ""}`}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={`flex min-h-0 min-w-0 flex-1 ${isMobile ? "flex-col" : ""}`}
+      >
+      {isMobile && mobileGlobeStep ? <h1 className="sr-only">{promptName}</h1> : null}
       {isMobile && !finished && mobileDossier && (
         <section
           data-testid="mobile-species-dossier"
           data-specimen-state="expanded"
           className="flex min-h-0 flex-1 flex-col bg-[#0b1612]"
         >
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3.5 pb-2 pt-3">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={`${promptName} species card`}
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3.5 pb-2 pt-3"
+          >
             <h1 className="play-species-name play-species-name--dossier shrink-0 font-serif text-[var(--ink-primary)]">{promptName}</h1>
             <FieldSpecimenCard
               species={species}
@@ -1433,9 +1453,7 @@ function PlayGameReady(props: Props) {
           </div>
         </aside>
       )}
-      <main
-        id="main-content"
-        tabIndex={-1}
+      <div
         data-testid="play-globe-stage"
         className={`relative min-h-0 min-w-0 flex-1 ${isMobile ? "flex flex-col" : ""} ${mobileDossier ? "hidden" : ""}`}
         hidden={mobileDossier}
@@ -1502,7 +1520,7 @@ function PlayGameReady(props: Props) {
                     else setSpecimenSheet(true);
                   }}
                   className={`flex shrink-0 cursor-pointer items-center gap-1.5 ${showInspectChip ? "" : "hidden"}`}
-                  aria-label={`Open ${species.commonName} field specimen`}
+                  aria-label={`Inspect ${species.commonName} field specimen`}
                 >
                   <span className="relative h-10 w-10 min-h-10 min-w-10 overflow-hidden rounded-xl border border-white/15 bg-black/30 md:h-16 md:w-16 md:min-h-11 md:min-w-11">
                     <SpecimenPhoto
@@ -1529,7 +1547,7 @@ function PlayGameReady(props: Props) {
                     else setSpecimenSheet(true);
                   }}
                   className={`flex shrink-0 cursor-pointer items-center gap-1.5 ${showInspectChip ? "" : "hidden"}`}
-                  aria-label={`Open ${species.commonName} field specimen`}
+                  aria-label={`Inspect ${species.commonName} field specimen`}
                 >
                   <span className="relative">
                     <AcousticBadge playing={playingSong} compact={isMobile} />
@@ -1905,6 +1923,9 @@ function PlayGameReady(props: Props) {
         <div
           ref={whyHereCardRef}
           data-testid="why-here-card"
+          tabIndex={0}
+          role="region"
+          aria-label="Why Here choices"
           className="why-here-card fixed left-3 right-3 z-40 max-h-[min(62dvh,560px)] overflow-y-auto rounded-[1.25rem] border border-white/12 bg-[rgba(10,19,15,0.92)] p-3 shadow-[0_-18px_50px_rgba(0,0,0,0.45)] backdrop-blur-md"
           style={{ bottom: `calc(${MOBILE_DOCK_CLEARANCE}px + env(safe-area-inset-bottom))` }}
         >
@@ -2008,6 +2029,9 @@ function PlayGameReady(props: Props) {
               </div>
               <div
                 data-testid="field-note-sheet-scroll"
+                tabIndex={0}
+                role="region"
+                aria-label="Field note"
                 className="field-note-sheet-scroll min-h-0 flex-1 overflow-y-auto px-1 pb-5 text-left text-sm text-[var(--ink-secondary)]"
                 onPointerDown={(event) => event.stopPropagation()}
                 onWheel={(event) => event.stopPropagation()}
@@ -2064,6 +2088,7 @@ function PlayGameReady(props: Props) {
       >
         <div
           data-testid="field-specimen-sheet"
+          tabIndex={0}
           className="max-h-[90dvh] w-full overflow-auto rounded-2xl border border-[#e8e3d5]/12 bg-[var(--surface-card)] p-4"
         >
           <h2 id="field-specimen-sheet-title" className="sr-only">
@@ -2140,8 +2165,8 @@ function PlayGameReady(props: Props) {
           </figure>
       </AccessibleDialog>
 
-      </main>
       </div>
+      </main>
 
       {reviewingComplete && (
         <div
@@ -2250,7 +2275,11 @@ function PlayGameReady(props: Props) {
       )}
 
       {toast && (
-        <div className="safe-hud-bottom absolute left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#4ad691] px-4 py-2 text-sm font-semibold text-[#082016]">
+        <div
+          role="status"
+          aria-live="polite"
+          className="safe-hud-bottom absolute left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#4ad691] px-4 py-2 text-sm font-semibold text-[#082016]"
+        >
           {toast}
         </div>
       )}
@@ -2264,41 +2293,48 @@ function PlayGameReady(props: Props) {
         }}
       />
       <FieldGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
-      {tutorialPhase === "offer" && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/55 p-4">
-          <div className="topo-card w-full max-w-md rounded-[28px] p-5">
-            <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">WARM-UP · 1/1</p>
-            <h2 className="play-species-name font-serif mt-1 text-white">Galápagos Marine Iguana</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-              One unscored round teaches range scoring and Earth Forces in about ten seconds, then Daily 5 begins.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
-                onClick={() => {
-                  setTutorialPhase("active");
-                  setGuesses([]);
-                  setPending(null);
-                  setRevealed(false);
-                }}
-              >
-                Start warm-up
-              </button>
-              <button
-                type="button"
-                className="btn-ghost inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
-                onClick={() => {
-                  markTutorialDone();
-                  setTutorialPhase("idle");
-                }}
-              >
-                Skip
-              </button>
-            </div>
-          </div>
+      <AccessibleDialog
+        open={tutorialPhase === "offer"}
+        onClose={() => {
+          markTutorialDone();
+          setTutorialPhase("idle");
+        }}
+        labelledBy="tutorial-offer-title"
+        describedBy="tutorial-offer-desc"
+        className="topo-card relative z-10 w-full max-w-md rounded-[28px] p-5"
+      >
+        <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">WARM-UP · 1/1</p>
+        <h2 id="tutorial-offer-title" className="play-species-name font-serif mt-1 text-white">
+          Galápagos Marine Iguana
+        </h2>
+        <p id="tutorial-offer-desc" className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          One unscored round teaches range scoring and Earth Forces in about ten seconds, then Daily 5 begins.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
+            onClick={() => {
+              setTutorialPhase("active");
+              setGuesses([]);
+              setPending(null);
+              setRevealed(false);
+            }}
+          >
+            Start warm-up
+          </button>
+          <button
+            type="button"
+            className="btn-ghost inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
+            onClick={() => {
+              markTutorialDone();
+              setTutorialPhase("idle");
+            }}
+          >
+            Skip
+          </button>
         </div>
-      )}
+      </AccessibleDialog>
     </div>
   );
 }

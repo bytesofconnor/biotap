@@ -30,7 +30,14 @@ async function BirdsInner({ searchParams }: Props) {
 
 export default function BirdsPage({ searchParams }: Props) {
   return (
-    <Suspense fallback={<div className="grid h-[100dvh] place-items-center bg-[#00000f] text-[#9aaba3]">Loading globe…</div>}>
+    <Suspense
+      fallback={
+        <main id="main-content" tabIndex={-1} className="grid h-[100dvh] place-items-center bg-[#00000f] text-[#d5e0da]">
+          <h1 className="sr-only">Birds Mode</h1>
+          Loading globe…
+        </main>
+      }
+    >
       <BirdsInner searchParams={searchParams} />
     </Suspense>
   );

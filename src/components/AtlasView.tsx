@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { DriverIcon } from "@/components/art/BioTapIcons";
 import { artDriverId } from "@/components/art/artIds";
 import { EarthForcesLegend } from "@/components/EarthForcesLegend";
+import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import { RealmMasteryCard } from "@/components/MasteryDashboard";
@@ -228,28 +229,30 @@ export function AtlasView() {
             data-testid="atlas-globe-stage"
             className="relative h-[52dvh] min-h-[360px] md:h-[70dvh] lg:min-h-0 lg:flex-1"
           >
-            <GlobeCanvas
-              className="absolute inset-0 h-full w-full"
-              framing="atlas"
-              latLines={latLines}
-              earthForces={earthForces}
-              earthForcesFocus={forcesFocus}
-              showRealms={showRealms}
-              atlasFrameKey={atlasFrameKey}
-              atlasOverlays={discoveredVisible.map((species) => ({
-                id: species.id,
-                range: species.range,
-                centroid: species.centroid,
-                label: species.commonName,
-              }))}
-              onAtlasSelect={(speciesId) => {
-                try {
-                  setSelected(getSpecies(speciesId));
-                } catch {
-                  setSelected(null);
-                }
-              }}
-            />
+            <GlobeErrorBoundary>
+              <GlobeCanvas
+                className="absolute inset-0 h-full w-full"
+                framing="atlas"
+                latLines={latLines}
+                earthForces={earthForces}
+                earthForcesFocus={forcesFocus}
+                showRealms={showRealms}
+                atlasFrameKey={atlasFrameKey}
+                atlasOverlays={discoveredVisible.map((species) => ({
+                  id: species.id,
+                  range: species.range,
+                  centroid: species.centroid,
+                  label: species.commonName,
+                }))}
+                onAtlasSelect={(speciesId) => {
+                  try {
+                    setSelected(getSpecies(speciesId));
+                  } catch {
+                    setSelected(null);
+                  }
+                }}
+              />
+            </GlobeErrorBoundary>
           </div>
           <div
             data-testid="atlas-globe-controls"
@@ -464,8 +467,8 @@ export function AtlasView() {
                     data-testid={`atlas-species-row-${species.id}`}
                     aria-label={
                       species.media.model3dUrl
-                        ? `${species.commonName}, open 3D preview`
-                        : `Open ${species.commonName}`
+                        ? `${species.commonName} ${species.binomial} 3D Preview`
+                        : `${species.commonName} ${species.binomial}`
                     }
                     className="mb-2 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl bg-black/20 p-2 text-left hover:bg-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)]"
                   >
@@ -535,6 +538,9 @@ export function AtlasView() {
             </div>
             <div
               data-testid="atlas-species-sheet"
+              tabIndex={0}
+              role="region"
+              aria-label={`${selected?.commonName ?? "Species"} details`}
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.35rem,env(safe-area-inset-bottom))] pt-3"
             >
               <p className="text-sm italic text-[var(--ink-secondary)]">{selected.binomial}</p>

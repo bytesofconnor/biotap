@@ -197,7 +197,7 @@ export function FieldSpecimenCard({
             <button
               type="button"
               onClick={onInspectPhoto}
-              aria-label={`Inspect ${species.commonName} photo`}
+              aria-label={`${inspectCopy}: ${species.commonName} photo`}
               className={`group relative block w-full cursor-pointer ${stacked ? "h-full" : "aspect-[4/3]"}`}
             >
               <SpecimenPhoto

@@ -40,7 +40,7 @@ function cellClass(status: CalendarDayStatus, selected: boolean): string {
   const base =
     "relative flex min-h-11 min-w-0 flex-col items-center justify-center rounded-xl border px-0.5 py-1 text-center";
   if (status === "before-start" || status === "future") {
-    return `${base} cursor-default border-transparent bg-transparent text-[var(--ink-muted)] opacity-40`;
+    return `${base} cursor-default border-transparent bg-transparent text-[var(--ink-muted)]`;
   }
   const interactive = "cursor-pointer";
   if (selected) {
@@ -111,54 +111,79 @@ export function ArchiveCalendar({ heading = "Daily 5 Archive" }: { heading?: str
         </button>
       </div>
 
-      <div className="mt-3 grid grid-cols-7 gap-1" role="grid" aria-label={`${formatArchiveMonthLabel(visibleMonth)} Daily 5 calendar`}>
-        {WEEKDAYS.map((day) => (
-          <div key={day} className="py-1 text-center text-[length:var(--text-2xs)] font-semibold tracking-[0.06em] text-[var(--ink-muted)]">
-            {day}
+      <div
+        className="mt-3 grid grid-cols-7 gap-1"
+        role="grid"
+        aria-label={`${formatArchiveMonthLabel(visibleMonth)} Daily 5 calendar`}
+      >
+        <div role="row" className="contents">
+          {WEEKDAYS.map((day) => (
+            <div
+              key={day}
+              role="columnheader"
+              className="py-1 text-center text-[length:var(--text-2xs)] font-semibold tracking-[0.06em] text-[var(--ink-muted)]"
+            >
+              {day}
+            </div>
+          ))}
+        </div>
+        {Array.from({ length: cells.length / 7 }, (_, weekIndex) => (
+          <div key={`week-${weekIndex}`} role="row" className="contents">
+            {cells.slice(weekIndex * 7, weekIndex * 7 + 7).map((cell) => {
+              const status = calendarDayStatus(cell.date, today, runs);
+              const run = findDailyHistoryRun(runs, cell.date);
+              const disabled = !cell.inMonth || status === "before-start" || status === "future";
+              const score = run?.totalScore ?? null;
+              const dayNumber = Number(cell.date.slice(8));
+              const visibleLabel = [
+                String(dayNumber),
+                score !== null ? String(score) : status === "unplayed" || status === "today-unplayed" ? "Play" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
+              if (disabled) {
+                return (
+                  <div key={cell.date} role="gridcell" aria-hidden={!cell.inMonth}>
+                    <div className={cellClass(cell.inMonth ? status : "future", false)}>
+                      <span className="tnum text-[length:var(--text-xs)]">{cell.inMonth ? dayNumber : ""}</span>
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div key={cell.date} role="gridcell">
+                  <button
+                    type="button"
+                    data-testid={`archive-day-${cell.date}`}
+                    aria-label={`${visibleLabel}, ${formatDisplayDate(cell.date)}, ${statusLabel(status, score)}`}
+                    aria-pressed={selected === cell.date}
+                    className={cellClass(status, selected === cell.date)}
+                    onClick={() => setSelected(cell.date)}
+                  >
+                    <span className="tnum text-[length:var(--text-xs)] font-semibold">{dayNumber}</span>
+                    {score !== null ? (
+                      <>
+                        {" "}
+                        <span
+                          className={`tnum text-[length:var(--text-2xs)] leading-none ${
+                            status === "caught-up" ? "text-[var(--accent-brass)]" : "text-[var(--accent-emerald)]"
+                          }`}
+                        >
+                          {score}
+                        </span>
+                      </>
+                    ) : status === "unplayed" || status === "today-unplayed" ? (
+                      <>
+                        {" "}
+                        <span className="text-[length:var(--text-2xs)] leading-none text-[var(--accent-brass)]">Play</span>
+                      </>
+                    ) : null}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         ))}
-        {cells.map((cell) => {
-          const status = calendarDayStatus(cell.date, today, runs);
-          const run = findDailyHistoryRun(runs, cell.date);
-          const disabled = !cell.inMonth || status === "before-start" || status === "future";
-          const score = run?.totalScore ?? null;
-          const dayNumber = Number(cell.date.slice(8));
-          if (disabled) {
-            return (
-              <div
-                key={cell.date}
-                className={cellClass(cell.inMonth ? status : "future", false)}
-                aria-hidden={!cell.inMonth}
-              >
-                <span className="tnum text-[length:var(--text-xs)]">{cell.inMonth ? dayNumber : ""}</span>
-              </div>
-            );
-          }
-          return (
-            <button
-              key={cell.date}
-              type="button"
-              data-testid={`archive-day-${cell.date}`}
-              aria-label={`${formatDisplayDate(cell.date)}, ${statusLabel(status, score)}`}
-              aria-pressed={selected === cell.date}
-              className={cellClass(status, selected === cell.date)}
-              onClick={() => setSelected(cell.date)}
-            >
-              <span className="tnum text-[length:var(--text-xs)] font-semibold">{dayNumber}</span>
-              {score !== null ? (
-                <span
-                  className={`tnum text-[length:var(--text-2xs)] leading-none ${
-                    status === "caught-up" ? "text-[var(--accent-brass)]" : "text-[var(--accent-emerald)]"
-                  }`}
-                >
-                  {score}
-                </span>
-              ) : status === "unplayed" || status === "today-unplayed" ? (
-                <span className="text-[length:var(--text-2xs)] leading-none text-[var(--accent-brass)]">Play</span>
-              ) : null}
-            </button>
-          );
-        })}
       </div>
 
       <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
@@ -234,7 +259,13 @@ function ArchiveDaySheet({
         </div>
         <ModalCloseButton onClick={onClose} testId="archive-day-close" />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5 sm:px-5" data-testid="archive-day-sheet">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto px-4 pb-5 sm:px-5"
+        data-testid="archive-day-sheet"
+        tabIndex={0}
+        role="region"
+        aria-label="Archive day details"
+      >
         {run ? (
           <>
             <div className="mt-3 flex flex-wrap items-center gap-2">

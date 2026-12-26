@@ -107,7 +107,7 @@ test.describe("Birds Mode visuals", () => {
     await guessAndAdvance();
     await expect(page.getByRole("heading", { name: "Himalayan Monal" })).toBeVisible();
     await expect(page.getByTestId("specimen-view-toggle")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Inspect Himalayan Monal photo/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /inspect.*Himalayan Monal photo/i })).toBeVisible();
     await expect(page.getByTestId("play-call-button")).toBeVisible();
     await expect(page.getByText("Listen, then place the singer")).toHaveCount(0);
     await assertNoOverflow(page);

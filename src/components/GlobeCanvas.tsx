@@ -625,6 +625,38 @@ export function GlobeCanvas({
     });
 
     const canvas = map.getCanvas();
+    const globeLabel =
+      framingRef.current === "atlas"
+        ? "Interactive Field Atlas globe. Use arrow keys to pan, plus and minus to zoom, and Enter to open the species at the center."
+        : "Interactive globe. Use arrow keys to pan, plus and minus to zoom. Press Enter or Space to drop a pin at the center of the view.";
+    canvas.setAttribute("role", "application");
+    canvas.setAttribute("aria-label", globeLabel);
+    canvas.tabIndex = 0;
+    const onCanvasKey = (event: KeyboardEvent) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      if (!interactiveRef.current) return;
+      event.preventDefault();
+      if (framingRef.current === "atlas") {
+        const overlays = atlasOverlaysRef.current;
+        const center = map.getCenter();
+        let nearest = overlays[0];
+        let best = Number.POSITIVE_INFINITY;
+        for (const overlay of overlays) {
+          const dLng = overlay.centroid.lng - center.lng;
+          const dLat = overlay.centroid.lat - center.lat;
+          const dist = dLng * dLng + dLat * dLat;
+          if (dist < best) {
+            best = dist;
+            nearest = overlay;
+          }
+        }
+        if (nearest) onAtlasSelectRef.current?.(nearest.id);
+        return;
+      }
+      const center = map.getCenter();
+      onTapRef.current?.({ lng: center.lng, lat: center.lat });
+    };
+    canvas.addEventListener("keydown", onCanvasKey);
     const onContextLost = (event: Event) => {
       event.preventDefault();
       setContextLost(true);
@@ -755,6 +787,7 @@ export function GlobeCanvas({
         autoRotate: autoRotateRef.current,
         paused: driftPausedRef.current,
         revealed: revealedRef.current,
+        reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       });
       if (spinning) {
         const current = map.getCenter();
@@ -804,6 +837,7 @@ export function GlobeCanvas({
       canvas.removeEventListener("pointercancel", onHoldUp);
       canvas.removeEventListener("pointerdown", onGuessPointerDown);
       canvas.removeEventListener("pointermove", onGuessPointerMove);
+      canvas.removeEventListener("keydown", onCanvasKey);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       driftTarget?.removeEventListener("pointerdown", pauseDrift);
@@ -1425,6 +1459,11 @@ export function GlobeCanvas({
   return (
     <div ref={rootRef} className={`globe-root relative ${className ?? "h-full w-full"}`}>
       <div className="globe-atmosphere" aria-hidden />
+      <p className="sr-only">
+        {framing === "atlas"
+          ? "Field Atlas globe. Arrow keys pan the view. Plus and minus zoom. Enter opens the focused species."
+          : "Guessing globe. Arrow keys pan the view. Plus and minus zoom. Enter or Space drops a pin at the center."}
+      </p>
       <div ref={containerRef} className="relative z-[1] h-full w-full" />
       <div ref={kmBadgeRef} className="km-badge km-badge-float" style={{ visibility: "hidden" }}>
         {kmLabel}

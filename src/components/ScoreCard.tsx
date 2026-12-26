@@ -164,7 +164,12 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
           ×
         </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Daily score details"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5"
+        >
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#e6a84c] px-3 py-1 text-sm font-semibold text-[#102016]">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#102016]">
@@ -259,7 +264,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
             type="button"
             className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-[#e6a84c]/50 px-4 py-2 text-sm text-[#e6a84c]"
             onClick={() => void copyScore()}
-            aria-label={copied ? "Copied" : "Copy score"}
+            aria-label={copied ? "Copied!" : "Copy score"}
             aria-live="polite"
             data-testid="copy-score"
           >
