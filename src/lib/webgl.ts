@@ -5,8 +5,8 @@ export function webglAvailable(): boolean {
   try {
     const canvas = document.createElement("canvas");
     if (typeof canvas.getContext !== "function") return true;
-    const context =
-      canvas.getContext("webgl2") || canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+    // MapLibre needs WebGL2. A WebGL1-only context still throws and can take down the route.
+    const context = canvas.getContext("webgl2");
     return Boolean(context);
   } catch {
     return false;

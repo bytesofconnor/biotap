@@ -152,11 +152,46 @@ jobs:
       # One worker avoids SwiftShader/CPU contention on the 4-vCPU runner.
       - run: npm run test:playwright:shard -- --shard=${{ matrix.shard }}/6 --workers=1 --reporter=list
 
+  a11y:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+          path: .next
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - uses: actions/cache@v4
+        id: playwright-apt-cache
+        with:
+          path: ~/.cache/playwright-apt
+          key: playwright-apt-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright Chromium
+        env:
+          PLAYWRIGHT_BROWSER_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+        run: bash scripts/install-playwright-ci.sh
+      - run: test -f .next/BUILD_ID
+      - run: node scripts/generate-offline-manifest.mjs
+      - run: npm run test:a11y -- --workers=1 --reporter=list
+
   # Keep the required status check name `check` so existing branch protection
   # and auto-merge rules continue to wait on a single aggregator job.
   check:
     if: always()
-    needs: [quality, build, ui-invariants, playwright]
+    needs: [quality, build, ui-invariants, playwright, a11y]
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -166,12 +201,15 @@ jobs:
           BUILD: ${{ needs.build.result }}
           UI_INVARIANTS: ${{ needs.ui-invariants.result }}
           PLAYWRIGHT: ${{ needs.playwright.result }}
+          A11Y: ${{ needs.a11y.result }}
         run: |
           echo "quality=$QUALITY"
           echo "build=$BUILD"
           echo "ui-invariants=$UI_INVARIANTS"
           echo "playwright=$PLAYWRIGHT"
+          echo "a11y=$A11Y"
           test "$QUALITY" = success
           test "$BUILD" = success
           test "$UI_INVARIANTS" = success
           test "$PLAYWRIGHT" = success
+          test "$A11Y" = success

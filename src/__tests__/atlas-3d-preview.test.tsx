@@ -100,7 +100,8 @@ describe("Atlas 3D preview list + modal", () => {
 
     const row = screen.getByTestId("atlas-species-row-walrus");
     expect(row).toHaveClass("cursor-pointer");
-    expect(row).toHaveAttribute("aria-label", "Walrus, open 3D preview");
+    expect(row.getAttribute("aria-label")).toMatch(/^Walrus /);
+    expect(row.getAttribute("aria-label")).toMatch(/3D Preview/);
     row.focus();
     expect(row).toHaveFocus();
 

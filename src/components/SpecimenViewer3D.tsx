@@ -71,6 +71,7 @@ export function SpecimenViewer3D({
     if (!sharedCanvas) {
       sharedCanvas = document.createElement("canvas");
       sharedCanvas.setAttribute("data-testid", "specimen-3d-canvas");
+      sharedCanvas.setAttribute("role", "img");
       sharedCanvas.setAttribute("aria-label", `3D specimen of ${commonName}. Use left and right arrow keys to rotate.`);
       sharedCanvas.tabIndex = 0;
       sharedCanvas.style.position = "absolute";
@@ -182,7 +183,7 @@ export function SpecimenViewer3D({
         <button
           type="button"
           onClick={onInspect}
-          aria-label={`Inspect ${commonName} photo`}
+          aria-label={`${inspectCopy}: ${commonName} photo`}
           className="absolute bottom-2 right-2 z-[2] rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]"
         >
           {inspectCopy}

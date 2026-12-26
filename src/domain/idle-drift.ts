@@ -23,7 +23,9 @@ export function shouldIdleDrift(options: {
   autoRotate: boolean;
   paused: boolean;
   revealed: boolean;
+  reducedMotion?: boolean;
 }): boolean {
+  if (options.reducedMotion) return false;
   if (options.autoRotate) return true;
   return options.idleDrift && !options.paused && !options.revealed;
 }

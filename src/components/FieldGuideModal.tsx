@@ -50,6 +50,9 @@ export function FieldGuideModal({ open, onClose }: Props) {
       </header>
       <div
         data-testid="field-guide-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label="Field Guide rules"
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 md:px-5"
       >
         <h2 id="field-guide-title" className="font-serif text-2xl text-white sm:text-3xl">

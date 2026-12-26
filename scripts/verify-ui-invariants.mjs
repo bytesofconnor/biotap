@@ -570,7 +570,7 @@ async function inspectSpecimenCard(browser, viewport) {
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   if (overflow) errors.push("desktop specimen card horizontal overflow");
-  await card.getByRole("button", { name: /Inspect .* photo/ }).click();
+  await card.getByRole("button", { name: /inspect.*photo/i }).click();
   const lightbox = page.getByRole("dialog");
   await lightbox.waitFor({ timeout: 10000 });
   if (!(await lightbox.isVisible())) errors.push("specimen lightbox did not open");
