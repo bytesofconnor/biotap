@@ -267,6 +267,16 @@ export function HomeHub() {
         </section>
 
         <section className="grid gap-3 md:grid-cols-3">
+          <Link href="/connections" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
+            <div>
+              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">DAILY GRID</p>
+              <h3 className="font-serif mt-1 text-2xl">BioConnections</h3>
+              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                Sort sixteen species into four nature groups. A new field puzzle every day.
+              </p>
+            </div>
+            <p className="mt-4 text-sm text-[var(--accent-brass)]">Play today’s grid →</p>
+          </Link>
           <Link href="/play?mode=birds" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
             <div>
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">BIRDS MODE</p>
