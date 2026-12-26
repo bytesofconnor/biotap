@@ -3,7 +3,7 @@ import { MIN_PERCENTILE_SAMPLE } from "./percentile";
 export const MODE_RUN_MODES = ["cousins", "connections", "transect"] as const;
 export type ModeRunMode = (typeof MODE_RUN_MODES)[number];
 
-export const MODE_SCORE_BUCKET_CAP = 32;
+export const MODE_SCORE_BUCKET_CAP = 512;
 export const MODE_DETAIL_JSON_MAX = 4000;
 export const MODE_PLAYER_HISTORY_CAP = 60;
 export const MODE_PERCENTILE_MIN_SAMPLE = MIN_PERCENTILE_SAMPLE;

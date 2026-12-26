@@ -19,6 +19,16 @@ describe("multi-mode daily percentile math", () => {
     expect(formatModePercentileCopy(null)).toBeNull();
   });
 
+  it("keeps Vertical Transect scores up to 500 in the histogram", () => {
+    let buckets: number[] = [];
+    for (const score of [120, 240, 360, 410, 455, 480, 499, 500]) {
+      buckets = recordModeScore(buckets, score, 500);
+    }
+    expect(buckets).toHaveLength(501);
+    expect(buckets[500]).toBe(1);
+    expect(computeModePercentile(500, buckets)).toBe(88);
+  });
+
   it("rejects unbounded or incomplete mode runs", () => {
     expect(
       validateModeRun({
@@ -44,5 +54,17 @@ describe("multi-mode daily percentile math", () => {
         completedAt: "2026-12-26T12:00:00.000Z",
       }).ok,
     ).toBe(false);
+    expect(
+      validateModeRun({
+        mode: "transect",
+        playerKey: "local-1",
+        dateKey: "2026-12-26",
+        score: 412,
+        maxScore: 500,
+        perfectCount: 1,
+        mistakes: 4,
+        completedAt: "2026-12-26T12:00:00.000Z",
+      }).ok,
+    ).toBe(true);
   });
 });

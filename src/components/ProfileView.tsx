@@ -20,6 +20,8 @@ import {
   type CousinsRun,
 } from "@/domain/cousinsOrTwins";
 import { fetchModeRunHistory, type ModeRunHistoryRow } from "@/lib/convexModeRuns";
+import { TRANSECT_RUN_MAX, TRANSECT_STORAGE_KEY, type TransectRun } from "@/domain/transect";
+import { listTransectDailyRuns } from "@/lib/transectStorage";
 
 const EYEBROW =
   "text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] uppercase text-[var(--ink-muted)]";
@@ -43,6 +45,18 @@ function subscribeCousinsSnapshot(listener: () => void) {
     window.removeEventListener("storage", listener);
     window.removeEventListener("biotap-storage", listener);
   };
+}
+
+const EMPTY_TRANSECT: TransectRun[] = [];
+let cachedTransectRaw: string | null = null;
+let cachedDailyTransect: TransectRun[] = EMPTY_TRANSECT;
+
+function readDailyTransectSnapshot(): TransectRun[] {
+  const raw = window.localStorage.getItem(TRANSECT_STORAGE_KEY);
+  if (raw === cachedTransectRaw) return cachedDailyTransect;
+  cachedTransectRaw = raw;
+  cachedDailyTransect = listTransectDailyRuns();
+  return cachedDailyTransect;
 }
 
 function formatCount(value: number): string {
@@ -77,11 +91,12 @@ export function ProfileView() {
   const [draft, setDraft] = useState(displayName);
   const [copied, setCopied] = useState(false);
   const cousinsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyCousinsSnapshot, () => EMPTY_COUSINS);
+  const transectRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyTransectSnapshot, () => EMPTY_TRANSECT);
   const [syncedModeRuns, setSyncedModeRuns] = useState<ModeRunHistoryRow[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-    void fetchModeRunHistory("cousins").then((rows) => {
+    void fetchModeRunHistory().then((rows) => {
       if (!cancelled) setSyncedModeRuns(rows);
     });
     return () => {
@@ -474,32 +489,43 @@ export function ProfileView() {
         <section className="topo-card rounded-[24px] p-4" data-testid="profile-field-modes">
           <h2 className="font-serif text-[length:var(--text-lg)]">Field modes</h2>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Cousins or Twins stays on this device first, then syncs when the live field log is reachable.
+            Cousins or Twins and Vertical Transect stay on this device first, then sync when the live field log is reachable.
           </p>
-          {cousinsRuns.length === 0 && syncedModeRuns.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--ink-secondary)]">No Cousins or Twins finishes yet</p>
+          {cousinsRuns.length === 0 && transectRuns.length === 0 && syncedModeRuns.length === 0 ? (
+            <p className="mt-3 text-sm text-[var(--ink-secondary)]">No Cousins or Twins or Vertical Transect finishes yet</p>
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5">
               {(syncedModeRuns.length > 0
                 ? syncedModeRuns
-                : cousinsRuns.map((run) => ({
-                    mode: "cousins" as const,
-                    dateKey: run.date,
-                    score: run.score,
-                    maxScore: run.guesses.length,
-                    perfectCount: run.score === run.guesses.length ? 1 : 0,
-                    mistakes: run.guesses.length - run.score,
-                    completedAt: run.completedAt,
-                  }))
+                : [
+                    ...cousinsRuns.map((run) => ({
+                      mode: "cousins" as const,
+                      dateKey: run.date,
+                      score: run.score,
+                      maxScore: run.guesses.length,
+                      perfectCount: run.score === run.guesses.length ? 1 : 0,
+                      mistakes: run.guesses.length - run.score,
+                      completedAt: run.completedAt,
+                    })),
+                    ...transectRuns.map((run) => ({
+                      mode: "transect" as const,
+                      dateKey: run.date,
+                      score: run.totalScore,
+                      maxScore: TRANSECT_RUN_MAX,
+                      perfectCount: run.guesses.filter((guess) => guess.score === 100).length,
+                      mistakes: run.guesses.filter((guess) => guess.score < 100).length,
+                      completedAt: run.completedAt,
+                    })),
+                  ].sort((a, b) => b.dateKey.localeCompare(a.dateKey) || a.mode.localeCompare(b.mode))
               )
-                .slice(0, 5)
+                .slice(0, 6)
                 .map((run) => (
                   <li
                     key={`${run.mode}-${run.dateKey}`}
                     className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-1.5 text-sm"
                   >
                     <span className="tnum truncate text-[var(--ink-secondary)]">
-                      {run.dateKey} · Cousins or Twins
+                      {run.dateKey} · {run.mode === "transect" ? "Vertical Transect" : "Cousins or Twins"}
                       {syncedModeRuns.length > 0 ? " · synced" : ""}
                     </span>
                     <span className="tnum shrink-0 font-semibold text-[var(--accent-emerald)]">
