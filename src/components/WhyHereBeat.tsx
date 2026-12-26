@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { revealTakeaway } from "@/domain/reveal-copy";
 import { formatKm } from "@/domain/scoring";
 import type { WhyHereOutcome, WhyHereRound } from "@/domain/whyHereQuiz";
@@ -34,6 +35,7 @@ export function WhyHereBeat({
   continueLabel = "Continue →",
 }: Props) {
   const answered = outcome === "correct" || outcome === "wrong";
+  const [chosenId, setChosenId] = useState<string | null>(null);
   const distanceLabel = insideRange || distanceKm <= 0 ? "Direct hit" : `${formatKm(distanceKm)} away`;
 
   return (
@@ -90,9 +92,11 @@ export function WhyHereBeat({
               data-testid={`why-here-option-${option.id}`}
               data-correct={option.correct ? "true" : "false"}
               disabled={Boolean(outcome)}
-              aria-pressed={answered ? option.correct || outcome === "wrong" : undefined}
-              aria-label={`${option.title}. ${option.cue}`}
-              onClick={() => onChoose(option.id)}
+              aria-pressed={chosenId ? chosenId === option.id : undefined}
+              onClick={() => {
+                setChosenId(option.id);
+                onChoose(option.id);
+              }}
               className={`why-here-option flex min-h-12 w-full min-w-0 cursor-pointer flex-col items-stretch justify-center gap-1 rounded-2xl border px-3 py-2 text-left ${tone}`}
             >
               <span className="min-w-0 break-words text-sm font-semibold text-white">{option.title}</span>
@@ -113,12 +117,20 @@ export function WhyHereBeat({
       </div>
 
       {outcome === "wrong" ? (
-        <p className="mt-2 text-[12px] font-semibold tracking-[0.04em] text-[#e6c68a]" data-testid="why-here-feedback">
+        <p
+          className="mt-2 text-[12px] font-semibold tracking-[0.04em] text-[#e6c68a]"
+          data-testid="why-here-feedback"
+          aria-live="polite"
+        >
           Good Guess — See Why
         </p>
       ) : null}
       {outcome === "correct" ? (
-        <p className="mt-2 text-[12px] font-semibold tracking-[0.04em] text-[#4ad691]" data-testid="why-here-feedback">
+        <p
+          className="mt-2 text-[12px] font-semibold tracking-[0.04em] text-[#4ad691]"
+          data-testid="why-here-feedback"
+          aria-live="polite"
+        >
           Field Instinct Earned
         </p>
       ) : null}

@@ -32,4 +32,25 @@ describe("idle globe drift", () => {
       shouldIdleDrift({ idleDrift: false, autoRotate: true, paused: true, revealed: false }),
     ).toBe(true);
   });
+
+  it("stops idle drift and auto-rotate when the player prefers reduced motion", () => {
+    expect(
+      shouldIdleDrift({
+        idleDrift: true,
+        autoRotate: false,
+        paused: false,
+        revealed: false,
+        reducedMotion: true,
+      }),
+    ).toBe(false);
+    expect(
+      shouldIdleDrift({
+        idleDrift: false,
+        autoRotate: true,
+        paused: false,
+        revealed: false,
+        reducedMotion: true,
+      }),
+    ).toBe(false);
+  });
 });

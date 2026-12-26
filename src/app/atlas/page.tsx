@@ -10,7 +10,14 @@ export const metadata = biotapShareMetadata({
 
 export default function AtlasPage() {
   return (
-    <Suspense fallback={<div className="grid min-h-[100dvh] place-items-center text-[#9aaba3]">Loading atlas…</div>}>
+    <Suspense
+      fallback={
+        <main id="main-content" tabIndex={-1} className="grid min-h-[100dvh] place-items-center text-[#d5e0da]">
+          <h1 className="sr-only">Field Atlas</h1>
+          Loading atlas…
+        </main>
+      }
+    >
       <AtlasView />
     </Suspense>
   );

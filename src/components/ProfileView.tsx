@@ -588,7 +588,7 @@ export function ProfileView() {
               type="button"
               onClick={() => void copySummary()}
               className="btn-ghost inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm"
-              aria-label={copied ? "Copied" : "Copy Summary"}
+              aria-label={copied ? "Copied!" : "Copy Summary"}
             >
               <CopyIcon />
               {copied ? "Copied!" : "Copy Summary"}
@@ -745,6 +745,7 @@ function MasteryRow({
     <>
       <div className="min-w-0">
         <p className="truncate text-sm text-[var(--ink-primary)]">{label}</p>
+        {" "}
         <div className="mt-1.5 flex min-w-0 items-center gap-2">
           <DotTrack found={found} total={total} color={color} />
           <span className="tnum text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
@@ -752,6 +753,7 @@ function MasteryRow({
           </span>
         </div>
       </div>
+      {" "}
       <span
         className={`tnum shrink-0 rounded-full border px-2 py-0.5 text-[length:var(--text-2xs)] font-semibold whitespace-nowrap ${
           avg === null
@@ -774,7 +776,7 @@ function MasteryRow({
       <Link
         href={href}
         className={className}
-        aria-label={`Practice ${label}: ${found} of ${total} species`}
+        aria-label={`${label} ${found}/${total} ${avg === null ? "Unplayed" : `${avg}% avg`}`}
       >
         {body}
       </Link>
@@ -785,7 +787,7 @@ function MasteryRow({
     <div
       className={className}
       role="group"
-      aria-label={`${label} mastery: ${found} of ${total} species`}
+      aria-label={`${label} ${found}/${total} ${avg === null ? "Unplayed" : `${avg}% avg`}`}
     >
       {body}
     </div>

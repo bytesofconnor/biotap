@@ -110,7 +110,7 @@ export function HomeHub() {
                 </div>
                 <p className="font-serif text-lg text-[var(--ink-secondary)]">{formatDisplayDate(today)}</p>
               </div>
-              <Link href="/profile" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Open naturalist profile">
+              <Link href="/profile" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <StatTile label="STREAK" value={ready ? String(streak) : "—"} tone="brass" />
                 <StatTile
                   label={scoreRank ? scoreRank.title.toUpperCase() : "SCORE"}
