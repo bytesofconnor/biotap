@@ -7,7 +7,10 @@ import { careerRankCrestId } from "@/components/art/artIds";
 import { ArchiveCalendar } from "@/components/ArchiveCalendar";
 import { FieldLogStrip } from "@/components/MasteryDashboard";
 import { ProfilePathsSection } from "@/components/paths/ProfilePathsSection";
+import { AccountStrip } from "@/components/AccountStrip";
 import { AppShell } from "@/components/AppShell";
+import { GoogleSignInCard } from "@/components/GoogleSignInCard";
+import { MergePreview } from "@/components/MergePreview";
 import { addDays, todayIso } from "@/domain/daily";
 import { buildNaturalistProfile, formatProfileShare, type DailyScorePoint, type NaturalistProfile } from "@/lib/progress/profile";
 import { usePlayerStore } from "@/lib/player-store";
@@ -143,6 +146,9 @@ export function ProfileView() {
   return (
     <AppShell>
       <div className="flex min-w-0 flex-col gap-5">
+        <AccountStrip />
+        <MergePreview />
+        <GoogleSignInCard />
         <section className="topo-card relative overflow-hidden rounded-[28px] p-[var(--pad-card)]">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <div className="relative shrink-0 p-1.5">

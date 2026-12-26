@@ -11,7 +11,8 @@ const SPECIES_IDS = [
 const VIEWPORTS = [
   { name: "360", width: 360, height: 740 },
   { name: "390", width: 390, height: 844 },
-  { name: "1440", width: 1440, height: 900 },
+  { name: "768", width: 768, height: 1024 },
+  { name: "1280", width: 1280, height: 800 },
 ] as const;
 
 function todayIso() {
@@ -70,30 +71,23 @@ async function seedCompletedDaily(page: Page) {
   );
 }
 
-async function assertComingSoonCard(page: Page) {
-  const card = page.getByTestId("google-signin-coming-soon");
+async function assertGoogleCard(page: Page) {
+  const card = page.getByTestId("google-signin-card");
   await expect(card).toBeVisible();
-  await expect(card.getByTestId("coming-soon-badge")).toHaveText("Coming soon");
-  await expect(card.getByText(/progress stays safe on this device/i)).toBeVisible();
-  const google = card.getByRole("button", { name: "Continue with Google" });
-  await expect(google).toBeDisabled();
-  await expect(google).toHaveAttribute("aria-disabled", "true");
-  const cursor = await google.evaluate((el) => window.getComputedStyle(el).cursor);
-  expect(cursor).toBe("not-allowed");
-  const box = await google.boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await expect(card.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.getByTestId("coming-soon-badge")).toHaveCount(0);
   await expect(page.getByText(/NEXT_PUBLIC_|OAuth|not configured|TODO/i)).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
-test.describe("Coming soon blocked features", () => {
+test.describe("Google sign-in and guest play", () => {
   for (const viewport of VIEWPORTS) {
-    test(`groups Coming soon card at ${viewport.name}`, async ({ page }) => {
+    test(`groups Google card and guest create at ${viewport.name}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/groups");
       await expect(page.getByRole("heading", { name: "Groups", exact: true })).toBeVisible();
-      await assertComingSoonCard(page);
+      await assertGoogleCard(page);
       await expect(page.getByRole("button", { name: "Create free group" })).toBeEnabled();
       const createCursor = await page
         .getByRole("button", { name: "Create free group" })
@@ -101,13 +95,65 @@ test.describe("Coming soon blocked features", () => {
       expect(createCursor).toBe("pointer");
     });
 
-    test(`scorecard Coming soon card at ${viewport.name}`, async ({ page }) => {
+    test(`scorecard Google card at ${viewport.name}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await seedCompletedDaily(page);
       await page.goto("/play");
       await expect(page.getByText("DAILY SCORE CARD")).toBeVisible();
-      await assertComingSoonCard(page);
+      await assertGoogleCard(page);
       await expect(page.getByRole("button", { name: "Share score" })).toBeEnabled();
     });
+
+    test(`profile stays guest-first at ${viewport.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto("/profile");
+      await expect(page.getByTestId("profile-identity-row")).toBeVisible();
+      await assertGoogleCard(page);
+      await expect(page.getByTestId("account-strip")).toHaveCount(0);
+      await expect(page.getByTestId("merge-preview")).toHaveCount(0);
+    });
   }
+
+  test("guest play stays open across core modes", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("biotap:v1:tutorialDone", "1");
+    });
+    const noSignInWall = page.getByRole("button", { name: /sign in to play|log in to continue/i });
+
+    await page.goto("/play");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(noSignInWall).toHaveCount(0);
+
+    await page.goto("/birds");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(noSignInWall).toHaveCount(0);
+
+    await page.goto("/connections");
+    await expect(page.getByRole("heading", { name: /BioConnections|Connections/i })).toBeVisible();
+    await expect(noSignInWall).toHaveCount(0);
+
+    await page.goto("/cousins");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(noSignInWall).toHaveCount(0);
+
+    await page.goto("/transect");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(noSignInWall).toHaveCount(0);
+
+    await page.goto("/atlas");
+    await expect(page.getByRole("heading", { name: "Field Atlas" })).toBeVisible();
+    await expect(noSignInWall).toHaveCount(0);
+
+    await page.goto("/archive");
+    await expect(page.locator("#main-content")).toBeVisible();
+    await expect(noSignInWall).toHaveCount(0);
+
+    await page.goto("/rankings");
+    await expect(page.getByRole("heading", { name: "Rankings" })).toBeVisible();
+    await expect(noSignInWall).toHaveCount(0);
+
+    await page.goto("/groups");
+    await expect(page.getByRole("button", { name: "Create free group" })).toBeEnabled();
+    await expect(noSignInWall).toHaveCount(0);
+  });
 });

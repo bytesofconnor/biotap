@@ -39,7 +39,7 @@ export const groupRuns = query({
       if (!guess) continue;
       pins.push({
         id: member.userId,
-        displayName: user?.displayName ?? "Naturalist",
+        displayName: user?.displayName ?? user?.name ?? "Naturalist",
         lng: guess.lng,
         lat: guess.lat,
         distanceKm: guess.distanceKm,

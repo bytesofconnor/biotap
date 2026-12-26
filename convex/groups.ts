@@ -1,5 +1,19 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import type { MutationCtx } from "./_generated/server";
+
+async function requireSignedInUser(ctx: MutationCtx) {
+  const userId = await getAuthUserId(ctx);
+  if (!userId) throw new Error("Sign in to use cloud groups.");
+  const user = await ctx.db.get("users", userId);
+  if (!user) throw new Error("Sign in to use cloud groups.");
+  return { userId };
+}
+
+function groupDisplayName(user: { displayName?: string; name?: string } | null): string {
+  return user?.displayName ?? user?.name ?? "Naturalist";
+}
 
 const GROUP_MAX_MEMBERS = 20;
 const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -15,15 +29,14 @@ function generateInviteCode(): string {
 export const createGroup = mutation({
   args: {
     name: v.string(),
-    ownerId: v.id("users"),
+    ownerId: v.optional(v.id("users")),
   },
   returns: v.object({
     groupId: v.id("groups"),
     inviteCode: v.string(),
   }),
   handler: async (ctx, args) => {
-    const owner = await ctx.db.get("users", args.ownerId);
-    if (!owner) throw new Error("Sign in to create a group.");
+    const { userId: ownerId } = await requireSignedInUser(ctx);
     let inviteCode = generateInviteCode();
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const clash = await ctx.db
@@ -36,13 +49,13 @@ export const createGroup = mutation({
     const groupId = await ctx.db.insert("groups", {
       name: args.name.trim() || "Field Circle",
       inviteCode,
-      ownerId: args.ownerId,
+      ownerId,
       maxMembers: GROUP_MAX_MEMBERS,
       createdAt: new Date().toISOString(),
     });
     await ctx.db.insert("groupMembers", {
       groupId,
-      userId: args.ownerId,
+      userId: ownerId,
       role: "owner",
       joinedAt: new Date().toISOString(),
     });
@@ -53,10 +66,11 @@ export const createGroup = mutation({
 export const joinGroupByCode = mutation({
   args: {
     inviteCode: v.string(),
-    userId: v.id("users"),
+    userId: v.optional(v.id("users")),
   },
   returns: v.id("groups"),
   handler: async (ctx, args) => {
+    const { userId } = await requireSignedInUser(ctx);
     const inviteCode = args.inviteCode.trim().toUpperCase();
     const group = await ctx.db
       .query("groups")
@@ -65,7 +79,7 @@ export const joinGroupByCode = mutation({
     if (!group) throw new Error("No group matches that invite code.");
     const existing = await ctx.db
       .query("groupMembers")
-      .withIndex("by_group_user", (q) => q.eq("groupId", group._id).eq("userId", args.userId))
+      .withIndex("by_group_user", (q) => q.eq("groupId", group._id).eq("userId", userId))
       .unique();
     if (existing) return group._id;
     const members = await ctx.db
@@ -77,7 +91,7 @@ export const joinGroupByCode = mutation({
     }
     await ctx.db.insert("groupMembers", {
       groupId: group._id,
-      userId: args.userId,
+      userId,
       role: "member",
       joinedAt: new Date().toISOString(),
     });
@@ -113,7 +127,7 @@ export const getGroupDailyBoard = query({
         .unique();
       rows.push({
         userId: member.userId,
-        displayName: user?.displayName ?? "Naturalist",
+        displayName: groupDisplayName(user),
         score: run?.totalScore ?? null,
       });
     }

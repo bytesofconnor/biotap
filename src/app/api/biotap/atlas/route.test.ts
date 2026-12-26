@@ -7,6 +7,7 @@ vi.mock("convex/browser", () => ({
   ConvexHttpClient: class {
     mutation = mutation;
     query = query;
+    setAuth = () => undefined;
   },
 }));
 

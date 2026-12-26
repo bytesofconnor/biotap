@@ -10,6 +10,7 @@ import {
   type ModeRunMode,
 } from "../src/domain/modeRuns";
 import { isValidDateKey } from "../src/domain/rankings";
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 
 const modeValidator = v.union(v.literal("cousins"), v.literal("connections"), v.literal("transect"));
@@ -60,9 +61,11 @@ export const submitModeRun = mutation({
 
     const detailJson =
       args.detailJson && args.detailJson.length <= MODE_DETAIL_JSON_MAX ? args.detailJson : undefined;
+    const userId = (await getAuthUserId(ctx)) ?? undefined;
     await ctx.db.insert("modeRuns", {
       mode: args.mode,
       playerKey,
+      userId,
       dateKey: args.dateKey,
       score: args.score,
       maxScore: args.maxScore,

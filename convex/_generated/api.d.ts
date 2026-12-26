@@ -9,13 +9,16 @@
  */
 
 import type * as atlas from "../atlas.js";
+import type * as auth from "../auth.js";
 import type * as dailyPuzzles from "../dailyPuzzles.js";
 import type * as dailyRuns from "../dailyRuns.js";
 import type * as groupRuns from "../groupRuns.js";
 import type * as groups from "../groups.js";
+import type * as modeRuns from "../modeRuns.js";
 import type * as rankings from "../rankings.js";
 import type * as runs from "../runs.js";
 import type * as species from "../species.js";
+import type * as speciesStats from "../speciesStats.js";
 import type * as users from "../users.js";
 
 import type {
@@ -26,13 +29,16 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   atlas: typeof atlas;
+  auth: typeof auth;
   dailyPuzzles: typeof dailyPuzzles;
   dailyRuns: typeof dailyRuns;
   groupRuns: typeof groupRuns;
   groups: typeof groups;
+  modeRuns: typeof modeRuns;
   rankings: typeof rankings;
   runs: typeof runs;
   species: typeof species;
+  speciesStats: typeof speciesStats;
   users: typeof users;
 }>;
 
