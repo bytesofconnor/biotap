@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/play", "/atlas", "/profile", "/birds", "/paths"] as const;
+const PAGES = ["/", "/play", "/atlas", "/profile", "/birds", "/paths", "/connections", "/cousins", "/transect"] as const;
 
 const REQUIRED_HEADERS: Record<string, string | RegExp> = {
   "strict-transport-security": /max-age=63072000/i,
