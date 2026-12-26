@@ -50,6 +50,8 @@ export type OfficialRoundGuess = {
   points?: number;
   percent?: number;
   insideRange?: boolean;
+  instinctCorrect?: boolean;
+  whyHereOutcome?: "correct" | "wrong" | "skipped";
 };
 
 export type OfficialRunInput = {

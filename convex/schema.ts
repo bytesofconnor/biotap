@@ -95,6 +95,10 @@ export default defineSchema({
           lng: v.number(),
           lat: v.number(),
           distanceKm: v.number(),
+          speciesId: v.optional(v.string()),
+          instinctCorrect: v.optional(v.boolean()),
+          points: v.optional(v.number()),
+          percent: v.optional(v.number()),
         }),
       ),
     ),
@@ -102,6 +106,8 @@ export default defineSchema({
     source: v.optional(v.union(v.literal("official"), v.literal("archive"))),
     serverVerified: v.optional(v.boolean()),
     exactCount: v.optional(v.number()),
+    instinctScore: v.optional(v.number()),
+    instinctTotal: v.optional(v.number()),
   })
     .index("by_user_date_mode", ["userId", "dateKey", "mode"])
     .index("by_guest_date_mode", ["guestId", "dateKey", "mode"])
@@ -224,4 +230,38 @@ export default defineSchema({
     sort: v.union(v.literal("points"), v.literal("avg"), v.literal("streak")),
     totalRanked: v.number(),
   }).index("by_board", ["scope", "mode", "period", "periodKey", "sort"]),
+
+  speciesStats: defineTable({
+    speciesId: v.string(),
+    timesGuessed: v.number(),
+    totalDistanceKm: v.number(),
+    exactCount: v.number(),
+    instinctAsked: v.number(),
+    instinctCorrect: v.number(),
+    updatedAt: v.string(),
+  }).index("by_speciesId", ["speciesId"]),
+
+  modeRuns: defineTable({
+    mode: v.union(v.literal("cousins"), v.literal("connections"), v.literal("transect")),
+    playerKey: v.string(),
+    dateKey: v.string(),
+    score: v.number(),
+    maxScore: v.number(),
+    perfectCount: v.number(),
+    mistakes: v.number(),
+    detailJson: v.optional(v.string()),
+    completedAt: v.string(),
+  })
+    .index("by_player_mode_date", ["playerKey", "mode", "dateKey"])
+    .index("by_mode_date", ["mode", "dateKey"])
+    .index("by_player_mode", ["playerKey", "mode"]),
+
+  modeDailyStats: defineTable({
+    mode: v.union(v.literal("cousins"), v.literal("connections"), v.literal("transect")),
+    dateKey: v.string(),
+    totalPlayers: v.number(),
+    totalScore: v.number(),
+    perfectPlayers: v.number(),
+    scoreBuckets: v.array(v.number()),
+  }).index("by_mode_date", ["mode", "dateKey"]),
 });

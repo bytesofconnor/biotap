@@ -1,5 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { recordSpeciesGuesses } from "./speciesStats";
 
 const DAILY_HISTOGRAM_BUCKETS = 21;
 const DAILY_BUCKET_SIZE = 50;
@@ -39,10 +40,16 @@ export const submitDailyRun = mutation({
           lng: v.number(),
           lat: v.number(),
           distanceKm: v.number(),
+          speciesId: v.optional(v.string()),
+          instinctCorrect: v.optional(v.boolean()),
+          points: v.optional(v.number()),
+          percent: v.optional(v.number()),
         }),
       ),
     ),
     completedAt: v.string(),
+    instinctScore: v.optional(v.number()),
+    instinctTotal: v.optional(v.number()),
   },
   returns: v.id("dailyRuns"),
   handler: async (ctx, args) => {
@@ -73,6 +80,8 @@ export const submitDailyRun = mutation({
           roundScores: args.roundScores,
           roundGuesses: args.roundGuesses,
           completedAt: args.completedAt,
+          instinctScore: args.instinctScore,
+          instinctTotal: args.instinctTotal,
         });
       }
     } else {
@@ -80,6 +89,9 @@ export const submitDailyRun = mutation({
     }
 
     if (isFirstFinish) {
+      if (args.roundGuesses) {
+        await recordSpeciesGuesses(ctx, args.roundGuesses, args.completedAt);
+      }
       const stats = await ctx.db
         .query("dailyStats")
         .withIndex("by_date_mode", (q) => q.eq("dateKey", args.dateKey).eq("mode", args.mode))
