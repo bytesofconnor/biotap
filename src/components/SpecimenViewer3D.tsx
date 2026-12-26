@@ -5,6 +5,7 @@ import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { createSpecimenViewer, type SpecimenViewer } from "@/components/specimen/specimenViewer";
 import { detectDeviceTier, readDeviceSignals } from "@/lib/globeQuality";
 import { useInspectCopy } from "@/lib/inspectCopy";
+import { safeModelSrc } from "@/lib/safeUrl";
 
 type Props = {
   speciesId: string;
@@ -114,7 +115,9 @@ export function SpecimenViewer3D({
     const load = async () => {
       try {
         setLive(false);
-        const response = await fetch(modelUrl);
+        const safeUrl = safeModelSrc(modelUrl);
+        if (!safeUrl) throw new Error("model url rejected");
+        const response = await fetch(safeUrl);
         if (!response.ok) throw new Error(`model ${response.status}`);
         const buffer = await response.arrayBuffer();
         if (cancelled || !sharedViewer) return;

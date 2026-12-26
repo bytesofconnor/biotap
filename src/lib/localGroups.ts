@@ -46,6 +46,44 @@ function canUseDom(): boolean {
 let cachedGroups: LocalGroup[] | null = null;
 export const EMPTY_LOCAL_GROUPS: LocalGroup[] = [];
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function recoverLocalGroups(value: unknown): LocalGroup[] {
+  if (!Array.isArray(value)) return EMPTY_LOCAL_GROUPS;
+  const groups: LocalGroup[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    if (typeof entry.id !== "string" || typeof entry.name !== "string" || typeof entry.inviteCode !== "string") continue;
+    if (typeof entry.ownerId !== "string" || typeof entry.createdAt !== "string") continue;
+    if (!Array.isArray(entry.members)) continue;
+    const members: LocalGroupMember[] = [];
+    for (const member of entry.members) {
+      if (!isRecord(member)) continue;
+      if (typeof member.userId !== "string" || typeof member.displayName !== "string") continue;
+      if (member.role !== "owner" && member.role !== "member") continue;
+      if (typeof member.joinedAt !== "string") continue;
+      members.push({
+        userId: member.userId,
+        displayName: member.displayName,
+        role: member.role,
+        joinedAt: member.joinedAt,
+      });
+    }
+    groups.push({
+      id: entry.id,
+      name: entry.name,
+      inviteCode: entry.inviteCode,
+      ownerId: entry.ownerId,
+      maxMembers: GROUP_MAX_MEMBERS,
+      createdAt: entry.createdAt,
+      members,
+    });
+  }
+  return groups;
+}
+
 export function resetLocalGroupsCache(): void {
   cachedGroups = null;
 }
@@ -55,7 +93,7 @@ export function loadLocalGroups(): LocalGroup[] {
   if (cachedGroups) return cachedGroups;
   try {
     const raw = window.localStorage.getItem(GROUPS_KEY);
-    cachedGroups = raw ? (JSON.parse(raw) as LocalGroup[]) : EMPTY_LOCAL_GROUPS;
+    cachedGroups = raw ? recoverLocalGroups(JSON.parse(raw) as unknown) : EMPTY_LOCAL_GROUPS;
     return cachedGroups;
   } catch {
     cachedGroups = EMPTY_LOCAL_GROUPS;

@@ -5,9 +5,8 @@ const ALLOWED_HOSTS = new Set(["static.inaturalist.org", "upload.wikimedia.org"]
 
 function corsHeaders(contentType?: string | null): HeadersInit {
   return {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
     "Cache-Control": "public, max-age=86400",
+    "X-Content-Type-Options": "nosniff",
     ...(contentType ? { "Content-Type": contentType } : {}),
   };
 }
@@ -48,7 +47,7 @@ async function proxyAudio(request: Request) {
   }
 
   const finalUrl = new URL(upstream.url);
-  if (!ALLOWED_HOSTS.has(finalUrl.hostname)) {
+  if (finalUrl.protocol !== "https:" || !ALLOWED_HOSTS.has(finalUrl.hostname)) {
     return NextResponse.json({ error: "Redirect left the allowlist" }, { status: 502, headers: corsHeaders() });
   }
 

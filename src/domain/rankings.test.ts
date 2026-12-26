@@ -176,5 +176,6 @@ describe("public names and query parsing", () => {
     }
     expect(parseRankingsQuery(new URLSearchParams("limit=0")).ok).toBe(false);
     expect(parseRankingsQuery(new URLSearchParams("mode=endless")).ok).toBe(false);
+    expect(parseRankingsQuery(new URLSearchParams("playerKey=bad key")).ok).toBe(false);
   });
 });

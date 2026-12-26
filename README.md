@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-The app works offline with localStorage. Set `NEXT_PUBLIC_CONVEX_URL` to sync runs and atlas entries to Convex.
+The app works offline with localStorage. Set `NEXT_PUBLIC_CONVEX_URL` to sync runs and atlas entries to Convex. Seed species and daily puzzles with `CONVEX_DEPLOY_KEY` because those writes are internal Convex mutations.
 
 ## Scripts
 

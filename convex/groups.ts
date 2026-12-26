@@ -1,5 +1,6 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
+import { assertDateKey, assertGroupName, assertInviteCode } from "./lib/validate";
 
 const GROUP_MAX_MEMBERS = 20;
 const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -12,7 +13,7 @@ function generateInviteCode(): string {
   return code;
 }
 
-export const createGroup = mutation({
+export const createGroup = internalMutation({
   args: {
     name: v.string(),
     ownerId: v.id("users"),
@@ -24,6 +25,7 @@ export const createGroup = mutation({
   handler: async (ctx, args) => {
     const owner = await ctx.db.get("users", args.ownerId);
     if (!owner) throw new Error("Sign in to create a group.");
+    const name = assertGroupName(args.name);
     let inviteCode = generateInviteCode();
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const clash = await ctx.db
@@ -34,7 +36,7 @@ export const createGroup = mutation({
       inviteCode = generateInviteCode();
     }
     const groupId = await ctx.db.insert("groups", {
-      name: args.name.trim() || "Field Circle",
+      name,
       inviteCode,
       ownerId: args.ownerId,
       maxMembers: GROUP_MAX_MEMBERS,
@@ -50,14 +52,14 @@ export const createGroup = mutation({
   },
 });
 
-export const joinGroupByCode = mutation({
+export const joinGroupByCode = internalMutation({
   args: {
     inviteCode: v.string(),
     userId: v.id("users"),
   },
   returns: v.id("groups"),
   handler: async (ctx, args) => {
-    const inviteCode = args.inviteCode.trim().toUpperCase();
+    const inviteCode = assertInviteCode(args.inviteCode);
     const group = await ctx.db
       .query("groups")
       .withIndex("by_invite", (q) => q.eq("inviteCode", inviteCode))
@@ -85,7 +87,7 @@ export const joinGroupByCode = mutation({
   },
 });
 
-export const getGroupDailyBoard = query({
+export const getGroupDailyBoard = internalQuery({
   args: {
     groupId: v.id("groups"),
     dateKey: v.string(),
@@ -98,6 +100,7 @@ export const getGroupDailyBoard = query({
     }),
   ),
   handler: async (ctx, args) => {
+    const dateKey = assertDateKey(args.dateKey);
     const members = await ctx.db
       .query("groupMembers")
       .withIndex("by_group", (q) => q.eq("groupId", args.groupId))
@@ -108,7 +111,7 @@ export const getGroupDailyBoard = query({
       const run = await ctx.db
         .query("dailyRuns")
         .withIndex("by_user_date_mode", (q) =>
-          q.eq("userId", member.userId).eq("dateKey", args.dateKey).eq("mode", "daily"),
+          q.eq("userId", member.userId).eq("dateKey", dateKey).eq("mode", "daily"),
         )
         .unique();
       rows.push({

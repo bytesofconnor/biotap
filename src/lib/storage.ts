@@ -1,3 +1,4 @@
+import { parsePlayerKey } from "@/domain/playerKey";
 import type { AtlasEntry, PlayerStats, RunResult, StreakState } from "@/domain/types";
 import { toRemoteAtlasEntry } from "@/lib/atlasRemote";
 
@@ -54,15 +55,58 @@ function canUseDom(): boolean {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 }
 
-function readJson<T>(key: string, fallback: T): T {
-  if (!canUseDom()) return fallback;
+function readJson(key: string): unknown {
+  if (!canUseDom()) return undefined;
   try {
     const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    if (!raw) return undefined;
+    return JSON.parse(raw) as unknown;
   } catch {
-    return fallback;
+    return undefined;
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function recoverRuns(value: unknown): RunResult[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is RunResult => {
+    if (!isRecord(entry)) return false;
+    return (
+      typeof entry.id === "string" &&
+      typeof entry.date === "string" &&
+      typeof entry.mode === "string" &&
+      typeof entry.totalScore === "number" &&
+      Number.isFinite(entry.totalScore) &&
+      Array.isArray(entry.guesses)
+    );
+  });
+}
+
+function recoverAtlas(value: unknown): AtlasEntry[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is AtlasEntry => {
+    if (!isRecord(entry)) return false;
+    return typeof entry.speciesId === "string" && typeof entry.discoveredAt === "string";
+  });
+}
+
+function recoverStats(value: unknown): PlayerStats {
+  if (!isRecord(value)) return DEFAULT_STATS;
+  const streakRaw = isRecord(value.streak) ? value.streak : {};
+  const current = typeof streakRaw.current === "number" && Number.isFinite(streakRaw.current) ? streakRaw.current : 0;
+  const best = typeof streakRaw.best === "number" && Number.isFinite(streakRaw.best) ? streakRaw.best : 0;
+  const lastCompletedDate = typeof streakRaw.lastCompletedDate === "string" ? streakRaw.lastCompletedDate : null;
+  return {
+    streak: { current, best, lastCompletedDate },
+    totalRuns: typeof value.totalRuns === "number" && Number.isFinite(value.totalRuns) ? value.totalRuns : 0,
+    totalPerfects: typeof value.totalPerfects === "number" && Number.isFinite(value.totalPerfects) ? value.totalPerfects : 0,
+    bestDailyScore:
+      typeof value.bestDailyScore === "number" && Number.isFinite(value.bestDailyScore) ? value.bestDailyScore : 0,
+    birdsRuns: typeof value.birdsRuns === "number" && Number.isFinite(value.birdsRuns) ? value.birdsRuns : 0,
+  };
 }
 
 function writeJson(key: string, value: unknown): void {
@@ -81,7 +125,7 @@ export function convexConfigured(): boolean {
 
 export function getPlayerKey(): string {
   if (!canUseDom()) return "server";
-  const existing = window.localStorage.getItem(PLAYER_KEY);
+  const existing = parsePlayerKey(window.localStorage.getItem(PLAYER_KEY));
   if (existing) return existing;
   const created = `local-${crypto.randomUUID()}`;
   window.localStorage.setItem(PLAYER_KEY, created);
@@ -89,7 +133,7 @@ export function getPlayerKey(): string {
 }
 
 export function loadRuns(): RunResult[] {
-  return readJson<RunResult[]>(RUNS_KEY, []);
+  return recoverRuns(readJson(RUNS_KEY));
 }
 
 export function saveRuns(runs: RunResult[]): void {
@@ -130,7 +174,7 @@ export function upsertRun(run: RunResult): RunResult[] {
 }
 
 export function loadAtlas(): AtlasEntry[] {
-  return readJson<AtlasEntry[]>(ATLAS_KEY, []);
+  return recoverAtlas(readJson(ATLAS_KEY));
 }
 
 export function saveAtlas(entries: AtlasEntry[]): void {
@@ -138,7 +182,7 @@ export function saveAtlas(entries: AtlasEntry[]): void {
 }
 
 export function loadStats(): PlayerStats {
-  return readJson<PlayerStats>(STATS_KEY, DEFAULT_STATS);
+  return recoverStats(readJson(STATS_KEY));
 }
 
 export function saveStats(stats: PlayerStats): void {
@@ -150,13 +194,14 @@ function asGuardMs(value: unknown): PlayerSettings["dragGuardMs"] {
 }
 
 export function loadSettings(): PlayerSettings {
-  const stored = readJson<Partial<PlayerSettings>>(SETTINGS_KEY, {});
+  const storedUnknown = readJson(SETTINGS_KEY);
+  const stored = isRecord(storedUnknown) ? (storedUnknown as Partial<PlayerSettings>) : {};
   const inertia =
     typeof stored.inertiaSensitivity === "number" && Number.isFinite(stored.inertiaSensitivity)
       ? Math.max(0, Math.min(1, stored.inertiaSensitivity))
       : DEFAULT_SETTINGS.inertiaSensitivity;
   return {
-    muted: stored.muted ?? DEFAULT_SETTINGS.muted,
+    muted: stored.muted === true,
     tapToConfirm: typeof stored.tapToConfirm === "boolean" ? stored.tapToConfirm : null,
     holdToPlace: stored.holdToPlace === true,
     dragGuardMs: asGuardMs(stored.dragGuardMs),
@@ -203,7 +248,12 @@ export function findRunSafe(date: string, mode: RunResult["mode"]): RunResult | 
 type RetryRun = { playerKey: string; run: RunResult };
 
 function loadRetryQueue(): RetryRun[] {
-  return readJson<RetryRun[]>(RUN_RETRY_KEY, []);
+  const value = readJson(RUN_RETRY_KEY);
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is RetryRun => {
+    if (!isRecord(entry) || typeof entry.playerKey !== "string" || !isRecord(entry.run)) return false;
+    return recoverRuns([entry.run]).length === 1;
+  });
 }
 
 function saveRetryQueue(queue: RetryRun[]): void {
@@ -255,7 +305,12 @@ export async function flushRunRetryQueue(): Promise<void> {
 type RetryAtlas = { playerKey: string; entry: AtlasEntry };
 
 function loadAtlasRetryQueue(): RetryAtlas[] {
-  return readJson<RetryAtlas[]>(ATLAS_RETRY_KEY, []);
+  const value = readJson(ATLAS_RETRY_KEY);
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is RetryAtlas => {
+    if (!isRecord(entry) || typeof entry.playerKey !== "string" || !isRecord(entry.entry)) return false;
+    return recoverAtlas([entry.entry]).length === 1;
+  });
 }
 
 function saveAtlasRetryQueue(queue: RetryAtlas[]): void {

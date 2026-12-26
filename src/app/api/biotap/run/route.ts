@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
+import { parsePlayerKey } from "@/domain/playerKey";
 import { validateOfficialRun } from "@/domain/rankings";
 import type { RunResult } from "@/domain/types";
+
+const MAX_BODY_BYTES = 32_768;
 
 const submitOfficialDailyRun = makeFunctionReference<
   "mutation",
@@ -33,14 +36,30 @@ function asRun(value: unknown): RunResult | null {
   if (!value || typeof value !== "object") return null;
   const run = value as Partial<RunResult>;
   if (typeof run.date !== "string" || typeof run.mode !== "string") return null;
-  if (typeof run.totalScore !== "number" || !Array.isArray(run.guesses)) return null;
+  if (typeof run.totalScore !== "number" || !Number.isFinite(run.totalScore) || !Array.isArray(run.guesses)) return null;
+  if (typeof run.completedAt !== "string") return null;
+  for (const guess of run.guesses) {
+    if (!guess || typeof guess !== "object") return null;
+    const tap = guess.tap;
+    if (!tap || typeof tap.lat !== "number" || typeof tap.lng !== "number") return null;
+    if (typeof guess.points !== "number" || typeof guess.distanceKm !== "number") return null;
+  }
   return run as RunResult;
 }
 
 export async function POST(request: Request) {
+  const lengthHeader = request.headers.get("content-length");
+  if (lengthHeader && Number(lengthHeader) > MAX_BODY_BYTES) {
+    return NextResponse.json({ ok: false, error: "payload_too_large" }, { status: 413 });
+  }
+
   let body: { playerKey?: string; displayName?: string; run?: unknown } = {};
   try {
-    body = (await request.json()) as { playerKey?: string; displayName?: string; run?: unknown };
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) {
+      return NextResponse.json({ ok: false, error: "payload_too_large" }, { status: 413 });
+    }
+    body = JSON.parse(raw) as { playerKey?: string; displayName?: string; run?: unknown };
   } catch {
     return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400 });
   }
@@ -51,7 +70,7 @@ export async function POST(request: Request) {
 
   const run = asRun(body.run);
   if (!run) {
-    return NextResponse.json({ ok: true, mode: "convex-ready", received: false });
+    return NextResponse.json({ ok: false, mode: "convex-ready", error: "invalid_run" }, { status: 400 });
   }
 
   const rankingMode = run.mode === "birds" ? "birds" : run.mode === "daily" || run.mode === "archive" ? "daily" : null;
@@ -83,7 +102,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, mode: "convex-ready", error: validation.reason }, { status: 400 });
   }
 
-  const playerKey = typeof body.playerKey === "string" ? body.playerKey.trim() : "";
+  const playerKey = parsePlayerKey(body.playerKey);
   if (!playerKey) {
     return NextResponse.json({ ok: false, mode: "convex-ready", error: "player_key_required" }, { status: 400 });
   }

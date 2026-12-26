@@ -18,6 +18,7 @@ import {
   groupPeriodAggregate,
   groupSortKey,
   isValidDateKey,
+  isValidPeriodKey,
   monthAvgSortKey,
   monthKey,
   monthPointsSortKey,
@@ -36,7 +37,8 @@ import {
   emptyHistogram,
   bucketIndexForScore,
 } from "../src/domain/percentile";
-import { internalMutation, mutation, query } from "./_generated/server";
+import { assertOptionalPlayerKey, assertPlayerKey } from "./lib/validate";
+import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 
@@ -671,8 +673,16 @@ export const submitOfficialDailyRun = mutation({
     runId: v.union(v.id("dailyRuns"), v.null()),
   }),
   handler: async (ctx, args) => {
-    const playerKey = args.playerKey.trim();
-    if (!playerKey) {
+    let playerKey: string;
+    try {
+      playerKey = assertPlayerKey(args.playerKey);
+    } catch {
+      return { ok: false, reason: "player_key_required", firstFinish: false, runId: null };
+    }
+    let guestId: string | undefined;
+    try {
+      guestId = args.guestId ? assertOptionalPlayerKey(args.guestId) : undefined;
+    } catch {
       return { ok: false, reason: "player_key_required", firstFinish: false, runId: null };
     }
     const source = args.source ?? "official";
@@ -696,7 +706,7 @@ export const submitOfficialDailyRun = mutation({
 
     const nowIso = new Date().toISOString();
     const displayName = await upsertProfile(ctx, playerKey, args.displayName, args.userId, nowIso);
-    const existing = await findOfficialRun(ctx, playerKey, args.dateKey, args.mode, args.userId, args.guestId);
+    const existing = await findOfficialRun(ctx, playerKey, args.dateKey, args.mode, args.userId, guestId);
 
     if (source === "archive") {
       if (existing) {
@@ -704,7 +714,7 @@ export const submitOfficialDailyRun = mutation({
       }
       const runId = await ctx.db.insert("dailyRuns", {
         userId: args.userId,
-        guestId: args.guestId,
+        guestId,
         playerKey,
         dateKey: args.dateKey,
         mode: args.mode,
@@ -732,7 +742,7 @@ export const submitOfficialDailyRun = mutation({
       await ctx.db.patch("dailyRuns", existing._id, {
         playerKey,
         userId: args.userId ?? existing.userId,
-        guestId: args.guestId ?? existing.guestId,
+        guestId: guestId ?? existing.guestId,
         totalScore: args.totalScore,
         roundScores: args.roundScores,
         roundGuesses: args.roundGuesses?.map((guess) => ({
@@ -748,7 +758,7 @@ export const submitOfficialDailyRun = mutation({
     } else {
       runId = await ctx.db.insert("dailyRuns", {
         userId: args.userId,
-        guestId: args.guestId,
+        guestId,
         playerKey,
         dateKey: args.dateKey,
         mode: args.mode,
@@ -846,6 +856,28 @@ export const getRankings = query({
     ),
   }),
   handler: async (ctx, args) => {
+    if (!isValidPeriodKey(args.period, args.periodKey) || !isValidDateKey(args.nowDateKey)) {
+      return {
+        live: false,
+        reason: "period_key_invalid",
+        scope: args.scope,
+        period: args.period,
+        periodKey: args.periodKey,
+        mode: args.mode,
+        sort: args.sort,
+        totalRanked: 0,
+        percentilePublished: false,
+        rows: [],
+        history: [],
+        viewer: null,
+      };
+    }
+    let playerKey: string | undefined;
+    try {
+      playerKey = assertOptionalPlayerKey(args.playerKey);
+    } catch {
+      playerKey = undefined;
+    }
     const limit = Math.max(1, Math.min(RANKINGS_PAGE_CAP, Math.round(args.limit)));
     const totalRanked = await getBoardTotal(ctx, {
       scope: args.scope,
@@ -920,7 +952,7 @@ export const getRankings = query({
             )
             .unique();
           viewer = {
-            playerKey: args.playerKey ?? groupEntry.groupId,
+            playerKey: playerKey ?? groupEntry.groupId,
             displayName: groupEntry.groupName,
             rank,
             percentile: rank == null ? null : continuousRankPercentile(rank, totalRanked),
@@ -1036,18 +1068,18 @@ export const getRankings = query({
 
     let viewer = null;
     let history: Array<{ periodKey: string; rank: number | null; percentile: number | null; score: number | null }> = [];
-    if (args.playerKey) {
+    if (playerKey) {
       const profile = await ctx.db
         .query("playerProfiles")
-        .withIndex("by_playerKey", (q) => q.eq("playerKey", args.playerKey!))
+        .withIndex("by_playerKey", (q) => q.eq("playerKey", playerKey))
         .unique();
-      const entry = await loadEntry(ctx, args.playerKey, args.mode, args.period, args.periodKey);
-      const displayName = profile?.displayName ?? defaultPublicDisplayName(args.playerKey);
+      const entry = await loadEntry(ctx, playerKey, args.mode, args.period, args.periodKey);
+      const displayName = profile?.displayName ?? defaultPublicDisplayName(playerKey);
       if (entry) {
         const rank = await rankForIndividual(ctx, entry, args.mode, args.period, args.periodKey, args.sort);
         const previous = await previousIndividualRank(
           ctx,
-          args.playerKey,
+          playerKey,
           args.mode,
           args.period,
           args.periodKey,
@@ -1064,7 +1096,7 @@ export const getRankings = query({
                 ? entry.bestStreak
                 : entry.totalPoints;
         viewer = {
-          playerKey: args.playerKey,
+          playerKey,
           displayName,
           rank,
           percentile: rank == null ? null : continuousRankPercentile(rank, totalRanked),
@@ -1076,7 +1108,7 @@ export const getRankings = query({
         };
       } else {
         viewer = {
-          playerKey: args.playerKey,
+          playerKey,
           displayName,
           rank: null,
           percentile: null,
@@ -1091,7 +1123,7 @@ export const getRankings = query({
         await ctx.db
           .query("rankingSnapshots")
           .withIndex("by_player_history", (q) =>
-            q.eq("playerKey", args.playerKey!).eq("mode", args.mode).eq("period", args.period),
+            q.eq("playerKey", playerKey).eq("mode", args.mode).eq("period", args.period),
           )
           .order("desc")
           .take(args.period === "month" ? 12 : 30)
@@ -1122,7 +1154,7 @@ export const getRankings = query({
   },
 });
 
-export const getPlayerRankingHistory = query({
+export const getPlayerRankingHistory = internalQuery({
   args: {
     playerKey: v.string(),
     mode: modeValidator,
@@ -1143,10 +1175,11 @@ export const getPlayerRankingHistory = query({
     continueCursor: v.string(),
   }),
   handler: async (ctx, args) => {
+    const playerKey = assertPlayerKey(args.playerKey);
     const result = await ctx.db
       .query("rankingSnapshots")
       .withIndex("by_player_history", (q) =>
-        q.eq("playerKey", args.playerKey).eq("mode", args.mode).eq("period", args.period),
+        q.eq("playerKey", playerKey).eq("mode", args.mode).eq("period", args.period),
       )
       .order("desc")
       .paginate(args.paginationOpts);
@@ -1164,7 +1197,7 @@ export const getPlayerRankingHistory = query({
   },
 });
 
-export const getGroupRankingHistory = query({
+export const getGroupRankingHistory = internalQuery({
   args: {
     groupId: v.id("groups"),
     mode: modeValidator,
@@ -1226,6 +1259,9 @@ export const getDailyStanding = query({
       .withIndex("by_date_mode", (q) => q.eq("dateKey", args.dateKey).eq("mode", args.mode))
       .unique();
     if (!stats || stats.totalPlayers <= 0) {
+      return { live: false, avgScore: null, totalPlayers: 0, percentile: null, betterThanCopy: null };
+    }
+    if (typeof args.score === "number" && (!Number.isFinite(args.score) || args.score < 0 || args.score > 1000)) {
       return { live: false, avgScore: null, totalPlayers: 0, percentile: null, betterThanCopy: null };
     }
     const percentile = typeof args.score === "number" ? computePercentile(args.score, stats.histogramBuckets) : null;
