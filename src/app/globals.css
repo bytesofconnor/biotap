@@ -208,6 +208,59 @@ body {
   overflow-wrap: anywhere;
 }
 
+.why-here-card {
+  animation: why-here-rise 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.why-here-option {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(8, 16, 13, 0.55);
+  transition:
+    border-color 160ms var(--ease-calm),
+    background-color 160ms var(--ease-calm),
+    transform 120ms var(--ease-calm);
+}
+
+.why-here-option:hover:not(:disabled) {
+  border-color: rgba(229, 179, 92, 0.45);
+  background: rgba(229, 179, 92, 0.08);
+}
+
+.why-here-option:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.99);
+}
+
+.why-here-option-correct {
+  border-color: rgba(74, 214, 145, 0.7);
+  background: rgba(74, 214, 145, 0.14);
+}
+
+.why-here-option-wrong {
+  border-color: rgba(230, 198, 138, 0.55);
+  background: rgba(230, 168, 76, 0.1);
+}
+
+.why-here-option:disabled {
+  cursor: default;
+}
+
+@keyframes why-here-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .why-here-card {
+    animation: none;
+  }
+}
+
 @media (min-width: 640px) {
   .play-bottom-dock {
     left: 1rem;

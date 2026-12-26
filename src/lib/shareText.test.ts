@@ -105,6 +105,27 @@ describe("run share text", () => {
     expect(text).not.toMatch(/Streak/);
   });
 
+  it("adds a spoiler-free Instinct Seal when Beat 2 was answered", () => {
+    const withInstinct = guesses.map((item, index) => ({
+      ...item,
+      whyHereOutcome: (["correct", "wrong", "correct", "skipped", "correct"] as const)[index],
+    }));
+    const text = formatRunShareText(
+      run({ mode: "daily", guesses: withInstinct, totalScore: 364, puzzleNumber: 358 }),
+      { streak: 1, origin: LIVE_SITE_ORIGIN },
+    );
+    expect(text.split("\n")[0]).toBe("BioTap #358 · 364/1000 · 3/5 Instinct");
+    expect(text).not.toMatch(/Snow Leopard|rainforest|sea ice/i);
+  });
+
+  it("omits Instinct when Beat 2 was skipped on every round", () => {
+    const skipped = guesses.map((item) => ({ ...item, whyHereOutcome: "skipped" as const }));
+    const text = formatRunShareText(run({ mode: "daily", guesses: skipped, totalScore: 364 }), {
+      origin: LIVE_SITE_ORIGIN,
+    });
+    expect(text).not.toMatch(/Instinct/);
+  });
+
   it("stays spoiler-free and never names species", () => {
     const text = formatRunShareText(run({ mode: "daily", guesses, totalScore: 364 }), {
       streak: 1,

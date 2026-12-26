@@ -12,6 +12,7 @@ import { todayIso } from "@/domain/daily";
 import { nextScoreRank, rankForScore } from "@/domain/ranks";
 import { DAILY_MULTIPLIERS, scoreTone } from "@/domain/scoring";
 import type { RunResult } from "@/domain/types";
+import { formatInstinctSeal } from "@/domain/whyHereQuiz";
 import { encodeRunChallenge } from "@/lib/challenge";
 import {
   defaultShareFormat,
@@ -36,6 +37,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
   const streak = stats.streak.current;
   const rank = rankForScore(result.totalScore);
   const upcoming = nextScoreRank(result.totalScore);
+  const instinctSeal = formatInstinctSeal(result.guesses);
   const [viewportWidth, setViewportWidth] = useState(1024);
   const [pngBlob, setPngBlob] = useState<Blob | null>(null);
   const [copied, setCopied] = useState(false);
@@ -180,6 +182,14 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
             <span className="text-sm text-[#c5d2cb]">Streak {streak}</span>
           )}
         </div>
+        {instinctSeal ? (
+          <p
+            className="mt-2 inline-flex min-h-9 items-center rounded-full border border-[#4ad691]/40 bg-[#4ad691]/12 px-3 text-sm font-semibold text-[#4ad691]"
+            data-testid="instinct-seal"
+          >
+            {instinctSeal}
+          </p>
+        ) : null}
         <p className="mt-2 text-sm leading-relaxed text-[#d5e0da]">{rank.tip}</p>
         {upcoming && (
           <p className="mt-1 text-xs tracking-[0.08em] text-[#9aaba3]">

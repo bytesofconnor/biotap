@@ -175,6 +175,7 @@ describe("UI craft and accessibility", () => {
     nav.pathname = "/play";
     render(<PlayGame />);
     await user.click(screen.getByTestId("globe"));
+    await user.click(await screen.findByTestId("why-here-skip"));
     const desktopToggle = await screen.findByRole("button", { name: /Field Note/ });
     expect(desktopToggle).toHaveAttribute("aria-expanded", "false");
     expect(desktopToggle).toHaveAttribute("aria-controls", "field-note-panel");
@@ -195,6 +196,7 @@ describe("UI craft and accessibility", () => {
     await user.click(screen.getByTestId("globe"));
     const lock = screen.queryByRole("button", { name: "Lock In Guess" });
     if (lock) await user.click(lock);
+    await user.click(await screen.findByTestId("why-here-skip"));
     const expand = await screen.findByTestId("field-note-toggle");
     expect(expand).toHaveAttribute("aria-expanded", "false");
     expect(expand).toHaveAttribute("aria-controls", "field-note-panel");

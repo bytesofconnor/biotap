@@ -119,6 +119,7 @@ test("plays Daily 5 offline after Download for Flight", async ({ page, context }
   expect(modelOk).toBe(true);
 
   await canvas.click({ position: { x: Math.round((box?.width ?? 200) / 2), y: Math.round((box?.height ?? 200) / 2) } });
+  await page.getByTestId("why-here-skip").click();
   await expect(page.getByRole("button", { name: /Next Round|Start Daily 5|See Score/ })).toBeVisible({ timeout: 15_000 });
   const stored = await page.evaluate(() => window.localStorage.getItem("biotap:v1:atlas"));
   expect(stored).toBeTruthy();
