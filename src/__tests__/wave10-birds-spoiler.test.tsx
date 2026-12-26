@@ -88,6 +88,7 @@ describe("Birds Mode credit spoiler", () => {
     expect(screen.getByRole("button", { name: "Hints" })).toBeInTheDocument();
 
     await user.click(screen.getByTestId("globe"));
+    await user.click(await screen.findByTestId("why-here-skip"));
     expect(await screen.findByText(/Manawatū Estuary, Foxton Beach, New Zealand/)).toBeInTheDocument();
   });
 });

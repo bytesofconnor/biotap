@@ -99,6 +99,7 @@ test.describe("Birds Mode visuals", () => {
       await canvas.waitFor();
       const box = await canvas.boundingBox();
       await page.mouse.click(box!.x + box!.width * 0.52, box!.y + box!.height * 0.42);
+      await page.getByTestId("why-here-skip").click();
       await page.getByRole("button", { name: "Next Round →" }).click();
     }
 

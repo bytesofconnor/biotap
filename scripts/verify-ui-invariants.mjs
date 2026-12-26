@@ -379,6 +379,10 @@ async function revealRound(page) {
   const box = await canvas.boundingBox();
   if (!box) throw new Error("gameplay globe canvas missing");
   await page.mouse.click(box.x + box.width * 0.52, box.y + box.height * 0.42);
+  const skipWhyHere = page.getByTestId("why-here-skip");
+  if (await skipWhyHere.count()) {
+    await skipWhyHere.click();
+  }
   await page.getByRole("button", { name: "Earth forces overlay" }).waitFor({ timeout: 15000 });
 }
 

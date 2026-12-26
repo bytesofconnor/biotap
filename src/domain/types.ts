@@ -117,6 +117,8 @@ export type DailyPuzzle = {
   rounds: DailyRound[];
 };
 
+export type WhyHereOutcome = "correct" | "wrong" | "skipped";
+
 export type RoundGuess = {
   speciesId: string;
   tap: LngLat;
@@ -129,6 +131,8 @@ export type RoundGuess = {
   multiplier: number;
   points: number;
   percent: number;
+  /** Optional Beat 2 result. Older stored runs omit this field. */
+  whyHereOutcome?: WhyHereOutcome;
 };
 
 export type RunResult = {
