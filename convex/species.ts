@@ -1,5 +1,6 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { assertSpeciesId, CONTROL_CHARS_RE } from "./lib/validate";
 
 const realm = v.union(
   v.literal("Palearctic"),
@@ -39,7 +40,7 @@ export const list = query({
   },
 });
 
-export const upsert = mutation({
+export const upsert = internalMutation({
   args: {
     speciesId: v.string(),
     commonName: v.string(),
@@ -51,14 +52,31 @@ export const upsert = mutation({
   },
   returns: v.id("species"),
   handler: async (ctx, args) => {
+    const speciesId = assertSpeciesId(args.speciesId);
+    const commonName = args.commonName.replace(CONTROL_CHARS_RE, "").replace(/\s+/g, " ").trim();
+    if (!commonName || commonName.length > 80) throw new Error("Invalid commonName");
+    const binomial = args.binomial.replace(CONTROL_CHARS_RE, "").replace(/\s+/g, " ").trim();
+    if (!binomial || binomial.length > 80) throw new Error("Invalid binomial");
+    if (!Number.isFinite(args.difficulty) || args.difficulty < 0 || args.difficulty > 10) {
+      throw new Error("Invalid difficulty");
+    }
+    const payload = {
+      speciesId,
+      commonName,
+      binomial,
+      taxon: args.taxon,
+      realm: args.realm,
+      difficulty: args.difficulty,
+      microEndemic: args.microEndemic,
+    };
     const existing = await ctx.db
       .query("species")
-      .withIndex("by_speciesId", (q) => q.eq("speciesId", args.speciesId))
+      .withIndex("by_speciesId", (q) => q.eq("speciesId", speciesId))
       .unique();
     if (existing) {
-      await ctx.db.patch("species", existing._id, args);
+      await ctx.db.patch("species", existing._id, payload);
       return existing._id;
     }
-    return await ctx.db.insert("species", args);
+    return await ctx.db.insert("species", payload);
   },
 });

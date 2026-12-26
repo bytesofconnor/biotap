@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
 import { isModeRunMode, validateModeRun, type ModeRunMode } from "@/domain/modeRuns";
+import { parsePlayerKey } from "@/domain/playerKey";
 import { isValidDateKey, utcDateKey } from "@/domain/rankings";
 
 const submitModeRun = makeFunctionReference<
@@ -67,7 +68,7 @@ export async function GET(request: Request) {
   const history = url.searchParams.get("history") === "1";
   const modeParam = url.searchParams.get("mode");
   const mode = modeParam && isModeRunMode(modeParam) ? modeParam : null;
-  const playerKey = url.searchParams.get("playerKey")?.trim() ?? "";
+  const playerKey = parsePlayerKey(url.searchParams.get("playerKey"));
 
   if (history) {
     if (!playerKey) return NextResponse.json({ error: "player_key_required" }, { status: 400 });
@@ -125,7 +126,7 @@ export async function POST(request: Request) {
   }
 
   const mode = typeof body.mode === "string" && isModeRunMode(body.mode) ? body.mode : null;
-  const playerKey = typeof body.playerKey === "string" ? body.playerKey.trim() : "";
+  const playerKey = parsePlayerKey(body.playerKey) ?? "";
   const dateKey = typeof body.dateKey === "string" ? body.dateKey : "";
   const score = typeof body.score === "number" ? body.score : Number.NaN;
   const maxScore = typeof body.maxScore === "number" ? body.maxScore : Number.NaN;

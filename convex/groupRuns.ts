@@ -1,5 +1,6 @@
 import { query } from "./_generated/server";
 import { v } from "convex/values";
+import { assertDateKey, assertRoundIndex } from "./lib/validate";
 import type { Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
 
@@ -32,6 +33,8 @@ export const groupRuns = query({
   ),
   handler: async (ctx, args) => {
     if (!args.viewerHasRevealed) return [];
+    const dateKey = assertDateKey(args.dateKey);
+    const roundIndex = assertRoundIndex(args.roundIndex);
     const members = await ctx.db
       .query("groupMembers")
       .withIndex("by_group", (q) => q.eq("groupId", args.groupId))
@@ -48,7 +51,7 @@ export const groupRuns = query({
         ? await ctx.db
             .query("dailyRuns")
             .withIndex("by_player_date_mode", (q) =>
-              q.eq("playerKey", playerKey).eq("dateKey", args.dateKey).eq("mode", args.mode),
+              q.eq("playerKey", playerKey).eq("dateKey", dateKey).eq("mode", args.mode),
             )
             .unique()
         : null;
@@ -56,11 +59,11 @@ export const groupRuns = query({
         run = await ctx.db
           .query("dailyRuns")
           .withIndex("by_user_date_mode", (q) =>
-            q.eq("userId", member.userId).eq("dateKey", args.dateKey).eq("mode", args.mode),
+            q.eq("userId", member.userId).eq("dateKey", dateKey).eq("mode", args.mode),
           )
           .unique();
       }
-      const guess = run?.roundGuesses?.[args.roundIndex];
+      const guess = run?.roundGuesses?.[roundIndex];
       if (!guess) continue;
       pins.push({
         id: playerKey ?? member.userId ?? member._id,
