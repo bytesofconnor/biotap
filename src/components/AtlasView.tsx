@@ -33,6 +33,7 @@ import {
 } from "@/lib/earthForces/preference";
 import { readLatLinesPreference, subscribeLatLines } from "@/lib/geo/latitudeGuides";
 import { atlasGuideItem, prefersReducedMotion, type AtlasGuideKind } from "@/lib/atlas/fieldGuideCopy";
+import { atlasChipForStats, fetchSpeciesStats } from "@/lib/convexSpeciesStats";
 import { usePlayerStore } from "@/lib/player-store";
 
 const FILTER_CHIP =
@@ -102,6 +103,7 @@ export function AtlasView() {
   const guideCloseTimerRef = useRef<number>(0);
   const guideOpenRef = useRef(false);
   const guideClosingRef = useRef(false);
+  const [communityChip, setCommunityChip] = useState<string | null>(null);
   const [selected, setSelected] = useState<Species | null>(() => {
     if (!requested) return null;
     try {
@@ -122,6 +124,18 @@ export function AtlasView() {
     // disposes the shared WebGL session when no mounts remain (iOS-safe).
     setSelected(null);
   };
+
+  useEffect(() => {
+    if (!selected?.id) return;
+    let cancelled = false;
+    void fetchSpeciesStats([selected.id]).then((rows) => {
+      if (cancelled) return;
+      setCommunityChip(atlasChipForStats(rows[0]));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selected?.id]);
 
   const chooseDriver = (next: DriverId | "all") => {
     window.sessionStorage.setItem(DRIVER_SESSION_KEY, next);
@@ -544,6 +558,14 @@ export function AtlasView() {
               >
                 {selected.realm} · {selected.fieldNote.family} · {selected.biomeCue}
               </p>
+              {selected && communityChip ? (
+                <p
+                  data-testid="atlas-community-field-rate"
+                  className="mt-2 inline-flex min-h-8 items-center rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-2.5 text-[11px] font-semibold tracking-[0.04em] text-[var(--accent-brass)]"
+                >
+                  {communityChip}
+                </p>
+              ) : null}
               {selected.media.model3dUrl ? (
                 <div data-testid="atlas-species-3d" className="mt-3 overflow-hidden rounded-xl">
                   <div className="relative h-[min(36dvh,18.75rem)] w-full overflow-hidden rounded-xl sm:h-[min(40dvh,22rem)]">

@@ -22,6 +22,7 @@ import {
 } from "@/lib/shareCard";
 import { CHALLENGE_COPIED_TOAST, shareChallengeLink } from "@/lib/shareChallenge";
 import { copyTextToClipboard, formatRunShareText, sharePlainText } from "@/lib/shareText";
+import { fetchSpeciesStats, revealCopyForStats } from "@/lib/convexSpeciesStats";
 import { loadStats } from "@/lib/storage";
 
 type Props = {
@@ -38,6 +39,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
   const rank = rankForScore(result.totalScore);
   const upcoming = nextScoreRank(result.totalScore);
   const instinctSeal = formatInstinctSeal(result.guesses);
+  const [communityCopy, setCommunityCopy] = useState<string | null>(null);
   const [viewportWidth, setViewportWidth] = useState(1024);
   const [pngBlob, setPngBlob] = useState<Blob | null>(null);
   const [copied, setCopied] = useState(false);
@@ -71,6 +73,40 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
     window.addEventListener("resize", sync);
     return () => window.removeEventListener("resize", sync);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const speciesIds = result.guesses.map((guess) => guess.speciesId);
+    void fetchSpeciesStats(speciesIds).then((rows) => {
+      if (cancelled) return;
+      const ready = rows.filter((row) => row.ready);
+      if (ready.length === 0) {
+        setCommunityCopy(null);
+        return;
+      }
+      const avgMiss = Math.round(
+        ready.reduce((sum, row) => sum + (row.avgDistanceKm ?? 0), 0) / ready.length,
+      );
+      const instinctRows = ready.filter((row) => row.instinctRate != null);
+      const instinctRate =
+        instinctRows.length > 0
+          ? Math.round(instinctRows.reduce((sum, row) => sum + (row.instinctRate ?? 0), 0) / instinctRows.length)
+          : null;
+      setCommunityCopy(
+        revealCopyForStats({
+          speciesId: "daily",
+          timesGuessed: Math.min(...ready.map((row) => row.timesGuessed)),
+          avgDistanceKm: avgMiss,
+          exactRate: Math.round(ready.reduce((sum, row) => sum + (row.exactRate ?? 0), 0) / ready.length),
+          instinctRate,
+          ready: true,
+        }),
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [result.guesses]);
 
   useEffect(() => {
     let cancelled = false;
@@ -188,6 +224,11 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
             data-testid="instinct-seal"
           >
             {instinctSeal}
+          </p>
+        ) : null}
+        {communityCopy ? (
+          <p className="mt-2 text-sm text-[var(--ink-secondary)]" data-testid="scorecard-community-stats">
+            {communityCopy}
           </p>
         ) : null}
         <p className="mt-2 text-sm leading-relaxed text-[#d5e0da]">{rank.tip}</p>
