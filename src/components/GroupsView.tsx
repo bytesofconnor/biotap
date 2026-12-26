@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AppShell } from "@/components/AppShell";
-import { GoogleSignInCard } from "@/components/GoogleSignInCard";
+import { FieldEmblem } from "@/components/FieldEmblem";
 import {
+  GROUP_DESCRIPTION_MAX,
+  GROUP_EMBLEMS,
   GROUP_MAX_MEMBERS,
   GROUP_MIN_MEMBERS,
   GROUP_NAME_MAX,
   groupCapacityLabel,
   groupPagePath,
 } from "@/domain/groups";
+import { convexConfigured } from "@/lib/storage";
+import { createGroupEverywhere, joinGroupEverywhere, refreshRemoteGroups } from "@/lib/groupsClient";
 import {
-  createLocalGroup,
   DuplicateGroupNameError,
   EMPTY_LOCAL_GROUPS,
   inviteLinkFor,
-  joinLocalGroup,
   loadLocalGroups,
   type LocalGroup,
 } from "@/lib/localGroups";
@@ -48,6 +50,8 @@ export function GroupsView() {
   const router = useRouter();
   const groups = useSyncExternalStore(subscribeGroups, loadLocalGroups, () => EMPTY_LOCAL_GROUPS);
   const [name, setName] = useState("Dawn Chorus");
+  const [description, setDescription] = useState("");
+  const [emblem, setEmblem] = useState("compass");
   const joinFromUrl = useSyncExternalStore(subscribeLocation, readJoinCode, () => "");
   const [codeOverride, setCodeOverride] = useState<string | null>(null);
   const code = codeOverride ?? joinFromUrl;
@@ -59,13 +63,24 @@ export function GroupsView() {
   const creatingRef = useRef(false);
   const joiningRef = useRef(false);
   const origin = useSyncExternalStore(subscribeLocation, readOrigin, () => "");
-  const previewNote = "Groups are saved on this device for now.";
+  const live = convexConfigured();
+  const previewNote = live
+    ? "Groups stay with this field notebook and refresh across your devices when you are online."
+    : "Groups are saved on this device for now.";
+
+  useEffect(() => {
+    void refreshRemoteGroups();
+    const timer = window.setInterval(() => {
+      void refreshRemoteGroups();
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const active = useMemo(() => groups[0] ?? null, [groups]);
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-5">
         <section className="topo-card rounded-[28px] p-[var(--pad-card)]">
           <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
             FREE PRIVATE GROUPS
@@ -78,8 +93,6 @@ export function GroupsView() {
           <p className="mt-2 text-xs text-[var(--ink-muted)]">{previewNote}</p>
         </section>
 
-        <GoogleSignInCard />
-
         <section className="grid gap-4 md:grid-cols-2">
           <form
             className="topo-card rounded-[24px] p-5"
@@ -90,20 +103,21 @@ export function GroupsView() {
               setCreating(true);
               setCreateError(null);
               setDuplicateGroup(null);
-              try {
-                const group = createLocalGroup(name);
-                setName("");
-                router.push(groupPagePath(group.inviteCode, "created"));
-              } catch (caught) {
-                if (caught instanceof DuplicateGroupNameError) {
-                  setCreateError(caught.message);
-                  setDuplicateGroup(caught.existing);
-                } else {
-                  setCreateError(caught instanceof Error ? caught.message : "Could not create group.");
-                }
-                creatingRef.current = false;
-                setCreating(false);
-              }
+              void createGroupEverywhere(name, { description, emblem })
+                .then((group) => {
+                  setName("");
+                  router.push(groupPagePath(group.inviteCode, "created"));
+                })
+                .catch((caught: unknown) => {
+                  if (caught instanceof DuplicateGroupNameError) {
+                    setCreateError(caught.message);
+                    setDuplicateGroup(caught.existing);
+                  } else {
+                    setCreateError(caught instanceof Error ? caught.message : "Could not create group.");
+                  }
+                  creatingRef.current = false;
+                  setCreating(false);
+                });
             }}
           >
             <h2 className="font-serif text-xl">Create a group</h2>
@@ -124,6 +138,38 @@ export function GroupsView() {
                 className="mt-2 min-h-[44px] w-full rounded-xl border border-[var(--border-control)] bg-black/20 px-3 py-2 text-[var(--ink-primary)]"
               />
             </label>
+            <label className="mt-3 block text-sm text-[var(--ink-secondary)]" htmlFor="group-motto">
+              Motto
+              <input
+                id="group-motto"
+                value={description}
+                maxLength={GROUP_DESCRIPTION_MAX}
+                autoComplete="off"
+                onChange={(event) => setDescription(event.target.value)}
+                className="mt-2 min-h-[44px] w-full rounded-xl border border-[var(--border-control)] bg-black/20 px-3 py-2 text-[var(--ink-primary)]"
+              />
+            </label>
+            <fieldset className="mt-3">
+              <legend className="text-sm text-[var(--ink-secondary)]">Field emblem</legend>
+              <div className="mt-2 grid grid-cols-4 gap-2">
+                {GROUP_EMBLEMS.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={emblem === id}
+                    aria-label={`${id} emblem`}
+                    onClick={() => setEmblem(id)}
+                    className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-2xl border p-1 ${
+                      emblem === id
+                        ? "border-[var(--border-accent)] bg-[var(--accent-brass-tint)]"
+                        : "border-[var(--border-subtle)]"
+                    }`}
+                  >
+                    <FieldEmblem emblem={id} size={36} title={`${id} emblem`} />
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             {createError && (
               <div id="group-create-error" role="alert" className="mt-3 text-sm text-[#e6a84c]">
                 <p>{createError}</p>
@@ -154,15 +200,16 @@ export function GroupsView() {
               joiningRef.current = true;
               setJoining(true);
               setJoinError(null);
-              try {
-                const group = joinLocalGroup(code);
-                setCodeOverride("");
-                router.push(groupPagePath(group.inviteCode, "joined"));
-              } catch (caught) {
-                setJoinError(caught instanceof Error ? caught.message : "Could not join group.");
-                joiningRef.current = false;
-                setJoining(false);
-              }
+              void joinGroupEverywhere(code)
+                .then((group) => {
+                  setCodeOverride("");
+                  router.push(groupPagePath(group.inviteCode, "joined"));
+                })
+                .catch((caught: unknown) => {
+                  setJoinError(caught instanceof Error ? caught.message : "Could not join group.");
+                  joiningRef.current = false;
+                  setJoining(false);
+                });
             }}
           >
             <h2 className="font-serif text-xl">Join with invite code</h2>
@@ -209,23 +256,26 @@ export function GroupsView() {
                     href={groupPagePath(group.inviteCode)}
                     className="block rounded-2xl border border-[var(--border-subtle)] p-4 transition hover:border-[var(--border-hover)]"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="font-serif text-lg break-words">{group.name}</p>
-                        <p className="text-xs tracking-[0.08em] text-[var(--ink-muted)]">
-                          {groupCapacityLabel(group.members.length)}
+                    <div className="flex min-w-0 items-start gap-3">
+                      <FieldEmblem emblem={group.emblem} size={44} title={`${group.name} emblem`} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="font-serif text-lg break-words">{group.name}</p>
+                            <p className="text-xs tracking-[0.08em] text-[var(--ink-muted)]">
+                              {groupCapacityLabel(group.members.length)}
+                            </p>
+                          </div>
+                          <p className="tnum text-sm text-[var(--accent-brass)]">{group.inviteCode}</p>
+                        </div>
+                        {group.description ? (
+                          <p className="mt-2 text-sm text-[var(--ink-secondary)]">{group.description}</p>
+                        ) : null}
+                        <p className="mt-2 break-all text-xs text-[var(--ink-secondary)]">
+                          {inviteLinkFor(group.inviteCode, origin)}
                         </p>
+                        <p className="mt-3 text-sm font-semibold text-[var(--accent-brass)]">Open group</p>
                       </div>
-                      <p className="tnum text-sm text-[var(--accent-brass)]">{group.inviteCode}</p>
-                    </div>
-                    <p className="mt-2 break-all text-xs text-[var(--ink-secondary)]">{inviteLinkFor(group.inviteCode, origin)}</p>
-                    <p className="mt-3 text-sm font-semibold text-[var(--accent-brass)]">Open group</p>
-                    <div className="mt-3 space-y-1 text-sm text-[var(--ink-secondary)]">
-                      {group.members.map((member) => (
-                        <p key={member.userId}>
-                          {member.displayName} · {member.role}
-                        </p>
-                      ))}
                     </div>
                   </Link>
                 </li>

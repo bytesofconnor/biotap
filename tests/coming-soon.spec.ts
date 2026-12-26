@@ -89,16 +89,25 @@ async function assertComingSoonCard(page: Page) {
 
 test.describe("Coming soon blocked features", () => {
   for (const viewport of VIEWPORTS) {
-    test(`groups Coming soon card at ${viewport.name}`, async ({ page }) => {
+    test(`groups stay usable without a Google blocker at ${viewport.name}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/groups");
       await expect(page.getByRole("heading", { name: "Groups", exact: true })).toBeVisible();
-      await assertComingSoonCard(page);
+      await expect(page.getByTestId("google-signin-coming-soon")).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Create free group" })).toBeEnabled();
       const createCursor = await page
         .getByRole("button", { name: "Create free group" })
         .evaluate((el) => window.getComputedStyle(el).cursor);
       expect(createCursor).toBe("pointer");
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(1);
+    });
+
+    test(`profile Account and Data parks Google sign-in at ${viewport.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto("/profile");
+      await expect(page.getByRole("heading", { name: "Account & Data" })).toBeVisible();
+      await assertComingSoonCard(page);
     });
 
     test(`scorecard Coming soon card at ${viewport.name}`, async ({ page }) => {
