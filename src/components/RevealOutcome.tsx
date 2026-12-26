@@ -9,9 +9,10 @@ type Props = {
   reveal: RevealFeedback;
   hook: string;
   compact?: boolean;
+  communityCopy?: string | null;
 };
 
-export function RevealOutcome({ percent, points, reveal, hook, compact = false }: Props) {
+export function RevealOutcome({ percent, points, reveal, hook, compact = false, communityCopy = null }: Props) {
   const celebrate =
     reveal.celebration === "emerald-pulse"
       ? "reveal-emerald-pulse"
@@ -49,6 +50,11 @@ export function RevealOutcome({ percent, points, reveal, hook, compact = false }
       >
         {hook}
       </p>
+      {communityCopy ? (
+        <p className="mt-1.5 text-[12px] leading-snug text-[var(--ink-muted)]" data-testid="reveal-community-stats">
+          {communityCopy}
+        </p>
+      ) : null}
     </div>
   );
 }

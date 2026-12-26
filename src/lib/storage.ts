@@ -230,6 +230,10 @@ async function postRun(payload: RetryRun): Promise<boolean> {
 export async function persistRunRemote(run: RunResult): Promise<void> {
   if (!convexConfigured()) return;
   const payload = { playerKey: getPlayerKey(), run };
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    enqueueRunRetry(payload);
+    return;
+  }
   try {
     const ok = await postRun(payload);
     if (!ok) enqueueRunRetry(payload);

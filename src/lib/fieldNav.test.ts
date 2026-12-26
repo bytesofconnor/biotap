@@ -8,5 +8,11 @@ describe("fieldNavItemIsActive", () => {
     expect(fieldNavItemIsActive("birds", "/play", new URLSearchParams("mode=birds"))).toBe(true);
     expect(fieldNavItemIsActive("rankings", "/rankings", new URLSearchParams())).toBe(true);
     expect(fieldNavItemIsActive("rankings", "/profile", new URLSearchParams())).toBe(false);
+    expect(fieldNavItemIsActive("transect", "/transect", new URLSearchParams())).toBe(true);
+    expect(fieldNavItemIsActive("daily", "/transect", new URLSearchParams())).toBe(false);
+    expect(fieldNavItemIsActive("cousins", "/cousins", new URLSearchParams())).toBe(true);
+    expect(fieldNavItemIsActive("daily", "/cousins", new URLSearchParams())).toBe(false);
+    expect(fieldNavItemIsActive("connections", "/connections", new URLSearchParams())).toBe(true);
+    expect(fieldNavItemIsActive("daily", "/connections", new URLSearchParams())).toBe(false);
   });
 });
