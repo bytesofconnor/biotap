@@ -11,8 +11,11 @@ export type OgPreview = {
 export function parseOgSearchParams(searchParams: URLSearchParams): OgPreview {
   const kindParam = searchParams.get("kind");
   const kind: OgPreviewKind = kindParam === "versus" || kindParam === "daily" ? kindParam : "home";
-  const puzzle = searchParams.get("n") ?? searchParams.get("daily");
-  const score = searchParams.get("score");
+  const puzzleRaw = searchParams.get("n") ?? searchParams.get("daily");
+  const puzzle = puzzleRaw && /^\d{1,6}$/.test(puzzleRaw) ? puzzleRaw : null;
+  const scoreRaw = searchParams.get("score");
+  const scoreNumber = scoreRaw && /^\d{1,4}$/.test(scoreRaw) ? Number(scoreRaw) : null;
+  const score = scoreNumber != null && scoreNumber >= 0 && scoreNumber <= 1000 ? String(scoreNumber) : null;
 
   if (kind === "versus") {
     return {

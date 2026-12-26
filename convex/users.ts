@@ -9,10 +9,18 @@ import {
 import { sanitizePublicDisplayName } from "../src/domain/rankings";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-
-const PLAYER_KEY_MAX = 128;
-const PLAYER_KEY_PATTERN = /^[A-Za-z0-9._:-]+$/;
-const SPECIES_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+import {
+  assertDateKey,
+  assertFiniteInRange,
+  assertGoogleId,
+  assertIntegerInRange,
+  assertIsoTimestamp,
+  assertPlayerKey,
+  assertSpeciesId,
+  CLAIM_ATLAS_MAX,
+  CLAIM_RUNS_MAX,
+  DAILY_MAX_SCORE,
+} from "./lib/validate";
 
 const dailyMode = v.union(v.literal("daily"), v.literal("birds"));
 const modeRunMode = v.union(v.literal("cousins"), v.literal("connections"), v.literal("transect"));
@@ -22,11 +30,7 @@ function publicDisplayName(user: Doc<"users"> | null, fallbackKey: string): stri
 }
 
 function assertGuestKey(value: string): string {
-  const cleaned = value.trim();
-  if (cleaned.length < 1 || cleaned.length > PLAYER_KEY_MAX || !PLAYER_KEY_PATTERN.test(cleaned)) {
-    throw new Error("Invalid guest key");
-  }
-  return cleaned;
+  return assertPlayerKey(value);
 }
 
 async function requireUserId(ctx: QueryCtx | MutationCtx): Promise<Id<"users">> {
@@ -102,8 +106,12 @@ export const guestClaimStatus = query({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return { signedIn: false, claimed: false };
-    const guestId = args.guestId.trim();
-    if (!guestId) return { signedIn: true, claimed: false };
+    let guestId: string;
+    try {
+      guestId = assertPlayerKey(args.guestId);
+    } catch {
+      return { signedIn: true, claimed: false };
+    }
     const claimed = await ctx.db
       .query("claimedGuestKeys")
       .withIndex("by_user_guest", (q) => q.eq("userId", userId).eq("guestId", guestId))
@@ -222,9 +230,10 @@ export const getByGoogleId = query({
     }),
   ),
   handler: async (ctx, args) => {
+    const googleId = assertGoogleId(args.googleId);
     const user = await ctx.db
       .query("users")
-      .withIndex("by_googleId", (q) => q.eq("googleId", args.googleId))
+      .withIndex("by_googleId", (q) => q.eq("googleId", googleId))
       .unique();
     if (!user) return null;
     return {
@@ -255,7 +264,7 @@ export const updateAccountDisplayName = mutation({
     const userId = await requireUserId(ctx);
     const user = await ctx.db.get("users", userId);
     if (!user) throw new Error("Unknown user");
-    const displayName = sanitizePublicDisplayName(args.displayName, user.googleId ?? userId);
+    const displayName = sanitizePublicDisplayName(args.displayName.trim(), user.googleId ?? userId);
     await ctx.db.patch("users", userId, { displayName });
     const profiles = await ctx.db
       .query("playerProfiles")
@@ -318,6 +327,10 @@ export const claimGuestProgress = mutation({
 
     const guestId = assertGuestKey(args.guestId);
     const playerKey = assertGuestKey(args.playerKey?.trim() || guestId);
+    const streak = assertIntegerInRange(args.streak, 0, 10_000, "streak");
+    const bestDaily = assertIntegerInRange(args.bestDaily, 0, DAILY_MAX_SCORE, "bestDaily");
+    if (args.runs.length > CLAIM_RUNS_MAX) throw new Error("Too many runs");
+    if (args.atlas.length > CLAIM_ATLAS_MAX) throw new Error("Too many atlas entries");
 
     const existingClaim = await ctx.db
       .query("claimedGuestKeys")
@@ -367,18 +380,26 @@ export const claimGuestProgress = mutation({
     }
 
     for (const run of args.runs) {
-      const existing = await findUserDailyRun(ctx, userId, run.dateKey, run.mode);
+      const dateKey = assertDateKey(run.dateKey);
+      const completedAt = assertIsoTimestamp(run.completedAt, "completedAt");
+      const totalScore = assertIntegerInRange(run.totalScore, 0, DAILY_MAX_SCORE, "totalScore");
+      if (run.roundScores.length !== 5) throw new Error("Invalid roundScores");
+      const roundScores = run.roundScores.map((score, index) => {
+        const max = index >= 3 ? 300 : index === 2 ? 200 : 100;
+        return assertIntegerInRange(score, 0, max, "roundScore");
+      });
+      const existing = await findUserDailyRun(ctx, userId, dateKey, run.mode);
       if (existing) continue;
       const source = run.source === "official" ? "archive" : (run.source ?? "archive");
       await ctx.db.insert("dailyRuns", {
         userId,
         guestId,
         playerKey,
-        dateKey: run.dateKey,
+        dateKey,
         mode: run.mode,
-        totalScore: run.totalScore,
-        roundScores: run.roundScores,
-        completedAt: run.completedAt,
+        totalScore,
+        roundScores,
+        completedAt,
         source,
         serverVerified: false,
       });
@@ -408,12 +429,10 @@ export const claimGuestProgress = mutation({
         lastMode: entry.lastMode ?? "daily",
         existingId: entry._id,
       })),
-      ...args.atlas
-        .filter((entry) => SPECIES_ID_PATTERN.test(entry.speciesId))
-        .map((entry) => ({
-          speciesId: entry.speciesId,
-          bestPct: entry.bestPct,
-          discoveredAt: entry.discoveredAt,
+      ...args.atlas.map((entry) => ({
+          speciesId: assertSpeciesId(entry.speciesId),
+          bestPct: assertFiniteInRange(entry.bestPct, 0, 100, "bestPct"),
+          discoveredAt: assertIsoTimestamp(entry.discoveredAt, "discoveredAt"),
           bestPoints: 0,
           timesSeen: 1,
           lastMode: "daily" as const,
@@ -551,8 +570,8 @@ export const claimGuestProgress = mutation({
     }
 
     await ctx.db.patch("users", userId, {
-      streak: maxNumber(user.streak, args.streak),
-      bestDaily: maxNumber(user.bestDaily, args.bestDaily),
+      streak: maxNumber(user.streak, streak),
+      bestDaily: maxNumber(user.bestDaily, bestDaily),
     });
 
     await ctx.db.insert("claimedGuestKeys", {

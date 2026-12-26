@@ -86,13 +86,33 @@ function sanitizeMaterials(root: THREE.Object3D) {
   });
 }
 
-export function createSpecimenViewer(canvas: HTMLCanvasElement, options: SpecimenViewerOptions): SpecimenViewer {
-  const renderer = new THREE.WebGLRenderer({
+function unavailableSpecimenViewer(canvas: HTMLCanvasElement, options: SpecimenViewerOptions): SpecimenViewer {
+  queueMicrotask(() => options.onContextLost());
+  return {
     canvas,
-    antialias: true,
-    alpha: true,
-    powerPreference: "default",
-  });
+    load: async () => {},
+    clear: () => {},
+    setMode: () => {},
+    introSwivel: () => {},
+    resetView: () => {},
+    resize: () => {},
+    renderOnce: () => {},
+    dispose: () => {},
+  };
+}
+
+export function createSpecimenViewer(canvas: HTMLCanvasElement, options: SpecimenViewerOptions): SpecimenViewer {
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: "default",
+    });
+  } catch {
+    return unavailableSpecimenViewer(canvas, options);
+  }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.38;

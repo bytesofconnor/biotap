@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { photoFitForPlate, photoObjectPosition, type PhotoFit } from "@/domain/photoFraming";
+import { safeImageSrc } from "@/lib/safeUrl";
 
 type Props = {
   speciesId: string;
@@ -44,7 +45,9 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
     return () => observer.disconnect();
   }, [speciesId, variant]);
 
-  if (failed) {
+  const safeSrc = safeImageSrc(src);
+
+  if (failed || !safeSrc) {
     return <FallbackMark alt={alt} className={className} />;
   }
 
@@ -54,7 +57,7 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
         {/* External Wikimedia photos; fallback SVG covers load failures. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={src}
+          src={safeSrc}
           alt={alt}
           className="h-full w-full object-cover"
           style={{ objectPosition }}
@@ -73,7 +76,7 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
       {fit === "contain" ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={src}
+          src={safeSrc}
           alt=""
           aria-hidden
           className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-xl"
@@ -83,7 +86,7 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
       ) : null}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={src}
+        src={safeSrc}
         alt={alt}
         className={`relative h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"}`}
         style={{ objectPosition }}

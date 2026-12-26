@@ -389,6 +389,10 @@ body {
 .maplibregl-canvas {
   outline: none;
 }
+.maplibregl-canvas:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -2px;
+}
 
 .globe-root {
   width: 100%;
@@ -432,7 +436,7 @@ body {
   margin: 0;
   font-size: var(--text-2xs);
   letter-spacing: 0.04em;
-  color: rgba(213, 224, 218, 0.55);
+  color: rgba(232, 240, 234, 0.86);
   pointer-events: none;
 }
 
@@ -617,9 +621,9 @@ body {
   border-radius: 999px;
   background: rgba(11, 22, 27, 0.72);
   padding: 1px 6px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.04em;
-  color: rgba(238, 243, 238, 0.82);
+  color: rgba(238, 243, 238, 0.92);
   white-space: nowrap;
 }
 
@@ -631,15 +635,12 @@ body {
   background: var(--surface-backdrop);
 }
 .atlas-guide-sheet {
-  opacity: 0;
+  opacity: 1;
   transform: translateY(18px) scale(0.985);
-  transition:
-    transform 280ms var(--ease-calm),
-    opacity 220ms var(--ease-calm);
-  will-change: transform, opacity;
+  transition: transform 280ms var(--ease-calm);
+  will-change: transform;
 }
 .atlas-guide-sheet.is-shown {
-  opacity: 1;
   transform: translateY(0) scale(1);
 }
 .atlas-guide-handle {

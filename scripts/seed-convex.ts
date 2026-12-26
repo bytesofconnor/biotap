@@ -14,6 +14,7 @@ const listSpecies = makeFunctionReference<"query", Record<string, never>, Array<
 
 const upsertSpecies = makeFunctionReference<"mutation", SpeciesSeedRow, string>("species:upsert");
 
+
 const getPuzzle = makeFunctionReference<
   "query",
   { date: string; mode: "daily" | "birds" },
@@ -80,7 +81,13 @@ async function main(): Promise<void> {
     throw new Error("Set NEXT_PUBLIC_CONVEX_URL or pass --url");
   }
 
+  const adminKey = process.env.CONVEX_DEPLOY_KEY?.trim();
+  if (!adminKey) {
+    throw new Error("Set CONVEX_DEPLOY_KEY to seed internal species and daily puzzle mutations");
+  }
+
   const client = new ConvexHttpClient(options.url);
+  (client as ConvexHttpClient & { setAdminAuth: (token: string) => void }).setAdminAuth(adminKey);
   const species = await seedSpecies(client, plan.species);
   const puzzles = await seedPuzzles(client, plan.dailyPuzzles);
   console.log(

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { RunResult } from "@/domain/types";
-import { loadRuns, retainRuns, upsertRun } from "./storage";
+import { getPlayerKey, loadAtlas, loadRuns, loadStats, retainRuns, upsertRun } from "./storage";
 
 function finishedRun(date: string, score: number, mode: RunResult["mode"] = "daily"): RunResult {
   return {
@@ -56,4 +56,16 @@ describe("run persistence", () => {
     expect(retained.some((run) => run.mode === "archive" && run.date === "2026-09-02")).toBe(true);
     expect(retained.some((run) => run.mode === "birds" && run.date === "2026-09-03")).toBe(true);
   });
+
+  it("recovers from corrupt localStorage instead of throwing or trusting junk", () => {
+    window.localStorage.setItem("biotap:v1:runs", "{not-json");
+    window.localStorage.setItem("biotap:v1:atlas", JSON.stringify({ polluted: true }));
+    window.localStorage.setItem("biotap:v1:stats", JSON.stringify(["nope"]));
+    window.localStorage.setItem("biotap:v1:player", "<script>alert(1)</script>");
+    expect(loadRuns()).toEqual([]);
+    expect(loadAtlas()).toEqual([]);
+    expect(loadStats().totalRuns).toBe(0);
+    expect(getPlayerKey()).toMatch(/^local-/);
+  });
 });
+

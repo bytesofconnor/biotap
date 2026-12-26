@@ -1,3 +1,4 @@
+import { parsePlayerKey as parseSharedPlayerKey } from "@/domain/playerKey";
 import type { AtlasEntry, GameMode } from "@/domain/types";
 
 export const ATLAS_REMOTE_MODES = ["daily", "birds", "endless", "archive"] as const;
@@ -13,7 +14,6 @@ export const ATLAS_BEST_POINTS_MAX = 300;
 export const ATLAS_TIMES_SEEN_MIN = 1;
 export const ATLAS_TIMES_SEEN_MAX = 10_000;
 
-const PLAYER_KEY_PATTERN = /^[A-Za-z0-9._:-]+$/;
 const SPECIES_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type AtlasRemoteEntry = {
@@ -50,11 +50,7 @@ export function atlasModeForRemote(mode: GameMode | string): AtlasRemoteMode | n
 }
 
 export function parsePlayerKey(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const playerKey = value.trim();
-  if (playerKey.length < 1 || playerKey.length > ATLAS_PLAYER_KEY_MAX) return null;
-  if (!PLAYER_KEY_PATTERN.test(playerKey)) return null;
-  return playerKey;
+  return parseSharedPlayerKey(value);
 }
 
 export function parseAtlasEntry(value: unknown): AtlasRemoteEntry | null {

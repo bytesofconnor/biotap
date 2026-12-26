@@ -13,6 +13,32 @@ export type PackStat = {
 
 export type PackStats = Record<PackSlug, PackStat>;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function recoverPackStat(value: unknown): PackStat {
+  if (!isRecord(value)) return { best: 0, plays: 0, lastScore: 0, lastPlayedISO: "", completedDates: [] };
+  return {
+    best: typeof value.best === "number" && Number.isFinite(value.best) ? value.best : 0,
+    plays: typeof value.plays === "number" && Number.isFinite(value.plays) ? value.plays : 0,
+    lastScore: typeof value.lastScore === "number" && Number.isFinite(value.lastScore) ? value.lastScore : 0,
+    lastPlayedISO: typeof value.lastPlayedISO === "string" ? value.lastPlayedISO : "",
+    completedDates: Array.isArray(value.completedDates)
+      ? value.completedDates.filter((entry): entry is string => typeof entry === "string")
+      : [],
+  };
+}
+
+function recoverPackStats(value: unknown): PackStats {
+  const stats = emptyPackStats();
+  if (!isRecord(value)) return stats;
+  for (const slug of PACK_SLUGS) {
+    stats[slug] = recoverPackStat(value[slug]);
+  }
+  return stats;
+}
+
 export function emptyPackStats(): PackStats {
   const stats = {} as PackStats;
   for (const slug of PACK_SLUGS) {
@@ -52,7 +78,7 @@ export function loadPackStats(): PackStats {
   if (cachedPackStats) return cachedPackStats;
   try {
     const raw = window.localStorage.getItem(PACK_STATS_KEY);
-    cachedPackStats = raw ? { ...emptyPackStats(), ...(JSON.parse(raw) as PackStats) } : emptyPackStats();
+    cachedPackStats = raw ? recoverPackStats(JSON.parse(raw) as unknown) : emptyPackStats();
     return cachedPackStats;
   } catch {
     cachedPackStats = emptyPackStats();

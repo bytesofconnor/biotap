@@ -28,4 +28,12 @@ describe("GET /api/biotap/daily-stats", () => {
       reason: "convex_unconfigured",
     });
   });
+
+  it("rejects impossible dates and out-of-range scores", async () => {
+    const badDate = await GET(new Request("http://localhost/api/biotap/daily-stats?dateKey=2026-13-40&mode=daily"));
+    expect(badDate.status).toBe(400);
+    const badScore = await GET(new Request("http://localhost/api/biotap/daily-stats?dateKey=2026-12-24&mode=daily&score=5000"));
+    expect(badScore.status).toBe(400);
+  });
 });
+

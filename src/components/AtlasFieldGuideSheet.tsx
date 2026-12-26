@@ -135,6 +135,9 @@ export function AtlasFieldGuideSheet({
       <div
         ref={scrollRef}
         data-testid="atlas-guide-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label="Field guide details"
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4"
       >
         <p id={descId} className="text-sm leading-relaxed text-[var(--ink-primary)]">

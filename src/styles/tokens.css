@@ -100,6 +100,7 @@
   transform: translateY(-200%);
   transition: transform var(--duration-fast) var(--ease-calm);
 }
+.skip-link:focus,
 .skip-link:focus-visible {
   transform: translateY(0);
 }
