@@ -21,6 +21,7 @@ import {
   type CousinsRun,
 } from "@/domain/cousinsOrTwins";
 import { todayIso } from "@/domain/daily";
+import { persistModeRunRemote } from "@/lib/convexModeRuns";
 
 type Phase = "play" | "reveal" | "score";
 
@@ -131,6 +132,7 @@ export function CousinsGame() {
       const finalGuesses = guesses;
       const score = scoreCousinsGuesses(finalGuesses);
       if (!practice) {
+        const completedAt = new Date().toISOString();
         writeCousinsRun(window.localStorage, {
           date: today,
           puzzleNumber,
@@ -138,9 +140,22 @@ export function CousinsGame() {
           pairIds: pairs.map((row) => row.id),
           guesses: finalGuesses,
           score,
-          completedAt: new Date().toISOString(),
+          completedAt,
         });
         emitCousinsStore();
+        void persistModeRunRemote({
+          mode: "cousins",
+          dateKey: today,
+          score,
+          maxScore: COUSINS_DAILY_SIZE,
+          perfectCount: score === COUSINS_DAILY_SIZE ? 1 : 0,
+          mistakes: COUSINS_DAILY_SIZE - score,
+          detailJson: JSON.stringify({
+            pairIds: pairs.map((row) => row.id),
+            guesses: finalGuesses.map((guess) => ({ pairId: guess.pairId, correct: guess.correct })),
+          }),
+          completedAt,
+        });
       }
       setPhase("score");
       return;

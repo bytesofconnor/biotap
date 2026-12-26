@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   formatCousinsShareText,
   type CousinsGuess,
   type CousinsPair,
 } from "@/domain/cousinsOrTwins";
+import { todayIso } from "@/domain/daily";
+import { fetchModeDailyStanding } from "@/lib/convexModeRuns";
 import { copyTextToClipboard, sharePlainText } from "@/lib/shareText";
 
 type Props = {
@@ -19,6 +21,19 @@ type Props = {
 
 export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice = false, onPractice }: Props) {
   const [copied, setCopied] = useState(false);
+  const [percentileCopy, setPercentileCopy] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (practice) return;
+    let cancelled = false;
+    void fetchModeDailyStanding("cousins", todayIso(), score).then((standing) => {
+      if (cancelled) return;
+      setPercentileCopy(standing.betterThanCopy);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [practice, score]);
   const shareText = formatCousinsShareText({
     puzzleNumber,
     score,
@@ -53,6 +68,14 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
           ? "Perfect eye. You read shared ancestry and lookalike evolution cleanly."
           : "Every miss still leaves a field story. Spin another set when you are ready."}
       </p>
+      {!practice && percentileCopy ? (
+        <p
+          data-testid="cousins-community-percentile"
+          className="mt-2 inline-flex min-h-9 items-center rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 text-sm font-semibold text-[var(--accent-brass)]"
+        >
+          {percentileCopy}
+        </p>
+      ) : null}
       <ol className="mt-4 grid gap-2">
         {guesses.map((guess, index) => {
           const pair = pairs.find((row) => row.id === guess.pairId);

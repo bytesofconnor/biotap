@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { EarthColumn } from "@/components/transect/EarthColumn";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
@@ -22,6 +22,7 @@ import {
   type TransectMode,
   type TransectRun,
 } from "@/domain/transect";
+import { fetchModeDailyStanding, persistModeRunRemote } from "@/lib/convexModeRuns";
 import { sharePlainText } from "@/lib/shareText";
 import { clearPracticeTransect, readTransectRun, writeTransectRun } from "@/lib/transectStorage";
 
@@ -85,6 +86,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
   const [showSummary, setShowSummary] = useState(() => Boolean(restored));
   const [shareState, setShareState] = useState<"idle" | "copied" | "shared">("idle");
   const [show3d, setShow3d] = useState(false);
+  const [percentileCopy, setPercentileCopy] = useState<string | null>(null);
   const [sessionKey, setSessionKey] = useState(speciesKey);
 
   if (sessionKey !== speciesKey) {
@@ -97,6 +99,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     setShowSummary(Boolean(restored));
     setShareState("idle");
     setShow3d(false);
+    setPercentileCopy(null);
   }
 
   const round = puzzle.rounds[roundIndex] ?? puzzle.rounds[0]!;
@@ -124,6 +127,21 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
       };
       writeTransectRun(run);
       setFinishedRun(run);
+      if (mode === "daily") {
+        void persistModeRunRemote({
+          mode: "transect",
+          dateKey: date,
+          score: run.totalScore,
+          maxScore: TRANSECT_RUN_MAX,
+          perfectCount: nextGuesses.filter((guess) => guess.score === 100).length,
+          mistakes: nextGuesses.filter((guess) => guess.score < 100).length,
+          detailJson: JSON.stringify({
+            speciesIds: run.speciesIds,
+            guesses: nextGuesses.map((guess) => ({ speciesId: guess.speciesId, meters: guess.meters, score: guess.score })),
+          }),
+          completedAt: run.completedAt,
+        });
+      }
     }
   };
 
@@ -148,6 +166,17 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     setShow3d(false);
   };
 
+  useEffect(() => {
+    if (!showSummary || mode !== "daily" || !finishedRun) return;
+    let cancelled = false;
+    void fetchModeDailyStanding("transect", date, finishedRun.totalScore).then((standing) => {
+      if (!cancelled) setPercentileCopy(standing.betterThanCopy);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [date, finishedRun, mode, showSummary]);
+
   const shareRun = async () => {
     const run = finishedRun;
     if (!run) return;
@@ -159,7 +188,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
 
   if (complete && finishedRun && showSummary) {
     return (
-      <section className="mx-auto flex w-full max-w-xl flex-col gap-4" data-testid="transect-summary">
+      <section className="mx-auto flex w-full min-w-0 max-w-xl flex-col gap-4" data-testid="transect-summary">
         <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
           {mode === "practice" ? "PRACTICE TRANSECT" : `DAILY TRANSECT #${puzzle.puzzleNumber}`}
         </p>
@@ -167,16 +196,24 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
         <p className="tnum text-4xl text-[var(--accent-emerald)]" data-testid="transect-total">
           {finishedRun.totalScore}/{TRANSECT_RUN_MAX}
         </p>
-        <ol className="grid gap-2">
+        {mode === "daily" && percentileCopy ? (
+          <p
+            data-testid="transect-community-percentile"
+            className="inline-flex min-h-9 items-center self-start rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 text-sm font-semibold text-[var(--accent-brass)]"
+          >
+            {percentileCopy}
+          </p>
+        ) : null}
+        <ol className="grid min-w-0 gap-2">
           {finishedRun.guesses.map((guess, index) => {
             const species = getSpecies(guess.speciesId);
             const entry = getTransectSpecies(guess.speciesId);
             return (
               <li
                 key={`${guess.speciesId}-${index}`}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-3"
+                className="flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-3"
               >
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate font-serif text-[var(--ink-primary)]">{species.commonName}</p>
                   <p className="truncate text-sm text-[var(--ink-secondary)]">
                     {formatMeters(guess.meters)} · real band {formatMeters(entry.minMeters)} to {formatMeters(entry.maxMeters)}

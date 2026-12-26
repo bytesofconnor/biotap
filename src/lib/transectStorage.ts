@@ -58,3 +58,7 @@ export function clearPracticeTransect() {
   store.practice = null;
   writeStore(store);
 }
+
+export function listTransectDailyRuns(): TransectRun[] {
+  return Object.values(readStore().daily).sort((a, b) => b.date.localeCompare(a.date));
+}
