@@ -18,10 +18,16 @@ function readDismissed(): boolean {
   return window.localStorage.getItem(DISMISS_KEY) === "1";
 }
 
-export function GoogleSignInCard({ compact = false }: { compact?: boolean }) {
+export function GoogleSignInCard({
+  compact = false,
+  parked = false,
+}: {
+  compact?: boolean;
+  parked?: boolean;
+}) {
   const dismissed = useSyncExternalStore(subscribeDismissed, readDismissed, () => false);
 
-  if (dismissed) return null;
+  if (!parked && dismissed) return null;
 
   return (
     <aside
@@ -48,16 +54,18 @@ export function GoogleSignInCard({ compact = false }: { compact?: boolean }) {
         >
           Continue with Google
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            window.localStorage.setItem(DISMISS_KEY, "1");
-            window.dispatchEvent(new Event("biotap-storage"));
-          }}
-          className="btn-ghost inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm"
-        >
-          Not now
-        </button>
+        {parked ? null : (
+          <button
+            type="button"
+            onClick={() => {
+              window.localStorage.setItem(DISMISS_KEY, "1");
+              window.dispatchEvent(new Event("biotap-storage"));
+            }}
+            className="btn-ghost inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-full px-4 py-2 text-sm"
+          >
+            Not now
+          </button>
+        )}
       </div>
     </aside>
   );

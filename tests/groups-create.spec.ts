@@ -64,7 +64,7 @@ test.describe("groups creation", () => {
 
     await createGroup(page, "Field Crew");
     await expect(page.getByRole("status")).toHaveText("Group created");
-    const invite = await page.locator("p.tnum").innerText();
+    const invite = await page.locator("p.tnum.mt-1").innerText();
 
     await page.evaluate(() => {
       window.localStorage.setItem("biotap:v1:player", "second-naturalist");

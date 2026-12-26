@@ -5,14 +5,18 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
 import { careerRankCrestId } from "@/components/art/artIds";
 import { ArchiveCalendar } from "@/components/ArchiveCalendar";
+import { AccountDataPanel } from "@/components/AccountDataPanel";
+import { FieldDossierEditor } from "@/components/FieldDossierEditor";
+import { FieldEmblem } from "@/components/FieldEmblem";
 import { FieldLogStrip } from "@/components/MasteryDashboard";
 import { ProfilePathsSection } from "@/components/paths/ProfilePathsSection";
 import { AppShell } from "@/components/AppShell";
 import { addDays, todayIso } from "@/domain/daily";
 import { buildNaturalistProfile, formatProfileShare, type DailyScorePoint, type NaturalistProfile } from "@/lib/progress/profile";
+import { pullRemoteProfile, saveProfileEverywhere } from "@/lib/profileClient";
 import { usePlayerStore } from "@/lib/player-store";
 import { copyTextToClipboard, sharePlainText } from "@/lib/shareText";
-import { DISPLAY_NAME_MAX, saveDisplayName } from "@/lib/storage";
+import { DISPLAY_NAME_MAX } from "@/lib/storage";
 import {
   COUSINS_STORAGE_KEY,
   findCousinsDailyRun,
@@ -85,9 +89,10 @@ function speciesPercent(found: number, total: number): number {
 }
 
 export function ProfileView() {
-  const { runs, atlas, stats, displayName } = usePlayerStore();
+  const { runs, atlas, stats, displayName, dossier } = usePlayerStore();
   const profile = useMemo(() => buildNaturalistProfile(runs, atlas, stats), [runs, atlas, stats]);
   const [editing, setEditing] = useState(false);
+  const [dossierOpen, setDossierOpen] = useState(false);
   const [draft, setDraft] = useState(displayName);
   const [copied, setCopied] = useState(false);
   const cousinsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyCousinsSnapshot, () => EMPTY_COUSINS);
@@ -104,8 +109,12 @@ export function ProfileView() {
     };
   }, []);
 
+  useEffect(() => {
+    void pullRemoteProfile();
+  }, []);
+
   const commitName = () => {
-    saveDisplayName(draft);
+    void saveProfileEverywhere({ displayName: draft });
     setEditing(false);
   };
 
@@ -154,8 +163,14 @@ export function ProfileView() {
                     "radial-gradient(circle, rgba(229,179,92,0.28) 0%, rgba(229,179,92,0.08) 45%, transparent 70%)",
                 }}
               />
-              <div className="relative">
-                <NaturalistRankCrest rankId={crestId} size={64} title={profile.career.current.title} />
+              <div className="relative flex flex-col items-center gap-1">
+                <FieldEmblem
+                  emblem={dossier.avatarEmblem}
+                  color={dossier.avatarColor}
+                  size={64}
+                  title={`${displayName} field emblem`}
+                />
+                <NaturalistRankCrest rankId={crestId} size={28} title={profile.career.current.title} />
               </div>
             </div>
             <div className="min-w-0 flex-1">
@@ -196,7 +211,7 @@ export function ProfileView() {
                 </form>
               ) : (
                 <div className="flex min-w-0 items-center gap-1" data-testid="profile-identity-row">
-                  <h1 className="min-w-0 truncate font-serif text-[1.75rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
+                  <h1 className="min-w-0 break-words font-serif text-[1.75rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
                     {displayName}
                   </h1>
                   <button
@@ -218,6 +233,19 @@ export function ProfileView() {
               <p className="mt-1.5 inline-block max-w-full rounded-2xl border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-2.5 py-1 text-[length:var(--text-2xs)] leading-snug font-semibold tracking-[0.08em] text-[var(--accent-brass)] uppercase">
                 FIELD NATURALIST · {profile.career.current.title}
               </p>
+              {dossier.bio ? <p className="mt-2 text-sm text-[var(--ink-secondary)]">{dossier.bio}</p> : null}
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                {[dossier.homeRealm || null, dossier.favoriteTaxon || null].filter(Boolean).join(" · ") ||
+                  "Add a home realm and favorite taxon in your Field Dossier."}
+              </p>
+              <button
+                type="button"
+                data-testid="edit-field-dossier"
+                className="btn-ghost mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
+                onClick={() => setDossierOpen(true)}
+              >
+                Edit Field Dossier
+              </button>
             </div>
           </div>
 
@@ -542,6 +570,8 @@ export function ProfileView() {
 
         <ProfilePathsSection />
 
+        <AccountDataPanel />
+
         <section className="topo-card rounded-[24px] p-4">
           <h2 className="font-serif text-[length:var(--text-lg)]">Shareable field card</h2>
           <SharePreview displayName={displayName} profile={profile} crestId={crestId} />
@@ -566,6 +596,12 @@ export function ProfileView() {
           </div>
         </section>
       </div>
+      <FieldDossierEditor
+        key={dossierOpen ? "open" : "closed"}
+        open={dossierOpen}
+        dossier={dossier}
+        onClose={() => setDossierOpen(false)}
+      />
     </AppShell>
   );
 }
