@@ -97,6 +97,7 @@ const shell = [
   "/groups",
   "/birds",
   "/transect",
+  "/cousins",
   "/manifest.webmanifest",
   "/offline-manifest.json",
   "/maplibre-gl-worker.mjs",
