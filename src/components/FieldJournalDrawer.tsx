@@ -86,6 +86,17 @@ function BirdsIcon() {
   );
 }
 
+function ConnectionsIcon() {
+  return (
+    <NavIcon>
+      <rect x="3.2" y="3.2" width="5.4" height="5.4" rx="1.1" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="11.4" y="3.2" width="5.4" height="5.4" rx="1.1" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="3.2" y="11.4" width="5.4" height="5.4" rx="1.1" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="11.4" y="11.4" width="5.4" height="5.4" rx="1.1" stroke="currentColor" strokeWidth="1.4" />
+    </NavIcon>
+  );
+}
+
 function TransectIcon() {
   return (
     <NavIcon>
@@ -294,6 +305,7 @@ export function FieldJournalDrawer({
     { id: "birds", href: "/birds", label: "Birds", subtitle: "Listen by ear", icon: <BirdsIcon /> },
     { id: "cousins", href: "/cousins", label: "Cousins or Twins", subtitle: "3D lookalike face-off", icon: <CousinsIcon /> },
     { id: "practice", href: "/play?mode=endless", label: "Practice", subtitle: "Endless & themed", icon: <PracticeIcon /> },
+    { id: "connections", href: "/connections", label: "Connections", subtitle: "Daily 4×4 nature grid", icon: <ConnectionsIcon /> },
     { id: "transect", href: "/transect", label: "Transect", subtitle: "Depth to peaks", icon: <TransectIcon /> },
   ];
   const exploreItems: NavItem[] = [
