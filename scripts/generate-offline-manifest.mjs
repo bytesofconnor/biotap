@@ -96,6 +96,7 @@ const shell = [
   "/archive",
   "/groups",
   "/birds",
+  "/connections",
   "/transect",
   "/cousins",
   "/manifest.webmanifest",

@@ -4,6 +4,7 @@ import { loadFieldDossier, saveFieldDossier } from "@/lib/fieldDossier";
 import { loadLocalGroups, replaceLocalGroups, type LocalGroup } from "@/lib/localGroups";
 import { COUSINS_STORAGE_KEY } from "@/domain/cousinsOrTwins";
 import { TRANSECT_STORAGE_KEY } from "@/domain/transect";
+import { CONNECTIONS_STORAGE_KEY } from "@/lib/connectionsStorage";
 import { PATH_PROGRESS_KEY } from "@/lib/paths/pathProgress";
 import {
   loadAtlas,
@@ -33,6 +34,7 @@ export type FieldBackup = {
   pathProgress: unknown;
   cousinsRuns: unknown;
   transectRuns: unknown;
+  connectionsStore: unknown;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -62,6 +64,7 @@ export function exportFieldBackup(now = new Date()): FieldBackup {
     pathProgress: readStoredJson(PATH_PROGRESS_KEY),
     cousinsRuns: readStoredJson(COUSINS_STORAGE_KEY),
     transectRuns: readStoredJson(TRANSECT_STORAGE_KEY),
+    connectionsStore: readStoredJson(CONNECTIONS_STORAGE_KEY),
   };
 }
 
@@ -89,6 +92,7 @@ export function parseFieldBackup(raw: unknown): FieldBackup {
     pathProgress: value.pathProgress ?? null,
     cousinsRuns: value.cousinsRuns ?? null,
     transectRuns: value.transectRuns ?? null,
+    connectionsStore: value.connectionsStore ?? null,
   };
 }
 
@@ -107,6 +111,8 @@ export function importFieldBackup(raw: unknown): FieldBackup {
     else window.localStorage.setItem(COUSINS_STORAGE_KEY, JSON.stringify(backup.cousinsRuns));
     if (backup.transectRuns == null) window.localStorage.removeItem(TRANSECT_STORAGE_KEY);
     else window.localStorage.setItem(TRANSECT_STORAGE_KEY, JSON.stringify(backup.transectRuns));
+    if (backup.connectionsStore == null) window.localStorage.removeItem(CONNECTIONS_STORAGE_KEY);
+    else window.localStorage.setItem(CONNECTIONS_STORAGE_KEY, JSON.stringify(backup.connectionsStore));
     window.dispatchEvent(new Event("biotap-storage"));
   }
   return backup;

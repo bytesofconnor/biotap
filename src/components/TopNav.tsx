@@ -9,6 +9,7 @@ import { FieldJournalDrawer } from "@/components/FieldJournalDrawer";
 const LINKS = [
   { href: "/play", label: "Daily 5" },
   { href: "/play?mode=birds", label: "Birds" },
+  { href: "/connections", label: "Connections" },
   { href: "/transect", label: "Transect" },
   { href: "/atlas", label: "Atlas" },
   { href: "/profile", label: "Profile" },
@@ -31,7 +32,7 @@ export function TopNav() {
   const onPlay = pathname === "/play";
 
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 768px)");
+    const media = window.matchMedia("(min-width: 1024px)");
     const onChange = () => {
       if (media.matches) setMenuOpen(false);
     };
@@ -53,7 +54,7 @@ export function TopNav() {
           <span>BioTap</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {LINKS.map((link) => {
             const active = linkIsActive(link.href, pathname, birdsMode);
             return (
@@ -83,16 +84,16 @@ export function TopNav() {
           <Link
             href="/play"
             data-testid="header-play"
-            className="btn-primary inline-flex h-[37px] min-h-[37px] items-center whitespace-nowrap rounded-full px-3.5 text-sm shadow-[0_4px_14px_rgba(229,179,92,0.22)] md:h-11 md:min-h-11 md:px-4"
+            className="btn-primary inline-flex h-[37px] min-h-[37px] items-center whitespace-nowrap rounded-full px-3.5 text-sm shadow-[0_4px_14px_rgba(229,179,92,0.22)] lg:h-11 lg:min-h-11 lg:px-4"
           >
-            <span className="md:hidden">Play</span>
-            <span className="hidden md:inline">{onPlay ? "Playing" : "Play Today's 5"}</span>
+            <span className="lg:hidden">Play</span>
+            <span className="hidden lg:inline">{onPlay ? "Playing" : "Play Today's 5"}</span>
           </Link>
           <button
             ref={menuButtonRef}
             type="button"
             data-testid="header-menu"
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#e8e3d5]/15 text-[var(--ink-primary)] md:hidden"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#e8e3d5]/15 text-[var(--ink-primary)] lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-primary-nav"
             aria-label={menuOpen ? "Close menu" : "Open menu"}

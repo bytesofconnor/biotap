@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { COUSINS_STORAGE_KEY } from "@/domain/cousinsOrTwins";
 import { TRANSECT_STORAGE_KEY } from "@/domain/transect";
+import { CONNECTIONS_STORAGE_KEY } from "@/lib/connectionsStorage";
 import { exportFieldBackup, importFieldBackup, parseFieldBackup, resetLocalProgress } from "@/lib/fieldBackup";
 import { saveFieldDossier } from "@/lib/fieldDossier";
 import { createLocalGroup, loadLocalGroups, resetLocalGroupsCache } from "@/lib/localGroups";
@@ -32,12 +33,17 @@ describe("field backup", () => {
     createLocalGroup("Dawn Chorus");
     window.localStorage.setItem(COUSINS_STORAGE_KEY, JSON.stringify([{ date: "2026-12-26" }]));
     window.localStorage.setItem(TRANSECT_STORAGE_KEY, JSON.stringify([{ date: "2026-12-26" }]));
+    window.localStorage.setItem(CONNECTIONS_STORAGE_KEY, JSON.stringify({ runs: {}, streak: { current: 1, best: 1, lastWonDate: "2026-12-26" } }));
     const backup = exportFieldBackup(new Date("2026-12-26T00:00:00.000Z"));
     expect(backup.kind).toBe("biotap-field-backup");
     expect(backup.dossier.avatarEmblem).toBe("owl");
     expect(backup.groups).toHaveLength(1);
     expect(backup.cousinsRuns).toEqual([{ date: "2026-12-26" }]);
     expect(backup.transectRuns).toEqual([{ date: "2026-12-26" }]);
+    expect(backup.connectionsStore).toEqual({
+      runs: {},
+      streak: { current: 1, best: 1, lastWonDate: "2026-12-26" },
+    });
 
     resetLocalProgress();
     resetLocalGroupsCache();
@@ -53,6 +59,10 @@ describe("field backup", () => {
     expect(JSON.parse(window.localStorage.getItem(TRANSECT_STORAGE_KEY) ?? "null")).toEqual([
       { date: "2026-12-26" },
     ]);
+    expect(JSON.parse(window.localStorage.getItem(CONNECTIONS_STORAGE_KEY) ?? "null")).toEqual({
+      runs: {},
+      streak: { current: 1, best: 1, lastWonDate: "2026-12-26" },
+    });
   });
 
   it("rejects files that are not BioTap backups", () => {
