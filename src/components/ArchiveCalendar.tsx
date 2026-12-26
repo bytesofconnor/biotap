@@ -40,7 +40,7 @@ function cellClass(status: CalendarDayStatus, selected: boolean): string {
   const base =
     "relative flex min-h-11 min-w-0 flex-col items-center justify-center rounded-xl border px-0.5 py-1 text-center";
   if (status === "before-start" || status === "future") {
-    return `${base} cursor-default border-transparent bg-transparent text-[var(--ink-muted)]`;
+    return `${base} cursor-default border-transparent bg-transparent text-[var(--ink-muted)] opacity-40`;
   }
   const interactive = "cursor-pointer";
   if (selected) {
@@ -143,21 +143,21 @@ export function ArchiveCalendar({ heading = "Daily 5 Archive" }: { heading?: str
                 .join(" ");
               if (disabled) {
                 return (
-                  <div key={cell.date} role="gridcell" aria-hidden={!cell.inMonth}>
-                    <div className={cellClass(cell.inMonth ? status : "future", false)}>
+                  <div key={cell.date} role="gridcell" className="min-w-0" aria-hidden={!cell.inMonth}>
+                    <div className={`${cellClass(cell.inMonth ? status : "future", false)} w-full`}>
                       <span className="tnum text-[length:var(--text-xs)]">{cell.inMonth ? dayNumber : ""}</span>
                     </div>
                   </div>
                 );
               }
               return (
-                <div key={cell.date} role="gridcell">
+                <div key={cell.date} role="gridcell" className="min-w-0">
                   <button
                     type="button"
                     data-testid={`archive-day-${cell.date}`}
                     aria-label={`${visibleLabel}, ${formatDisplayDate(cell.date)}, ${statusLabel(status, score)}`}
                     aria-pressed={selected === cell.date}
-                    className={cellClass(status, selected === cell.date)}
+                    className={`${cellClass(status, selected === cell.date)} w-full`}
                     onClick={() => setSelected(cell.date)}
                   >
                     <span className="tnum text-[length:var(--text-xs)] font-semibold">{dayNumber}</span>
