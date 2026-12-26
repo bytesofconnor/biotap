@@ -86,6 +86,16 @@ function BirdsIcon() {
   );
 }
 
+function TransectIcon() {
+  return (
+    <NavIcon>
+      <path d="M10 3.2v13.6" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+      <path d="M6.4 6.2h7.2M5.6 10h8.8M6.8 13.8h6.4" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+      <circle cx="10" cy="10" r="1.35" fill="currentColor" />
+    </NavIcon>
+  );
+}
+
 function PracticeIcon() {
   return (
     <NavIcon>
@@ -273,6 +283,7 @@ export function FieldJournalDrawer({
     { id: "daily", href: "/play", label: "Daily 5", subtitle: "Today's 5 species", icon: <DailyIcon /> },
     { id: "birds", href: "/birds", label: "Birds", subtitle: "Listen by ear", icon: <BirdsIcon /> },
     { id: "practice", href: "/play?mode=endless", label: "Practice", subtitle: "Endless & themed", icon: <PracticeIcon /> },
+    { id: "transect", href: "/transect", label: "Transect", subtitle: "Depth to peaks", icon: <TransectIcon /> },
   ];
   const exploreItems: NavItem[] = [
     {

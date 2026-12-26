@@ -309,6 +309,21 @@ export function HomeHub() {
           </Link>
         </section>
 
+        <Link
+          href="/transect"
+          className="card-interactive topo-card flex min-h-[132px] flex-col justify-between rounded-[24px] p-4"
+          data-testid="home-transect-card"
+        >
+          <div>
+            <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">VERTICAL TRANSECT</p>
+            <h3 className="font-serif mt-1 text-2xl">Depth to peaks</h3>
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+              Place five species on Earth’s vertical slice, from deep ocean water to high alpine ridges.
+            </p>
+          </div>
+          <p className="mt-4 text-sm text-[var(--accent-brass)]">Play Transect →</p>
+        </Link>
+
         <HomePathsCard />
         <PracticePacksSection />
       </div>

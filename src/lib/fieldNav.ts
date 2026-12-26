@@ -1,4 +1,4 @@
-export type FieldNavItemId = "daily" | "birds" | "practice" | "atlas" | "groups" | "profile" | "home";
+export type FieldNavItemId = "daily" | "birds" | "practice" | "transect" | "atlas" | "groups" | "profile" | "home";
 
 export function fieldNavItemIsActive(
   id: FieldNavItemId,
@@ -12,6 +12,7 @@ export function fieldNavItemIsActive(
   if (id === "daily") return pathname === "/play" && !birdsMode && !endlessMode;
   if (id === "birds") return birdsMode;
   if (id === "practice") return endlessMode;
+  if (id === "transect") return pathname === "/transect" || pathname.startsWith("/transect/");
   if (id === "atlas") return pathname === "/atlas" || pathname.startsWith("/atlas/");
   if (id === "groups") return pathname === "/groups" || pathname.startsWith("/groups/");
   if (id === "profile") return pathname === "/profile" || pathname.startsWith("/profile/");
