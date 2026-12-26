@@ -21,6 +21,8 @@ import {
   todayIso,
   visibleStreak,
 } from "@/lib/hub";
+import { liveConvexReadable } from "@/lib/convexLive";
+import { flushModeRunRetryQueue } from "@/lib/convexModeRuns";
 import { flushAtlasRetryQueue, flushRunRetryQueue } from "@/lib/storage";
 import { usePlayerStore } from "@/lib/player-store";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
@@ -47,12 +49,14 @@ export function HomeHub() {
   useEffect(() => {
     void flushRunRetryQueue();
     void flushAtlasRetryQueue();
+    void flushModeRunRetryQueue();
     if (new URLSearchParams(window.location.search).get("packs") === "open") {
       document.getElementById("practice-packs")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, []);
 
   useEffect(() => {
+    if (!liveConvexReadable()) return;
     let cancelled = false;
     void fetch(`/api/biotap/daily-stats?dateKey=${today}&mode=daily`)
       .then((response) => response.json())
@@ -318,6 +322,21 @@ export function HomeHub() {
             <p className="mt-4 text-sm text-[var(--accent-brass)]">Start Run →</p>
           </Link>
         </section>
+
+        <Link
+          href="/transect"
+          className="card-interactive topo-card flex min-h-[132px] flex-col justify-between rounded-[24px] p-4"
+          data-testid="home-transect-card"
+        >
+          <div>
+            <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">VERTICAL TRANSECT</p>
+            <h3 className="font-serif mt-1 text-2xl">Depth to peaks</h3>
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+              Place five species on Earth’s vertical slice, from deep ocean water to high alpine ridges.
+            </p>
+          </div>
+          <p className="mt-4 text-sm text-[var(--accent-brass)]">Play Transect →</p>
+        </Link>
 
         <HomePathsCard />
         <PracticePacksSection />

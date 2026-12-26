@@ -9,7 +9,7 @@ const PORT = Number(process.env.E2E_PORT ?? 3001);
 const BASE = `http://127.0.0.1:${PORT}`;
 const SHARD = readShard();
 const CONCURRENCY = readConcurrency();
-const ROUTES = ["/", "/play", "/birds", "/atlas", "/profile", "/groups", "/paths"];
+const ROUTES = ["/", "/play", "/birds", "/transect", "/atlas", "/profile", "/groups", "/paths"];
 const VIEWPORTS = [
   { name: "phone-360", width: 360, height: 780 },
   { name: "phone-390", width: 390, height: 844 },

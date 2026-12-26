@@ -15,7 +15,7 @@
     "test:offline": "playwright test tests/offline.spec.ts",
     "test:wave20": "playwright test tests/wave20.spec.ts",
     "test:wave21": "playwright test tests/wave21-paths.spec.ts",
-    "test:playwright": "playwright test tests/wave20.spec.ts tests/wave21-paths.spec.ts tests/paths-mobile-ui.spec.ts tests/paths-round-layout.spec.ts tests/pack-cards-mobile.spec.ts tests/offline.spec.ts tests/atlas-3d-preview.spec.ts tests/atlas-horizon.spec.ts tests/atlas-field-guide.spec.ts tests/play-reveal-sheet.spec.ts tests/mobile-ux-polish.spec.ts tests/play-mobile-ux.spec.ts tests/birds-mode-visuals.spec.ts tests/rankings.spec.ts tests/field-journal-nav.spec.ts tests/groups-create.spec.ts tests/archive-calendar.spec.ts tests/coming-soon.spec.ts tests/scorecard-share.spec.ts tests/why-here-beat.spec.ts tests/cousins-or-twins.spec.ts tests/profile-groups-account.spec.ts",
+    "test:playwright": "playwright test tests/wave20.spec.ts tests/wave21-paths.spec.ts tests/paths-mobile-ui.spec.ts tests/paths-round-layout.spec.ts tests/pack-cards-mobile.spec.ts tests/offline.spec.ts tests/atlas-3d-preview.spec.ts tests/atlas-horizon.spec.ts tests/atlas-field-guide.spec.ts tests/play-reveal-sheet.spec.ts tests/mobile-ux-polish.spec.ts tests/play-mobile-ux.spec.ts tests/birds-mode-visuals.spec.ts tests/rankings.spec.ts tests/field-journal-nav.spec.ts tests/groups-create.spec.ts tests/archive-calendar.spec.ts tests/coming-soon.spec.ts tests/scorecard-share.spec.ts tests/why-here-beat.spec.ts tests/transect.spec.ts tests/cousins-or-twins.spec.ts tests/profile-groups-account.spec.ts",
     "test:playwright:shard": "node scripts/run-playwright-shard.mjs"
   },
   "dependencies": {

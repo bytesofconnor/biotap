@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
 import { careerRankCrestId } from "@/components/art/artIds";
 import { ArchiveCalendar } from "@/components/ArchiveCalendar";
@@ -17,9 +17,51 @@ import { pullRemoteProfile, saveProfileEverywhere } from "@/lib/profileClient";
 import { usePlayerStore } from "@/lib/player-store";
 import { copyTextToClipboard, sharePlainText } from "@/lib/shareText";
 import { DISPLAY_NAME_MAX } from "@/lib/storage";
+import {
+  COUSINS_STORAGE_KEY,
+  findCousinsDailyRun,
+  readCousinsRuns,
+  type CousinsRun,
+} from "@/domain/cousinsOrTwins";
+import { fetchModeRunHistory, type ModeRunHistoryRow } from "@/lib/convexModeRuns";
+import { TRANSECT_RUN_MAX, TRANSECT_STORAGE_KEY, type TransectRun } from "@/domain/transect";
+import { listTransectDailyRuns } from "@/lib/transectStorage";
 
 const EYEBROW =
   "text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] uppercase text-[var(--ink-muted)]";
+
+const EMPTY_COUSINS: CousinsRun[] = [];
+let cachedCousinsRaw: string | null = null;
+let cachedDailyCousins: CousinsRun[] = EMPTY_COUSINS;
+
+function readDailyCousinsSnapshot(): CousinsRun[] {
+  const raw = window.localStorage.getItem(COUSINS_STORAGE_KEY);
+  if (raw === cachedCousinsRaw) return cachedDailyCousins;
+  cachedCousinsRaw = raw;
+  cachedDailyCousins = readCousinsRuns(window.localStorage).filter((run) => run.mode === "daily");
+  return cachedDailyCousins;
+}
+
+function subscribeCousinsSnapshot(listener: () => void) {
+  window.addEventListener("storage", listener);
+  window.addEventListener("biotap-storage", listener);
+  return () => {
+    window.removeEventListener("storage", listener);
+    window.removeEventListener("biotap-storage", listener);
+  };
+}
+
+const EMPTY_TRANSECT: TransectRun[] = [];
+let cachedTransectRaw: string | null = null;
+let cachedDailyTransect: TransectRun[] = EMPTY_TRANSECT;
+
+function readDailyTransectSnapshot(): TransectRun[] {
+  const raw = window.localStorage.getItem(TRANSECT_STORAGE_KEY);
+  if (raw === cachedTransectRaw) return cachedDailyTransect;
+  cachedTransectRaw = raw;
+  cachedDailyTransect = listTransectDailyRuns();
+  return cachedDailyTransect;
+}
 
 function formatCount(value: number): string {
   return value.toLocaleString("en-US");
@@ -53,6 +95,19 @@ export function ProfileView() {
   const [dossierOpen, setDossierOpen] = useState(false);
   const [draft, setDraft] = useState(displayName);
   const [copied, setCopied] = useState(false);
+  const cousinsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyCousinsSnapshot, () => EMPTY_COUSINS);
+  const transectRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyTransectSnapshot, () => EMPTY_TRANSECT);
+  const [syncedModeRuns, setSyncedModeRuns] = useState<ModeRunHistoryRow[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchModeRunHistory().then((rows) => {
+      if (!cancelled) setSyncedModeRuns(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     void pullRemoteProfile();
@@ -458,6 +513,60 @@ export function ProfileView() {
         </section>
 
         <FieldLogStrip runs={runs} />
+
+        <section className="topo-card rounded-[24px] p-4" data-testid="profile-field-modes">
+          <h2 className="font-serif text-[length:var(--text-lg)]">Field modes</h2>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+            Cousins or Twins and Vertical Transect stay on this device first, then sync when the live field log is reachable.
+          </p>
+          {cousinsRuns.length === 0 && transectRuns.length === 0 && syncedModeRuns.length === 0 ? (
+            <p className="mt-3 text-sm text-[var(--ink-secondary)]">No field-mode finishes yet</p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-1.5">
+              {(syncedModeRuns.length > 0
+                ? syncedModeRuns
+                : [
+                    ...cousinsRuns.map((run) => ({
+                      mode: "cousins" as const,
+                      dateKey: run.date,
+                      score: run.score,
+                      maxScore: run.guesses.length,
+                      perfectCount: run.score === run.guesses.length ? 1 : 0,
+                      mistakes: run.guesses.length - run.score,
+                      completedAt: run.completedAt,
+                    })),
+                    ...transectRuns.map((run) => ({
+                      mode: "transect" as const,
+                      dateKey: run.date,
+                      score: run.totalScore,
+                      maxScore: TRANSECT_RUN_MAX,
+                      perfectCount: run.guesses.filter((guess) => guess.score === 100).length,
+                      mistakes: run.guesses.filter((guess) => guess.score < 100).length,
+                      completedAt: run.completedAt,
+                    })),
+                  ].sort((a, b) => b.dateKey.localeCompare(a.dateKey) || a.mode.localeCompare(b.mode))
+              )
+                .slice(0, 6)
+                .map((run) => (
+                  <li
+                    key={`${run.mode}-${run.dateKey}`}
+                    className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-1.5 text-sm"
+                  >
+                    <span className="tnum truncate text-[var(--ink-secondary)]">
+                      {run.dateKey} · {run.mode === "transect" ? "Vertical Transect" : "Cousins or Twins"}
+                      {syncedModeRuns.length > 0 ? " · synced" : ""}
+                    </span>
+                    <span className="tnum shrink-0 font-semibold text-[var(--accent-emerald)]">
+                      {run.score}/{run.maxScore}
+                    </span>
+                  </li>
+                ))}
+            </ul>
+          )}
+          {findCousinsDailyRun(cousinsRuns, todayIso()) ? (
+            <p className="mt-2 text-[length:var(--text-2xs)] text-[var(--ink-muted)]">Today&apos;s face-off is saved.</p>
+          ) : null}
+        </section>
 
         <ProfilePathsSection />
 

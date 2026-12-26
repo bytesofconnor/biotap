@@ -100,13 +100,15 @@ import {
   persistRunRemote,
   flushRunRetryQueue,
   flushAtlasRetryQueue,
-  convexConfigured,
   saveAtlas,
   saveSettings,
   saveStats,
   upsertRun,
   type PlayerSettings,
 } from "@/lib/storage";
+import { liveConvexReadable } from "@/lib/convexLive";
+import { flushModeRunRetryQueue } from "@/lib/convexModeRuns";
+import { fetchSpeciesStats, revealCopyForStats } from "@/lib/convexSpeciesStats";
 import {
   clearPlaySession,
   loadPlaySession,
@@ -513,6 +515,7 @@ function PlayGameReady(props: Props) {
   const whyHereCardRef = useRef<HTMLDivElement | null>(null);
   const [desktopDockPad, setDesktopDockPad] = useState(0);
   const [whyHerePad, setWhyHerePad] = useState(0);
+  const [communityCopy, setCommunityCopy] = useState<string | null>(null);
   const dragStartY = useRef(0);
   const dragStartT = useRef(0);
   const dragStartHeight = useRef(0);
@@ -534,6 +537,7 @@ function PlayGameReady(props: Props) {
   useEffect(() => {
     void flushRunRetryQueue();
     void flushAtlasRetryQueue();
+    void flushModeRunRetryQueue();
   }, []);
 
   const livePeerKey = `${date}:${mode}:${roundIndex}`;
@@ -542,7 +546,7 @@ function PlayGameReady(props: Props) {
   const localGroups = useSyncExternalStore(subscribeLocalGroups, loadLocalGroups, () => EMPTY_LOCAL_GROUPS);
 
   useEffect(() => {
-    if (!revealed || !convexConfigured()) return;
+    if (!revealed || !liveConvexReadable()) return;
     let cancelled = false;
     void fetch(
       `/api/biotap/group-runs?dateKey=${date}&mode=${mode === "birds" ? "birds" : "daily"}&roundIndex=${roundIndex}&revealed=1`,
@@ -568,6 +572,7 @@ function PlayGameReady(props: Props) {
       cancelled = true;
     };
   }, [date, livePeerKey, mode, revealed, roundIndex]);
+
   const cycleForcesRef = useRef<() => void>(() => {});
   const sheetDetents = sheetDetentHeights(viewportHeight);
   const applySheet = (event: Parameters<typeof reduceSheet>[1]) => {
@@ -594,6 +599,17 @@ function PlayGameReady(props: Props) {
       : round
         ? getSpecies(round.speciesId)
         : null;
+  useEffect(() => {
+    if (!revealed || !species?.id || !liveConvexReadable()) return;
+    let cancelled = false;
+    void fetchSpeciesStats([species.id]).then((rows) => {
+      if (cancelled) return;
+      setCommunityCopy(revealCopyForStats(rows[0]));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [revealed, species?.id]);
   const currentGuess = guesses[roundIndex] ?? null;
   const score = totalScore(guesses);
   const reveal = currentGuess
@@ -1673,6 +1689,7 @@ function PlayGameReady(props: Props) {
                 points={currentGuess.points}
                 reveal={reveal}
                 hook={speciesHabitatHook(species.whyHere)}
+                communityCopy={revealed ? communityCopy : null}
               />
               {listenFirst && displaySongCredit && songAttributionUrl ? (
                 <a
@@ -1983,6 +2000,7 @@ function PlayGameReady(props: Props) {
                 points={currentGuess.points}
                 reveal={reveal}
                 hook={speciesHabitatHook(species.whyHere)}
+                communityCopy={revealed ? communityCopy : null}
               />
               <button
                 type="button"

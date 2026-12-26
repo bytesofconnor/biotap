@@ -2,6 +2,8 @@ import type { AtlasEntry, PlayerStats, RunResult } from "@/domain/types";
 import { sanitizeFieldDossier, type FieldDossier } from "@/domain/fieldDossier";
 import { loadFieldDossier, saveFieldDossier } from "@/lib/fieldDossier";
 import { loadLocalGroups, replaceLocalGroups, type LocalGroup } from "@/lib/localGroups";
+import { COUSINS_STORAGE_KEY } from "@/domain/cousinsOrTwins";
+import { TRANSECT_STORAGE_KEY } from "@/domain/transect";
 import { PATH_PROGRESS_KEY } from "@/lib/paths/pathProgress";
 import {
   loadAtlas,
@@ -29,21 +31,24 @@ export type FieldBackup = {
   settings: PlayerSettings;
   groups: LocalGroup[];
   pathProgress: unknown;
+  cousinsRuns: unknown;
+  transectRuns: unknown;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-export function exportFieldBackup(now = new Date()): FieldBackup {
-  let pathProgress: unknown = null;
-  if (typeof window !== "undefined") {
-    try {
-      pathProgress = JSON.parse(window.localStorage.getItem(PATH_PROGRESS_KEY) ?? "null");
-    } catch {
-      pathProgress = null;
-    }
+function readStoredJson(key: string): unknown {
+  if (typeof window === "undefined") return null;
+  try {
+    return JSON.parse(window.localStorage.getItem(key) ?? "null");
+  } catch {
+    return null;
   }
+}
+
+export function exportFieldBackup(now = new Date()): FieldBackup {
   return {
     kind: BACKUP_KIND,
     version: BACKUP_VERSION,
@@ -54,7 +59,9 @@ export function exportFieldBackup(now = new Date()): FieldBackup {
     stats: loadStats(),
     settings: loadSettings(),
     groups: loadLocalGroups(),
-    pathProgress,
+    pathProgress: readStoredJson(PATH_PROGRESS_KEY),
+    cousinsRuns: readStoredJson(COUSINS_STORAGE_KEY),
+    transectRuns: readStoredJson(TRANSECT_STORAGE_KEY),
   };
 }
 
@@ -80,6 +87,8 @@ export function parseFieldBackup(raw: unknown): FieldBackup {
     settings: (isRecord(value.settings) ? value.settings : loadSettings()) as PlayerSettings,
     groups: value.groups as LocalGroup[],
     pathProgress: value.pathProgress ?? null,
+    cousinsRuns: value.cousinsRuns ?? null,
+    transectRuns: value.transectRuns ?? null,
   };
 }
 
@@ -94,6 +103,10 @@ export function importFieldBackup(raw: unknown): FieldBackup {
   if (typeof window !== "undefined") {
     if (backup.pathProgress == null) window.localStorage.removeItem(PATH_PROGRESS_KEY);
     else window.localStorage.setItem(PATH_PROGRESS_KEY, JSON.stringify(backup.pathProgress));
+    if (backup.cousinsRuns == null) window.localStorage.removeItem(COUSINS_STORAGE_KEY);
+    else window.localStorage.setItem(COUSINS_STORAGE_KEY, JSON.stringify(backup.cousinsRuns));
+    if (backup.transectRuns == null) window.localStorage.removeItem(TRANSECT_STORAGE_KEY);
+    else window.localStorage.setItem(TRANSECT_STORAGE_KEY, JSON.stringify(backup.transectRuns));
     window.dispatchEvent(new Event("biotap-storage"));
   }
   return backup;
