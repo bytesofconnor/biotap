@@ -13,6 +13,7 @@ import {
 } from "@/domain/specimenCard";
 import type { Species } from "@/domain/types";
 import { useInspectCopy } from "@/lib/inspectCopy";
+import { safeExternalHref } from "@/lib/safeUrl";
 
 type Props = {
   species: Species;
@@ -268,11 +269,11 @@ export function FieldSpecimenCard({
           <BirdWaveform playing={playingSong} className="h-8 w-full rounded-lg bg-black/25" />
         </div>
       ) : null}
-      {songCredit && songAttributionUrl ? (
+      {songCredit && safeExternalHref(songAttributionUrl) ? (
         <a
-          href={songAttributionUrl}
+          href={safeExternalHref(songAttributionUrl) ?? undefined}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           title={songCredit}
           aria-label={songCredit}
           className="mt-2 block text-[11px] tracking-[0.04em] text-[#c5d2cb] underline-offset-2 hover:underline"

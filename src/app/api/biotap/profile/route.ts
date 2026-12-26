@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
+import { parsePlayerKey } from "@/domain/playerKey";
 
 type RemoteProfile = {
   playerKey: string;
@@ -47,12 +48,12 @@ function asString(value: unknown): string | undefined {
 }
 
 export async function GET(request: Request) {
-  const url = convexUrl();
-  if (!url) return NextResponse.json({ ok: true, mode: "local", profile: null });
-  const playerKey = new URL(request.url).searchParams.get("playerKey")?.trim() ?? "";
+  const playerKey = parsePlayerKey(new URL(request.url).searchParams.get("playerKey"));
   if (!playerKey) {
     return NextResponse.json({ ok: false, error: "A field notebook key is required." }, { status: 400 });
   }
+  const url = convexUrl();
+  if (!url) return NextResponse.json({ ok: true, mode: "local", profile: null });
   try {
     const client = new ConvexHttpClient(url);
     const profile = await client.query(getPlayerProfile, { playerKey });
@@ -63,18 +64,18 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const url = convexUrl();
-  if (!url) return NextResponse.json({ ok: true, mode: "local" });
   let body: Record<string, unknown> = {};
   try {
     body = (await request.json()) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid profile payload" }, { status: 400 });
   }
-  const playerKey = asString(body.playerKey)?.trim() ?? "";
+  const playerKey = parsePlayerKey(body.playerKey);
   if (!playerKey) {
     return NextResponse.json({ ok: false, error: "A field notebook key is required." }, { status: 400 });
   }
+  const url = convexUrl();
+  if (!url) return NextResponse.json({ ok: true, mode: "local" });
   try {
     const client = new ConvexHttpClient(url);
     const profile = await client.mutation(updatePlayerProfile, {
@@ -94,18 +95,18 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const url = convexUrl();
-  if (!url) return NextResponse.json({ ok: true, mode: "local" });
   let body: Record<string, unknown> = {};
   try {
     body = (await request.json()) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid profile payload" }, { status: 400 });
   }
-  const playerKey = asString(body.playerKey)?.trim() ?? "";
+  const playerKey = parsePlayerKey(body.playerKey);
   if (!playerKey) {
     return NextResponse.json({ ok: false, error: "A field notebook key is required." }, { status: 400 });
   }
+  const url = convexUrl();
+  if (!url) return NextResponse.json({ ok: true, mode: "local" });
   try {
     const client = new ConvexHttpClient(url);
     const result = await client.mutation(deletePlayerProfile, { playerKey });
