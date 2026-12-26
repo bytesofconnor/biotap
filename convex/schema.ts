@@ -1,3 +1,4 @@
+import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
@@ -27,6 +28,7 @@ const runMode = v.union(
 );
 
 export default defineSchema({
+  ...authTables,
   species: defineTable({
     speciesId: v.string(),
     commonName: v.string(),
@@ -74,12 +76,22 @@ export default defineSchema({
     .index("by_user_species", ["userId", "speciesId"]),
 
   users: defineTable({
-    googleId: v.string(),
-    displayName: v.string(),
-    plan: v.union(v.literal("free"), v.literal("plus")),
-    streak: v.number(),
-    bestDaily: v.number(),
-  }).index("by_googleId", ["googleId"]),
+    name: v.optional(v.string()),
+    image: v.optional(v.string()),
+    email: v.optional(v.string()),
+    emailVerificationTime: v.optional(v.number()),
+    phone: v.optional(v.string()),
+    phoneVerificationTime: v.optional(v.number()),
+    isAnonymous: v.optional(v.boolean()),
+    googleId: v.optional(v.string()),
+    displayName: v.optional(v.string()),
+    plan: v.optional(v.union(v.literal("free"), v.literal("plus"))),
+    streak: v.optional(v.number()),
+    bestDaily: v.optional(v.number()),
+  })
+    .index("email", ["email"])
+    .index("phone", ["phone"])
+    .index("by_googleId", ["googleId"]),
 
   dailyRuns: defineTable({
     userId: v.optional(v.id("users")),
@@ -244,6 +256,7 @@ export default defineSchema({
   modeRuns: defineTable({
     mode: v.union(v.literal("cousins"), v.literal("connections"), v.literal("transect")),
     playerKey: v.string(),
+    userId: v.optional(v.id("users")),
     dateKey: v.string(),
     score: v.number(),
     maxScore: v.number(),
@@ -254,7 +267,20 @@ export default defineSchema({
   })
     .index("by_player_mode_date", ["playerKey", "mode", "dateKey"])
     .index("by_mode_date", ["mode", "dateKey"])
-    .index("by_player_mode", ["playerKey", "mode"]),
+    .index("by_player_mode", ["playerKey", "mode"])
+    .index("by_user_mode_date", ["userId", "mode", "dateKey"]),
+
+  claimedGuestKeys: defineTable({
+    userId: v.id("users"),
+    guestId: v.string(),
+    playerKey: v.optional(v.string()),
+    claimedAt: v.string(),
+    mergedRuns: v.number(),
+    mergedAtlas: v.number(),
+  })
+    .index("by_guestId", ["guestId"])
+    .index("by_user", ["userId"])
+    .index("by_user_guest", ["userId", "guestId"]),
 
   modeDailyStats: defineTable({
     mode: v.union(v.literal("cousins"), v.literal("connections"), v.literal("transect")),

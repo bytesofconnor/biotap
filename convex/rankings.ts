@@ -38,6 +38,7 @@ import {
 } from "../src/domain/percentile";
 import { instinctFromWhyHere } from "../src/domain/speciesStats";
 import { recordSpeciesGuesses } from "./speciesStats";
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { internalMutation, mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -752,15 +753,16 @@ export const submitOfficialDailyRun = mutation({
     }
 
     const nowIso = new Date().toISOString();
-    const displayName = await upsertProfile(ctx, playerKey, args.displayName, args.userId, nowIso);
-    const existing = await findOfficialRun(ctx, playerKey, args.dateKey, args.mode, args.userId, args.guestId);
+    const userId = (await getAuthUserId(ctx)) ?? undefined;
+    const displayName = await upsertProfile(ctx, playerKey, args.displayName, userId, nowIso);
+    const existing = await findOfficialRun(ctx, playerKey, args.dateKey, args.mode, userId, args.guestId);
 
     if (source === "archive") {
       if (existing) {
         return { ok: true, reason: null, firstFinish: false, runId: existing._id };
       }
       const runId = await ctx.db.insert("dailyRuns", {
-        userId: args.userId,
+        userId,
         guestId: args.guestId,
         playerKey,
         dateKey: args.dateKey,
@@ -785,7 +787,7 @@ export const submitOfficialDailyRun = mutation({
     if (existing) {
       await ctx.db.patch("dailyRuns", existing._id, {
         playerKey,
-        userId: args.userId ?? existing.userId,
+        userId: userId ?? existing.userId,
         guestId: args.guestId ?? existing.guestId,
         totalScore: args.totalScore,
         roundScores: args.roundScores,
@@ -798,7 +800,7 @@ export const submitOfficialDailyRun = mutation({
       });
     } else {
       runId = await ctx.db.insert("dailyRuns", {
-        userId: args.userId,
+        userId,
         guestId: args.guestId,
         playerKey,
         dateKey: args.dateKey,
@@ -830,7 +832,7 @@ export const submitOfficialDailyRun = mutation({
     await upsertDayEntry(ctx, rollup);
     await upsertMonthEntry(ctx, rollup);
     await upsertAllTimeEntry(ctx, rollup);
-    await refreshGroupBoards(ctx, args.userId, args.mode, args.dateKey);
+    await refreshGroupBoards(ctx, userId, args.mode, args.dateKey);
 
     if (!runId) throw new Error("Failed to record official daily run.");
     return { ok: true, reason: null, firstFinish: true, runId };

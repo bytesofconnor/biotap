@@ -30,23 +30,24 @@ vi.mock("next/link", () => ({
 
 const CARD_SOURCE = readFileSync(path.resolve(__dirname, "../components/GoogleSignInCard.tsx"), "utf8");
 
-describe("Google sign-in Coming soon card", () => {
+describe("Google sign-in card", () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
 
-  it("shows a disabled Coming soon control with no OAuth redirect", () => {
+  it("keeps a calm offline fallback with no leaked config or raw OAuth redirect", () => {
     render(<GoogleSignInCard />);
 
-    expect(screen.getByTestId("coming-soon-badge")).toHaveTextContent("Coming soon");
+    expect(screen.getByTestId("google-signin-card")).toBeInTheDocument();
     expect(screen.getByText(/progress stays safe on this device/i)).toBeInTheDocument();
+    expect(screen.queryByTestId("coming-soon-badge")).not.toBeInTheDocument();
 
     const google = screen.getByRole("button", { name: "Continue with Google" });
     expect(google).toBeDisabled();
-    expect(google).toHaveAttribute("aria-disabled", "true");
     expect(google).not.toHaveAttribute("href");
 
     expect(screen.queryByText(/NEXT_PUBLIC_|OAuth|not configured|TODO/i)).not.toBeInTheDocument();
+    expect(CARD_SOURCE).toMatch(/signIn\("google"/);
     expect(CARD_SOURCE).not.toMatch(/accounts\.google\.com|response_type=token|NEXT_PUBLIC_GOOGLE_CLIENT_ID/);
   });
 
@@ -55,14 +56,14 @@ describe("Google sign-in Coming soon card", () => {
     render(<GoogleSignInCard compact />);
     await user.click(screen.getByRole("button", { name: "Not now" }));
 
-    expect(screen.queryByTestId("google-signin-coming-soon")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("google-signin-card")).not.toBeInTheDocument();
     expect(window.localStorage.getItem("biotap:v1:googlePromptDismissed")).toBe("1");
   });
 
-  it("keeps Groups guest mode live beside the Coming soon card", () => {
+  it("keeps Groups guest mode live beside the Google card", () => {
     render(<GroupsView />);
     expect(screen.getByText("Groups are saved on this device for now.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Create free group" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
   });
 });

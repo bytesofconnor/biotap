@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { recordSpeciesGuesses } from "./speciesStats";
@@ -53,15 +54,16 @@ export const submitDailyRun = mutation({
   },
   returns: v.id("dailyRuns"),
   handler: async (ctx, args) => {
-    if (!args.userId && !args.guestId) {
-      throw new Error("A daily run needs a userId or guestId.");
+    const userId = (await getAuthUserId(ctx)) ?? undefined;
+    if (!userId && !args.guestId) {
+      throw new Error("A daily run needs a signed-in user or guestId.");
     }
 
-    const existing = args.userId
+    const existing = userId
       ? await ctx.db
           .query("dailyRuns")
           .withIndex("by_user_date_mode", (q) =>
-            q.eq("userId", args.userId).eq("dateKey", args.dateKey).eq("mode", args.mode),
+            q.eq("userId", userId).eq("dateKey", args.dateKey).eq("mode", args.mode),
           )
           .unique()
       : await ctx.db
@@ -74,18 +76,22 @@ export const submitDailyRun = mutation({
     let runId = existing?._id;
     const isFirstFinish = !existing;
     if (existing) {
-      if (args.totalScore > existing.totalScore) {
-        await ctx.db.patch("dailyRuns", existing._id, {
-          totalScore: args.totalScore,
-          roundScores: args.roundScores,
-          roundGuesses: args.roundGuesses,
-          completedAt: args.completedAt,
-          instinctScore: args.instinctScore,
-          instinctTotal: args.instinctTotal,
-        });
-      }
+      // First finish stays locked for Daily 5 / Birds.
+      runId = existing._id;
     } else {
-      runId = await ctx.db.insert("dailyRuns", args);
+      runId = await ctx.db.insert("dailyRuns", {
+        userId,
+        guestId: args.guestId,
+        dateKey: args.dateKey,
+        mode: args.mode,
+        totalScore: args.totalScore,
+        roundScores: args.roundScores,
+        roundGuesses: args.roundGuesses,
+        completedAt: args.completedAt,
+        instinctScore: args.instinctScore,
+        instinctTotal: args.instinctTotal,
+        source: "official",
+      });
     }
 
     if (isFirstFinish) {
