@@ -277,6 +277,16 @@ export function HomeHub() {
             </div>
             <p className="mt-4 text-sm text-[var(--accent-brass)]">Play today’s grid →</p>
           </Link>
+          <Link href="/cousins" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
+            <div>
+              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">3D FACE-OFF</p>
+              <h3 className="font-serif mt-1 text-2xl">Cousins or Twins?</h3>
+              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                Swivel two lookalike animals and call shared ancestor or lookalike evolution.
+              </p>
+            </div>
+            <p className="mt-4 text-sm text-[var(--accent-brass)]">Play today&apos;s 5 →</p>
+          </Link>
           <Link href="/play?mode=birds" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
             <div>
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">BIRDS MODE</p>
