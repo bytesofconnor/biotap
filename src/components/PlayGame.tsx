@@ -23,6 +23,7 @@ import { PlayNavMenu } from "@/components/PlayNavMenu";
 import { PlayTopBar } from "@/components/PlayTopBar";
 import { ScoreCard } from "@/components/ScoreCard";
 import { VersusScoreCard } from "@/components/VersusScoreCard";
+import { WhyHereBeat } from "@/components/WhyHereBeat";
 import {
   INITIAL_SHEET,
   isSheetDetent,
@@ -65,7 +66,8 @@ import {
 } from "@/domain/groupPins";
 import { DAILY_MULTIPLIERS, formatKm, scoreGuess, toRoundGuess, totalScore } from "@/domain/scoring";
 import { resolveTapToConfirm } from "@/domain/tap-mode";
-import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species } from "@/domain/types";
+import type { DailyPuzzle, GameMode, LngLat, RoundGuess, RunResult, Species, WhyHereOutcome } from "@/domain/types";
+import { buildWhyHereRound, gradeWhyHereChoice } from "@/domain/whyHereQuiz";
 import { setMuted, unlockAudioFromGesture } from "@/lib/audio";
 import { playBirdsong, stopBirdsong, syncBirdMute } from "@/lib/birdAudio";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
@@ -99,13 +101,15 @@ import {
   persistRunRemote,
   flushRunRetryQueue,
   flushAtlasRetryQueue,
-  convexConfigured,
   saveAtlas,
   saveSettings,
   saveStats,
   upsertRun,
   type PlayerSettings,
 } from "@/lib/storage";
+import { liveConvexReadable } from "@/lib/convexLive";
+import { flushModeRunRetryQueue } from "@/lib/convexModeRuns";
+import { fetchSpeciesStats, revealCopyForStats } from "@/lib/convexSpeciesStats";
 import {
   clearPlaySession,
   loadPlaySession,
@@ -462,6 +466,10 @@ function PlayGameReady(props: Props) {
   const [guesses, setGuesses] = useState<RoundGuess[]>(boot.guesses);
   const [pending, setPending] = useState<LngLat | null>(boot.pending);
   const [revealed, setRevealed] = useState(boot.revealed);
+  const bootGuess = boot.guesses[boot.roundIndex];
+  const [beat2Open, setBeat2Open] = useState(
+    Boolean(boot.revealed && bootGuess && bootGuess.whyHereOutcome == null && !boot.finished),
+  );
   const [photoHint, setPhotoHint] = useState(boot.photoHint);
   const [deductionHints, setDeductionHints] = useState(boot.deductionHints);
   const [hintsOpen, setHintsOpen] = useState(false);
@@ -505,7 +513,10 @@ function PlayGameReady(props: Props) {
   const lastSheetRef = useRef<SheetDetent>("peek");
   const [forceFrameNonce, setForceFrameNonce] = useState(0);
   const fieldDockRef = useRef<HTMLDivElement | null>(null);
+  const whyHereCardRef = useRef<HTMLDivElement | null>(null);
   const [desktopDockPad, setDesktopDockPad] = useState(0);
+  const [whyHerePad, setWhyHerePad] = useState(0);
+  const [communityCopy, setCommunityCopy] = useState<string | null>(null);
   const dragStartY = useRef(0);
   const dragStartT = useRef(0);
   const dragStartHeight = useRef(0);
@@ -527,6 +538,7 @@ function PlayGameReady(props: Props) {
   useEffect(() => {
     void flushRunRetryQueue();
     void flushAtlasRetryQueue();
+    void flushModeRunRetryQueue();
   }, []);
 
   const livePeerKey = `${date}:${mode}:${roundIndex}`;
@@ -535,7 +547,7 @@ function PlayGameReady(props: Props) {
   const localGroups = useSyncExternalStore(subscribeLocalGroups, loadLocalGroups, () => EMPTY_LOCAL_GROUPS);
 
   useEffect(() => {
-    if (!revealed || !convexConfigured()) return;
+    if (!revealed || !liveConvexReadable()) return;
     let cancelled = false;
     void fetch(
       `/api/biotap/group-runs?dateKey=${date}&mode=${mode === "birds" ? "birds" : "daily"}&roundIndex=${roundIndex}&revealed=1`,
@@ -561,6 +573,7 @@ function PlayGameReady(props: Props) {
       cancelled = true;
     };
   }, [date, livePeerKey, mode, revealed, roundIndex]);
+
   const cycleForcesRef = useRef<() => void>(() => {});
   const sheetDetents = sheetDetentHeights(viewportHeight);
   const applySheet = (event: Parameters<typeof reduceSheet>[1]) => {
@@ -587,6 +600,17 @@ function PlayGameReady(props: Props) {
       : round
         ? getSpecies(round.speciesId)
         : null;
+  useEffect(() => {
+    if (!revealed || !species?.id || !liveConvexReadable()) return;
+    let cancelled = false;
+    void fetchSpeciesStats([species.id]).then((rows) => {
+      if (cancelled) return;
+      setCommunityCopy(revealCopyForStats(rows[0]));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [revealed, species?.id]);
   const currentGuess = guesses[roundIndex] ?? null;
   const score = totalScore(guesses);
   const reveal = currentGuess
@@ -752,6 +776,7 @@ function PlayGameReady(props: Props) {
       }
       if ((event.key === "Enter" || event.key === " ") && revealed && !finished) {
         event.preventDefault();
+        if (beat2Open) return;
         nextRoundRef.current();
       }
       if ((event.key === "f" || event.key === "F") && revealed && !finished) {
@@ -785,7 +810,7 @@ function PlayGameReady(props: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, finished, mode, lightbox, specimenSheet, noteOpen, guideOpen, settingsOpen, hintsOpen, listenFirst, isMobile, latLines, earthForcesPref, forcesFocus, species]);
+  }, [revealed, finished, mode, lightbox, specimenSheet, noteOpen, guideOpen, settingsOpen, hintsOpen, listenFirst, isMobile, latLines, earthForcesPref, forcesFocus, species, beat2Open]);
 
   useEffect(() => {
     return () => {
@@ -817,6 +842,7 @@ function PlayGameReady(props: Props) {
     setGuesses(nextGuesses);
     setPending(tap);
     setRevealed(true);
+    setBeat2Open(!tutorialActive);
     setMobilePhase("globe");
     const preferPeek =
       viewportWidth < 768 && !(roundIndex > 0 && lastSheetRef.current === "expanded");
@@ -863,7 +889,9 @@ function PlayGameReady(props: Props) {
       date,
       mode,
       puzzleNumber: puzzle.puzzleNumber,
-      guesses: finalGuesses,
+      guesses: finalGuesses.map((guess) =>
+        guess.whyHereOutcome ? guess : { ...guess, whyHereOutcome: "skipped" as const },
+      ),
       totalScore: totalScore(finalGuesses),
       maxScore: 1000,
       perfects: finalGuesses.filter((guess) => guess.percent >= 95).length,
@@ -906,6 +934,7 @@ function PlayGameReady(props: Props) {
     if (!guess) return;
     setPending(guess.tap);
     setRevealed(true);
+    setBeat2Open(false);
     setNoteOpen(false);
     setMobilePhase("globe");
   };
@@ -916,6 +945,7 @@ function PlayGameReady(props: Props) {
     setGuesses([]);
     setPending(null);
     setRevealed(false);
+    setBeat2Open(false);
     setForceFrameNonce(0);
     setPhotoHint(false);
     setDeductionHints(0);
@@ -929,7 +959,19 @@ function PlayGameReady(props: Props) {
     setSheet(INITIAL_SHEET);
   };
 
+  const recordWhyHereOutcome = (outcome: WhyHereOutcome) => {
+    setGuesses((current) =>
+      current.map((guess, index) => (index === roundIndex ? { ...guess, whyHereOutcome: outcome } : guess)),
+    );
+  };
+
+  const closeWhyHereBeat = (outcome: WhyHereOutcome) => {
+    recordWhyHereOutcome(outcome);
+    setBeat2Open(false);
+  };
+
   const nextRound = () => {
+    if (beat2Open && !guesses[roundIndex]?.whyHereOutcome) return;
     void playRoundAdvance();
     if (tutorialActive) {
       finishTutorial();
@@ -942,6 +984,7 @@ function PlayGameReady(props: Props) {
     setRoundIndex((value) => value + 1);
     setPending(null);
     setRevealed(false);
+    setBeat2Open(false);
     setForceFrameNonce(0);
     setPhotoHint(false);
     setDeductionHints(0);
@@ -1024,7 +1067,16 @@ function PlayGameReady(props: Props) {
     return { range: species.range, points: force?.points ?? [] };
   }, [species, revealed, finished, earthForcesPref, forcesScope]);
 
-  const sheetOpen = isMobile && revealed && sheet.state !== "hidden";
+  const whyHereRound = useMemo(() => {
+    if (!species) return null;
+    return buildWhyHereRound({
+      species,
+      date: specimenPreview || mode === "pack" || mode === "endless" || mode === "challenge" ? undefined : date,
+      mode,
+    });
+  }, [species, specimenPreview, mode, date]);
+  const currentWhyHereOutcome = currentGuess?.whyHereOutcome ?? null;
+  const sheetOpen = isMobile && revealed && !beat2Open && sheet.state !== "hidden";
   const settledSheetDetent: SheetDetent | null = isSheetDetent(sheet.state)
     ? sheet.state
     : sheet.state === "dragging" || sheet.state === "settling"
@@ -1036,16 +1088,21 @@ function PlayGameReady(props: Props) {
   const sheetExpanded = sheetOpen && liveSheetDetent === "expanded";
   const sheetPadBottom = sheetExpanded ? 0 : MOBILE_DOCK_CLEARANCE;
   const peekGlobePad = sheetDetents.peek + MOBILE_DOCK_CLEARANCE + 12;
+  const whyHereGlobePad = Math.max(whyHerePad, Math.round(viewportHeight * 0.52)) + MOBILE_DOCK_CLEARANCE + 12;
   const settledGlobePad =
-    isMobile && revealed && !finished && settledSheetDetent
-      ? peekGlobePad
-      : !isMobile && revealed && !finished
-        ? desktopDockPad
-        : 0;
+    isMobile && revealed && !finished && beat2Open
+      ? whyHereGlobePad
+      : isMobile && revealed && !finished && settledSheetDetent
+        ? peekGlobePad
+        : !isMobile && revealed && !finished
+          ? desktopDockPad
+          : 0;
   const attribBottom =
-    isMobile && revealed && !finished && settledSheetDetent === "peek"
-      ? sheetDetents.peek + MOBILE_DOCK_CLEARANCE + 18
-      : null;
+    isMobile && revealed && !finished && beat2Open
+      ? whyHereGlobePad + 6
+      : isMobile && revealed && !finished && settledSheetDetent === "peek"
+        ? sheetDetents.peek + MOBILE_DOCK_CLEARANCE + 18
+        : null;
 
   const onSheetPointerDown = (
     zone: "handle" | "peek" | "body",
@@ -1140,7 +1197,23 @@ function PlayGameReady(props: Props) {
       observer.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [isMobile, finished, revealed, noteOpen, earthForcesPref, forcesScope, viewportHeight]);
+  }, [isMobile, finished, revealed, noteOpen, earthForcesPref, forcesScope, viewportHeight, beat2Open]);
+
+  useEffect(() => {
+    if (!beat2Open || finished || !revealed) return;
+    const card = whyHereCardRef.current;
+    if (!card) return;
+    const update = () => setWhyHerePad(Math.round(card.getBoundingClientRect().height));
+    const frame = window.requestAnimationFrame(update);
+    const observer = new ResizeObserver(update);
+    observer.observe(card);
+    window.addEventListener("resize", update);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [beat2Open, finished, revealed, currentWhyHereOutcome, viewportHeight, isMobile]);
 
   if (challengeParam && challengeState.error) {
     return <ChallengeError message={challengeState.error} />;
@@ -1591,13 +1664,33 @@ function PlayGameReady(props: Props) {
             isMobile ? "play-bottom-dock-mobile" : ""
           }`}
         >
-          {revealed && currentGuess && reveal && !isMobile && (
+          {revealed && currentGuess && reveal && !isMobile && beat2Open && whyHereRound && (
+            <div ref={whyHereCardRef} data-testid="why-here-card" className="why-here-card min-w-0 max-w-full text-left">
+              <WhyHereBeat
+                speciesName={species.commonName}
+                percent={currentGuess.percent}
+                distanceKm={currentGuess.distanceKm}
+                insideRange={currentGuess.insideRange}
+                round={whyHereRound}
+                outcome={currentWhyHereOutcome}
+                whyHere={species.whyHere}
+                onChoose={(driverId) => recordWhyHereOutcome(gradeWhyHereChoice(whyHereRound, driverId))}
+                onSkip={() => closeWhyHereBeat("skipped")}
+                onContinue={() => {
+                  setBeat2Open(false);
+                }}
+                continueLabel="Continue →"
+              />
+            </div>
+          )}
+          {revealed && currentGuess && reveal && !isMobile && !beat2Open && (
             <div className="min-w-0 max-w-full text-left">
               <RevealOutcome
                 percent={currentGuess.percent}
                 points={currentGuess.points}
                 reveal={reveal}
                 hook={speciesHabitatHook(species.whyHere)}
+                communityCopy={revealed ? communityCopy : null}
               />
               {listenFirst && displaySongCredit && songAttributionUrl ? (
                 <a
@@ -1826,7 +1919,31 @@ function PlayGameReady(props: Props) {
       )}
 
 
-      {isMobile && revealed && !finished && currentGuess && reveal && (
+      {isMobile && revealed && !finished && currentGuess && reveal && beat2Open && whyHereRound && (
+        <div
+          ref={whyHereCardRef}
+          data-testid="why-here-card"
+          className="why-here-card fixed left-3 right-3 z-40 max-h-[min(62dvh,560px)] overflow-y-auto rounded-[1.25rem] border border-white/12 bg-[rgba(10,19,15,0.92)] p-3 shadow-[0_-18px_50px_rgba(0,0,0,0.45)] backdrop-blur-md"
+          style={{ bottom: `calc(${MOBILE_DOCK_CLEARANCE}px + env(safe-area-inset-bottom))` }}
+        >
+          <WhyHereBeat
+            compact
+            speciesName={species.commonName}
+            percent={currentGuess.percent}
+            distanceKm={currentGuess.distanceKm}
+            insideRange={currentGuess.insideRange}
+            round={whyHereRound}
+            outcome={currentWhyHereOutcome}
+            whyHere={species.whyHere}
+            onChoose={(driverId) => recordWhyHereOutcome(gradeWhyHereChoice(whyHereRound, driverId))}
+            onSkip={() => closeWhyHereBeat("skipped")}
+            onContinue={() => setBeat2Open(false)}
+            continueLabel="Continue →"
+          />
+        </div>
+      )}
+
+      {isMobile && revealed && !finished && currentGuess && reveal && !beat2Open && (
         <div
           id="field-note-panel"
           data-testid="field-note-sheet"
@@ -1884,6 +2001,7 @@ function PlayGameReady(props: Props) {
                 points={currentGuess.points}
                 reveal={reveal}
                 hook={speciesHabitatHook(species.whyHere)}
+                communityCopy={revealed ? communityCopy : null}
               />
               <button
                 type="button"
@@ -2104,6 +2222,7 @@ function PlayGameReady(props: Props) {
             setGuesses(finished.guesses);
             setPending(guess.tap);
             setRevealed(true);
+            setBeat2Open(false);
             setNoteOpen(true);
           }}
           onRematch={() => {
@@ -2141,6 +2260,7 @@ function PlayGameReady(props: Props) {
             setGuesses(finished.guesses);
             setPending(guess.tap);
             setRevealed(true);
+            setBeat2Open(false);
             setNoteOpen(true);
           }}
           onToast={setToast}

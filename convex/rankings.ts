@@ -37,7 +37,9 @@ import {
   emptyHistogram,
   bucketIndexForScore,
 } from "../src/domain/percentile";
+import { instinctFromWhyHere } from "../src/domain/speciesStats";
 import { assertOptionalPlayerKey, assertPlayerKey } from "./lib/validate";
+import { recordSpeciesGuesses } from "./speciesStats";
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -59,7 +61,62 @@ const roundGuessValidator = v.object({
   points: v.optional(v.number()),
   percent: v.optional(v.number()),
   insideRange: v.optional(v.boolean()),
+  instinctCorrect: v.optional(v.boolean()),
+  whyHereOutcome: v.optional(v.union(v.literal("correct"), v.literal("wrong"), v.literal("skipped"))),
 });
+
+function storedRoundGuesses(
+  guesses:
+    | Array<{
+        lng: number;
+        lat: number;
+        distanceKm: number;
+        speciesId?: string;
+        points?: number;
+        percent?: number;
+        instinctCorrect?: boolean;
+        whyHereOutcome?: "correct" | "wrong" | "skipped";
+      }>
+    | undefined,
+) {
+  return guesses?.map((guess) => {
+    const instinct =
+      typeof guess.instinctCorrect === "boolean"
+        ? { instinctAsked: true, instinctCorrect: guess.instinctCorrect }
+        : instinctFromWhyHere(guess.whyHereOutcome);
+    return {
+      lng: guess.lng,
+      lat: guess.lat,
+      distanceKm: guess.distanceKm,
+      speciesId: guess.speciesId,
+      points: guess.points,
+      percent: guess.percent,
+      instinctCorrect: instinct.instinctAsked ? instinct.instinctCorrect : undefined,
+    };
+  });
+}
+
+function instinctTotals(
+  guesses:
+    | Array<{
+        instinctCorrect?: boolean;
+        whyHereOutcome?: "correct" | "wrong" | "skipped";
+      }>
+    | undefined,
+): { instinctScore: number; instinctTotal: number } {
+  let instinctScore = 0;
+  let instinctTotal = 0;
+  for (const guess of guesses ?? []) {
+    const instinct =
+      typeof guess.instinctCorrect === "boolean"
+        ? { instinctAsked: true, instinctCorrect: guess.instinctCorrect }
+        : instinctFromWhyHere(guess.whyHereOutcome);
+    if (!instinct.instinctAsked) continue;
+    instinctTotal += 1;
+    if (instinct.instinctCorrect) instinctScore += 1;
+  }
+  return { instinctScore, instinctTotal };
+}
 
 type BoardRef = {
   scope: RankingScope;
@@ -720,15 +777,12 @@ export const submitOfficialDailyRun = mutation({
         mode: args.mode,
         totalScore: args.totalScore,
         roundScores: args.roundScores,
-        roundGuesses: args.roundGuesses?.map((guess) => ({
-          lng: guess.lng,
-          lat: guess.lat,
-          distanceKm: guess.distanceKm,
-        })),
+        roundGuesses: storedRoundGuesses(args.roundGuesses),
         completedAt: args.completedAt,
         source: "archive",
         serverVerified: true,
         exactCount: validation.exactCount,
+        ...instinctTotals(args.roundGuesses),
       });
       return { ok: true, reason: null, firstFinish: false, runId };
     }
@@ -745,15 +799,12 @@ export const submitOfficialDailyRun = mutation({
         guestId: guestId ?? existing.guestId,
         totalScore: args.totalScore,
         roundScores: args.roundScores,
-        roundGuesses: args.roundGuesses?.map((guess) => ({
-          lng: guess.lng,
-          lat: guess.lat,
-          distanceKm: guess.distanceKm,
-        })),
+        roundGuesses: storedRoundGuesses(args.roundGuesses),
         completedAt: args.completedAt,
         source: "official",
         serverVerified: true,
         exactCount: validation.exactCount,
+        ...instinctTotals(args.roundGuesses),
       });
     } else {
       runId = await ctx.db.insert("dailyRuns", {
@@ -764,19 +815,19 @@ export const submitOfficialDailyRun = mutation({
         mode: args.mode,
         totalScore: args.totalScore,
         roundScores: args.roundScores,
-        roundGuesses: args.roundGuesses?.map((guess) => ({
-          lng: guess.lng,
-          lat: guess.lat,
-          distanceKm: guess.distanceKm,
-        })),
+        roundGuesses: storedRoundGuesses(args.roundGuesses),
         completedAt: args.completedAt,
         source: "official",
         serverVerified: true,
         exactCount: validation.exactCount,
+        ...instinctTotals(args.roundGuesses),
       });
     }
 
     await recordHistogram(ctx, args.dateKey, args.mode, args.totalScore);
+    if (args.roundGuesses) {
+      await recordSpeciesGuesses(ctx, args.roundGuesses, args.completedAt);
+    }
     const rollup = {
       playerKey,
       displayName,
@@ -888,6 +939,25 @@ export const getRankings = query({
     });
     const percentilePublished = totalRanked >= 8;
     const snapshotPeriodKey = snapshotKeyForDelta(args.period, args.periodKey, args.nowDateKey);
+    const previousGroupRanks = new Map<string, number>();
+    const previousPlayerRanks = new Map<string, number>();
+    if (args.scope === "groups") {
+      const snapshots = await ctx.db
+        .query("groupRankingSnapshots")
+        .withIndex("by_board", (q) =>
+          q.eq("mode", args.mode).eq("period", args.period).eq("periodKey", snapshotPeriodKey),
+        )
+        .take(RANK_SCAN_CAP);
+      for (const snapshot of snapshots) previousGroupRanks.set(snapshot.groupId, snapshot.rank);
+    } else {
+      const snapshots = await ctx.db
+        .query("rankingSnapshots")
+        .withIndex("by_board", (q) =>
+          q.eq("mode", args.mode).eq("period", args.period).eq("periodKey", snapshotPeriodKey),
+        )
+        .take(RANK_SCAN_CAP);
+      for (const snapshot of snapshots) previousPlayerRanks.set(snapshot.playerKey, snapshot.rank);
+    }
 
     if (args.scope === "groups") {
       const page = await ctx.db
@@ -901,15 +971,9 @@ export const getRankings = query({
       for (let index = 0; index < page.length; index += 1) {
         const entry = page[index]!;
         const rank = index + 1;
-        const previous = await ctx.db
-          .query("groupRankingSnapshots")
-          .withIndex("by_group_history", (q) =>
-            q.eq("groupId", entry.groupId).eq("mode", args.mode).eq("period", args.period).eq("periodKey", snapshotPeriodKey),
-          )
-          .unique();
         rows.push({
           rank,
-          delta: formatRankDelta(rank, previous?.rank ?? null).label,
+          delta: formatRankDelta(rank, previousGroupRanks.get(entry.groupId) ?? null).label,
           displayName: entry.groupName,
           groupId: entry.groupId,
           scoreTier: null,
@@ -1029,14 +1093,7 @@ export const getRankings = query({
     for (let index = 0; index < page.length; index += 1) {
       const entry = page[index]!;
       const rank = index + 1;
-      const previous = await previousIndividualRank(
-        ctx,
-        entry.playerKey,
-        args.mode,
-        args.period,
-        args.periodKey,
-        snapshotPeriodKey,
-      );
+      const previousRank = previousPlayerRanks.get(entry.playerKey) ?? null;
       const primaryScore =
         args.period === "day"
           ? entry.score
@@ -1055,7 +1112,7 @@ export const getRankings = query({
             : `${entry.careerAvg} career avg · ${entry.bestStreak} best streak`;
       rows.push({
         rank,
-        delta: formatRankDelta(rank, previous).label,
+        delta: formatRankDelta(rank, previousRank).label,
         displayName: entry.displayName,
         playerKey: entry.playerKey,
         scoreTier: null,

@@ -7,6 +7,7 @@ import {
   assertLatLng,
   assertOptionalPlayerKey,
 } from "./lib/validate";
+import { recordSpeciesGuesses } from "./speciesStats";
 
 const DAILY_HISTOGRAM_BUCKETS = 21;
 const DAILY_BUCKET_SIZE = 50;
@@ -46,10 +47,16 @@ export const submitDailyRun = internalMutation({
           lng: v.number(),
           lat: v.number(),
           distanceKm: v.number(),
+          speciesId: v.optional(v.string()),
+          instinctCorrect: v.optional(v.boolean()),
+          points: v.optional(v.number()),
+          percent: v.optional(v.number()),
         }),
       ),
     ),
     completedAt: v.string(),
+    instinctScore: v.optional(v.number()),
+    instinctTotal: v.optional(v.number()),
   },
   returns: v.id("dailyRuns"),
   handler: async (ctx, args) => {
@@ -102,6 +109,8 @@ export const submitDailyRun = internalMutation({
       roundScores: args.roundScores,
       roundGuesses: args.roundGuesses,
       completedAt,
+      instinctScore: args.instinctScore,
+      instinctTotal: args.instinctTotal,
     };
     if (existing) {
       if (args.totalScore > existing.totalScore) {
@@ -110,6 +119,8 @@ export const submitDailyRun = internalMutation({
           roundScores: payload.roundScores,
           roundGuesses: payload.roundGuesses,
           completedAt: payload.completedAt,
+          instinctScore: payload.instinctScore,
+          instinctTotal: payload.instinctTotal,
         });
       }
     } else {
@@ -117,6 +128,9 @@ export const submitDailyRun = internalMutation({
     }
 
     if (isFirstFinish) {
+      if (args.roundGuesses) {
+        await recordSpeciesGuesses(ctx, args.roundGuesses, args.completedAt);
+      }
       const stats = await ctx.db
         .query("dailyStats")
         .withIndex("by_date_mode", (q) => q.eq("dateKey", dateKey).eq("mode", args.mode))

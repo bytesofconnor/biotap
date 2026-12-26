@@ -109,7 +109,7 @@ test.describe("mobile /play UX", () => {
       await expect(menu).toBeVisible();
       await page.waitForTimeout(400);
       await expect(menu).toBeVisible();
-      for (const label of ["Daily 5", "Birds", "Practice", "Field Atlas", "Groups", "Profile", "Home"]) {
+      for (const label of ["Daily 5", "Birds", "Cousins or Twins", "Practice", "Connections", "Transect", "Field Atlas", "Groups", "Profile", "Home"]) {
         await expect(menu.getByRole("link", { name: new RegExp(`^${label}\\b`) })).toBeVisible();
       }
       const home = menu.getByRole("link", { name: "Home", exact: true });
@@ -453,6 +453,7 @@ test.describe("daily persistence", () => {
       const canvas = page.locator('[data-testid="play-globe-frame"] canvas').first();
       const box = await canvas.boundingBox();
       await page.mouse.click(box!.x + box!.width * 0.52, box!.y + box!.height * 0.42);
+      await page.getByTestId("why-here-skip").click();
       const next = page.getByRole("button", { name: round === 4 ? "See Score →" : "Next Round →" });
       await next.waitFor({ timeout: 15000 });
       await next.click();

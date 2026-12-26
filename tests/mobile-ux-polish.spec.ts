@@ -27,6 +27,7 @@ async function openGlobeAndReveal(page: Page) {
   const box = await canvas.boundingBox();
   expect(box).toBeTruthy();
   await page.mouse.click(box!.x + box!.width * 0.55, box!.y + box!.height * 0.42);
+  await page.getByTestId("why-here-skip").click();
   await page.getByTestId("field-note-sheet").waitFor({ timeout: 20_000 });
 }
 

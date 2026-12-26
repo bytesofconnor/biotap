@@ -36,7 +36,7 @@ export const list = query({
     }),
   ),
   handler: async (ctx) => {
-    return await ctx.db.query("species").take(200);
+    return await ctx.db.query("species").take(250);
   },
 });
 

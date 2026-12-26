@@ -1,6 +1,7 @@
 import { rankForScore } from "@/domain/ranks";
 import { scoreTone } from "@/domain/scoring";
 import type { GameMode, RunResult } from "@/domain/types";
+import { formatInstinctSeal } from "@/domain/whyHereQuiz";
 
 /** Live production origin used when a share is formatted off-window. */
 export const LIVE_SITE_ORIGIN = "https://biotap-zeta.vercel.app";
@@ -42,11 +43,15 @@ export function shareGridForPercents(percents: number[]): string {
   return percents.map(shareSquareForPercent).join("");
 }
 
-function runShareHeader(result: Pick<RunResult, "mode" | "puzzleNumber" | "totalScore" | "maxScore">): string {
+function runShareHeader(
+  result: Pick<RunResult, "mode" | "puzzleNumber" | "totalScore" | "maxScore" | "guesses">,
+): string {
   const score = `${result.totalScore}/${result.maxScore}`;
-  if (result.mode === "birds") return `BioTap Birds #${result.puzzleNumber} · ${score}`;
-  if (result.mode === "archive") return `BioTap Archive #${result.puzzleNumber} · ${score}`;
-  return `BioTap #${result.puzzleNumber} · ${score}`;
+  const instinct = formatInstinctSeal(result.guesses);
+  const instinctBit = instinct ? ` · ${instinct}` : "";
+  if (result.mode === "birds") return `BioTap Birds #${result.puzzleNumber} · ${score}${instinctBit}`;
+  if (result.mode === "archive") return `BioTap Archive #${result.puzzleNumber} · ${score}${instinctBit}`;
+  return `BioTap #${result.puzzleNumber} · ${score}${instinctBit}`;
 }
 
 function streakRankLine(streak: number | undefined, rankTitle: string): string {

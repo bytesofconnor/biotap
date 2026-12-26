@@ -81,6 +81,7 @@ async function jumpAndClick(page: Page, lng: number, lat: number) {
     [lng, lat] as const,
   );
   await page.mouse.click(point.x, point.y);
+  await skipWhyHereBeat(page);
   await page.getByRole("button", { name: /Next Round|See Score/i }).waitFor({ timeout: 20_000 });
 }
 
@@ -89,7 +90,14 @@ async function revealGuess(page: Page) {
   const box = await canvas.boundingBox();
   expect(box).toBeTruthy();
   await page.mouse.click(box!.x + box!.width * 0.52, box!.y + box!.height * 0.42);
+  await skipWhyHereBeat(page);
   await page.getByRole("button", { name: /Next Round|See Score/i }).waitFor({ timeout: 20_000 });
+}
+
+async function skipWhyHereBeat(page: Page) {
+  const skip = page.getByTestId("why-here-skip");
+  await skip.waitFor({ timeout: 20_000 });
+  await skip.click();
 }
 
 async function assertNoTextClip(page: Page, testId: string) {

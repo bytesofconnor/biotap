@@ -9,7 +9,7 @@ const PORT = Number(process.env.E2E_PORT ?? 3001);
 const BASE = `http://127.0.0.1:${PORT}`;
 const SHARD = readShard();
 const CONCURRENCY = readConcurrency();
-const ROUTES = ["/", "/play", "/birds", "/atlas", "/profile", "/groups", "/paths"];
+const ROUTES = ["/", "/play", "/birds", "/connections", "/transect", "/atlas", "/profile", "/groups", "/paths"];
 const VIEWPORTS = [
   { name: "phone-360", width: 360, height: 780 },
   { name: "phone-390", width: 390, height: 844 },
@@ -379,6 +379,10 @@ async function revealRound(page) {
   const box = await canvas.boundingBox();
   if (!box) throw new Error("gameplay globe canvas missing");
   await page.mouse.click(box.x + box.width * 0.52, box.y + box.height * 0.42);
+  const skipWhyHere = page.getByTestId("why-here-skip");
+  if (await skipWhyHere.count()) {
+    await skipWhyHere.click();
+  }
   await page.getByRole("button", { name: "Earth forces overlay" }).waitFor({ timeout: 15000 });
 }
 
@@ -1256,7 +1260,7 @@ function collectInvariantTasks(browser) {
     { name: "desktop-1280", width: 1280, height: 800 },
   ];
   for (const viewport of cursorViewports) {
-    for (const route of ["/", "/play", "/atlas", "/profile", "/groups"]) {
+    for (const route of ["/", "/play", "/connections", "/transect", "/atlas", "/profile", "/groups"]) {
       tasks.push({
         label: `${viewport.name} ${viewport.width}x${viewport.height} ${route} cursor`,
         run: () => inspectCursor(browser, viewport, route),

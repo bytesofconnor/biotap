@@ -25,6 +25,8 @@ const submitOfficialDailyRun = makeFunctionReference<
       points?: number;
       percent?: number;
       insideRange?: boolean;
+      instinctCorrect?: boolean;
+      whyHereOutcome?: "correct" | "wrong" | "skipped";
     }>;
     completedAt: string;
     source: "official" | "archive";
@@ -88,6 +90,9 @@ export async function POST(request: Request) {
     points: guess.points,
     percent: guess.percent,
     insideRange: guess.insideRange,
+    instinctCorrect:
+      guess.whyHereOutcome === "correct" ? true : guess.whyHereOutcome === "wrong" ? false : undefined,
+    whyHereOutcome: guess.whyHereOutcome,
   }));
   const validation = validateOfficialRun({
     dateKey: run.date,
