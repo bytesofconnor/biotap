@@ -223,18 +223,16 @@ function parseConnectionsRows(raw: string | null): ConnectionsTier[][] {
     .slice(0, 8);
   if (rows.length === 0) {
     return [
-      [1, 1, 1, 1],
-      [2, 2, 2, 2],
-      [3, 3, 3, 3],
-      [4, 4, 4, 4],
+      [1, 1, 1],
+      [2, 2, 2],
+      [3, 3, 3],
     ];
   }
   return rows.map((row) =>
-    Array.from({ length: 4 }, (_, index) => {
+    Array.from({ length: Math.min(3, Math.max(row.length, 3)) }, (_, index) => {
       const char = row[index] ?? "1";
       if (char === "2" || char === "G") return 2;
-      if (char === "3" || char === "B") return 3;
-      if (char === "4" || char === "P") return 4;
+      if (char === "3" || char === "B" || char === "4" || char === "P") return 3;
       return 1;
     }),
   );
@@ -245,13 +243,13 @@ export function parseResultShareParams(searchParams: URLSearchParams, host = res
   const resolvedHost = safeText(searchParams.get("host"), 80, host) || host;
 
   if (modeRaw === "connections") {
-    const mistakes = clampInt(searchParams.get("mistakes"), 0, 4, 0);
+    const mistakes = clampInt(searchParams.get("mistakes"), 0, 3, 0);
     return {
       mode: "connections",
       puzzleNumber: clampInt(searchParams.get("n"), 0, 999999, 1),
-      solved: clampInt(searchParams.get("solved"), 0, 4, 0),
+      solved: clampInt(searchParams.get("solved"), 0, 3, 0),
       mistakes,
-      mistakesLeft: clampInt(searchParams.get("left"), 0, 4, Math.max(0, 4 - mistakes)),
+      mistakesLeft: clampInt(searchParams.get("left"), 0, 3, Math.max(0, 3 - mistakes)),
       won: searchParams.get("won") === "1" || searchParams.get("won") === "true",
       rows: parseConnectionsRows(searchParams.get("rows")),
       host: resolvedHost,
@@ -397,7 +395,7 @@ export function connectionsResultShareCardPath(input: {
   params.set("n", String(input.puzzleNumber));
   params.set("solved", String(input.solved));
   params.set("mistakes", String(input.mistakes));
-  params.set("left", String(Math.max(0, 4 - input.mistakes)));
+  params.set("left", String(Math.max(0, 3 - input.mistakes)));
   params.set("won", input.won ? "1" : "0");
   params.set("rows", input.rows.map((row) => row.join("")).join("|"));
   return `/api/share-card/result?${params.toString()}`;
@@ -448,7 +446,7 @@ export function connectionsShareRowsFromGuesses(
   groupForSpecies: (speciesId: string) => { tier: ConnectionsTier } | null,
 ): ConnectionsTier[][] {
   return guesses.map((guess) =>
-    guess.speciesIds.slice(0, 4).map((speciesId) => groupForSpecies(speciesId)?.tier ?? 1),
+    guess.speciesIds.slice(0, 3).map((speciesId) => groupForSpecies(speciesId)?.tier ?? 1),
   );
 }
 

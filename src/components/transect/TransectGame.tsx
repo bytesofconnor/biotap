@@ -29,6 +29,7 @@ import { safeImageSrc } from "@/lib/safeUrl";
 import { prefetchSpecimenViewer } from "@/lib/prefetchSpecimenViewer";
 import { prefetchSpecimenModel, prefetchUpcomingSpecimenModels } from "@/lib/specimenModelCache";
 import { transectResultShareCardPath } from "@/lib/shareCardParams";
+import { scrollViewportToTop } from "@/lib/scrollToTop";
 import {
   clearPracticeTransect,
   clearTransectProgress,
@@ -207,6 +208,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     if (!locked) return;
     if (roundIndex >= puzzle.rounds.length - 1) return;
     const nextIndex = roundIndex + 1;
+    scrollViewportToTop();
     setRoundIndex(nextIndex);
     setMeters(0);
     setLocked(false);

@@ -92,6 +92,7 @@ const shell = [
   "/paths/exam/easy",
   "/atlas",
   "/scan",
+  "/why",
   "/profile",
   "/stats",
   "/archive",

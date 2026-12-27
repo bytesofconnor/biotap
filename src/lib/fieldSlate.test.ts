@@ -45,7 +45,7 @@ describe("field slate live card state", () => {
             selected: [],
             remaining: [],
             shuffleNonce: 0,
-            solvedGroupIds: ["a", "b", "c", "d"],
+            solvedGroupIds: ["a", "b", "c"],
             mistakes: 1,
             guesses: [],
             status: "won",
@@ -91,7 +91,7 @@ describe("field slate live card state", () => {
     });
     expect(slate.cards.find((card) => card.id === "connections")).toMatchObject({
       status: "done",
-      resultLabel: "4/4 solved",
+      resultLabel: "3/3 solved",
     });
     expect(slate.cards.find((card) => card.id === "cousins")).toMatchObject({
       status: "playing",

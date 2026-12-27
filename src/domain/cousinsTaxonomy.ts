@@ -244,6 +244,18 @@ export function cousinsDivergenceRank(pair: CousinsPair): CousinsLadderRank {
   return split?.rank ?? "Species";
 }
 
+export function cousinsCloseness(pair: CousinsPair): { shared: number; total: number; label: string } {
+  const ladder = cousinsTaxonomicLadder(pair);
+  const shared = ladder.filter((rung) => rung.shared).length;
+  const total = ladder.length || 6;
+  const tone = pair.answer === "cousins" ? "Close kin" : "Convergent lookalikes";
+  return {
+    shared,
+    total,
+    label: `${shared} of ${total} rungs shared · ${tone}`,
+  };
+}
+
 export function cousinsBranchNeighbors(
   pair: CousinsPair,
   rank: "Family" | "Order",

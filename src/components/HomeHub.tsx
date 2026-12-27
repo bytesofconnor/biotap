@@ -8,12 +8,11 @@ import { HomePathsCard } from "@/components/paths/HomePathsCard";
 import { PracticePacksSection } from "@/components/PracticePacksSection";
 import { LazyHeroGlobe } from "@/components/art/LazyHeroGlobe";
 import { PriorDaysModal } from "@/components/PriorDaysModal";
-import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { AppShell } from "@/components/AppShell";
-import { SPECIES_CATALOG, getSpecies } from "@/data";
+import { FieldStories } from "@/components/FieldStories";
+import { SPECIES_CATALOG } from "@/data";
 import { overallMasteryPercent, rankForProgress, realmMastery } from "@/domain/atlas";
 import { rankForScore } from "@/domain/ranks";
-import { storiesUnlocked, storyCardForRound } from "@/domain/stories";
 import {
   buildDailyPuzzle,
   findRunSafe,
@@ -228,67 +227,17 @@ export function HomeHub() {
 
         <FlightDownload />
 
-        <section className="topo-card rounded-[28px] p-[var(--pad-card)]">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-serif text-[length:var(--text-lg)]">Today&apos;s Field Stories</h2>
-            <p className="text-[length:var(--text-xs)] text-[var(--ink-secondary)]">
-              {todayRun ? "Unlocked — tap a story" : "Locked until you finish today's Daily 5"}
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-            {storyRounds.map((round) => {
-              const species = getSpecies(round.speciesId);
-              const unlocked = storiesUnlocked(todayRun);
-              const card = storyCardForRound(species, round.index, unlocked);
-              if (card.kind === "revealed") {
-                return (
-                  <Link
-                    key={species.id}
-                    href={`/atlas?species=${card.speciesId}`}
-                    className="card-interactive flex h-full flex-col rounded-2xl p-2"
-                  >
-                    <div className="relative mb-2 aspect-[4/3] overflow-hidden rounded-xl bg-black/30">
-                      <SpecimenPhoto
-                        speciesId={card.speciesId}
-                        src={card.photoUrl}
-                        alt={card.commonName}
-                        variant="plate"
-                        className="h-full w-full"
-                      />
-                      <span className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-xs">
-                        {card.roundNumber}
-                      </span>
-                    </div>
-                    <p className="mt-auto font-serif text-sm leading-snug text-[var(--ink-primary)]">{card.title}</p>
-                  </Link>
-                );
-              }
-              return (
-                <article
-                  key={`locked-${round.index}`}
-                  className="card-locked flex h-full flex-col rounded-2xl p-2"
-                >
-                  <span className="sr-only">Locked until today&apos;s Daily 5 is complete</span>
-                  <div className="story-lock-plate relative mb-2 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
-                    <span className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-xs">
-                      {card.roundNumber}
-                    </span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e6a84c]/35 bg-black/35 text-[#e6a84c]">
-                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-                        <rect x="5" y="11" width="14" height="9" rx="2" />
-                        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                      </svg>
-                    </span>
-                  </div>
-                  <p className="mt-auto font-serif text-sm leading-snug text-[var(--ink-primary)]">{card.title}</p>
-                </article>
-              );
-            })}
-          </div>
-          {!todayRun && (
-            <p className="mt-4 text-sm text-[var(--ink-muted)]">Finish Daily 5 to unlock →</p>
-          )}
-        </section>
+        <Link href="/why" className="why-home-invite card-interactive topo-card" data-testid="home-why-invite">
+          <span>
+            <strong>Why does life live where it does?</strong>
+            <em>A short field-atlas invitation to islands, ranges, and the living puzzle of Earth.</em>
+          </span>
+          <span aria-hidden="true" className="shrink-0 text-[var(--accent-brass)]">
+            →
+          </span>
+        </Link>
+
+        <FieldStories rounds={storyRounds} todayRun={todayRun} />
 
         <section className="grid gap-3 sm:grid-cols-2">
           <Link href="/connections" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
@@ -296,7 +245,7 @@ export function HomeHub() {
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">DAILY GRID</p>
               <h3 className="font-serif mt-1 text-2xl leading-tight">BioConnections</h3>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Sort sixteen species into four nature groups. A new field puzzle every day.
+                Sort nine species into three nature groups. A new field puzzle every day.
               </p>
             </div>
             <p className="mt-4 text-sm text-[var(--accent-brass)]">

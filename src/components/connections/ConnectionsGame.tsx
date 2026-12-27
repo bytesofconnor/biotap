@@ -4,24 +4,30 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AppShell } from "@/components/AppShell";
-import { ConnectionsInspect } from "@/components/connections/ConnectionsInspect";
+import { ConnectionsPeek } from "@/components/connections/ConnectionsPeek";
+import { ConnectionsTaxonGlyph } from "@/components/connections/ConnectionsTaxonGlyph";
 import { NextDailyMode } from "@/components/NextDailyMode";
-import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { getSpecies } from "@/data";
 import { addDays, isIsoDate } from "@/domain/daily";
 import {
+  CONNECTIONS_GROUP_COUNT,
+  CONNECTIONS_GROUP_SIZE,
   CONNECTIONS_MAX_MISTAKES,
   CONNECTIONS_PUZZLES,
+  CONNECTIONS_TILE_COUNT,
   CONNECTIONS_TIER_META,
   connectionsModeScore,
   connectionsPuzzleForDate,
   connectionsPuzzleNumber,
+  connectionsSilhouetteFor,
   evaluateConnectionsGuess,
   formatConnectionsShareText,
   groupForSpecies,
+  nextConnectionsHintGroup,
   remainingSpeciesIds,
   shuffleSpeciesIds,
   shuffledSpeciesIds,
+  speciesIdsForPuzzle,
   todayConnectionsDate,
   type ConnectionsGroup,
   type ConnectionsPuzzle,
@@ -52,8 +58,15 @@ function freshRun(date: string, puzzle: ConnectionsPuzzle): ConnectionsRun {
     solvedGroupIds: [],
     mistakes: 0,
     guesses: [],
+    hintedGroupIds: [],
     status: "playing",
   };
+}
+
+function runFitsPuzzle(run: ConnectionsRun, puzzle: ConnectionsPuzzle): boolean {
+  if (run.puzzleId !== puzzle.id) return false;
+  const ids = new Set(speciesIdsForPuzzle(puzzle));
+  return [...run.remaining, ...run.selected, ...run.guesses.flatMap((guess) => guess.speciesIds)].every((id) => ids.has(id));
 }
 
 export function ConnectionsGame() {
@@ -71,18 +84,17 @@ export function ConnectionsGame() {
   );
   const store = useSyncExternalStore(subscribeConnectionsStore, readConnectionsSnapshot, readConnectionsServerSnapshot);
   const saved = store.runs[date];
-  const run = saved && saved.puzzleId === puzzle.id ? saved : freshRun(date, puzzle);
+  const run = saved && runFitsPuzzle(saved, puzzle) ? saved : freshRun(date, puzzle);
   const streak = store.streak.current;
   const [toast, setToast] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [percentileCopy, setPercentileCopy] = useState<string | null>(null);
   const [submittedKey, setSubmittedKey] = useState<string | null>(null);
-  const [inspectId, setInspectId] = useState<string | null>(null);
+  const [peekId, setPeekId] = useState<string | null>(null);
+  const [peekDetailed, setPeekDetailed] = useState(false);
   const submitLock = useRef(false);
   const syncedKey = useRef<string | null>(null);
-  const pressTimer = useRef<number | null>(null);
-  const longPressed = useRef(false);
   const selectedKey = run.selected.join("|");
 
   useEffect(() => {
@@ -99,11 +111,15 @@ export function ConnectionsGame() {
   const solvedGroups = visibleIds
     .map((id) => puzzle.groups.find((group) => group.id === id))
     .filter((group): group is ConnectionsGroup => Boolean(group));
+  const hintedGroups = (run.hintedGroupIds ?? [])
+    .map((id) => puzzle.groups.find((group) => group.id === id))
+    .filter((group): group is ConnectionsGroup => group != null && !run.solvedGroupIds.includes(group.id));
 
   const mistakesLeft = Math.max(0, CONNECTIONS_MAX_MISTAKES - run.mistakes);
   const playing = run.status === "playing";
   const selectedCount = run.selected.length;
-  const solvedCount = run.status === "won" ? 4 : run.solvedGroupIds.length;
+  const solvedCount = run.status === "won" ? CONNECTIONS_GROUP_COUNT : run.solvedGroupIds.length;
+  const hintAvailable = Boolean(nextConnectionsHintGroup(puzzle, run.solvedGroupIds, run.hintedGroupIds ?? []));
 
   useEffect(() => {
     if (!isDaily || playing || !run.completedAt) return;
@@ -115,7 +131,7 @@ export function ConnectionsGame() {
       mode: "connections",
       dateKey: date,
       score,
-      maxScore: 4,
+      maxScore: CONNECTIONS_GROUP_COUNT,
       perfectCount: run.status === "won" && run.mistakes === 0 ? 1 : 0,
       mistakes: run.mistakes,
       detailJson: JSON.stringify({
@@ -140,30 +156,16 @@ export function ConnectionsGame() {
 
   function toggleTile(speciesId: string) {
     if (!playing || !run.remaining.includes(speciesId)) return;
+    setPeekId(speciesId);
+    setPeekDetailed(false);
     persist({
       ...run,
       selected: run.selected.includes(speciesId)
         ? run.selected.filter((id) => id !== speciesId)
-        : run.selected.length >= 4
+        : run.selected.length >= CONNECTIONS_GROUP_SIZE
           ? run.selected
           : [...run.selected, speciesId],
     });
-  }
-
-  function clearPressTimer() {
-    if (pressTimer.current != null) {
-      window.clearTimeout(pressTimer.current);
-      pressTimer.current = null;
-    }
-  }
-
-  function startInspectPress(speciesId: string) {
-    clearPressTimer();
-    longPressed.current = false;
-    pressTimer.current = window.setTimeout(() => {
-      longPressed.current = true;
-      setInspectId(speciesId);
-    }, 420);
   }
 
   function shuffleTiles() {
@@ -181,8 +183,18 @@ export function ConnectionsGame() {
     persist({ ...run, selected: [] });
   }
 
+  function revealTheme() {
+    if (!playing) return;
+    const next = nextConnectionsHintGroup(puzzle, run.solvedGroupIds, run.hintedGroupIds ?? []);
+    if (!next) return;
+    persist({
+      ...run,
+      hintedGroupIds: [...(run.hintedGroupIds ?? []), next.id],
+    });
+  }
+
   function submitGuess() {
-    if (!playing || run.selected.length !== 4 || submitLock.current) return;
+    if (!playing || run.selected.length !== CONNECTIONS_GROUP_SIZE || submitLock.current) return;
     if (submittedKey === selectedKey) return;
     submitLock.current = true;
     setSubmittedKey(selectedKey);
@@ -202,12 +214,12 @@ export function ConnectionsGame() {
       const solvedGroupIds = [...run.solvedGroupIds, result.group.id];
       let remaining = remainingSpeciesIds(puzzle, solvedGroupIds);
       let status: ConnectionsRun["status"] = "playing";
-      if (solvedGroupIds.length === 3) {
+      if (solvedGroupIds.length === CONNECTIONS_GROUP_COUNT - 1) {
         const last = puzzle.groups.find((group) => !solvedGroupIds.includes(group.id));
         if (last) solvedGroupIds.push(last.id);
         remaining = [];
         status = "won";
-      } else if (solvedGroupIds.length === 4) {
+      } else if (solvedGroupIds.length === CONNECTIONS_GROUP_COUNT) {
         remaining = [];
         status = "won";
       }
@@ -220,6 +232,8 @@ export function ConnectionsGame() {
         status,
         completedAt: status === "won" ? new Date().toISOString() : run.completedAt,
       });
+      setPeekId(null);
+      setPeekDetailed(false);
       return;
     }
 
@@ -244,17 +258,17 @@ export function ConnectionsGame() {
     puzzleNumber,
     guesses: run.guesses,
     puzzle,
-    solvedCount: run.status === "won" ? 4 : run.solvedGroupIds.length,
+    solvedCount: run.status === "won" ? CONNECTIONS_GROUP_COUNT : run.solvedGroupIds.length,
     won: run.status === "won",
     origin: typeof window === "undefined" ? undefined : window.location.origin,
   });
   const connectionsShareImage = connectionsResultShareCardPath({
     puzzleNumber,
-    solved: run.status === "won" ? 4 : run.solvedGroupIds.length,
+    solved: run.status === "won" ? CONNECTIONS_GROUP_COUNT : run.solvedGroupIds.length,
     mistakes: run.mistakes,
     won: run.status === "won",
     rows: run.guesses.map((guess) =>
-      guess.speciesIds.slice(0, 4).map((speciesId) => groupForSpecies(puzzle, speciesId)?.tier ?? 1),
+      guess.speciesIds.slice(0, CONNECTIONS_GROUP_SIZE).map((speciesId) => groupForSpecies(puzzle, speciesId)?.tier ?? 1),
     ),
     origin: typeof window === "undefined" ? undefined : window.location.origin,
   });
@@ -264,15 +278,16 @@ export function ConnectionsGame() {
   }
 
   const pastDates = Array.from({ length: Math.min(14, CONNECTIONS_PUZZLES.length) }, (_, index) => addDays(today, -(index + 1)));
+  const peekSpecies = peekId ? getSpecies(peekId) : null;
 
   if (!hydrated) {
     return (
       <AppShell>
         <div className="mx-auto grid min-h-[50dvh] w-full max-w-[560px] gap-3" data-testid="connections-loading">
           <div className="h-8 w-48 animate-pulse rounded-full bg-white/10" />
-          <div className="grid grid-cols-4 gap-1">
-            {Array.from({ length: 16 }, (_, index) => (
-              <div key={index} className="aspect-square animate-pulse rounded-[12px] bg-white/8" />
+          <div className="grid grid-cols-3 gap-2">
+            {Array.from({ length: CONNECTIONS_TILE_COUNT }, (_, index) => (
+              <div key={index} className="min-h-[7.5rem] animate-pulse rounded-[16px] bg-white/8" />
             ))}
           </div>
         </div>
@@ -289,12 +304,16 @@ export function ConnectionsGame() {
             #{puzzleNumber} · {isDaily ? "Today" : date}
             {isDaily ? ` · Streak ${streak}` : ""}
           </p>
-          <p className="mt-0.5 truncate text-sm text-[var(--ink-secondary)]">Find four groups of four.</p>
+          <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">Find three groups of three.</p>
         </header>
 
         <div className="mb-1.5 flex items-center justify-between gap-3 text-sm text-[var(--ink-secondary)]">
           <p data-testid="connections-mistakes">Mistakes remaining</p>
-          <div className="flex items-center gap-1.5" role="img" aria-label={`${mistakesLeft} mistakes remaining`}>
+          <div
+            className="flex items-center gap-1.5"
+            role="img"
+            aria-label={`${mistakesLeft} mistake${mistakesLeft === 1 ? "" : "s"} remaining`}
+          >
             {Array.from({ length: CONNECTIONS_MAX_MISTAKES }, (_, index) => (
               <span
                 key={index}
@@ -306,12 +325,12 @@ export function ConnectionsGame() {
 
         <div className="mb-1.5 flex items-center justify-between gap-3 text-sm text-[var(--ink-secondary)]">
           <p data-testid="connections-progress">
-            Groups found {solvedCount}/4
+            Groups found {solvedCount}/{CONNECTIONS_GROUP_COUNT}
           </p>
           {playing ? (
             <div className="flex items-center gap-2">
               <p data-testid="connections-selected-count" aria-live="polite">
-                {selectedCount}/4 selected
+                {selectedCount}/{CONNECTIONS_GROUP_SIZE} selected
               </p>
               <button
                 type="button"
@@ -319,7 +338,10 @@ export function ConnectionsGame() {
                 aria-label={selectedCount === 1 ? `Inspect ${getSpecies(run.selected[0]!).commonName}` : "Inspect selected species"}
                 disabled={selectedCount !== 1}
                 onClick={() => {
-                  if (selectedCount === 1) setInspectId(run.selected[0]!);
+                  if (selectedCount === 1) {
+                    setPeekId(run.selected[0]!);
+                    setPeekDetailed(true);
+                  }
                 }}
                 className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -328,6 +350,29 @@ export function ConnectionsGame() {
             </div>
           ) : null}
         </div>
+
+        <ConnectionsPeek
+          species={peekSpecies}
+          detailed={peekDetailed}
+          onClose={() => {
+            setPeekId(null);
+            setPeekDetailed(false);
+          }}
+        />
+
+        {hintedGroups.length > 0 ? (
+          <div className="mb-2 grid gap-2" data-testid="connections-hints">
+            {hintedGroups.map((group) => (
+              <p
+                key={group.id}
+                data-testid={`connections-hint-${group.tier}`}
+                className="rounded-2xl border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+              >
+                Hint · {group.title}
+              </p>
+            ))}
+          </div>
+        ) : null}
 
         <div className={`relative grid gap-2 ${solvedGroups.length > 0 ? "mb-2" : ""}`} data-testid="connections-solved">
           {solvedGroups.map((group) => {
@@ -362,7 +407,7 @@ export function ConnectionsGame() {
               </div>
             ) : null}
             <div
-              className={`connections-grid grid grid-cols-4 gap-0.5 ${shake ? "connections-shake" : ""}`}
+              className={`connections-grid grid grid-cols-3 gap-2 ${shake ? "connections-shake" : ""}`}
               data-testid="connections-grid"
               role="group"
               aria-label="Species tiles"
@@ -370,6 +415,7 @@ export function ConnectionsGame() {
               {run.remaining.map((speciesId) => {
                 const species = getSpecies(speciesId);
                 const selected = run.selected.includes(speciesId);
+                const silhouette = connectionsSilhouetteFor(species);
                 return (
                   <button
                     key={speciesId}
@@ -377,27 +423,12 @@ export function ConnectionsGame() {
                     data-testid={`connections-tile-${speciesId}`}
                     aria-pressed={selected}
                     aria-label={`${species.commonName}${selected ? ", selected" : ""}`}
-                    onClick={() => {
-                      if (longPressed.current) {
-                        longPressed.current = false;
-                        return;
-                      }
-                      toggleTile(speciesId);
-                    }}
-                    onPointerDown={() => startInspectPress(speciesId)}
-                    onPointerUp={clearPressTimer}
-                    onPointerCancel={clearPressTimer}
+                    onClick={() => toggleTile(speciesId)}
                     className={`connections-tile cursor-pointer ${selected ? "is-selected" : ""}`}
                   >
-                    <span className="connections-tile-photo">
-                      <SpecimenPhoto
-                        speciesId={species.id}
-                        src={species.media.photoThumbUrl || species.media.photoUrl}
-                        alt=""
-                        variant="thumb"
-                      />
+                    <span className="connections-tile-glyph text-[var(--accent-brass)]">
+                      <ConnectionsTaxonGlyph kind={silhouette} />
                     </span>
-                    <span className="connections-tile-scrim" aria-hidden="true" />
                     <span className="connections-tile-name">{species.commonName}</span>
                     {selected ? (
                       <span className="connections-tile-check" aria-hidden="true">
@@ -421,7 +452,17 @@ export function ConnectionsGame() {
 
         {playing ? (
           <div className="connections-actions">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-4 gap-1.5">
+              <button
+                type="button"
+                data-testid="connections-hint"
+                aria-label="Reveal 1 theme hint"
+                onClick={revealTheme}
+                disabled={!hintAvailable}
+                className="btn-ghost inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Hint
+              </button>
               <button
                 type="button"
                 data-testid="connections-shuffle"
@@ -434,25 +475,25 @@ export function ConnectionsGame() {
               <button
                 type="button"
                 data-testid="connections-deselect"
-                aria-label="Deselect all tiles"
+                aria-label="Clear selected tiles"
                 onClick={deselectAll}
                 className="btn-ghost inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-2 text-sm"
               >
-                Deselect All
+                Clear
               </button>
               <button
                 type="button"
                 data-testid="connections-submit"
                 aria-label={
-                  selectedCount === 4
-                    ? "Submit four selected species"
-                    : `Pick ${4 - selectedCount}, select ${4 - selectedCount} more species`
+                  selectedCount === CONNECTIONS_GROUP_SIZE
+                    ? "Submit three selected species"
+                    : `Pick ${CONNECTIONS_GROUP_SIZE - selectedCount}, select ${CONNECTIONS_GROUP_SIZE - selectedCount} more species`
                 }
                 onClick={submitGuess}
-                disabled={selectedCount !== 4 || submittedKey === selectedKey}
+                disabled={selectedCount !== CONNECTIONS_GROUP_SIZE || submittedKey === selectedKey}
                 className="btn-primary inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-2 text-sm disabled:cursor-not-allowed"
               >
-                {selectedCount === 4 ? "Submit" : `Pick ${4 - selectedCount}`}
+                {selectedCount === CONNECTIONS_GROUP_SIZE ? "Submit" : `Pick ${CONNECTIONS_GROUP_SIZE - selectedCount}`}
               </button>
             </div>
           </div>
@@ -461,7 +502,7 @@ export function ConnectionsGame() {
             <h2 className="font-serif text-[length:var(--text-lg)]">{run.status === "won" ? "Grid solved" : "Out of guesses"}</h2>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               {run.status === "won"
-                ? `You found all four groups with ${run.mistakes} mistake${run.mistakes === 1 ? "" : "s"}.`
+                ? `You found all three groups with ${run.mistakes} mistake${run.mistakes === 1 ? "" : "s"}.`
                 : "The field notes are open now. Come back tomorrow for a new grid."}
             </p>
             {isDaily && percentileCopy ? (
@@ -499,11 +540,6 @@ export function ConnectionsGame() {
             ) : null}
           </section>
         )}
-
-        <ConnectionsInspect
-          species={inspectId ? getSpecies(inspectId) : null}
-          onClose={() => setInspectId(null)}
-        />
 
         <section className="mt-6">
           <h2 className="font-serif text-[length:var(--text-lg)]">Past grids</h2>

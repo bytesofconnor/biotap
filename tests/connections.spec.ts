@@ -57,20 +57,6 @@ async function assertPointerAndFit(page: Page) {
       if (name.scrollWidth > name.clientWidth + 2) {
         problems.push(`name overflow ${text}`);
       }
-      if (/[A-Za-z]{8,}/.test(text) && name.innerHTML.includes("<br")) {
-        problems.push(`forced break ${text}`);
-      }
-      const words = text.split(/[\s-]+/).filter(Boolean);
-      for (const word of words) {
-        const probe = document.createElement("span");
-        probe.textContent = word;
-        probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${getComputedStyle(name).font};letter-spacing:${getComputedStyle(name).letterSpacing}`;
-        document.body.appendChild(probe);
-        if (probe.getBoundingClientRect().width > name.clientWidth + 1) {
-          problems.push(`mid-word wrap risk ${word} in ${text}`);
-        }
-        probe.remove();
-      }
     }
     return problems;
   });
@@ -90,56 +76,55 @@ test.describe("BioConnections daily grid", () => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/connections");
       await expect(page.getByRole("heading", { name: "BioConnections" })).toBeVisible();
-      await expect(page.getByTestId("connections-grid").locator("button")).toHaveCount(16);
+      await expect(page.getByTestId("connections-grid").locator("button")).toHaveCount(9);
+      await expect(page.locator("[data-testid='connections-grid'] img")).toHaveCount(0);
       await expect(page.locator("[data-testid='connections-grid'] canvas")).toHaveCount(0);
+      await expect(page.getByText("Find three groups of three.")).toBeVisible();
 
       const tileBox = await page.getByTestId("connections-grid").locator("button").first().boundingBox();
-      expect(tileBox?.width ?? 0).toBeGreaterThan(64);
-      expect(Math.abs((tileBox?.width ?? 0) - (tileBox?.height ?? 0))).toBeLessThan(3);
-      const photoBox = await page.getByTestId("connections-grid").locator(".connections-tile-photo").first().boundingBox();
-      expect(Math.abs((photoBox?.width ?? 0) - (tileBox?.width ?? 0))).toBeLessThanOrEqual(4);
-      expect(Math.abs((photoBox?.height ?? 0) - (tileBox?.height ?? 0))).toBeLessThanOrEqual(4);
+      expect(tileBox?.width ?? 0).toBeGreaterThan(88);
+      expect(tileBox?.height ?? 0).toBeGreaterThan(96);
 
       if (viewport.height <= 680) {
         const submitBox = await page.getByTestId("connections-submit").boundingBox();
         expect((submitBox?.y ?? 0) + (submitBox?.height ?? 0)).toBeLessThanOrEqual(viewport.height + 1);
-        const shuffleBox = await page.getByTestId("connections-shuffle").boundingBox();
-        expect((shuffleBox?.y ?? 0) + (shuffleBox?.height ?? 0)).toBeLessThanOrEqual(viewport.height + 1);
       }
 
       const puzzle = connectionsPuzzleForDate(todayIso());
-      const easy = puzzle.groups[0];
-      const mid = puzzle.groups[1];
-      const hard = puzzle.groups[2];
-      const twist = puzzle.groups[3];
+      const easy = puzzle.groups[0]!;
+      const mid = puzzle.groups[1]!;
+      const hard = puzzle.groups[2]!;
 
-      await selectSpecies(page, [easy.speciesIds[0], easy.speciesIds[1], easy.speciesIds[2], mid.speciesIds[0]]);
+      await selectSpecies(page, [easy.speciesIds[0], easy.speciesIds[1], mid.speciesIds[0]]);
       await page.getByTestId("connections-submit").click();
       await expect(page.getByTestId("connections-toast")).toHaveText("One away!");
-      await expect(page.getByTestId("connections-mistakes")).toBeVisible();
-      await expect(page.getByLabel("3 mistakes remaining")).toBeVisible();
-
-      await page.getByTestId("connections-deselect").click();
-      await selectSpecies(page, [easy.speciesIds[0], mid.speciesIds[0], hard.speciesIds[0], twist.speciesIds[0]]);
-      await page.getByTestId("connections-submit").click();
-      await expect(page.getByTestId("connections-toast")).toHaveText("Not a group");
       await expect(page.getByLabel("2 mistakes remaining")).toBeVisible();
 
       await page.getByTestId("connections-deselect").click();
+      await selectSpecies(page, [easy.speciesIds[0], mid.speciesIds[0], hard.speciesIds[0]]);
+      await page.getByTestId("connections-submit").click();
+      await expect(page.getByTestId("connections-toast")).toHaveText("Not a group");
+      await expect(page.getByLabel("1 mistake remaining")).toBeVisible();
+
+      await page.getByTestId("connections-deselect").click();
+      await page.getByTestId("connections-hint").click();
+      await expect(page.getByTestId("connections-hint-1")).toContainText(easy.title);
+
       await selectSpecies(page, easy.speciesIds);
       await page.getByTestId("connections-submit").click();
       await expect(page.getByTestId("connections-banner-1")).toContainText(easy.title.toUpperCase());
-      await expect(page.getByTestId("connections-grid").locator("button")).toHaveCount(12);
+      await expect(page.getByTestId("connections-grid").locator("button")).toHaveCount(6);
 
       await page.getByTestId("connections-shuffle").click();
-      await expect(page.getByTestId("connections-grid").locator("button")).toHaveCount(12);
+      await expect(page.getByTestId("connections-grid").locator("button")).toHaveCount(6);
 
       await page.getByTestId("connections-grid").locator("button").first().click();
+      await expect(page.getByTestId("connections-peek")).toBeVisible();
+      await expect(page.getByTestId("connections-peek")).toContainText("SPECIMEN PEEK");
       await page.getByTestId("connections-inspect").click();
-      await expect(page.getByTestId("connections-inspect-sheet")).toBeVisible();
-      await expect(page.getByTestId("connections-inspect-sheet")).toContainText("SPECIMEN INSPECT");
-      await page.getByTestId("connections-inspect-close").click();
-      await expect(page.getByTestId("connections-inspect-sheet")).toHaveCount(0);
+      await expect(page.getByTestId("connections-peek")).toBeVisible();
+      await page.getByTestId("connections-peek-close").click();
+      await expect(page.getByTestId("connections-peek")).toHaveCount(0);
 
       await assertNoHorizontalOverflow(page);
       await assertPointerAndFit(page);

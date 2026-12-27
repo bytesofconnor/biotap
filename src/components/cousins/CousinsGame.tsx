@@ -34,6 +34,7 @@ import {
   glossCousinsCopy,
 } from "@/domain/cousinsTaxonomy";
 import { persistModeRunRemote } from "@/lib/convexModeRuns";
+import { scrollViewportToTop } from "@/lib/scrollToTop";
 
 type Phase = "play" | "reveal" | "score";
 
@@ -242,6 +243,7 @@ function CousinsGameReady() {
   const nextMatchup = () => {
     if (nextLock.current) return;
     nextLock.current = true;
+    scrollViewportToTop();
     const nextIndex = index + 1;
     if (nextIndex >= roundCount) {
       const finalGuesses = guesses;
@@ -326,51 +328,51 @@ function CousinsGameReady() {
 
   return (
     <div className="cousins-page mx-auto flex w-full max-w-3xl flex-col gap-3" data-testid="cousins-game">
-      <header className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
+      <header className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
             {practice ? "PRACTICE" : `DAILY FACE-OFF #${puzzleNumber}`}
           </p>
-          <div className="relative mt-1 flex items-center gap-2">
-            <h1 className="font-serif text-[1.4rem] leading-tight text-[var(--ink-primary)] md:text-[length:var(--text-2xl)]">
-              {COUSINS_MODE_TITLE}
-            </h1>
-            <button
-              type="button"
-              data-testid="cousins-rules"
-              aria-expanded={rulesOpen}
-              aria-controls="cousins-rules-copy"
-              aria-label="How Relatives or Lookalikes works"
-              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 text-sm text-[var(--ink-secondary)]"
-              onClick={() => (rulesOpen ? closeRules() : setRulesOpen(true))}
-            >
-              ?
-            </button>
+          <button
+            type="button"
+            data-testid="cousins-rules"
+            aria-expanded={rulesOpen}
+            aria-controls="cousins-rules-copy"
+            aria-label="How Relatives or Lookalikes works"
+            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 text-sm text-[var(--ink-secondary)]"
+            onClick={() => (rulesOpen ? closeRules() : setRulesOpen(true))}
+          >
+            ?
+          </button>
+        </div>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="min-w-0 font-serif text-[1.4rem] leading-tight text-[var(--ink-primary)] md:text-[length:var(--text-2xl)]">
+            {COUSINS_MODE_TITLE}
+          </h1>
+          <div data-testid="cousins-progress" className="flex shrink-0 flex-col items-end gap-1 pt-0.5">
+            <ol className="flex items-center gap-1.5" aria-label="Face-off progress">
+              {Array.from({ length: roundCount }, (_, pip) => {
+                const guess = activeGuesses[pip];
+                const state = guess ? (guess.correct ? "right" : "wrong") : pip === index ? "active" : "todo";
+                const label = guess ? (guess.correct ? "correct" : "missed") : pip === index ? "current" : "upcoming";
+                return <li key={pip} className="cousins-pip" data-state={state} aria-label={`Matchup ${pip + 1} ${label}`} />;
+              })}
+            </ol>
+            <span className="tnum text-sm text-[var(--ink-secondary)]">
+              {index + 1} / {roundCount}
+            </span>
           </div>
-          {rulesOpen ? (
-            <p
-              id="cousins-rules-copy"
-              data-testid="cousins-rules-copy"
-              className="mt-2 rounded-2xl border border-white/15 bg-[#122018] px-3 py-2 text-sm text-[var(--ink-secondary)]"
-            >
-              {COUSINS_RULES_COPY}
-            </p>
-          ) : null}
-          <p className="mt-1 hidden max-w-xl text-sm text-[var(--ink-secondary)] sm:block">{COUSINS_HEADER_COPY}</p>
         </div>
-        <div data-testid="cousins-progress" className="flex shrink-0 flex-col items-end gap-1 pt-1">
-          <ol className="flex items-center gap-1.5" aria-label="Face-off progress">
-            {Array.from({ length: roundCount }, (_, pip) => {
-              const guess = activeGuesses[pip];
-              const state = guess ? (guess.correct ? "right" : "wrong") : pip === index ? "active" : "todo";
-              const label = guess ? (guess.correct ? "correct" : "missed") : pip === index ? "current" : "upcoming";
-              return <li key={pip} className="cousins-pip" data-state={state} aria-label={`Matchup ${pip + 1} ${label}`} />;
-            })}
-          </ol>
-          <span className="tnum text-sm text-[var(--ink-secondary)]">
-            {index + 1} / {roundCount}
-          </span>
-        </div>
+        {rulesOpen ? (
+          <p
+            id="cousins-rules-copy"
+            data-testid="cousins-rules-copy"
+            className="rounded-2xl border border-white/15 bg-[#122018] px-3 py-2 text-sm text-[var(--ink-secondary)]"
+          >
+            {COUSINS_RULES_COPY}
+          </p>
+        ) : null}
+        <p className="hidden max-w-xl text-sm text-[var(--ink-secondary)] sm:block">{COUSINS_HEADER_COPY}</p>
       </header>
 
       <p data-testid="cousins-hook" className="px-1 text-center font-serif text-[1.05rem] italic leading-snug text-[var(--ink-secondary)] md:text-lg">
@@ -386,7 +388,6 @@ function CousinsGameReady() {
           <button
             type="button"
             data-testid="cousins-choice-cousins"
-            aria-label={`${COUSINS_CHOICE_COPY.cousins.title}, ${COUSINS_CHOICE_COPY.cousins.subtitle}`}
             className="cousins-choice inline-flex min-h-[4.25rem] cursor-pointer flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] px-2 py-2 text-center text-[var(--ink-primary)]"
             onClick={() => choose("cousins")}
           >
@@ -398,7 +399,6 @@ function CousinsGameReady() {
           <button
             type="button"
             data-testid="cousins-choice-twins"
-            aria-label={`${COUSINS_CHOICE_COPY.twins.title}, ${COUSINS_CHOICE_COPY.twins.subtitle}`}
             className="cousins-choice inline-flex min-h-[4.25rem] cursor-pointer flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] px-2 py-2 text-center text-[var(--ink-primary)]"
             onClick={() => choose("twins")}
           >

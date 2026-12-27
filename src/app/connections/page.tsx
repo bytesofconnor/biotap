@@ -4,7 +4,7 @@ import { biotapShareMetadata } from "@/lib/og";
 
 export const metadata = biotapShareMetadata({
   title: "BioConnections · BioTap",
-  description: "A daily 4×4 nature puzzle. Group sixteen species by habitat, lifestyle, and evolutionary twists.",
+  description: "A daily 3×3 nature puzzle. Group nine species by habitat, lifestyle, and evolutionary twists.",
   path: "/connections",
 });
 

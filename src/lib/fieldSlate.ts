@@ -94,7 +94,7 @@ function connectionsCard(today: string): FieldSlateCardState {
       status: "done",
       href: "/connections",
       progressLabel: null,
-      resultLabel: `${run.solvedGroupIds.length}/4 solved`,
+      resultLabel: `${run.solvedGroupIds.length}/3 solved`,
       cta: "View Results",
     };
   }
@@ -104,7 +104,7 @@ function connectionsCard(today: string): FieldSlateCardState {
       id: "connections",
       status: "playing",
       href: "/connections",
-      progressLabel: solved > 0 ? `${solved}/4 groups found` : "Grid in progress",
+      progressLabel: solved > 0 ? `${solved}/3 groups found` : "Grid in progress",
       resultLabel: null,
       cta: "Resume",
     };

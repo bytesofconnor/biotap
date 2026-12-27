@@ -53,6 +53,7 @@ export function CousinsCladogram({ pair, leftName, rightName, animate }: Props) 
     >
       <svg viewBox={cousins ? "0 0 360 256" : "0 0 360 292"} className="mx-auto h-auto w-full" role="img" aria-hidden="true">
         <title>{description}</title>
+        {animate ? <SplitTrace cousins={cousins} /> : null}
         {cousins ? (
           <CousinsTree taxonomy={taxonomy} leftName={leftName} rightName={rightName} />
         ) : (
@@ -66,6 +67,16 @@ export function CousinsCladogram({ pair, leftName, rightName, animate }: Props) 
           : `Evolved independently · meet at ${taxonomy.deepSharedRank} ${taxonomy.deepSharedValue}`}
       </p>
     </figure>
+  );
+}
+
+function SplitTrace({ cousins }: { cousins: boolean }) {
+  const forkY = cousins ? 86 : 240;
+  return (
+    <g className="cousins-split-trace" data-testid="cousins-split-trace">
+      <path d={`M180 248 V${forkY}`} className="cousins-split-path" />
+      <circle cx="180" cy={forkY} r="11" className="cousins-split-ring" />
+    </g>
   );
 }
 

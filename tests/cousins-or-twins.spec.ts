@@ -119,36 +119,91 @@ test.describe("Relatives or Lookalikes face-off", () => {
     await page.goto("/cousins", { waitUntil: "domcontentloaded" });
     await page.getByTestId("cousins-choice-cousins").click();
     await expect(page.getByTestId("cousins-cladogram")).toBeVisible();
-    const explore = page.getByTestId("cousins-explore-tree");
-    await expect(explore).toBeVisible();
-    // The reveal card scales in from 0.98, so wait for the resting 44px target.
-    await expect
-      .poll(async () => (await explore.boundingBox())?.height ?? 0)
-      .toBeGreaterThanOrEqual(44);
-    await expect(explore).toHaveAttribute("aria-expanded", "false");
-    await expect
-      .poll(async () => (await page.getByTestId("cousins-full-tree").boundingBox())?.height ?? 0)
-      .toBeLessThan(2);
-    await explore.click();
-    await expect(explore).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByTestId("cousins-full-tree")).toBeVisible();
+    await expect(page.getByTestId("cousins-closeness")).toContainText("rungs shared");
     await expect(page.getByTestId("cousins-rung-phylum")).toContainText("Chordata");
     await expect(page.getByTestId("cousins-rung-species")).toBeVisible();
-    await expect(page.getByText("Shared trunk").first()).toBeVisible();
-    await expect(page.getByText("Lineages split")).toBeVisible();
+    const splitToggle = page.locator("[data-testid^='cousins-rung-toggle-'][aria-expanded='true']").first();
+    await expect(splitToggle).toBeVisible();
+    await expect(page.getByTestId("cousins-full-tree").getByText("Lineages split")).toBeVisible();
+    await expect(page.locator("[data-testid^='taxon-trait-']").first()).toBeVisible();
+    await page.getByTestId("cousins-rung-toggle-phylum").click();
+    await expect(page.getByTestId("cousins-rung-toggle-phylum")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByTestId("cousins-full-tree").getByText("Shared trunk")).toBeVisible();
+    await expect(page.getByTestId("cousins-full-tree").getByTestId("taxon-trait-chordata")).toBeVisible();
     const chip = page.locator("[data-testid^='cousins-branch-']").first();
     if (await chip.count()) {
-      await expect(chip).toHaveAttribute("href", /\/atlas\?species=/);
       const chipBox = await chip.boundingBox();
       expect(chipBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+      await chip.click();
+      await expect(page.getByTestId("cousins-branch-peek")).toBeVisible();
+      await expect(page.getByTestId("cousins-branch-peek")).toContainText("IUCN");
+      await page.getByTestId("cousins-branch-peek-close").click();
     }
     await assertNoHorizontalOverflow(page);
     await assertButtonsUsePointer(page);
-    await explore.click();
-    await expect(explore).toHaveAttribute("aria-expanded", "false");
-    await expect
-      .poll(async () => (await page.getByTestId("cousins-full-tree").boundingBox())?.height ?? 0)
-      .toBeLessThan(2);
+  });
+
+  test("header help and spin both stay clear of names at 390 and 1280", async ({ page }) => {
+    await seedFresh(page);
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ] as const) {
+      await page.setViewportSize(viewport);
+      await page.goto("/cousins", { waitUntil: "domcontentloaded" });
+      const help = page.getByTestId("cousins-rules");
+      const title = page.getByRole("heading", { name: "Relatives or Lookalikes?" });
+      const progress = page.getByTestId("cousins-progress");
+      await expect(help).toBeVisible();
+      const helpBox = await help.boundingBox();
+      const titleBox = await title.boundingBox();
+      const progressBox = await progress.boundingBox();
+      expect(helpBox && titleBox && progressBox).toBeTruthy();
+      const helpMidX = (helpBox!.x + helpBox!.width / 2);
+      const gapStart = titleBox!.x + titleBox!.width;
+      const gapEnd = progressBox!.x;
+      const floatsInMiddle = helpMidX > gapStart + 8 && helpMidX < gapEnd - 8 && helpBox!.y > titleBox!.y;
+      expect(floatsInMiddle).toBeFalsy();
+
+      await page.getByTestId("cousins-choice-cousins").click();
+      await expect(page.getByTestId("cousins-reveal")).toBeVisible();
+      const spin = page.getByTestId("cousins-spin-both");
+      const strip = page.getByTestId("cousins-spin-strip");
+      await expect(spin).toBeVisible();
+      await expect(strip).toBeVisible();
+      const spinBox = await spin.boundingBox();
+      const stripBox = await strip.boundingBox();
+      expect(spinBox && stripBox).toBeTruthy();
+      expect(spinBox!.y).toBeGreaterThanOrEqual(stripBox!.y - 1);
+      expect(spinBox!.y + spinBox!.height).toBeLessThanOrEqual(stripBox!.y + stripBox!.height + 1);
+      const realms = page.locator("[data-testid^='cousins-realm-']");
+      const realmCount = await realms.count();
+      for (let i = 0; i < realmCount; i++) {
+        const realmBox = await realms.nth(i).boundingBox();
+        expect(realmBox).toBeTruthy();
+        expect(spinBox!.y).toBeGreaterThanOrEqual(realmBox!.y + realmBox!.height - 1);
+        const overlaps =
+          spinBox!.x < realmBox!.x + realmBox!.width &&
+          spinBox!.x + spinBox!.width > realmBox!.x &&
+          spinBox!.y < realmBox!.y + realmBox!.height &&
+          spinBox!.y + spinBox!.height > realmBox!.y;
+        expect(overlaps).toBeFalsy();
+      }
+      const names = page.locator("[data-testid='cousins-stage'] p.font-serif");
+      const nameCount = await names.count();
+      for (let i = 0; i < nameCount; i++) {
+        const nameBox = await names.nth(i).boundingBox();
+        expect(nameBox).toBeTruthy();
+        expect(spinBox!.y).toBeGreaterThanOrEqual(nameBox!.y + nameBox!.height - 1);
+      }
+      if (viewport.width >= 1280) {
+        await expect(page.getByTestId("cousins-desktop-tree")).toBeVisible();
+        await expect(page.getByTestId("cousins-node-inspector")).toBeVisible();
+      }
+      await assertNoHorizontalOverflow(page);
+      await assertButtonsUsePointer(page);
+    }
   });
 
   test("tablet 768px keeps the taxonomy reveal on screen", async ({ page }) => {

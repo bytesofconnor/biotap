@@ -504,8 +504,8 @@ export function ProfileView() {
                     ...connectionsRuns.map((run) => ({
                       mode: "connections" as const,
                       dateKey: run.date,
-                      score: run.status === "won" ? 4 : run.solvedGroupIds.length,
-                      maxScore: 4,
+                      score: run.status === "won" ? 3 : run.solvedGroupIds.length,
+                      maxScore: 3,
                       perfectCount: run.status === "won" && run.mistakes === 0 ? 1 : 0,
                       mistakes: run.mistakes,
                       completedAt: run.completedAt ?? `${run.date}T00:00:00.000Z`,
