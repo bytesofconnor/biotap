@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Fraunces, IBM_Plex_Sans } from "next/font/google";
+import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import { OfflineProvider } from "@/components/OfflineProvider";
+import { Providers } from "@/components/Providers";
 import { biotapShareMetadata } from "@/lib/og";
 import "./globals.css";
 
@@ -44,6 +46,11 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const app = (
+    <OfflineProvider>
+      <Providers>{children}</Providers>
+    </OfflineProvider>
+  );
   return (
     <html lang="en" className={`${fraunces.variable} ${plex.variable} h-full antialiased`}>
       <head>
@@ -58,7 +65,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        <OfflineProvider>{children}</OfflineProvider>
+        {process.env.NEXT_PUBLIC_CONVEX_URL ? (
+          <ConvexAuthNextjsServerProvider>{app}</ConvexAuthNextjsServerProvider>
+        ) : (
+          app
+        )}
       </body>
     </html>
   );

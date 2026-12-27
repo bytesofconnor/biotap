@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
+import { createConvexServerClient } from "@/lib/convexServer";
 import { parsePlayerKey } from "@/domain/playerKey";
 import { isValidInviteCode, normalizeInviteCode } from "@/domain/groups";
 import { isValidDateKey } from "@/domain/rankings";
@@ -128,7 +128,7 @@ export async function GET(request: Request) {
   const url = convexUrl();
   if (!url) return NextResponse.json({ ok: true, mode: "local", groups: [], group: null });
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     if (code) {
       const group = await client.query(getPlayerGroup, { inviteCode: code, dateKey });
       return NextResponse.json({ ok: true, mode: "convex", group });
@@ -158,7 +158,7 @@ export async function POST(request: Request) {
   const url = convexUrl();
   if (!url) return NextResponse.json({ ok: true, mode: "local" });
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     if (action === "create") {
       const result = await client.mutation(createPlayerGroup, {
         playerKey,

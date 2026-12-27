@@ -28,7 +28,8 @@
     "../src/domain/modeRuns.ts",
     "../src/domain/groups.ts",
     "../src/domain/fieldDossier.ts",
-    "../src/domain/types.ts"
+    "../src/domain/types.ts",
+    "../src/domain/guestMerge.ts"
   ],
   "exclude": ["./_generated"]
 }

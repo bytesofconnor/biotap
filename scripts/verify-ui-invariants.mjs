@@ -253,12 +253,12 @@ function isHydrationMessage(text) {
 
 function isFlakyTileConsole(text) {
   if (/tiles\.maps\.eox\.at|arcgisonline\.com|server\.arcgisonline\.com/i.test(text)) {
-    return /CORS policy|Access-Control-Allow-Origin|net::ERR_FAILED|Failed to load resource/i.test(text);
+    return /CORS policy|Access-Control-Allow-Origin|net::ERR_FAILED|net::ERR_CONNECTION_RESET|Failed to load resource/i.test(text);
   }
-  // Chromium often emits the hostless follow-up after a CORS tile block.
-  return /^console\.(?:error|warning):\s*Failed to load resource: net::ERR_FAILED$/.test(
-    `console.error: ${text}`,
-  ) || text === "Failed to load resource: net::ERR_FAILED";
+  // Chromium often emits the hostless follow-up after a tile fetch drops.
+  return /^(?:console\.(?:error|warning):\s*)?Failed to load resource: net::ERR_(?:FAILED|CONNECTION_RESET)$/.test(
+    text,
+  );
 }
 
 function attachErrorCollectors(page, errors) {

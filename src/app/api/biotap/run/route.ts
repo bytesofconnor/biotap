@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
 import { parsePlayerKey } from "@/domain/playerKey";
 import { validateOfficialRun } from "@/domain/rankings";
 import type { RunResult } from "@/domain/types";
+import { createConvexServerClient } from "@/lib/convexServer";
 
 const MAX_BODY_BYTES = 32_768;
 
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const client = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL);
+    const client = await createConvexServerClient(process.env.NEXT_PUBLIC_CONVEX_URL);
     const result = await client.mutation(submitOfficialDailyRun, {
       playerKey,
       displayName: typeof body.displayName === "string" ? body.displayName : undefined,

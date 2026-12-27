@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { internalMutation, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
 import { validateOfficialRun } from "../src/domain/rankings";
@@ -60,10 +61,11 @@ export const submitDailyRun = internalMutation({
   },
   returns: v.id("dailyRuns"),
   handler: async (ctx, args) => {
-    if (!args.userId && !args.guestId) {
-      throw new Error("A daily run needs a userId or guestId.");
-    }
+    const userId = (await getAuthUserId(ctx)) ?? undefined;
     const guestId = assertOptionalPlayerKey(args.guestId);
+    if (!userId && !guestId) {
+      throw new Error("A daily run needs a signed-in user or guestId.");
+    }
     const dateKey = assertDateKey(args.dateKey);
     const completedAt = assertIsoTimestamp(args.completedAt, "completedAt");
     if (args.roundGuesses) {
@@ -84,11 +86,11 @@ export const submitDailyRun = internalMutation({
       throw new Error(validation.reason);
     }
 
-    const existing = args.userId
+    const existing = userId
       ? await ctx.db
           .query("dailyRuns")
           .withIndex("by_user_date_mode", (q) =>
-            q.eq("userId", args.userId).eq("dateKey", dateKey).eq("mode", args.mode),
+            q.eq("userId", userId).eq("dateKey", dateKey).eq("mode", args.mode),
           )
           .unique()
       : await ctx.db
@@ -100,36 +102,28 @@ export const submitDailyRun = internalMutation({
 
     let runId = existing?._id;
     const isFirstFinish = !existing;
-    const payload = {
-      userId: args.userId,
-      guestId,
-      dateKey,
-      mode: args.mode,
-      totalScore: args.totalScore,
-      roundScores: args.roundScores,
-      roundGuesses: args.roundGuesses,
-      completedAt,
-      instinctScore: args.instinctScore,
-      instinctTotal: args.instinctTotal,
-    };
     if (existing) {
-      if (args.totalScore > existing.totalScore) {
-        await ctx.db.patch("dailyRuns", existing._id, {
-          totalScore: payload.totalScore,
-          roundScores: payload.roundScores,
-          roundGuesses: payload.roundGuesses,
-          completedAt: payload.completedAt,
-          instinctScore: payload.instinctScore,
-          instinctTotal: payload.instinctTotal,
-        });
-      }
+      // First finish stays locked for Daily 5 / Birds.
+      runId = existing._id;
     } else {
-      runId = await ctx.db.insert("dailyRuns", payload);
+      runId = await ctx.db.insert("dailyRuns", {
+        userId,
+        guestId,
+        dateKey,
+        mode: args.mode,
+        totalScore: args.totalScore,
+        roundScores: args.roundScores,
+        roundGuesses: args.roundGuesses,
+        completedAt,
+        instinctScore: args.instinctScore,
+        instinctTotal: args.instinctTotal,
+        source: "official",
+      });
     }
 
     if (isFirstFinish) {
       if (args.roundGuesses) {
-        await recordSpeciesGuesses(ctx, args.roundGuesses, args.completedAt);
+        await recordSpeciesGuesses(ctx, args.roundGuesses, completedAt);
       }
       const stats = await ctx.db
         .query("dailyStats")
