@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/play", label: "Daily 5" },
   { href: "/play?mode=birds", label: "Birds" },
   { href: "/connections", label: "Connections" },
+  { href: "/cousins", label: "Cousins" },
   { href: "/transect", label: "Transect" },
   { href: "/atlas", label: "Atlas" },
   { href: "/profile", label: "Profile" },

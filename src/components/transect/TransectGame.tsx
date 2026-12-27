@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { NextDailyMode } from "@/components/NextDailyMode";
 import { EarthColumn } from "@/components/transect/EarthColumn";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
@@ -24,7 +25,14 @@ import {
 } from "@/domain/transect";
 import { fetchModeDailyStanding, persistModeRunRemote } from "@/lib/convexModeRuns";
 import { sharePlainText } from "@/lib/shareText";
-import { clearPracticeTransect, readTransectRun, writeTransectRun } from "@/lib/transectStorage";
+import {
+  clearPracticeTransect,
+  clearTransectProgress,
+  readTransectProgress,
+  readTransectRun,
+  writeTransectProgress,
+  writeTransectRun,
+} from "@/lib/transectStorage";
 
 type Props = {
   dateParam?: string;
@@ -54,6 +62,14 @@ function matchingSavedRun(date: string, mode: TransectMode, speciesIds: string[]
   return saved;
 }
 
+function matchingProgress(date: string, mode: TransectMode, speciesIds: string[]) {
+  const saved = readTransectProgress();
+  if (!saved || saved.date !== date || saved.mode !== mode) return null;
+  if (saved.speciesIds.join() !== speciesIds.join()) return null;
+  if (saved.guesses.length >= 5) return null;
+  return saved;
+}
+
 export function TransectGame(props: Props) {
   const clientReady = useSyncExternalStore(subscribeClient, clientReadySnapshot, serverReadySnapshot);
   if (!clientReady) {
@@ -76,27 +92,32 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     [date, mode, practiceSeed],
   );
   const speciesKey = puzzle.rounds.map((round) => round.speciesId).join();
-  const restored = matchingSavedRun(date, mode, puzzle.rounds.map((round) => round.speciesId));
+  const speciesIds = puzzle.rounds.map((round) => round.speciesId);
+  const restored = matchingSavedRun(date, mode, speciesIds);
+  const progress = !restored ? matchingProgress(date, mode, speciesIds) : null;
 
-  const [roundIndex, setRoundIndex] = useState(0);
-  const [meters, setMeters] = useState(0);
-  const [locked, setLocked] = useState(false);
-  const [guesses, setGuesses] = useState<TransectGuess[]>(() => restored?.guesses ?? []);
+  const [roundIndex, setRoundIndex] = useState(() => progress?.roundIndex ?? 0);
+  const [meters, setMeters] = useState(() => progress?.meters ?? 0);
+  const [locked, setLocked] = useState(() => progress?.locked ?? false);
+  const [guesses, setGuesses] = useState<TransectGuess[]>(() => restored?.guesses ?? progress?.guesses ?? []);
   const [finishedRun, setFinishedRun] = useState<TransectRun | null>(() => restored);
   const [showSummary, setShowSummary] = useState(() => Boolean(restored));
   const [shareState, setShareState] = useState<"idle" | "copied" | "shared">("idle");
   const [show3d, setShow3d] = useState(false);
   const [percentileCopy, setPercentileCopy] = useState<string | null>(null);
   const [sessionKey, setSessionKey] = useState(speciesKey);
+  const lockRef = useRef(false);
 
   if (sessionKey !== speciesKey) {
+    const nextRestored = matchingSavedRun(date, mode, speciesIds);
+    const nextProgress = !nextRestored ? matchingProgress(date, mode, speciesIds) : null;
     setSessionKey(speciesKey);
-    setRoundIndex(0);
-    setMeters(0);
-    setLocked(false);
-    setGuesses(restored?.guesses ?? []);
-    setFinishedRun(restored);
-    setShowSummary(Boolean(restored));
+    setRoundIndex(nextProgress?.roundIndex ?? 0);
+    setMeters(nextProgress?.meters ?? 0);
+    setLocked(nextProgress?.locked ?? false);
+    setGuesses(nextRestored?.guesses ?? nextProgress?.guesses ?? []);
+    setFinishedRun(nextRestored);
+    setShowSummary(Boolean(nextRestored));
     setShareState("idle");
     setShow3d(false);
     setPercentileCopy(null);
@@ -109,8 +130,30 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
   const totalScore = guesses.reduce((sum, guess) => sum + guess.score, 0);
   const complete = guesses.length === puzzle.rounds.length;
 
+  useEffect(() => {
+    lockRef.current = locked;
+  }, [locked, sessionKey]);
+
+  const persistProgress = (next: {
+    guesses: TransectGuess[];
+    roundIndex: number;
+    meters: number;
+    locked: boolean;
+  }) => {
+    writeTransectProgress({
+      date,
+      mode,
+      speciesIds,
+      guesses: next.guesses,
+      roundIndex: next.roundIndex,
+      meters: next.meters,
+      locked: next.locked,
+    });
+  };
+
   const lockGuess = () => {
-    if (locked || complete) return;
+    if (locked || complete || lockRef.current) return;
+    lockRef.current = true;
     const scored = scoreTransectRound(meters, round.speciesId);
     const nextGuesses = [...guesses, scored];
     setGuesses(nextGuesses);
@@ -142,20 +185,26 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
           completedAt: run.completedAt,
         });
       }
+    } else {
+      persistProgress({ guesses: nextGuesses, roundIndex, meters, locked: true });
     }
   };
 
   const nextRound = () => {
     if (!locked) return;
     if (roundIndex >= puzzle.rounds.length - 1) return;
-    setRoundIndex((index) => index + 1);
+    const nextIndex = roundIndex + 1;
+    setRoundIndex(nextIndex);
     setMeters(0);
     setLocked(false);
     setShow3d(false);
+    lockRef.current = false;
+    persistProgress({ guesses, roundIndex: nextIndex, meters: 0, locked: false });
   };
 
   const startPractice = () => {
     clearPracticeTransect();
+    clearTransectProgress();
     setPracticeSeed(`${Date.now()}`);
     setFinishedRun(null);
     setShowSummary(false);
@@ -164,7 +213,22 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     setMeters(0);
     setLocked(false);
     setShow3d(false);
+    lockRef.current = false;
   };
+
+  useEffect(() => {
+    if (complete || finishedRun) return;
+    if (guesses.length === 0 && !locked && meters === 0 && roundIndex === 0) return;
+    writeTransectProgress({
+      date,
+      mode,
+      speciesIds: speciesKey.split(","),
+      guesses,
+      roundIndex,
+      meters,
+      locked,
+    });
+  }, [complete, date, finishedRun, guesses, locked, meters, mode, roundIndex, speciesKey]);
 
   useEffect(() => {
     if (!showSummary || mode !== "daily" || !finishedRun) return;
@@ -254,6 +318,13 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
             Home
           </Link>
         </div>
+        {mode === "daily" ? (
+          <NextDailyMode
+            href="/profile"
+            title="Naturalist profile"
+            detail="See today’s field-mode finishes and keep the daily loop going tomorrow."
+          />
+        ) : null}
       </section>
     );
   }
@@ -292,7 +363,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
       <div className="grid gap-2 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] md:items-start md:gap-4">
         <article className="topo-card overflow-hidden rounded-[24px] p-2.5 md:p-3" data-testid="transect-species-card">
           <div className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-3 md:grid-cols-1">
-            <div className="relative h-[76px] w-[76px] overflow-hidden rounded-2xl bg-black/30 md:aspect-[4/3] md:h-auto md:w-full">
+            <div className="relative h-[76px] w-[76px] overflow-hidden rounded-2xl bg-black/30 md:h-[168px] md:w-full">
               {show3d && catalog.media.model3dUrl ? (
                 <LazySpecimenViewer3D
                   speciesId={catalog.id}
@@ -326,6 +397,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
               {catalog.media.model3dUrl ? (
                 <button
                   type="button"
+                  data-testid="transect-toggle-3d"
                   className="btn-ghost mt-2 inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm"
                   onClick={() => setShow3d((value) => !value)}
                 >
@@ -355,7 +427,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
           <div className="flex flex-col gap-2">
             {!locked ? (
               <label className="flex flex-col gap-1 text-sm text-[var(--ink-secondary)]">
-                <span>Slide to set depth or altitude</span>
+                <span>Tap, drag, or slide to place</span>
                 <input
                   type="range"
                   min={TRANSECT_MIN_METERS}
@@ -377,7 +449,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
                 className="btn-primary inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-5 text-sm"
                 onClick={lockGuess}
               >
-                Lock Altitude
+                Lock placement
               </button>
             ) : (
               <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3" data-testid="transect-reveal">

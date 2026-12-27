@@ -32,7 +32,17 @@ export type CousinsRun = {
 };
 
 export const COUSINS_STORAGE_KEY = "biotap:v1:cousinsRuns";
+export const COUSINS_PROGRESS_KEY = "biotap:v1:cousinsProgress";
 export const COUSINS_DAILY_SIZE = 5;
+
+export type CousinsProgress = {
+  date: string;
+  pairIds: string[];
+  guesses: CousinsGuess[];
+  index: number;
+  phase: "play" | "reveal";
+  lastChoice: CousinsAnswer | null;
+};
 
 /**
  * Curated lookalike face-offs. Every species ships a real interactive .glb.
@@ -447,4 +457,45 @@ export function writeCousinsRun(
     // Private mode and quota errors should not crash a finished face-off.
   }
   return next;
+}
+
+export function readCousinsProgress(storage: Pick<Storage, "getItem"> | null | undefined): CousinsProgress | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(COUSINS_PROGRESS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CousinsProgress;
+    if (!parsed || typeof parsed.date !== "string" || !Array.isArray(parsed.guesses) || !Array.isArray(parsed.pairIds)) {
+      return null;
+    }
+    return {
+      date: parsed.date,
+      pairIds: parsed.pairIds,
+      guesses: parsed.guesses,
+      index: Number(parsed.index) || 0,
+      phase: parsed.phase === "reveal" ? "reveal" : "play",
+      lastChoice: parsed.lastChoice === "twins" || parsed.lastChoice === "cousins" ? parsed.lastChoice : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function writeCousinsProgress(
+  storage: Pick<Storage, "setItem">,
+  progress: CousinsProgress,
+): void {
+  try {
+    storage.setItem(COUSINS_PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    // Private mode and quota errors should not crash an in-progress face-off.
+  }
+}
+
+export function clearCousinsProgress(storage: Pick<Storage, "removeItem">): void {
+  try {
+    storage.removeItem(COUSINS_PROGRESS_KEY);
+  } catch {
+    // Ignore storage failures while leaving a finished face-off.
+  }
 }

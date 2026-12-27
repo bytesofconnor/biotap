@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { CousinsInspect } from "@/components/cousins/CousinsInspect";
+import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { SpecimenTurntable } from "@/components/cousins/SpecimenTurntable";
 import type { Species } from "@/domain/types";
 
@@ -8,29 +10,86 @@ type Props = {
   left: Species;
   right: Species;
   revealed: boolean;
+  roundIndex: number;
 };
 
-export function DualSpecimenStage({ left, right, revealed }: Props) {
+export function DualSpecimenStage({ left, right, revealed, roundIndex }: Props) {
   const [spinToken, setSpinToken] = useState(0);
+  const [preferPhoto, setPreferPhoto] = useState(false);
+  const [hintGone, setHintGone] = useState(false);
+  const [inspect, setInspect] = useState<Species | null>(null);
+  const markHintGone = useCallback(() => setHintGone(true), []);
 
   return (
-    <section data-testid="cousins-stage" className="overflow-hidden rounded-[24px] border border-[var(--border-default)] bg-[#0b1410]">
-      <div className="grid grid-cols-2">
-        <SpecimenPane species={left} revealed={revealed} spinToken={spinToken} side="Left" />
-        <SpecimenPane species={right} revealed={revealed} spinToken={spinToken} side="Right" />
+    <section data-testid="cousins-stage" className="relative overflow-hidden rounded-[24px] border border-[var(--border-default)] bg-[#0b1410]">
+      <div className="absolute right-2 top-2 z-[3] inline-flex rounded-full border border-white/15 bg-black/45 p-0.5">
+        <button
+          type="button"
+          data-testid="cousins-toggle-3d"
+          aria-pressed={!preferPhoto}
+          className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-xs ${
+            !preferPhoto ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-primary)]"
+          }`}
+          onClick={() => setPreferPhoto(false)}
+        >
+          3D
+        </button>
+        <button
+          type="button"
+          data-testid="cousins-toggle-photo"
+          aria-pressed={preferPhoto}
+          className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-xs ${
+            preferPhoto ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-primary)]"
+          }`}
+          onClick={() => setPreferPhoto(true)}
+        >
+          Photo
+        </button>
       </div>
-      <div className="flex items-center justify-between gap-2 border-t border-white/10 px-3 py-2">
-        <p className="min-w-0 text-[11px] leading-snug text-[var(--ink-muted)]">Look closely, then make your field call</p>
+
+      <div className="grid grid-cols-2 overflow-hidden rounded-t-[24px]">
+        <SpecimenPane
+          species={left}
+          revealed={revealed}
+          spinToken={spinToken}
+          preferPhoto={preferPhoto}
+          paused={Boolean(inspect)}
+          showHint={roundIndex === 0 && !hintGone}
+          side="Left"
+          loadDelayMs={0}
+          onInteract={markHintGone}
+          onInspect={() => setInspect(left)}
+        />
+        <SpecimenPane
+          species={right}
+          revealed={revealed}
+          spinToken={spinToken}
+          preferPhoto={preferPhoto}
+          paused={Boolean(inspect)}
+          showHint={roundIndex === 0 && !hintGone}
+          side="Right"
+          loadDelayMs={80}
+          onInteract={markHintGone}
+          onInspect={() => setInspect(right)}
+        />
+      </div>
+
+      <div className="relative flex h-14 items-end justify-center border-t border-white/10 pb-1.5 pt-6">
         <button
           type="button"
           data-testid="cousins-spin-both"
           aria-label="Spin both specimens"
-          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-white/15 px-3 text-xs text-[var(--ink-primary)]"
-          onClick={() => setSpinToken((value) => value + 1)}
+          className="absolute left-1/2 top-0 inline-flex min-h-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center rounded-full border border-white/15 bg-[#122018] px-4 text-xs text-[var(--ink-primary)]"
+          onClick={() => {
+            setHintGone(true);
+            setSpinToken((value) => value + 1);
+          }}
         >
           Spin both
         </button>
       </div>
+
+      <CousinsInspect species={inspect} preferPhoto={preferPhoto} revealed={revealed} onClose={() => setInspect(null)} />
     </section>
   );
 }
@@ -39,17 +98,29 @@ function SpecimenPane({
   species,
   revealed,
   spinToken,
+  preferPhoto,
+  paused,
+  showHint,
   side,
+  loadDelayMs,
+  onInteract,
+  onInspect,
 }: {
   species: Species;
   revealed: boolean;
   spinToken: number;
+  preferPhoto: boolean;
+  paused: boolean;
+  showHint: boolean;
   side: string;
+  loadDelayMs: number;
+  onInteract: () => void;
+  onInspect: () => void;
 }) {
   const modelUrl = species.media.model3dUrl;
   return (
     <div className="relative min-w-0 border-white/10 first:border-r">
-      <div className="h-[min(34vh,220px)] w-full md:h-[min(42vh,340px)]">
+      <div className="cousins-stage-pane w-full">
         {modelUrl ? (
           <SpecimenTurntable
             speciesId={species.id}
@@ -57,24 +128,38 @@ function SpecimenPane({
             photoUrl={species.media.photoUrl}
             commonName={revealed ? species.commonName : `${side} mystery specimen`}
             spinToken={spinToken}
+            preferPhoto={preferPhoto}
+            paused={paused}
+            showHint={showHint}
+            loadDelayMs={loadDelayMs}
+            onInteract={onInteract}
+            onInspect={onInspect}
           />
         ) : (
-          <div className="grid h-full place-items-center text-sm text-[var(--ink-muted)]">Specimen unavailable</div>
+          <button type="button" className="h-full w-full cursor-pointer" onClick={onInspect} aria-label={`Inspect ${side} specimen`}>
+            <SpecimenPhoto
+              speciesId={species.id}
+              src={species.media.photoUrl}
+              alt={revealed ? species.commonName : `${side} mystery specimen`}
+              variant="plate"
+              className="h-full w-full"
+            />
+          </button>
         )}
       </div>
-      <div className="border-t border-white/10 px-2 py-2">
+      <div className="min-h-[3.25rem] border-t border-white/10 px-2 pb-5 pt-2">
         {revealed ? (
           <>
             <p className="truncate font-serif text-sm text-[var(--ink-primary)]">{species.commonName}</p>
             <p
               data-testid={`cousins-realm-${species.id}`}
-              className="mt-1 inline-flex max-w-full truncate rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-2 py-0.5 text-[length:var(--text-2xs)] tracking-[0.08em] text-[var(--accent-brass)]"
+              className="mt-1 truncate text-[length:var(--text-2xs)] tracking-[0.08em] text-[var(--accent-brass)]"
             >
               {species.realm}
             </p>
           </>
         ) : (
-          <p className="text-[11px] tracking-[0.08em] text-[var(--ink-muted)]">{side.toUpperCase()} SPECIMEN</p>
+          <p className="truncate text-center text-[11px] tracking-[0.08em] text-[var(--ink-muted)]">TAP TO INSPECT</p>
         )}
       </div>
     </div>

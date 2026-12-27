@@ -714,3 +714,8 @@ export function formatConnectionsShareText(input: {
 export function connectionsShareEmoji(tier: ConnectionsTier): string {
   return TIER_EMOJI[tier];
 }
+
+export function connectionsModeScore(solvedCount: number, won: boolean): number {
+  if (won) return 4;
+  return Math.max(0, Math.min(4, Math.round(solvedCount)));
+}
