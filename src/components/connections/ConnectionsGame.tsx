@@ -92,6 +92,7 @@ export function ConnectionsGame() {
   const [percentileCopy, setPercentileCopy] = useState<string | null>(null);
   const [submittedKey, setSubmittedKey] = useState<string | null>(null);
   const [peekId, setPeekId] = useState<string | null>(null);
+  const [peekDetailed, setPeekDetailed] = useState(false);
   const submitLock = useRef(false);
   const syncedKey = useRef<string | null>(null);
   const selectedKey = run.selected.join("|");
@@ -156,6 +157,7 @@ export function ConnectionsGame() {
   function toggleTile(speciesId: string) {
     if (!playing || !run.remaining.includes(speciesId)) return;
     setPeekId(speciesId);
+    setPeekDetailed(false);
     persist({
       ...run,
       selected: run.selected.includes(speciesId)
@@ -231,6 +233,7 @@ export function ConnectionsGame() {
         completedAt: status === "won" ? new Date().toISOString() : run.completedAt,
       });
       setPeekId(null);
+      setPeekDetailed(false);
       return;
     }
 
@@ -306,7 +309,11 @@ export function ConnectionsGame() {
 
         <div className="mb-1.5 flex items-center justify-between gap-3 text-sm text-[var(--ink-secondary)]">
           <p data-testid="connections-mistakes">Mistakes remaining</p>
-          <div className="flex items-center gap-1.5" role="img" aria-label={`${mistakesLeft} mistakes remaining`}>
+          <div
+            className="flex items-center gap-1.5"
+            role="img"
+            aria-label={`${mistakesLeft} mistake${mistakesLeft === 1 ? "" : "s"} remaining`}
+          >
             {Array.from({ length: CONNECTIONS_MAX_MISTAKES }, (_, index) => (
               <span
                 key={index}
@@ -331,7 +338,10 @@ export function ConnectionsGame() {
                 aria-label={selectedCount === 1 ? `Inspect ${getSpecies(run.selected[0]!).commonName}` : "Inspect selected species"}
                 disabled={selectedCount !== 1}
                 onClick={() => {
-                  if (selectedCount === 1) setPeekId(run.selected[0]!);
+                  if (selectedCount === 1) {
+                    setPeekId(run.selected[0]!);
+                    setPeekDetailed(true);
+                  }
                 }}
                 className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -341,7 +351,14 @@ export function ConnectionsGame() {
           ) : null}
         </div>
 
-        <ConnectionsPeek species={peekSpecies} onClose={() => setPeekId(null)} />
+        <ConnectionsPeek
+          species={peekSpecies}
+          detailed={peekDetailed}
+          onClose={() => {
+            setPeekId(null);
+            setPeekDetailed(false);
+          }}
+        />
 
         {hintedGroups.length > 0 ? (
           <div className="mb-2 grid gap-2" data-testid="connections-hints">
@@ -435,19 +452,17 @@ export function ConnectionsGame() {
 
         {playing ? (
           <div className="connections-actions">
-            <div className="mb-2">
+            <div className="grid grid-cols-4 gap-1.5">
               <button
                 type="button"
                 data-testid="connections-hint"
                 aria-label="Reveal 1 theme hint"
                 onClick={revealTheme}
                 disabled={!hintAvailable}
-                className="btn-ghost inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-ghost inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Reveal 1 theme
+                Hint
               </button>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 data-testid="connections-shuffle"
@@ -460,11 +475,11 @@ export function ConnectionsGame() {
               <button
                 type="button"
                 data-testid="connections-deselect"
-                aria-label="Deselect all tiles"
+                aria-label="Clear selected tiles"
                 onClick={deselectAll}
                 className="btn-ghost inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-2 text-sm"
               >
-                Deselect All
+                Clear
               </button>
               <button
                 type="button"

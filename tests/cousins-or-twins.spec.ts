@@ -125,12 +125,12 @@ test.describe("Relatives or Lookalikes face-off", () => {
     await expect(page.getByTestId("cousins-rung-species")).toBeVisible();
     const splitToggle = page.locator("[data-testid^='cousins-rung-toggle-'][aria-expanded='true']").first();
     await expect(splitToggle).toBeVisible();
-    await expect(page.getByText("Lineages split")).toBeVisible();
+    await expect(page.getByTestId("cousins-full-tree").getByText("Lineages split")).toBeVisible();
     await expect(page.locator("[data-testid^='taxon-trait-']").first()).toBeVisible();
     await page.getByTestId("cousins-rung-toggle-phylum").click();
     await expect(page.getByTestId("cousins-rung-toggle-phylum")).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByText("Shared trunk").first()).toBeVisible();
-    await expect(page.getByTestId("taxon-trait-chordata")).toBeVisible();
+    await expect(page.getByTestId("cousins-full-tree").getByText("Shared trunk")).toBeVisible();
+    await expect(page.getByTestId("cousins-full-tree").getByTestId("taxon-trait-chordata")).toBeVisible();
     const chip = page.locator("[data-testid^='cousins-branch-']").first();
     if (await chip.count()) {
       const chipBox = await chip.boundingBox();

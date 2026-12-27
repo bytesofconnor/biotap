@@ -7,10 +7,11 @@ import type { Species } from "@/domain/types";
 
 type Props = {
   species: Species | null;
+  detailed?: boolean;
   onClose: () => void;
 };
 
-export function ConnectionsPeek({ species, onClose }: Props) {
+export function ConnectionsPeek({ species, detailed = false, onClose }: Props) {
   if (!species) return null;
   const silhouette = connectionsSilhouetteFor(species);
 
@@ -38,27 +39,34 @@ export function ConnectionsPeek({ species, onClose }: Props) {
           ×
         </button>
       </div>
-      <div className="relative mx-3 mt-2 h-[min(28vh,168px)] overflow-hidden rounded-[16px] bg-[#0c1611]">
-        {species.media.model3dUrl ? (
-          <LazySpecimenViewer3D
-            speciesId={species.id}
-            modelUrl={species.media.model3dUrl}
-            photoUrl={species.media.photoUrl}
-            commonName={species.commonName}
-            enabled
-            inspect
-            onInspect={() => undefined}
-            hideInspectBadge
-            fill
-            pageScroll
-          />
-        ) : (
-          <div className="grid h-full place-items-center text-[var(--accent-brass)]">
-            <ConnectionsTaxonGlyph kind={silhouette} />
-            <p className="mt-1 text-xs tracking-[0.08em] text-[var(--ink-muted)]">{silhouette.toUpperCase()}</p>
-          </div>
-        )}
-      </div>
+      {detailed ? (
+        <div className="relative mx-3 mt-2 h-[min(28vh,168px)] overflow-hidden rounded-[16px] bg-[#0c1611]">
+          {species.media.model3dUrl ? (
+            <LazySpecimenViewer3D
+              speciesId={species.id}
+              modelUrl={species.media.model3dUrl}
+              photoUrl={species.media.photoUrl}
+              commonName={species.commonName}
+              enabled
+              inspect
+              onInspect={() => undefined}
+              hideInspectBadge
+              fill
+              pageScroll
+            />
+          ) : (
+            <div className="grid h-full place-items-center text-[var(--accent-brass)]">
+              <ConnectionsTaxonGlyph kind={silhouette} />
+              <p className="mt-1 text-xs tracking-[0.08em] text-[var(--ink-muted)]">{silhouette.toUpperCase()}</p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="mx-3 mt-2 flex items-center gap-2 rounded-[16px] bg-[#0c1611] px-3 py-2 text-[var(--accent-brass)]">
+          <ConnectionsTaxonGlyph kind={silhouette} />
+          <p className="text-xs tracking-[0.08em] text-[var(--ink-muted)]">{silhouette.toUpperCase()} · Inspect for 3D</p>
+        </div>
+      )}
       <p className="px-3 py-3 text-sm leading-snug text-[var(--ink-secondary)]">{species.fieldHook}</p>
     </aside>
   );

@@ -388,7 +388,6 @@ function CousinsGameReady() {
           <button
             type="button"
             data-testid="cousins-choice-cousins"
-            aria-label={`${COUSINS_CHOICE_COPY.cousins.title}, ${COUSINS_CHOICE_COPY.cousins.subtitle}`}
             className="cousins-choice inline-flex min-h-[4.25rem] cursor-pointer flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] px-2 py-2 text-center text-[var(--ink-primary)]"
             onClick={() => choose("cousins")}
           >
@@ -400,7 +399,6 @@ function CousinsGameReady() {
           <button
             type="button"
             data-testid="cousins-choice-twins"
-            aria-label={`${COUSINS_CHOICE_COPY.twins.title}, ${COUSINS_CHOICE_COPY.twins.subtitle}`}
             className="cousins-choice inline-flex min-h-[4.25rem] cursor-pointer flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] px-2 py-2 text-center text-[var(--ink-primary)]"
             onClick={() => choose("twins")}
           >
