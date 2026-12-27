@@ -50,6 +50,9 @@ describe("auth session reset", () => {
     });
     window.localStorage.setItem("biotap:v1:tutorialDone", "1");
     window.localStorage.setItem("biotap:v1:atlas", "[]");
+    window.localStorage.setItem("biotap_life_list_v1", "[]");
+    window.localStorage.setItem("biotap.packs.stats.v1", "{}");
+    window.localStorage.setItem("biotap.latLines", "1");
     window.sessionStorage.setItem("biotap:v1:playSession", "{}");
 
     const previousKey = getPlayerKey();
@@ -58,6 +61,9 @@ describe("auth session reset", () => {
     expect(loadRuns()).toEqual([]);
     expect(loadDisplayName()).toBe("Naturalist");
     expect(window.localStorage.getItem("biotap:v1:atlas")).toBeNull();
+    expect(window.localStorage.getItem("biotap_life_list_v1")).toBeNull();
+    expect(window.localStorage.getItem("biotap.packs.stats.v1")).toBeNull();
+    expect(window.localStorage.getItem("biotap.latLines")).toBe("1");
     expect(window.localStorage.getItem("biotap:v1:tutorialDone")).toBe("1");
     expect(loadSettings().muted).toBe(true);
     expect(window.sessionStorage.getItem("biotap:v1:playSession")).toBeNull();

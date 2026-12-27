@@ -9,7 +9,17 @@ const KEEP_LOCAL_KEYS = new Set([
   "biotap:v1:googlePromptDismissed",
   "biotap:v1:cousinsRulesSeen",
   "biotap:v1:cousinsPreferPhoto",
+  "biotap.flightPackReadyAt",
+  "biotap.flightPackCount",
+  "biotap.latLines",
+  "biotap.earthForces",
+  "biotap.specimen.hintSeen",
 ]);
+
+function isAccountScopedKey(key: string): boolean {
+  if (KEEP_LOCAL_KEYS.has(key)) return false;
+  return key.startsWith("biotap:") || key.startsWith("biotap.") || key.startsWith("biotap_");
+}
 
 const PLAYER_KEY = "biotap:v1:player";
 
@@ -59,14 +69,14 @@ export function clearAccountScopedLocalState(): void {
   for (let index = 0; index < window.localStorage.length; index += 1) {
     const key = window.localStorage.key(index);
     if (!key) continue;
-    if (key.startsWith("biotap:") && !KEEP_LOCAL_KEYS.has(key)) localKeys.push(key);
+    if (isAccountScopedKey(key)) localKeys.push(key);
   }
   for (const key of localKeys) window.localStorage.removeItem(key);
 
   const sessionKeys: string[] = [];
   for (let index = 0; index < window.sessionStorage.length; index += 1) {
     const key = window.sessionStorage.key(index);
-    if (key?.startsWith("biotap:") || key?.startsWith("biotap.")) sessionKeys.push(key);
+    if (key && isAccountScopedKey(key)) sessionKeys.push(key);
   }
   for (const key of sessionKeys) window.sessionStorage.removeItem(key);
 

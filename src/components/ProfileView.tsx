@@ -201,13 +201,19 @@ export function ProfileView() {
             />
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-baseline gap-1.5" data-testid="profile-identity-row">
-                <h1 className="min-w-0 max-w-[calc(100%-3.25rem)] break-words font-serif text-[1.45rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
-                  {displayName}
-                </h1>
-                {displayNameContainsTag(displayName, naturalistTag) ? null : (
-                  <span className="tnum shrink-0 text-[length:var(--text-xs)] font-semibold tracking-[0.04em] text-[var(--ink-muted)]">
-                    #{naturalistTag}
-                  </span>
+                {displayNameContainsTag(displayName, naturalistTag) ? (
+                  <h1 className="min-w-0 break-words font-serif text-[1.45rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
+                    {displayName}
+                  </h1>
+                ) : (
+                  <>
+                    <h1 className="min-w-0 max-w-[calc(100%-3.25rem)] break-words font-serif text-[1.45rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
+                      {displayName}
+                    </h1>
+                    <span className="tnum shrink-0 text-[length:var(--text-xs)] font-semibold tracking-[0.04em] text-[var(--ink-muted)]">
+                      #{naturalistTag}
+                    </span>
+                  </>
                 )}
               </div>
               <p className="mt-1 text-xs leading-snug text-[var(--ink-muted)]">{realmLine}</p>
