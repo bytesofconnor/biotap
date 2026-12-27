@@ -130,6 +130,15 @@ function PracticeIcon() {
   );
 }
 
+function ScanIcon() {
+  return (
+    <NavIcon>
+      <path d="M4.2 7.1V4.8h2.3M15.8 4.8h2.3v2.3M18.1 12.9v2.3h-2.3M6.5 15.2H4.2v-2.3" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+      <circle cx="10" cy="10" r="2.35" stroke="currentColor" strokeWidth="1.4" />
+    </NavIcon>
+  );
+}
+
 function AtlasIcon() {
   return (
     <NavIcon>
@@ -324,6 +333,13 @@ export function FieldJournalDrawer({
       label: "Field Atlas",
       subtitle: atlasSubtitle(discovered, total),
       icon: <AtlasIcon />,
+    },
+    {
+      id: "scan",
+      href: "/scan",
+      label: "Bio-Scanner",
+      subtitle: "Identify a wildlife photo",
+      icon: <ScanIcon />,
     },
     { id: "groups", href: "/groups", label: "Groups", subtitle: "Play with friends", icon: <GroupsIcon /> },
     { id: "profile", href: "/profile", label: "Profile", subtitle: "Scores & archive", icon: <ProfileIcon /> },
