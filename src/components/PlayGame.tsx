@@ -622,7 +622,7 @@ function PlayGameReady(props: Props) {
   useEffect(() => {
     const sync = () => {
       setViewportWidth(window.innerWidth);
-      const nextHeight = window.innerHeight;
+      const nextHeight = Math.round(window.visualViewport?.height ?? window.innerHeight);
       setViewportHeight(nextHeight);
       if (isSheetDetent(sheetRef.current.state)) {
         const snapped = sheetDetentHeights(nextHeight)[sheetRef.current.state];
@@ -632,7 +632,11 @@ function PlayGameReady(props: Props) {
     };
     sync();
     window.addEventListener("resize", sync);
-    return () => window.removeEventListener("resize", sync);
+    window.visualViewport?.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("resize", sync);
+      window.visualViewport?.removeEventListener("resize", sync);
+    };
   }, []);
 
   useEffect(() => {
@@ -789,7 +793,9 @@ function PlayGameReady(props: Props) {
           setSheet(next);
           if (isSheetDetent(next.state)) {
             lastSheetRef.current = next.state;
-            const nextHeight = sheetDetentHeights(window.innerHeight)[next.state];
+            const nextHeight = sheetDetentHeights(
+              Math.round(window.visualViewport?.height ?? window.innerHeight),
+            )[next.state];
             sheetHeightRef.current = nextHeight;
             setSheetHeight(nextHeight);
           }
@@ -1686,7 +1692,11 @@ function PlayGameReady(props: Props) {
           }`}
         >
           {revealed && currentGuess && reveal && !isMobile && beat2Open && whyHereRound && (
-            <div ref={whyHereCardRef} data-testid="why-here-card" className="why-here-card min-w-0 max-w-full text-left">
+            <div
+              ref={whyHereCardRef}
+              data-testid="why-here-card"
+              className="why-here-card flex min-h-0 min-w-0 max-w-full flex-col overflow-hidden text-left"
+            >
               <WhyHereBeat
                 speciesName={species.commonName}
                 percent={currentGuess.percent}
@@ -1947,7 +1957,7 @@ function PlayGameReady(props: Props) {
           tabIndex={0}
           role="region"
           aria-label="Why Here choices"
-          className="why-here-card fixed left-3 right-3 z-40 max-h-[min(56dvh,calc(100dvh-11.5rem))] overflow-y-auto rounded-[1.25rem] border border-white/12 bg-[rgba(10,19,15,0.92)] p-3 shadow-[0_-18px_50px_rgba(0,0,0,0.45)] backdrop-blur-md"
+          className="why-here-card fixed left-3 right-3 z-40 flex max-h-[min(72dvh,calc(100dvh-11.5rem))] flex-col overflow-hidden rounded-[1.25rem] border border-white/12 bg-[rgba(10,19,15,0.92)] p-3 shadow-[0_-18px_50px_rgba(0,0,0,0.45)] backdrop-blur-md"
           style={{ bottom: `calc(${MOBILE_DOCK_CLEARANCE}px + env(safe-area-inset-bottom))` }}
         >
           <WhyHereBeat
@@ -2018,26 +2028,36 @@ function PlayGameReady(props: Props) {
           </div>
 
           {sheetPeek ? (
-            <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden px-1 pb-1">
-              <RevealOutcome
-                compact
-                percent={currentGuess.percent}
-                points={currentGuess.points}
-                reveal={reveal}
-                hook={speciesHabitatHook(species.whyHere)}
-                communityCopy={revealed ? communityCopy : null}
-              />
-              <button
-                type="button"
-                onClick={nextRound}
-                className="btn-primary inline-flex h-11 min-h-11 w-full cursor-pointer items-center justify-center rounded-xl px-3 text-sm"
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-1">
+              <div
+                data-testid="field-note-peek-scroll"
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2"
               >
-                {tutorialActive
-                  ? "Start Daily 5 →"
-                  : roundIndex >= puzzle.rounds.length - 1
-                    ? "See Score →"
-                    : "Next Round →"}
-              </button>
+                <RevealOutcome
+                  compact
+                  percent={currentGuess.percent}
+                  points={currentGuess.points}
+                  reveal={reveal}
+                  hook={speciesHabitatHook(species.whyHere)}
+                  communityCopy={revealed ? communityCopy : null}
+                />
+              </div>
+              <div
+                data-testid="field-note-peek-footer"
+                className="relative z-[1] shrink-0 bg-[var(--surface-card)] pt-2 pb-1"
+              >
+                <button
+                  type="button"
+                  onClick={nextRound}
+                  className="btn-primary inline-flex h-11 min-h-11 w-full cursor-pointer items-center justify-center rounded-xl px-3 text-sm"
+                >
+                  {tutorialActive
+                    ? "Start Daily 5 →"
+                    : roundIndex >= puzzle.rounds.length - 1
+                      ? "See Score →"
+                      : "Next Round →"}
+                </button>
+              </div>
             </div>
           ) : (
             <>

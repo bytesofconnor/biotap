@@ -98,6 +98,72 @@ test.describe("Why Here second beat", () => {
     });
   }
 
+  test("answered See pin reveal never overlaps the explanation at 390x664", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await seedPlay(page);
+    await page.goto("/play?specimen=addax");
+    await openGlobe(page);
+    await dropPin(page);
+    await page.locator('.why-here-option[data-correct="true"]').click();
+    await expect(page.getByTestId("why-here-beat")).toHaveAttribute("data-why-here-outcome", "correct");
+    const insight = page.getByTestId("why-here-insight");
+    const continueBtn = page.getByTestId("why-here-continue");
+    await expect(insight).toBeVisible();
+    await expect(continueBtn).toBeVisible();
+    await expect
+      .poll(async () =>
+        insight.evaluate((el) => {
+          const scroll = document.querySelector("[data-testid='why-here-scroll']");
+          if (!scroll) return false;
+          const ir = el.getBoundingClientRect();
+          const sr = scroll.getBoundingClientRect();
+          return ir.top >= sr.top - 0.5 && ir.bottom <= sr.bottom + 0.5;
+        }),
+      )
+      .toBe(true);
+    const metrics = await page.evaluate(() => {
+      const insightEl = document.querySelector("[data-testid='why-here-insight']");
+      const btn = document.querySelector("[data-testid='why-here-continue']");
+      const card = document.querySelector("[data-testid='why-here-card']");
+      const scroll = document.querySelector("[data-testid='why-here-scroll']");
+      const footer = document.querySelector("[data-testid='why-here-footer']");
+      if (!insightEl || !btn || !card || !scroll || !footer) return null;
+      const ir = insightEl.getBoundingClientRect();
+      const br = btn.getBoundingClientRect();
+      const cr = card.getBoundingClientRect();
+      const sr = scroll.getBoundingClientRect();
+      const fr = footer.getBoundingClientRect();
+      const overlapX = Math.min(ir.right, br.right) - Math.max(ir.left, br.left);
+      const overlapY = Math.min(ir.bottom, br.bottom) - Math.max(ir.top, br.top);
+      return {
+        overlap: overlapX > 0.5 && overlapY > 0.5,
+        insightAboveButton: ir.bottom <= br.top + 0.5,
+        insightFullyReadable: ir.top >= sr.top - 0.5 && ir.bottom <= sr.bottom + 0.5,
+        footerBelowScroll: fr.top >= sr.bottom - 0.5,
+        btnInCard: br.top >= cr.top - 0.5 && br.bottom <= cr.bottom + 0.5,
+        btnInViewport: br.bottom <= window.innerHeight + 0.5 && br.top >= -0.5,
+        btnHeight: br.height,
+        insightText: (insightEl.textContent || "").trim(),
+      };
+    });
+    expect(metrics).toBeTruthy();
+    expect(metrics!.overlap).toBeFalsy();
+    expect(metrics!.insightAboveButton).toBeTruthy();
+    expect(metrics!.insightFullyReadable).toBeTruthy();
+    expect(metrics!.footerBelowScroll).toBeTruthy();
+    expect(metrics!.btnInCard).toBeTruthy();
+    expect(metrics!.btnInViewport).toBeTruthy();
+    expect(metrics!.btnHeight).toBeGreaterThanOrEqual(44);
+    expect(metrics!.insightText.length).toBeGreaterThan(12);
+    await expect(continueBtn).toBeEnabled();
+    await page.screenshot({
+      path: path.join(ARTIFACT_DIR, "why-here-answered-390x664.png"),
+      animations: "disabled",
+    });
+    await continueBtn.click();
+    await expect(page.getByRole("button", { name: /Next Round|See Score/i })).toBeVisible();
+  });
+
   test("tapping the correct driver earns Field Instinct and continues", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedPlay(page);
