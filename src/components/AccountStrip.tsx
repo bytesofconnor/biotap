@@ -4,6 +4,8 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
+import { FieldActionButton } from "@/components/field/FieldActionButton";
+import { useFieldToast } from "@/components/field/fieldToast";
 import { DISPLAY_NAME_MAX, saveDisplayName } from "@/lib/storage";
 import { convexConfigured } from "@/lib/storage";
 
@@ -15,6 +17,7 @@ function LiveAccountStrip() {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
+  const { showToast } = useFieldToast();
 
   if (!isAuthenticated || !current) return null;
 
@@ -39,6 +42,13 @@ function LiveAccountStrip() {
                   .then((name) => {
                     saveDisplayName(name);
                     setEditing(false);
+                    showToast({ message: "Name saved", tone: "success" });
+                  })
+                  .catch((caught: unknown) => {
+                    showToast({
+                      message: caught instanceof Error ? caught.message : "Could not save that name.",
+                      tone: "error",
+                    });
                   })
                   .finally(() => setPending(false));
               }}
@@ -53,9 +63,14 @@ function LiveAccountStrip() {
                 onChange={(event) => setDraft(event.target.value)}
                 className="min-h-11 min-w-0 flex-1 rounded-xl border border-[var(--border-control)] bg-black/20 px-3 text-[var(--ink-primary)]"
               />
-              <button type="submit" disabled={pending} className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm">
-                Save
-              </button>
+              <FieldActionButton
+                type="submit"
+                idleLabel="Save"
+                pendingLabel="Saving…"
+                successLabel="Saved"
+                phase={pending ? "pending" : "idle"}
+                disabled={pending}
+              />
               <button
                 type="button"
                 onClick={() => setEditing(false)}
@@ -88,13 +103,16 @@ function LiveAccountStrip() {
             Edit name
           </button>
         ) : null}
-        <button
-          type="button"
-          onClick={() => void signOut()}
-          className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
-        >
-          Sign out
-        </button>
+        <FieldActionButton
+          variant="ghost"
+          idleLabel="Sign out"
+          pendingLabel="Signing out…"
+          successLabel="Signed out"
+          onAction={async () => {
+            await signOut();
+            showToast({ message: "Signed out", tone: "success" });
+          }}
+        />
       </div>
     </section>
   );

@@ -26,6 +26,10 @@
   --accent-emerald: #4CD68A;       /* 9.92:1 on #0C1611 */
   --accent-emerald-tint: rgba(76, 214, 138, 0.14);
   --ink-on-emerald: #06150D;       /* 10.08:1 on #4CD68A */
+  --accent-coral: #E07A6A;         /* 6.29:1 on #0C1611 */
+  --accent-coral-hover: #F0A090;   /* 8.90:1 on #0C1611 */
+  --accent-coral-tint: rgba(224, 122, 106, 0.16);
+  --ink-on-coral: #1A0C0A;         /* 6.51:1 on #E07A6A */
   --track-bg: #1B2C23;
   --track-border: #3D5446;
 

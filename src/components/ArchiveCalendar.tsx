@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { FieldActionButton } from "@/components/field/FieldActionButton";
+import { useFieldToast } from "@/components/field/fieldToast";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { getSpecies } from "@/data";
 import {
@@ -219,6 +221,7 @@ function ArchiveDaySheet({
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const { showToast } = useFieldToast();
   if (!date || !status) return null;
   const puzzleNumber = puzzleNumberForDate(date);
   const monthDay = formatArchiveDayLabel(date);
@@ -241,6 +244,7 @@ function ArchiveDaySheet({
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
+    showToast({ message: "Results copied", tone: "copy" });
   };
 
   return (
@@ -300,13 +304,12 @@ function ArchiveDaySheet({
               })}
             </ol>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 py-2 text-sm"
-                onClick={() => void share()}
-              >
-                {copied ? "Copied ✓" : "Share card"}
-              </button>
+              <FieldActionButton
+                idleLabel={copied ? "Copied ✓" : "Share card"}
+                pendingLabel="Copying…"
+                successLabel="Copied ✓"
+                onAction={share}
+              />
               <Link
                 href={practiceHref}
                 className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 py-2 text-sm"

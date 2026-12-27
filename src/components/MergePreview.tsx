@@ -2,6 +2,8 @@
 
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useState, useSyncExternalStore } from "react";
+import { FieldActionButton } from "@/components/field/FieldActionButton";
+import { useFieldToast } from "@/components/field/fieldToast";
 import { api } from "../../convex/_generated/api";
 import {
   collectGuestClaimPayload,
@@ -36,6 +38,7 @@ function LiveMergePreview() {
   const claim = useMutation(api.users.claimGuestProgress);
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
+  const { showToast } = useFieldToast();
   const hasLocal = useSyncExternalStore(subscribe, localGuestHasProgress, () => false);
   const dismissed = useSyncExternalStore(
     subscribe,
@@ -60,23 +63,31 @@ function LiveMergePreview() {
         Official Daily 5 finishes already saved to your account stay as they were.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          type="button"
+        <FieldActionButton
+          idleLabel="Bring progress along"
+          pendingLabel="Bringing progress along…"
+          successLabel="Progress brought along"
+          phase={pending ? "pending" : "idle"}
           disabled={pending}
-          onClick={() => {
+          onAction={async () => {
             setPending(true);
             const payload = collectGuestClaimPayload();
-            void claim(payload)
-              .then(() => {
-                markGuestClaimed(payload.guestId);
-                setDone(true);
-              })
-              .finally(() => setPending(false));
+            try {
+              await claim(payload);
+              markGuestClaimed(payload.guestId);
+              setDone(true);
+              showToast({ message: "Progress brought along", tone: "success" });
+            } catch (caught) {
+              showToast({
+                message: caught instanceof Error ? caught.message : "Could not bring that progress along.",
+                tone: "error",
+              });
+              throw caught;
+            } finally {
+              setPending(false);
+            }
           }}
-          className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
-        >
-          {pending ? "Bringing progress along…" : "Bring progress along"}
-        </button>
+        />
         <button
           type="button"
           onClick={() => dismissMergePreview(guestId)}

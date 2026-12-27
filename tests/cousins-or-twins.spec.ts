@@ -120,8 +120,10 @@ test.describe("Relatives or Lookalikes face-off", () => {
     await expect(page.getByTestId("cousins-cladogram")).toBeVisible();
     const explore = page.getByTestId("cousins-explore-tree");
     await expect(explore).toBeVisible();
-    const exploreBox = await explore.boundingBox();
-    expect(exploreBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    // The reveal card scales in from 0.98, so wait for the resting 44px target.
+    await expect
+      .poll(async () => (await explore.boundingBox())?.height ?? 0)
+      .toBeGreaterThanOrEqual(44);
     await expect(explore).toHaveAttribute("aria-expanded", "false");
     await expect
       .poll(async () => (await page.getByTestId("cousins-full-tree").boundingBox())?.height ?? 0)

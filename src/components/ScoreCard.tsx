@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { FieldActionButton } from "@/components/field/FieldActionButton";
+import { useFieldToast } from "@/components/field/fieldToast";
 import { NextDailyMode } from "@/components/NextDailyMode";
 import { GoogleSignInCard } from "@/components/GoogleSignInCard";
 import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
@@ -44,6 +46,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
   const [viewportWidth, setViewportWidth] = useState(1024);
   const [pngBlob, setPngBlob] = useState<Blob | null>(null);
   const [copied, setCopied] = useState(false);
+  const { showToast } = useFieldToast();
   const format: ShareCardFormat = defaultShareFormat(viewportWidth);
 
   const summary = useMemo(
@@ -137,6 +140,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
     await copyTextToClipboard(shareText);
     markCopied();
     toast("Copied!");
+    showToast({ message: "Results copied", tone: "copy" });
   };
 
   const shareResult = async () => {
@@ -144,10 +148,12 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
     if (outcome === "aborted") return;
     if (outcome === "shared") {
       toast("Shared");
+      showToast({ message: "Results shared", tone: "success" });
       return;
     }
     markCopied();
     toast("Copied!");
+    showToast({ message: "Results copied", tone: "copy" });
   };
 
   const challengeFriend = async () => {
@@ -157,8 +163,14 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
       totalScore: result.totalScore,
     });
     const outcome = await shareChallengeLink(token);
-    if (outcome === "copied") toast(CHALLENGE_COPIED_TOAST);
-    if (outcome === "shared") toast("Challenge shared");
+    if (outcome === "copied") {
+      toast(CHALLENGE_COPIED_TOAST);
+      showToast({ message: "Challenge link copied", tone: "copy" });
+    }
+    if (outcome === "shared") {
+      toast("Challenge shared");
+      showToast({ message: "Challenge shared", tone: "success" });
+    }
   };
 
   const savePng = () => {
@@ -168,6 +180,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
     }
     downloadShareCard(pngBlob);
     toast("Saved score card PNG");
+    showToast({ message: "Score card saved", tone: "success" });
   };
 
   return (
@@ -302,16 +315,17 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
           >
             Share
           </button>
-          <button
-            type="button"
-            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-[#e6a84c]/50 px-4 py-2 text-sm text-[#e6a84c]"
-            onClick={() => void copyScore()}
+          <FieldActionButton
+            variant="ghost"
+            className="border-[#e6a84c]/50 text-[#e6a84c]"
+            idleLabel="Copy score"
+            pendingLabel="Copying…"
+            successLabel="Copied!"
             aria-label={copied ? "Copied!" : "Copy score"}
             aria-live="polite"
             data-testid="copy-score"
-          >
-            {copied ? "Copied!" : "Copy score"}
-          </button>
+            onAction={copyScore}
+          />
           <button
             type="button"
             className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-[#e6a84c]/50 px-4 py-2 text-sm text-[#e6a84c]"

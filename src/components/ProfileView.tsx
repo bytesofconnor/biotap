@@ -6,6 +6,8 @@ import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
 import { careerRankCrestId } from "@/components/art/artIds";
 import { ArchiveCalendar } from "@/components/ArchiveCalendar";
 import { AccountDataPanel } from "@/components/AccountDataPanel";
+import { FieldActionButton } from "@/components/field/FieldActionButton";
+import { useFieldToast } from "@/components/field/fieldToast";
 import { FieldDossierEditor } from "@/components/FieldDossierEditor";
 import { FieldEmblem } from "@/components/FieldEmblem";
 import { FieldLogStrip } from "@/components/MasteryDashboard";
@@ -111,7 +113,7 @@ export function ProfileView() {
   const [editing, setEditing] = useState(false);
   const [dossierOpen, setDossierOpen] = useState(false);
   const [draft, setDraft] = useState(displayName);
-  const [copied, setCopied] = useState(false);
+  const { showToast } = useFieldToast();
   const cousinsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyCousinsSnapshot, () => EMPTY_COUSINS);
   const transectRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyTransectSnapshot, () => EMPTY_TRANSECT);
   const connectionsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyConnectionsSnapshot, () => EMPTY_CONNECTIONS);
@@ -132,7 +134,14 @@ export function ProfileView() {
   }, []);
 
   const commitName = () => {
-    void saveProfileEverywhere({ displayName: draft });
+    void saveProfileEverywhere({ displayName: draft })
+      .then(() => showToast({ message: "Name saved", tone: "success" }))
+      .catch((caught: unknown) => {
+        showToast({
+          message: caught instanceof Error ? caught.message : "Could not save that name.",
+          tone: "error",
+        });
+      });
     setEditing(false);
   };
 
@@ -148,19 +157,15 @@ export function ProfileView() {
       origin: typeof window === "undefined" ? undefined : window.location.origin,
     });
 
-  const markCopied = () => {
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
-  };
-
   const copySummary = async () => {
     await copyTextToClipboard(profileShareText());
-    markCopied();
+    showToast({ message: "Summary copied", tone: "copy" });
   };
 
   const shareSummary = async () => {
     const outcome = await sharePlainText(profileShareText());
-    if (outcome === "copied") markCopied();
+    if (outcome === "copied") showToast({ message: "Summary copied", tone: "copy" });
+    if (outcome === "shared") showToast({ message: "Summary shared", tone: "success" });
   };
 
   const next = profile.career.next;
@@ -605,23 +610,30 @@ export function ProfileView() {
           <h2 className="font-serif text-[length:var(--text-lg)]">Shareable field card</h2>
           <SharePreview displayName={displayName} profile={profile} crestId={crestId} />
           <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => void shareSummary()}
-              className="btn-primary inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm"
-            >
-              <ShareIcon />
-              Share
-            </button>
-            <button
-              type="button"
-              onClick={() => void copySummary()}
-              className="btn-ghost inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm"
-              aria-label={copied ? "Copied!" : "Copy Summary"}
-            >
-              <CopyIcon />
-              {copied ? "Copied!" : "Copy Summary"}
-            </button>
+            <FieldActionButton
+              idleLabel={
+                <>
+                  <ShareIcon />
+                  Share
+                </>
+              }
+              pendingLabel="Sharing…"
+              successLabel="Shared"
+              onAction={shareSummary}
+            />
+            <FieldActionButton
+              variant="ghost"
+              idleLabel={
+                <>
+                  <CopyIcon />
+                  Copy Summary
+                </>
+              }
+              pendingLabel="Copying…"
+              successLabel="Copied!"
+              aria-label="Copy Summary"
+              onAction={copySummary}
+            />
           </div>
         </section>
       </div>
