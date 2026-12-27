@@ -88,6 +88,7 @@ test.describe("game UX polish", () => {
     await page.getByTestId("cousins-choice-cousins").click();
     await expect(page.getByTestId("cousins-reveal")).toBeVisible();
     await expect(page.getByTestId("cousins-cladogram")).toBeVisible();
+    await expect(page.getByTestId("cousins-reveal")).toContainText(/Close family|Distant branches/);
     await page.reload();
     await expect(page.getByTestId("cousins-reveal")).toBeVisible();
     await expect(page.getByTestId("cousins-progress")).toHaveText("1 / 5");
@@ -108,11 +109,11 @@ test.describe("game UX polish", () => {
     expect((nextBox?.y ?? 0) + (nextBox?.height ?? 0)).toBeLessThanOrEqual(845);
   });
 
-  test("home hub reflects field-mode progress and desktop nav includes Cousins", async ({ page }) => {
+  test("home hub reflects field-mode progress and desktop nav includes Relatives", async ({ page }) => {
     await seedFresh(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
-    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Cousins" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Relatives" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Play today’s grid/ })).toBeVisible();
   });
 });

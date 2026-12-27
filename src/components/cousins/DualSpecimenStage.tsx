@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { CousinsInspect } from "@/components/cousins/CousinsInspect";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { SpecimenTurntable } from "@/components/cousins/SpecimenTurntable";
@@ -13,12 +13,29 @@ type Props = {
   roundIndex: number;
 };
 
+const PHOTO_PREF_KEY = "biotap:v1:cousinsPreferPhoto";
+const photoPrefListeners = new Set<() => void>();
+
+function subscribePhotoPref(listener: () => void) {
+  photoPrefListeners.add(listener);
+  return () => photoPrefListeners.delete(listener);
+}
+
+function readPhotoPref() {
+  return window.localStorage.getItem(PHOTO_PREF_KEY) === "1";
+}
+
 export function DualSpecimenStage({ left, right, revealed, roundIndex }: Props) {
   const [spinToken, setSpinToken] = useState(0);
-  const [preferPhoto, setPreferPhoto] = useState(false);
+  const preferPhoto = useSyncExternalStore(subscribePhotoPref, readPhotoPref, () => false);
   const [hintGone, setHintGone] = useState(false);
   const [inspect, setInspect] = useState<Species | null>(null);
   const markHintGone = useCallback(() => setHintGone(true), []);
+
+  const choosePhoto = (next: boolean) => {
+    window.localStorage.setItem(PHOTO_PREF_KEY, next ? "1" : "0");
+    for (const listener of photoPrefListeners) listener();
+  };
 
   return (
     <section data-testid="cousins-stage" className="relative overflow-hidden rounded-[24px] border border-[var(--border-default)] bg-[#0b1410]">
@@ -30,7 +47,7 @@ export function DualSpecimenStage({ left, right, revealed, roundIndex }: Props) 
           className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-xs ${
             !preferPhoto ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-primary)]"
           }`}
-          onClick={() => setPreferPhoto(false)}
+          onClick={() => choosePhoto(false)}
         >
           3D
         </button>
@@ -41,7 +58,7 @@ export function DualSpecimenStage({ left, right, revealed, roundIndex }: Props) 
           className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-xs ${
             preferPhoto ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-primary)]"
           }`}
-          onClick={() => setPreferPhoto(true)}
+          onClick={() => choosePhoto(true)}
         >
           Photo
         </button>

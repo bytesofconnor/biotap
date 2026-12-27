@@ -190,7 +190,7 @@ export function SpecimenTurntable({
         pointer.current = null;
         if (!start || !onInspectRef.current) return;
         const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
-        if (moved < 8) onInspectRef.current();
+        if (moved < 12) onInspectRef.current();
       }}
     >
       {!photoOnly && !live ? (
@@ -216,9 +216,18 @@ export function SpecimenTurntable({
         </span>
       ) : null}
       {failed ? (
-        <span className="pointer-events-none absolute bottom-2 left-2 z-[2] rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
-          Photo view
-        </span>
+        <button
+          type="button"
+          data-testid={`cousins-3d-retry-${speciesId}`}
+          aria-label="Retry 3D specimen"
+          className="absolute bottom-2 left-2 z-[2] inline-flex min-h-11 cursor-pointer items-center rounded-full bg-black/55 px-3 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]"
+          onClick={(event) => {
+            event.stopPropagation();
+            setFailed(false);
+          }}
+        >
+          Photo view · Retry 3D
+        </button>
       ) : null}
     </div>
   );

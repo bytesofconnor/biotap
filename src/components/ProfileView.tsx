@@ -537,7 +537,7 @@ export function ProfileView() {
         <section className="topo-card rounded-[24px] p-4" data-testid="profile-field-modes">
           <h2 className="font-serif text-[length:var(--text-lg)]">Field modes</h2>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            BioConnections, Cousins or Twins, and Vertical Transect stay on this device first, then sync when the live field log is reachable.
+            BioConnections, Relatives or Lookalikes, and Vertical Transect stay on this device first, then sync when the live field log is reachable.
           </p>
           {cousinsRuns.length === 0 && transectRuns.length === 0 && connectionsRuns.length === 0 && syncedModeRuns.length === 0 ? (
             <p className="mt-3 text-sm text-[var(--ink-secondary)]">No field-mode finishes yet</p>
@@ -582,7 +582,7 @@ export function ProfileView() {
                     className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-1.5 text-sm"
                   >
                     <span className="tnum truncate text-[var(--ink-secondary)]">
-                      {run.dateKey} · {run.mode === "transect" ? "Vertical Transect" : run.mode === "connections" ? "BioConnections" : "Cousins or Twins"}
+                      {run.dateKey} · {run.mode === "transect" ? "Vertical Transect" : run.mode === "connections" ? "BioConnections" : "Relatives or Lookalikes"}
                       {syncedModeRuns.length > 0 ? " · synced" : ""}
                     </span>
                     <span className="tnum shrink-0 font-semibold text-[var(--accent-emerald)]">

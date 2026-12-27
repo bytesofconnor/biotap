@@ -1,5 +1,6 @@
 import { SPECIES_BY_ID } from "@/data/species";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
+import { cousinsTaxonomyIssues } from "@/domain/cousinsTaxonomy";
 import { hashString, mulberry32, puzzleNumberForDate, todayIso } from "@/domain/daily";
 
 export type CousinsAnswer = "cousins" | "twins";
@@ -58,7 +59,7 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     sharedTrait: "Upright black-and-white bodies built for deep cold-water dives",
     revealStory:
       "Emperor and king penguins are sister species in the same penguin family. Their shared ancestor was already a flightless ocean diver, and the two lineages later split between Antarctic ice and subantarctic islands.",
-    divergenceNote: "Same family (Spheniscidae)",
+    divergenceNote: "Same genus (Aptenodytes)",
   },
   {
     id: "king-magellanic-penguins",
@@ -98,10 +99,10 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     leftId: "vicuna",
     rightId: "guanaco",
     answer: "cousins",
-    hook: "High-Andes wild camelid lookalikes",
+    hook: "High-Andes wild camel lookalikes",
     sharedTrait: "Slender long-necked grazers with padded feet for mountain ground",
     revealStory:
-      "Vicuñas and guanacos are wild South American camelids from one mountain lineage. They still share the same family look after splitting into high-puna and wider Andean ranges.",
+      "Vicuñas and guanacos are wild South American camel-family grazers from one mountain lineage. They still share the same family look after splitting into high-puna and wider Andean ranges.",
     divergenceNote: "Same family (Camelidae)",
   },
   {
@@ -109,7 +110,7 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     leftId: "guanaco",
     rightId: "wild-bactrian-camel",
     answer: "cousins",
-    hook: "Desert and mountain camelids",
+    hook: "Desert and mountain camel cousins",
     sharedTrait: "Long-necked camel bodies with tough lips and padded feet",
     revealStory:
       "Guanacos and wild Bactrian camels sit on two branches of the camel family. Their shared ancestor already had the camel body plan before Old World and South American lines parted.",
@@ -135,7 +136,7 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     sharedTrait: "Sharp fox muzzles, thick coats, and alert pointed ears",
     revealStory:
       "Arctic foxes and fennec foxes are true fox cousins. One grew a compact cold-weather body; the other grew huge heat-shedding ears, but both kept the Vulpes fox plan.",
-    divergenceNote: "Same family (Canidae)",
+    divergenceNote: "Same genus (Vulpes)",
   },
   {
     id: "macaw-african-grey",
@@ -143,7 +144,7 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     rightId: "african-grey-parrot",
     answer: "cousins",
     hook: "Bright hook-billed parrot silhouettes",
-    sharedTrait: "Curved cracking bills, zygodactyl feet, and a climbing parrot stance",
+    sharedTrait: "Curved cracking bills, two-toes-forward, two-back gripping feet, and a climbing parrot stance",
     revealStory:
       "Scarlet macaws and African grey parrots share the parrot family toolkit: a hooked bill, clever feet, and a fruit-and-seed diet inherited from a common parrot ancestor.",
     divergenceNote: "Same family (Psittacidae)",
@@ -178,7 +179,7 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     hook: "Hopping marsupial body plans",
     sharedTrait: "Powerful hind legs, long tails, and a hopping grazer stance",
     revealStory:
-      "Red kangaroos and quokkas are macropod cousins. Both inherited the hopping marsupial body from a shared Australian kangaroo-family ancestor.",
+      "Red kangaroos and quokkas are kangaroo-family cousins. Both inherited the hopping pouched-mammal body from a shared Australian kangaroo-family ancestor.",
     divergenceNote: "Same family (Macropodidae)",
   },
   {
@@ -211,8 +212,8 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     hook: "Stocky bone crushing wild scavengers",
     sharedTrait: "Low, muscular scavenger builds with heavy jaws",
     revealStory:
-      "Tasmanian devils are marsupials; wolverines are placental weasel relatives. Both independently evolved a compact bone-crushing scavenger body for cold, harsh country.",
-    divergenceNote: "Marsupial vs placental mammal lineages",
+      "Tasmanian devils are pouched mammals; wolverines are live-bearing weasel relatives. Both independently evolved a compact bone-crushing scavenger body for cold, harsh country.",
+    divergenceNote: "Pouched vs live-bearing mammal lineages",
   },
   {
     id: "red-giant-pandas",
@@ -222,7 +223,7 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     hook: "Bamboo masked mountain tree climbers",
     sharedTrait: "Rounded faces, climbing paws, and a bamboo-heavy mountain diet",
     revealStory:
-      "Red pandas and giant pandas share a name and a bamboo habit, but they sit on separate carnivore branches. Each evolved a false-thumb grip and a plant-heavy diet on its own.",
+      "Red pandas and giant pandas share a name and a bamboo habit, but they sit on separate carnivore branches. Each evolved a wrist-bone grip that works like a thumb and a plant-heavy diet on its own.",
     divergenceNote: "Separate families (Ailuridae vs Ursidae)",
   },
   {
@@ -244,8 +245,8 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     hook: "Armored ambush reptile builds",
     sharedTrait: "Low armored bodies, long tails, and a sit-and-wait predator stance",
     revealStory:
-      "Komodo dragons are monitor lizards; saltwater crocodiles are crocodilians. Their armored ambush look is a shared reptile solution reached on separate branches of the reptile tree.",
-    divergenceNote: "Lizard vs crocodilian orders",
+      "Komodo dragons are monitor lizards; saltwater crocodiles are crocodile-line reptiles. Their armored ambush look is a shared reptile solution reached on separate branches of the reptile tree.",
+    divergenceNote: "Lizard vs crocodile-line orders",
   },
   {
     id: "koala-giant-panda",
@@ -255,8 +256,8 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     hook: "Round faced tree top chewers",
     sharedTrait: "Stout climbing bodies and a life spent chewing tough leaves or bamboo",
     revealStory:
-      "Koalas are marsupials; giant pandas are bears. Each independently evolved a slow, round-bodied climber that lives on a tough plant diet other mammals mostly skip.",
-    divergenceNote: "Marsupial vs placental bear lineage",
+      "Koalas are pouched mammals; giant pandas are bears. Each independently evolved a slow, round-bodied climber that lives on a tough plant diet other mammals mostly skip.",
+    divergenceNote: "Pouched mammal vs bear lineage",
   },
   {
     id: "albatross-bald-eagle",
@@ -277,7 +278,7 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     hook: "Hook beaked silent aerial hunters",
     sharedTrait: "Forward-facing hunter faces, hooked bills, and powerful grasping feet",
     revealStory:
-      "Owls and eagles both became aerial hunters with hooked bills and talons, yet they sit in different bird orders. The raptor toolkit was assembled twice.",
+      "Owls and eagles both became aerial hunters with hooked bills and grasping claws, yet they sit in different bird orders. The hunter toolkit was assembled twice.",
     divergenceNote: "Separated by distant bird orders (Strigiformes vs Accipitriformes)",
   },
   {
@@ -288,7 +289,7 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     hook: "Long legged ground running birds",
     sharedTrait: "Strong running legs and a life spent hunting or foraging on foot",
     revealStory:
-      "Roadrunners are cuckoo relatives; cassowaries are giant flightless ratites. Both independently became long-legged ground birds instead of everyday fliers.",
+      "Roadrunners are cuckoo relatives; cassowaries are giant flightless running birds. Both independently became long-legged ground birds instead of everyday fliers.",
     divergenceNote: "Separated by distant bird orders (Cuculiformes vs Casuariiformes)",
   },
   {
@@ -299,8 +300,8 @@ export const COUSINS_PAIRS: CousinsPair[] = [
     hook: "Streamlined freshwater river hunters",
     sharedTrait: "Dense fur, a swimming body, and a life spent hunting in rivers",
     revealStory:
-      "Platypuses are egg-laying monotremes; giant river otters are placental weasel relatives. Both independently became sleek freshwater hunters with waterproof coats.",
-    divergenceNote: "Monotreme vs placental mammal lineages",
+      "Platypuses are egg-laying mammals; giant river otters are live-bearing weasel relatives. Both independently became sleek freshwater hunters with waterproof coats.",
+    divergenceNote: "Egg-laying vs live-bearing mammal lineages",
   },
   {
     id: "leatherback-whale-shark",
@@ -348,6 +349,9 @@ export function cousinsCatalogIssues(): string[] {
     if (!pair.sharedTrait.trim()) issues.push(`${pair.id} missing sharedTrait`);
     if (!pair.revealStory.trim()) issues.push(`${pair.id} missing revealStory`);
     if (!pair.divergenceNote.trim()) issues.push(`${pair.id} missing divergenceNote`);
+    if (/\b\d+(\.\d+)?\s*(million|mya|myr)\b/i.test(`${pair.revealStory} ${pair.divergenceNote}`)) {
+      issues.push(`${pair.id} contains a fabricated million-year figure`);
+    }
 
     for (const speciesId of [pair.leftId, pair.rightId]) {
       if (!SPECIES_BY_ID[speciesId]) issues.push(`${pair.id} unknown species ${speciesId}`);
@@ -363,6 +367,7 @@ export function cousinsCatalogIssues(): string[] {
     }
   }
 
+  issues.push(...cousinsTaxonomyIssues(COUSINS_PAIRS));
   return issues;
 }
 
@@ -420,9 +425,11 @@ export function formatCousinsShareText(input: {
   guesses: Array<Pick<CousinsGuess, "correct">>;
 }): string {
   const maxScore = input.maxScore ?? COUSINS_DAILY_SIZE;
-  return [`BioTap Cousins or Twins #${input.puzzleNumber} · ${input.score}/${maxScore}`, cousinsShareEmojiRow(input.guesses)].join(
-    "\n",
-  );
+  return [
+    `BioTap Relatives or Lookalikes #${input.puzzleNumber} · ${input.score}/${maxScore}`,
+    cousinsShareEmojiRow(input.guesses),
+    "Close family or distant lookalikes",
+  ].join("\n");
 }
 
 export function readCousinsRuns(storage: Pick<Storage, "getItem"> | null | undefined): CousinsRun[] {
