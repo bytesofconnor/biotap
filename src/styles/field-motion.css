@@ -152,8 +152,10 @@
   cursor: not-allowed;
 }
 
-.field-action-btn[data-phase="success"] .field-action-btn-label,
-.field-action-btn[data-phase="pending"] .field-action-btn-label {
+.field-action-btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   white-space: nowrap;
 }
 
