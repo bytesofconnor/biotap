@@ -15,6 +15,8 @@ import { useFieldToast } from "@/components/field/fieldToast";
 import { FieldSpecimenCard } from "@/components/FieldSpecimenCard";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import { specimenPreviewQueue } from "@/data/specimenModels";
+import { prefetchSpecimenViewer } from "@/lib/prefetchSpecimenViewer";
+import { prefetchSpecimenModel, prefetchUpcomingSpecimenModels } from "@/lib/specimenModelCache";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { GlobeSettings } from "@/components/GlobeSettings";
@@ -740,6 +742,14 @@ function PlayGameReady(props: Props) {
     const image = new Image();
     image.src = upcoming.media.photoThumbUrl;
   }, [revealed, roundIndex, puzzle]);
+
+  useEffect(() => {
+    prefetchSpecimenViewer();
+    const urls = puzzle.rounds.map((item) => getSpecies(item.speciesId).media.model3dUrl);
+    const current = puzzle.rounds[roundIndex];
+    if (current) void prefetchSpecimenModel(getSpecies(current.speciesId).media.model3dUrl)?.catch(() => undefined);
+    prefetchUpcomingSpecimenModels(urls, roundIndex);
+  }, [puzzle, roundIndex]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
