@@ -63,6 +63,8 @@ async function playDailyFive(page: Page) {
     const choice = pair.answer === "cousins" ? "cousins-choice-cousins" : "cousins-choice-twins";
     await page.getByTestId(choice).click();
     await expect(page.getByTestId("cousins-reveal")).toBeVisible();
+    await expect(page.getByTestId("cousins-cladogram")).toBeVisible();
+    await expect(page.getByText("Look closely, then make your field call")).toHaveCount(0);
     await expect(page.getByTestId("cousins-next")).toBeVisible();
     await expect(page.getByTestId(`cousins-realm-${pair.leftId}`)).toBeVisible();
     await expect(page.getByTestId(`cousins-realm-${pair.rightId}`)).toBeVisible();
@@ -70,19 +72,24 @@ async function playDailyFive(page: Page) {
   }
   await expect(page.getByTestId("cousins-scorecard")).toBeVisible();
   await expect(page.getByRole("heading", { name: /field calls/ })).toBeInViewport();
-  await expect(page.getByTestId("cousins-share-preview")).toContainText("BioTap Cousins or Twins #");
+  await expect(page.getByTestId("cousins-share-preview")).toContainText("BioTap Relatives or Lookalikes #");
   await expect(page.getByTestId("cousins-share-preview")).toContainText("5/5");
 }
 
-test.describe("Cousins or Twins face-off", () => {
+test.describe("Relatives or Lookalikes face-off", () => {
   for (const viewport of VIEWPORTS) {
     test(`plays a Daily 5 at ${viewport.name}px without overflow or dead cursors`, async ({ page }) => {
       await seedFresh(page);
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/cousins", { waitUntil: "domcontentloaded" });
-      await expect(page.getByRole("heading", { name: "Cousins or Twins?" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Relatives or Lookalikes?" })).toBeVisible();
       await expect(page.getByTestId("cousins-choice-cousins")).toBeVisible();
       await expect(page.getByTestId("cousins-choice-twins")).toBeVisible();
+      await expect(page.getByTestId("cousins-choice-cousins")).toContainText("Close family · Inherited trait");
+      await expect(page.getByTestId("cousins-choice-twins")).toContainText("Distant branches · Evolved separately");
+      const cousinsBg = await page.getByTestId("cousins-choice-cousins").evaluate((el) => getComputedStyle(el).backgroundColor);
+      const twinsBg = await page.getByTestId("cousins-choice-twins").evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(cousinsBg).toBe(twinsBg);
 
       const cousinsBox = await page.getByTestId("cousins-choice-cousins").boundingBox();
       const twinsBox = await page.getByTestId("cousins-choice-twins").boundingBox();
@@ -96,6 +103,8 @@ test.describe("Cousins or Twins face-off", () => {
       await playDailyFive(page);
       await assertNoHorizontalOverflow(page);
       await assertButtonsUsePointer(page);
+      const scorecard = await page.getByTestId("cousins-scorecard").boundingBox();
+      expect((scorecard?.x ?? 0) + (scorecard?.width ?? 0)).toBeLessThanOrEqual(viewport.width + 1);
 
       const stored = await page.evaluate(() => window.localStorage.getItem("biotap:v1:cousinsRuns"));
       expect(stored).toBeTruthy();
@@ -103,12 +112,65 @@ test.describe("Cousins or Twins face-off", () => {
     });
   }
 
+  test("explore full tree expands the verified ladder at 390px", async ({ page }) => {
+    await seedFresh(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/cousins", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("cousins-choice-cousins").click();
+    await expect(page.getByTestId("cousins-cladogram")).toBeVisible();
+    const explore = page.getByTestId("cousins-explore-tree");
+    await expect(explore).toBeVisible();
+    const exploreBox = await explore.boundingBox();
+    expect(exploreBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await expect(explore).toHaveAttribute("aria-expanded", "false");
+    await expect
+      .poll(async () => (await page.getByTestId("cousins-full-tree").boundingBox())?.height ?? 0)
+      .toBeLessThan(2);
+    await explore.click();
+    await expect(explore).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByTestId("cousins-full-tree")).toBeVisible();
+    await expect(page.getByTestId("cousins-rung-phylum")).toContainText("Chordata");
+    await expect(page.getByTestId("cousins-rung-species")).toBeVisible();
+    await expect(page.getByText("Shared trunk").first()).toBeVisible();
+    await expect(page.getByText("Lineages split")).toBeVisible();
+    const chip = page.locator("[data-testid^='cousins-branch-']").first();
+    if (await chip.count()) {
+      await expect(chip).toHaveAttribute("href", /\/atlas\?species=/);
+      const chipBox = await chip.boundingBox();
+      expect(chipBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+    await assertNoHorizontalOverflow(page);
+    await assertButtonsUsePointer(page);
+    await explore.click();
+    await expect(explore).toHaveAttribute("aria-expanded", "false");
+    await expect
+      .poll(async () => (await page.getByTestId("cousins-full-tree").boundingBox())?.height ?? 0)
+      .toBeLessThan(2);
+  });
+
+  test("tablet 768px keeps the taxonomy reveal on screen", async ({ page }) => {
+    await seedFresh(page);
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto("/cousins", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("cousins-choice-cousins").click();
+    await expect(page.getByTestId("cousins-cladogram")).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+    await assertButtonsUsePointer(page);
+  });
+
+  test("relatives alias redirects to the existing cousins route", async ({ page }) => {
+    await seedFresh(page);
+    await page.goto("/relatives", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/cousins/);
+    await expect(page.getByRole("heading", { name: "Relatives or Lookalikes?" })).toBeVisible();
+  });
+
   test("home and footer link into the face-off", async ({ page }) => {
     await seedFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await page.getByRole("link", { name: /Cousins or Twins/ }).first().click();
+    await page.getByRole("link", { name: /Relatives or Lookalikes/ }).first().click();
     await expect(page).toHaveURL(/\/cousins/);
-    await expect(page.getByRole("heading", { name: "Cousins or Twins?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Relatives or Lookalikes?" })).toBeVisible();
   });
 });
