@@ -6,6 +6,7 @@ export type FieldNavItemId =
   | "connections"
   | "transect"
   | "atlas"
+  | "scan"
   | "groups"
   | "profile"
   | "rankings"
@@ -28,6 +29,7 @@ export function fieldNavItemIsActive(
   if (id === "connections") return pathname === "/connections" || pathname.startsWith("/connections/");
   if (id === "transect") return pathname === "/transect" || pathname.startsWith("/transect/");
   if (id === "atlas") return pathname === "/atlas" || pathname.startsWith("/atlas/");
+  if (id === "scan") return pathname === "/scan" || pathname.startsWith("/scan/");
   if (id === "groups") return pathname === "/groups" || pathname.startsWith("/groups/");
   if (id === "profile") return pathname === "/profile" || pathname.startsWith("/profile/");
   if (id === "rankings") return pathname === "/rankings" || pathname.startsWith("/rankings/");

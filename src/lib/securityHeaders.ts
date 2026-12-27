@@ -19,7 +19,7 @@ export const HSTS_VALUE = "max-age=63072000; includeSubDomains; preload";
 export const PERMISSIONS_POLICY_VALUE = [
   "accelerometer=()",
   "autoplay=(self)",
-  "camera=()",
+  "camera=(self)",
   "display-capture=()",
   "encrypted-media=()",
   "fullscreen=(self)",

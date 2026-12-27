@@ -80,6 +80,7 @@ test.describe("Today's Field Slate hub", () => {
       await expect(page.getByRole("link", { name: "Birds Mode" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Daily Archive" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Field Atlas" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Bio-Scanner" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Field Groups" })).toBeVisible();
       await assertNoHorizontalOverflow(page);
       await assertPointerCursors(page);
