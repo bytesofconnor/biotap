@@ -51,6 +51,33 @@ export const LATITUDE_GUIDE_LABELS: Record<LatitudeGuideId, string> = {
   antarctic: "66.5° Antarctic Circle",
 };
 
+export const LATITUDE_GUIDE_LABELS_COMPACT: Record<LatitudeGuideId, string> = {
+  equator: "Equator",
+  cancer: "Tropic of Cancer",
+  capricorn: "Tropic of Capricorn",
+  arctic: "Arctic Circle",
+  antarctic: "Antarctic Circle",
+};
+
+export function latitudeGuideLabel(id: LatitudeGuideId, compact: boolean): string {
+  return compact ? LATITUDE_GUIDE_LABELS_COMPACT[id] : LATITUDE_GUIDE_LABELS[id];
+}
+
+export function clampLatitudeLabelOffsetX(input: {
+  labelLeft: number;
+  labelRight: number;
+  boundLeft: number;
+  boundRight: number;
+  pad?: number;
+}): number {
+  const pad = input.pad ?? 8;
+  const minLeft = input.boundLeft + pad;
+  const maxRight = input.boundRight - pad;
+  if (input.labelRight > maxRight) return maxRight - input.labelRight;
+  if (input.labelLeft < minLeft) return minLeft - input.labelLeft;
+  return 0;
+}
+
 export function readLatLinesPreference(storage?: Pick<Storage, "getItem"> | null): boolean {
   try {
     const store = storage ?? (typeof localStorage === "undefined" ? null : localStorage);

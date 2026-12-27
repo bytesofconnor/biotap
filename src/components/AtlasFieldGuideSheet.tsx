@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { AtlasSheetDismiss } from "@/components/AtlasSheetDismiss";
 import { DriverIcon } from "@/components/art/BioTapIcons";
 import { artDriverId } from "@/components/art/artIds";
 import {
@@ -77,9 +78,18 @@ export function AtlasFieldGuideSheet({
   useEffect(() => {
     if (!open || !highlightId) return;
     const frame = window.requestAnimationFrame(() => {
-      const card = scrollRef.current?.querySelector<HTMLElement>(`[data-guide-card="${highlightId}"]`);
-      if (card && typeof card.scrollIntoView === "function") {
-        card.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      const container = scrollRef.current;
+      const card = container?.querySelector<HTMLElement>(`[data-guide-card="${highlightId}"]`);
+      if (!container || !card) return;
+      const top = card.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+      const nextTop = Math.max(0, top - 8);
+      if (typeof container.scrollTo === "function") {
+        container.scrollTo({
+          top: nextTop,
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+        });
+      } else {
+        container.scrollTop = nextTop;
       }
     });
     return () => window.cancelAnimationFrame(frame);
@@ -95,11 +105,15 @@ export function AtlasFieldGuideSheet({
       describedBy={descId}
       overlayClassName="atlas-guide-overlay"
       overlayShown={shown}
-      className={`atlas-guide-sheet topo-card relative z-10 flex max-h-[min(88dvh,calc(100dvh-0.75rem))] w-full max-w-2xl flex-col overflow-hidden rounded-t-[28px] sm:max-h-[min(86dvh,calc(100dvh-2rem))] sm:rounded-[28px] ${
+      className={`atlas-guide-sheet topo-card relative z-10 flex max-h-[min(85dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-0.75rem))] w-full max-w-2xl flex-col overflow-hidden rounded-t-[28px] sm:max-h-[min(85dvh,calc(100dvh-2rem))] sm:rounded-[28px] ${
         shown ? "is-shown" : ""
       }`}
     >
-      <div className="flex shrink-0 flex-col bg-[var(--surface-card)]">
+      <AtlasSheetDismiss
+        onDismiss={onClose}
+        testId="atlas-guide-dismiss"
+        className="sticky top-0 z-10 flex shrink-0 flex-col bg-[var(--surface-card)]"
+      >
         <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
           <span className="atlas-guide-handle" />
         </div>
@@ -131,7 +145,7 @@ export function AtlasFieldGuideSheet({
             ×
           </button>
         </header>
-      </div>
+      </AtlasSheetDismiss>
       <div
         ref={scrollRef}
         data-testid="atlas-guide-scroll"
