@@ -912,25 +912,25 @@ main.page-shell:has(.cousins-page) {
 
 .cousins-tree-name {
   fill: #f4efe4;
-  font-size: 12px;
+  font-size: 14px;
   font-family: var(--font-fraunces), serif;
 }
 
 .cousins-tree-rank {
   fill: #9aaba3;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.01em;
 }
 
 .cousins-tree-shared {
   fill: #e6a84c;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .cousins-tree-converge {
   fill: #9ec4b4;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 

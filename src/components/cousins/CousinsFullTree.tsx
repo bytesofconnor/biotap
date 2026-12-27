@@ -54,8 +54,8 @@ export function CousinsFullTree({ pair, leftName, rightName }: Props) {
               PHYLUM → CLASS → ORDER → FAMILY → GENUS → SPECIES
             </p>
             <div className="mt-2 grid grid-cols-2 gap-2 px-1 text-xs">
-              <p className="min-w-0 truncate font-medium text-[var(--ink-primary)]">{leftName}</p>
-              <p className="min-w-0 truncate text-right font-medium text-[var(--ink-primary)]">{rightName}</p>
+              <p className="min-w-0 break-words font-medium text-[var(--ink-primary)]">{leftName}</p>
+              <p className="min-w-0 break-words text-right font-medium text-[var(--ink-primary)]">{rightName}</p>
             </div>
             <ol className="mt-2 flex flex-col gap-2">
               {ladder.map((rung) => (
@@ -181,7 +181,7 @@ function NeighborChip({ neighbor }: { neighbor: CousinsBranchNeighbor }) {
       data-testid={`cousins-branch-${neighbor.id}`}
       className="inline-flex min-h-11 max-w-full cursor-pointer items-center rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs font-medium text-[var(--ink-primary)]"
     >
-      <span className="truncate">{neighbor.commonName}</span>
+      <span className="break-words text-center leading-snug">{neighbor.commonName}</span>
     </Link>
   );
 }

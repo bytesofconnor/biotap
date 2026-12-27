@@ -423,24 +423,24 @@ function CousinsGameReady() {
           </h2>
           <CousinsCladogram pair={pair} leftName={left.commonName} rightName={right.commonName} animate={!reducedMotion} />
           <CousinsFullTree key={pair.id} pair={pair} leftName={left.commonName} rightName={right.commonName} />
-          <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+          <div className="mt-2 grid grid-cols-2 gap-2 text-sm md:text-base">
             <p className="min-w-0">
-              <span className="block truncate font-medium text-[var(--ink-primary)]">{left.commonName}</span>
-              <span className="block truncate text-xs italic leading-snug text-[var(--ink-secondary)]">{left.binomial}</span>
-              <span className="block text-xs leading-snug text-[var(--ink-secondary)]">
+              <span className="block break-words font-medium text-[var(--ink-primary)]">{left.commonName}</span>
+              <span className="block break-words text-xs italic leading-snug text-[var(--ink-secondary)] md:text-sm">{left.binomial}</span>
+              <span className="block text-xs leading-snug text-[var(--ink-secondary)] md:text-sm">
                 {left.fieldNote.family} · {left.fieldNote.order}
               </span>
             </p>
             <p className="min-w-0 text-right">
-              <span className="block truncate font-medium text-[var(--ink-primary)]">{right.commonName}</span>
-              <span className="block truncate text-xs italic leading-snug text-[var(--ink-secondary)]">{right.binomial}</span>
-              <span className="block text-xs leading-snug text-[var(--ink-secondary)]">
+              <span className="block break-words font-medium text-[var(--ink-primary)]">{right.commonName}</span>
+              <span className="block break-words text-xs italic leading-snug text-[var(--ink-secondary)] md:text-sm">{right.binomial}</span>
+              <span className="block text-xs leading-snug text-[var(--ink-secondary)] md:text-sm">
                 {right.fieldNote.family} · {right.fieldNote.order}
               </span>
             </p>
           </div>
-          <p className="mt-2 text-sm text-[var(--ink-secondary)]">{glossCousinsCopy(pair.sharedTrait)}</p>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">{glossCousinsCopy(pair.revealStory)}</p>
+          <p className="mt-2 text-sm text-[var(--ink-secondary)] md:text-base">{glossCousinsCopy(pair.sharedTrait)}</p>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)] md:text-base">{glossCousinsCopy(pair.revealStory)}</p>
           <p className="mt-2 text-xs tracking-[0.06em] text-[var(--ink-muted)]">{pair.divergenceNote}</p>
           <button
             type="button"
