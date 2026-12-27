@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T02:24:52.137Z",
+  "generatedAt": "2026-12-27T02:26:16.918Z",
   "version": "v1",
   "shell": [
     "/",
@@ -38,9 +38,6 @@
     "/manifest.webmanifest",
     "/offline-manifest.json",
     "/maplibre-gl-worker.mjs",
-    "/_next/static/PpfeCkvouqtLTt9Wwtamf/_buildManifest.js",
-    "/_next/static/PpfeCkvouqtLTt9Wwtamf/_clientMiddlewareManifest.js",
-    "/_next/static/PpfeCkvouqtLTt9Wwtamf/_ssgManifest.js",
     "/_next/static/chunks/035hdwu96i68k.js",
     "/_next/static/chunks/03xfy7y5gotlo.js",
     "/_next/static/chunks/068-llw9b8v63.js",
@@ -104,6 +101,9 @@
     "/_next/static/chunks/3zoqx0m2n7nxb.js",
     "/_next/static/chunks/444667cwyr_1s.js",
     "/_next/static/chunks/turbopack-27u243h3tbor7.js",
+    "/_next/static/lvD8R0bGR1JIQUL2IOkuP/_buildManifest.js",
+    "/_next/static/lvD8R0bGR1JIQUL2IOkuP/_clientMiddlewareManifest.js",
+    "/_next/static/lvD8R0bGR1JIQUL2IOkuP/_ssgManifest.js",
     "/_next/static/media/27446c6183f483f6-s.17cpaqf5jwrt7.woff2",
     "/_next/static/media/44ed10da57ebfb0e-s.2y65deuc30pmy.woff2",
     "/_next/static/media/48eea41d8317494f-s.p.0wiir8udbzjvx.woff2",
@@ -877,9 +877,6 @@
     "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg/330px-Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg"
   ],
   "nextStatic": [
-    "/_next/static/PpfeCkvouqtLTt9Wwtamf/_buildManifest.js",
-    "/_next/static/PpfeCkvouqtLTt9Wwtamf/_clientMiddlewareManifest.js",
-    "/_next/static/PpfeCkvouqtLTt9Wwtamf/_ssgManifest.js",
     "/_next/static/chunks/035hdwu96i68k.js",
     "/_next/static/chunks/03xfy7y5gotlo.js",
     "/_next/static/chunks/068-llw9b8v63.js",
@@ -943,6 +940,9 @@
     "/_next/static/chunks/3zoqx0m2n7nxb.js",
     "/_next/static/chunks/444667cwyr_1s.js",
     "/_next/static/chunks/turbopack-27u243h3tbor7.js",
+    "/_next/static/lvD8R0bGR1JIQUL2IOkuP/_buildManifest.js",
+    "/_next/static/lvD8R0bGR1JIQUL2IOkuP/_clientMiddlewareManifest.js",
+    "/_next/static/lvD8R0bGR1JIQUL2IOkuP/_ssgManifest.js",
     "/_next/static/media/27446c6183f483f6-s.17cpaqf5jwrt7.woff2",
     "/_next/static/media/44ed10da57ebfb0e-s.2y65deuc30pmy.woff2",
     "/_next/static/media/48eea41d8317494f-s.p.0wiir8udbzjvx.woff2",
