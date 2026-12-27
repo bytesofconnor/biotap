@@ -67,6 +67,73 @@ function candidateFromLookalike(lookalike: BioScanEnrichedLookalike, result: Bio
   };
 }
 
+function lifeListCount() {
+  return Object.keys(readLifeList()).length;
+}
+
+function opticsReadout(
+  phase: Phase,
+  resultKind: "unclear" | "lock" | "discovery" | "uncertain" | null,
+) {
+  if (phase === "live") return "LIVE FEED";
+  if (phase === "preparing" || phase === "scanning") return "ANALYZING...";
+  if (phase === "result" && (resultKind === "lock" || resultKind === "discovery")) return "LOCKED";
+  if (phase === "result") return "FIELD READ";
+  if (phase === "error") return "HOLD";
+  return "FIELD OPTICS · READY";
+}
+
+function ApertureIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.15" stroke="currentColor" strokeWidth="1.35" />
+      <circle cx="8" cy="8" r="2.15" stroke="currentColor" strokeWidth="1.2" />
+      <path
+        d="M8 1.85 9.55 5.1M14.15 8 10.9 9.55M8 14.15 6.45 10.9M1.85 8 5.1 6.45"
+        stroke="currentColor"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function PhotoFrameIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <rect x="1.7" y="2.6" width="12.6" height="10.8" rx="1.6" stroke="currentColor" strokeWidth="1.3" />
+      <circle cx="5.35" cy="6.15" r="1.05" fill="currentColor" />
+      <path
+        d="M3.1 11.35 6.05 8.2l2.05 2.05 1.7-1.85 3.1 2.95"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function FieldLensOverlay() {
+  return (
+    <div className="bio-scan-lens" aria-hidden="true">
+      <svg viewBox="0 0 320 320" preserveAspectRatio="xMidYMid slice">
+        <circle cx="160" cy="160" r="118" fill="none" stroke="rgba(229,179,92,0.16)" strokeWidth="1" />
+        <circle cx="160" cy="160" r="86" fill="none" stroke="rgba(76,214,138,0.14)" strokeWidth="1" />
+        <circle cx="160" cy="160" r="54" fill="none" stroke="rgba(229,179,92,0.2)" strokeWidth="1.1" />
+        <circle cx="160" cy="160" r="3.2" fill="rgba(229,179,92,0.55)" />
+        <path d="M160 52v14M160 254v14M52 160h14M254 160h14" stroke="rgba(229,179,92,0.42)" strokeWidth="1.2" />
+        <path
+          d="M160 46v8M160 266v8M46 160h8M266 160h8M78 78l6 6M236 236l6 6M242 78l-6 6M84 236l-6 6"
+          stroke="rgba(229,179,92,0.28)"
+          strokeWidth="1.1"
+        />
+        <path d="M118 160h84M160 118v84" stroke="rgba(76,214,138,0.18)" strokeWidth="0.9" />
+      </svg>
+    </div>
+  );
+}
+
 export function BioScanner() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -83,7 +150,21 @@ export function BioScanner() {
   const [location, setLocation] = useState("");
   const [note, setNote] = useState("");
   const [stampedSlug, setStampedSlug] = useState<string | null>(null);
+  const [stampedCount, setStampedCount] = useState(0);
   const year = new Date().getFullYear();
+
+  useEffect(() => {
+    const syncCount = () => setStampedCount(lifeListCount());
+    syncCount();
+    window.addEventListener("biotap-life-list", syncCount);
+    window.addEventListener("biotap-storage", syncCount);
+    window.addEventListener("storage", syncCount);
+    return () => {
+      window.removeEventListener("biotap-life-list", syncCount);
+      window.removeEventListener("biotap-storage", syncCount);
+      window.removeEventListener("storage", syncCount);
+    };
+  }, []);
 
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -177,7 +258,7 @@ export function BioScanner() {
         }
       });
     } catch {
-      setCameraNote("Camera permission was denied or unavailable. Use the shutter fallback or Camera Roll.");
+      setCameraNote("Camera permission was denied or unavailable. Choose a photo from the roll instead.");
       captureInputRef.current?.click();
     }
   }, []);
@@ -230,20 +311,10 @@ export function BioScanner() {
       updatedAt: Date.now(),
     });
     setStampedSlug(stampSlug);
+    setStampedCount(lifeListCount());
   };
 
-  const statusLabel =
-    phase === "live"
-      ? "LIVE"
-      : phase === "scanning" || phase === "preparing"
-        ? "LOCKING"
-        : resultKind === "lock"
-          ? "IDENTIFIED"
-          : resultKind === "uncertain"
-            ? "COMPARE"
-            : resultKind === "discovery"
-              ? "DISCOVERY"
-              : "BIO-SCAN";
+  const opticsLabel = opticsReadout(phase, resultKind);
 
   const lookalikeChoices = result
     ? [candidateFromPrimary(result), ...result.lookalikes.map((lookalike) => candidateFromLookalike(lookalike, result))].filter(
@@ -256,13 +327,20 @@ export function BioScanner() {
 
   return (
     <div className="bio-scan-page" data-testid="bio-scan-page">
-      <header className="min-w-0">
+      <header className="bio-scan-header">
         <p className="bio-scan-kicker">FIELD ATLAS · HONEST ID</p>
-        <h1 className="mt-1 font-serif text-[length:var(--text-2xl)] leading-tight text-[var(--ink-primary)]">Bio-Scanner</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-          Point the field camera or choose a hike photo. BioTap names what it can see, shows lookalikes when the marks
-          are thin, and never stamps a guess as certainty.
-        </p>
+        <div className="bio-scan-title-row mt-1">
+          <h1>Bio-Scanner</h1>
+          <Link
+            href="/atlas?view=lifelist"
+            className="bio-scan-life-pill"
+            data-testid="bio-scan-life-list"
+            aria-label={`Life List · ${stampedCount} stamped →`}
+          >
+            Life List · <span className="tnum">{stampedCount}</span> stamped →
+          </Link>
+        </div>
+        <p className="bio-scan-subtitle">Scan a frame, read the marks, stamp only a lock.</p>
       </header>
 
       <div className="bio-scan-layout">
@@ -276,42 +354,31 @@ export function BioScanner() {
               <img src={previewUrl} alt="Photo being identified" />
             ) : (
               <div className="bio-scan-empty">
-                <div>
-                  <p className="font-serif text-2xl text-[var(--ink-primary)]">Open the field glass</p>
-                  <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-                    Live on iPhone, or pull a frame from Camera Roll after the hike.
-                  </p>
+                <FieldLensOverlay />
+                <div className="bio-scan-empty-copy">
+                  <h2>Aim the field lens</h2>
+                  <p>Live camera, or a hike photo from the roll.</p>
                 </div>
               </div>
             )}
           </div>
 
+          <div className="bio-scan-bezel" aria-hidden="true" />
           <div className="bio-scan-reticle" aria-hidden="true">
-            <span className="nw" />
-            <span className="ne" />
-            <span className="sw" />
-            <span className="se" />
-          </div>
-          <div className="bio-scan-ticks" aria-hidden="true">
-            <span className="n" />
-            <span className="s" />
-            <span className="w" />
-            <span className="e" />
+            <span className="nw" data-testid="bio-scan-corner-nw" />
+            <span className="ne" data-testid="bio-scan-corner-ne" />
+            <span className="sw" data-testid="bio-scan-corner-sw" />
+            <span className="se" data-testid="bio-scan-corner-se" />
           </div>
 
           <div className="bio-scan-hud-top">
             <p className="bio-scan-pill" data-testid="bio-scan-status">
               <i aria-hidden="true" />
-              {statusLabel}
+              BIO-SCAN
             </p>
-            <button
-              type="button"
-              data-testid="bio-scan-camera-roll"
-              className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-xs font-semibold tracking-[0.12em]"
-              onClick={() => rollInputRef.current?.click()}
-            >
-              CAMERA ROLL
-            </button>
+            <p className="bio-scan-optics" data-testid="bio-scan-optics" aria-live="polite">
+              {opticsLabel}
+            </p>
           </div>
 
           {(phase === "scanning" || phase === "preparing") && (
@@ -332,7 +399,7 @@ export function BioScanner() {
               <button
                 type="button"
                 data-testid="bio-scan-shutter"
-                className="btn-primary span-2 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm"
+                className="btn-primary bio-scan-cta span-2 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm active:scale-[0.98]"
                 onClick={() => void captureLiveFrame()}
               >
                 Scan this frame
@@ -341,24 +408,29 @@ export function BioScanner() {
               <button
                 type="button"
                 data-testid="bio-scan-open-camera"
-                className="btn-primary inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm"
+                className="btn-primary bio-scan-cta inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm active:scale-[0.98]"
+                aria-label="Live camera"
                 onClick={() => void startCamera()}
               >
+                <ApertureIcon />
                 Live camera
               </button>
             )}
             <button
               type="button"
-              className="btn-ghost inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm"
+              data-testid="bio-scan-choose-photo"
+              className="bio-scan-btn-secondary bio-scan-cta inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm active:scale-[0.98]"
+              aria-label="Choose photo"
               onClick={() => rollInputRef.current?.click()}
             >
+              <PhotoFrameIcon />
               Choose photo
             </button>
             {(phase === "result" || phase === "error") && (
               <button
                 type="button"
                 data-testid="bio-scan-retake"
-                className="btn-ghost span-2 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm"
+                className="bio-scan-btn-secondary span-2 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm active:scale-[0.98]"
                 onClick={resetScan}
               >
                 Retake
@@ -371,12 +443,28 @@ export function BioScanner() {
           {phase === "idle" || phase === "live" ? (
             <section className="bio-scan-panel" data-testid="bio-scan-briefing">
               <p className="bio-scan-kicker">HOW A LOCK WORKS</p>
-              <h2 className="mt-1 font-serif text-xl text-[var(--ink-primary)]">Honest field identification</h2>
-              <ol className="mt-3 grid gap-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                <li>1. Capture a live frame or choose a hike photo from Camera Roll.</li>
-                <li>2. BioTap reads visible marks and returns a confidence score.</li>
-                <li>3. Catalog matches at 85% or higher can be stamped to your Life List.</li>
-                <li>4. Below 85%, compare lookalikes by one field mark before you choose.</li>
+              <ol className="bio-scan-protocol">
+                <li>
+                  <span className="bio-scan-protocol-index" aria-hidden="true">1</span>
+                  <div>
+                    <strong>Capture</strong>
+                    <span>Live frame or a hike photo from the roll.</span>
+                  </div>
+                </li>
+                <li>
+                  <span className="bio-scan-protocol-index" aria-hidden="true">2</span>
+                  <div>
+                    <strong>Read marks</strong>
+                    <span>Visible traits first, then a confidence score.</span>
+                  </div>
+                </li>
+                <li>
+                  <span className="bio-scan-protocol-index" aria-hidden="true">3</span>
+                  <div>
+                    <strong>Stamp 85%+</strong>
+                    <span>Catalog lock, or compare lookalikes first.</span>
+                  </div>
+                </li>
               </ol>
             </section>
           ) : null}
@@ -387,7 +475,7 @@ export function BioScanner() {
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">{error}</p>
               <button
                 type="button"
-                className="btn-ghost mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
+                className="bio-scan-btn-secondary mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm active:scale-[0.98]"
                 onClick={() => rollInputRef.current?.click()}
               >
                 Choose another photo
@@ -405,14 +493,14 @@ export function BioScanner() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
+                  className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm active:scale-[0.98]"
                   onClick={resetScan}
                 >
                   Retake
                 </button>
                 <button
                   type="button"
-                  className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
+                  className="bio-scan-btn-secondary inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm active:scale-[0.98]"
                   onClick={() => rollInputRef.current?.click()}
                 >
                   Choose another photo
@@ -534,7 +622,7 @@ export function BioScanner() {
               <button
                 type="button"
                 data-testid="bio-scan-stamp"
-                className="btn-primary mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full px-4 text-sm"
+                className="btn-primary mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full px-4 text-sm active:scale-[0.98]"
                 onClick={stampSighting}
               >
                 {alreadyStamped
@@ -546,7 +634,10 @@ export function BioScanner() {
               {stampedSlug ? (
                 <p className="mt-2 text-sm text-[var(--accent-emerald)]" data-testid="bio-scan-stamped">
                   Saved to your Life List.{" "}
-                  <Link href="/atlas" className="underline decoration-[var(--accent-brass)] underline-offset-2">
+                  <Link
+                    href="/atlas?view=lifelist"
+                    className="cursor-pointer underline decoration-[var(--accent-brass)] underline-offset-2"
+                  >
                     Open Field Atlas
                   </Link>
                 </p>
