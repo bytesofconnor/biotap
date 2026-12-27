@@ -50,7 +50,7 @@ describe("Daily 5 archive calendar", () => {
     await user.click(past!);
     expect(screen.getByTestId("archive-day-sheet")).toBeInTheDocument();
     const play = screen.getByRole("link", { name: /Play / });
-    expect(play.getAttribute("href")).toMatch(/^\/play\?date=\d{4}-\d{2}-\d{2}$/);
+    expect(play.getAttribute("href")).toMatch(/^\/play\/daily\?date=\d{4}-\d{2}-\d{2}$/);
     expect(play.getAttribute("href")).not.toContain(today);
   });
 });

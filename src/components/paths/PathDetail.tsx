@@ -162,7 +162,7 @@ export function PathDetail({ path }: Props) {
             <h2 className="font-serif mt-1 text-xl">{pack.title}</h2>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">{pack.lesson}</p>
             <Link
-              href={`/play?pack=${pack.slug}`}
+              href={`/play/daily?pack=${pack.slug}`}
               className="mt-3 inline-flex min-h-11 items-center text-sm text-[var(--accent-brass)]"
             >
               Open pack →

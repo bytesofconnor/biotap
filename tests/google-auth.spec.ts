@@ -108,7 +108,7 @@ test.describe("Google sign-in and guest play", () => {
     test(`scorecard Google card at ${viewport.name}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await seedCompletedDaily(page);
-      await page.goto("/play");
+      await page.goto("/play/daily");
       await expect(page.getByText("DAILY SCORE CARD")).toBeVisible();
       await assertGoogleCard(page);
       await expect(page.getByRole("button", { name: "Share score" })).toBeEnabled();

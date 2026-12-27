@@ -145,12 +145,12 @@ export function formatArchiveDayLabel(date: string): string {
 }
 
 export function playHrefForDate(date: string, today: string, practice = false): string {
-  if (date === today && !practice) return "/play";
+  if (date === today && !practice) return "/play/daily";
   const params = new URLSearchParams();
   if (date !== today) params.set("date", date);
   if (practice) params.set("replay", "1");
   const query = params.toString();
-  return query ? `/play?${query}` : "/play";
+  return query ? `/play/daily?${query}` : "/play/daily";
 }
 
 export function shouldApplyLiveStreak(mode: RunResult["mode"], date: string, today: string, practice: boolean): boolean {

@@ -5,10 +5,11 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BioTapMark } from "@/components/art/BioTapIcons";
 import { FieldJournalDrawer } from "@/components/FieldJournalDrawer";
+import { isPlayGameDeepLink } from "@/lib/playDeepLink";
 
 const LINKS = [
-  { href: "/play", label: "Daily 5" },
-  { href: "/play?mode=birds", label: "Birds" },
+  { href: "/play", label: "Play" },
+  { href: "/birds", label: "Birds" },
   { href: "/connections", label: "Connections" },
   { href: "/cousins", label: "Relatives" },
   { href: "/transect", label: "Transect" },
@@ -19,8 +20,8 @@ const LINKS = [
 ];
 
 function linkIsActive(href: string, pathname: string, birdsMode: boolean) {
-  if (href === "/play") return pathname === "/play" && !birdsMode;
-  if (href.includes("birds")) return birdsMode;
+  if (href === "/play") return pathname === "/play" || pathname === "/play/daily" || pathname.startsWith("/play/");
+  if (href === "/birds" || href.includes("birds")) return birdsMode;
   const path = href.split("?")[0] ?? href;
   return pathname === path || pathname.startsWith(`${path}/`);
 }
@@ -28,10 +29,12 @@ function linkIsActive(href: string, pathname: string, birdsMode: boolean) {
 export function TopNav() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const birdsMode = pathname === "/play" && searchParams.get("mode") === "birds";
+  const birdsMode =
+    pathname === "/birds" ||
+    ((pathname === "/play" || pathname === "/play/daily") && searchParams.get("mode") === "birds");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const onPlay = pathname === "/play";
+  const onDailyGame = pathname === "/play/daily" || (pathname === "/play" && isPlayGameDeepLink(searchParams));
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
@@ -89,7 +92,7 @@ export function TopNav() {
             className="btn-primary inline-flex h-11 min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-sm shadow-[0_4px_14px_rgba(229,179,92,0.22)] lg:px-4"
           >
             <span className="lg:hidden">Play</span>
-            <span className="hidden lg:inline">{onPlay ? "Playing" : "Play Today's 5"}</span>
+            <span className="hidden lg:inline">{onDailyGame ? "Playing" : "Play"}</span>
           </Link>
           <button
             ref={menuButtonRef}

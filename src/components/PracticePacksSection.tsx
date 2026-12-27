@@ -90,7 +90,7 @@ export function PracticePacksSection() {
           return playable ? (
             <Link
               key={pack.slug}
-              href={`/play?pack=${pack.slug}`}
+              href={`/play/daily?pack=${pack.slug}`}
               className="flex w-[min(260px,78vw)] shrink-0 cursor-pointer snap-start self-stretch md:h-full md:w-auto md:min-w-0"
             >
               {card}
