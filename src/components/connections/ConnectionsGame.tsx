@@ -477,8 +477,8 @@ export function ConnectionsGame() {
             {isDaily ? (
               <NextDailyMode
                 href="/cousins"
-                title="Cousins or Twins?"
-                detail="Swivel two lookalikes and call shared ancestor or lookalike evolution."
+                title="Relatives or Lookalikes?"
+                detail="Swivel two lookalikes and call close family or distant branches."
               />
             ) : null}
           </section>

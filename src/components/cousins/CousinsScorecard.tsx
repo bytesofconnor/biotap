@@ -56,7 +56,7 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
   return (
     <section
       data-testid="cousins-scorecard"
-      className="topo-card rounded-[28px] p-[var(--pad-card)]"
+      className="topo-card overflow-hidden rounded-[28px] p-[var(--pad-card)]"
       aria-live="polite"
     >
       <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
@@ -67,7 +67,7 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
       </h2>
       <p className="mt-2 text-sm text-[var(--ink-secondary)]">
         {score === guesses.length
-          ? "Perfect eye. You read shared ancestry and lookalike evolution cleanly."
+          ? "Perfect eye. You read close family and separately evolved lookalikes cleanly."
           : "Every miss still leaves a field story. Spin another set when you are ready."}
       </p>
       {!practice && percentileCopy ? (
@@ -84,11 +84,16 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
           return (
             <li
               key={`${guess.pairId}-${index}`}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-2"
+              className="flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-2"
             >
-              <span className="text-sm text-[var(--ink-primary)]">Matchup {index + 1}</span>
-              <span className={guess.correct ? "text-[var(--accent-emerald)]" : "text-[var(--ink-muted)]"}>
-                {guess.correct ? "Nailed it" : `Miss · ${pair?.answer === "twins" ? "Twins" : "Cousins"}`}
+              <span className="min-w-0 flex-1 text-sm text-[var(--ink-primary)]">
+                <span className="block">Matchup {index + 1}</span>
+                <span className="block break-words text-xs leading-snug text-[var(--ink-muted)]">
+                  {pair ? `${pair.answer === "twins" ? "Lookalikes" : "Relatives"} · ${pair.divergenceNote}` : "Face-off"}
+                </span>
+              </span>
+              <span className={guess.correct ? "shrink-0 text-[var(--accent-emerald)]" : "shrink-0 text-[var(--ink-muted)]"}>
+                {guess.correct ? "Nailed it" : `Miss · ${pair?.answer === "twins" ? "Lookalikes" : "Relatives"}`}
               </span>
             </li>
           );
@@ -116,7 +121,7 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
         <button
           type="button"
           data-testid="cousins-share"
-          aria-label="Share Cousins or Twins score"
+          aria-label="Share Relatives or Lookalikes score"
           className="inline-flex min-h-12 cursor-pointer items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
           onClick={() => void share()}
         >
