@@ -138,7 +138,10 @@ describe("shift-left data and gameplay invariants", () => {
       "/models/leatherback-sea-turtle.ae98bf38.glb",
     );
     expect(SPECIES_CATALOG.find((species) => species.id === "stellers-sea-eagle")?.media.model3dUrl).toBeUndefined();
-    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(72);
+    expect(SPECIES_CATALOG.find((species) => species.id === "andean-condor")?.media.model3dUrl).toBe(
+      "/models/andean-condor.add434a5.glb",
+    );
+    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(80);
     expect(SPECIES_CATALOG.find((species) => species.id === "saltwater-crocodile")?.media.model3dUrl).toBe(
       "/models/saltwater-crocodile.829e5bd6.glb",
     );
@@ -161,6 +164,20 @@ describe("shift-left data and gameplay invariants", () => {
       "/models/keel-billed-toucan.b3678a5a.glb",
     );
     expect(SPECIES_CATALOG.find((species) => species.id === "european-bison")?.media.model3dUrl).toBeUndefined();
+  });
+
+  it("ships a transparent cutout plate for every catalog species without a GLB", () => {
+    const cutoutSpecies = SPECIES_CATALOG.filter((species) => !species.media.model3dUrl);
+    expect(cutoutSpecies).toHaveLength(70);
+    for (const species of cutoutSpecies) {
+      expect(species.media.cutoutUrl, species.id).toBe(`/cutouts/${species.id}.webp`);
+      const diskPath = join(process.cwd(), "public", "cutouts", `${species.id}.webp`);
+      const stat = statSync(diskPath);
+      expect(stat.size, `${species.id} cutout empty`).toBeGreaterThan(8 * 1024);
+    }
+    for (const species of SPECIES_CATALOG.filter((entry) => entry.media.model3dUrl)) {
+      expect(species.media.cutoutUrl, species.id).toBeUndefined();
+    }
   });
 
   it("keeps every species range a closed, bounded, simple, non-zero GeoJSON polygon", () => {
@@ -344,7 +361,7 @@ describe("shift-left data and gameplay invariants", () => {
   });
 
   it("builds fair Daily 5 puzzles across 30 consecutive dates", () => {
-    let date = "2026-12-01";
+    let date = "2026-12-27";
     for (let i = 0; i < 30; i += 1) {
       for (const mode of ["daily", "birds"] as const) {
         const puzzle = buildDailyPuzzle(SPECIES_CATALOG, date, mode);
@@ -355,8 +372,10 @@ describe("shift-left data and gameplay invariants", () => {
         expect(difficulties.every((tier, index) => index === 0 || tier >= difficulties[index - 1]!)).toBe(true);
         expect(new Set(species.map((entry) => entry.realm)).size, `${mode} ${date} realms`).toBeGreaterThanOrEqual(3);
         if (mode === "daily") {
-          // Daily 5 is 3D-only so every round can show an interactive specimen model.
-          expect(ids.every((id) => Boolean(SPECIMEN_MODELS[id])), `${date} daily 3d`).toBe(true);
+          expect(
+            ids.every((id) => Boolean(SPECIMEN_MODELS[id] || SPECIES_CATALOG.find((entry) => entry.id === id)?.media.cutoutUrl)),
+            `${date} daily illustrated`,
+          ).toBe(true);
         }
         if (mode === "birds") {
           expect(species.every((entry) => hasBirdModeRecording(entry.id)), `${date} birds mp3`).toBe(true);

@@ -22,15 +22,17 @@ describe("transect specimen media priority", () => {
   it("defaults a cutout-only species to the uncropped plate", () => {
     const monk = SPECIES_BY_ID["hawaiian-monk-seal"]!;
     expect(monk.media.model3dUrl).toBeUndefined();
+    expect(transectCutoutUrl(monk)).toBe("/cutouts/hawaiian-monk-seal.webp");
+    expect(defaultTransectView(monk)).toBe("plate");
+    expect(transectTogglePrimary(monk)).toBe("plate");
     const plated = withCutout(monk, "/cutouts/hawaiian-monk-seal.webp");
     expect(transectCutoutUrl(plated)).toBe("/cutouts/hawaiian-monk-seal.webp");
-    expect(defaultTransectView(plated)).toBe("plate");
-    expect(transectTogglePrimary(plated)).toBe("plate");
   });
 
   it("falls back to the habitat photo when neither a model nor a cutout is shipped", () => {
     const monk = SPECIES_BY_ID["hawaiian-monk-seal"]!;
-    expect(defaultTransectView(monk)).toBe("photo");
-    expect(transectTogglePrimary(monk)).toBeNull();
+    const photoOnly = { ...monk, media: { ...monk.media, cutoutUrl: undefined } };
+    expect(defaultTransectView(photoOnly)).toBe("photo");
+    expect(transectTogglePrimary(photoOnly)).toBeNull();
   });
 });

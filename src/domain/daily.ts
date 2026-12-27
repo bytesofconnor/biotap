@@ -1,6 +1,11 @@
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { pinnedDailySpeciesIds } from "./dailyPins";
+import {
+  ILLUSTRATED_SCHEDULE_START,
+  illustratedSpeciesPool,
+  selectIllustratedDailySpecies,
+} from "./illustratedSchedule";
 import { DAILY_MULTIPLIERS, totalScore } from "./scoring";
 import { formatRunShareText, shareGridForPercents, shareSquareForPercent } from "@/lib/shareText";
 import type {
@@ -96,12 +101,15 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
 }
 
 /**
- * Daily 5 draws only from catalog species that have a registered interactive
- * 3D model. Birds Mode, Practice Packs, Learning Paths, and Field Atlas keep
- * using the full catalog / their own pools.
+ * Historical helper: catalog species with a registered interactive 3D model.
+ * Live Daily 5 now draws from the full illustrated pool (3D + cutout plates).
  */
 export function daily3dSpeciesPool(catalog: Species[]): Species[] {
   return catalog.filter((species) => Boolean(SPECIMEN_MODELS[species.id]));
+}
+
+export function dailyIllustratedSpeciesPool(catalog: Species[]): Species[] {
+  return illustratedSpeciesPool(catalog);
 }
 
 export function selectDailySpeciesLive(
@@ -109,6 +117,9 @@ export function selectDailySpeciesLive(
   date: string,
   mode: "daily" | "birds",
 ): Species[] {
+  if (mode === "daily" && date >= ILLUSTRATED_SCHEDULE_START && illustratedSpeciesPool(catalog).length >= 5) {
+    return selectIllustratedDailySpecies(catalog, date);
+  }
   let best: Species[] | null = null;
   let bestRealms = 0;
   for (let attempt = 0; attempt < 48; attempt++) {
@@ -120,7 +131,7 @@ export function selectDailySpeciesLive(
       bestRealms = realms;
     }
   }
-  // A small 3D-only pool may not cover 3 realms; keep a valid 5-species day.
+  // A small pool may not cover 3 realms; keep a valid 5-species day.
   if (best && best.length === 5) return best;
   throw new Error(`Could not build a ${mode} puzzle with 3 realms for ${date}`);
 }

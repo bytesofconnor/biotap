@@ -109,6 +109,7 @@ function isStaticAsset(pathname) {
   return (
     pathname.startsWith("/_next/static/") ||
     pathname.startsWith("/models/") ||
+    pathname.startsWith("/cutouts/") ||
     pathname.startsWith("/offline-tiles/") ||
     pathname.startsWith("/icons/") ||
     pathname.startsWith("/data/") ||
@@ -125,7 +126,7 @@ function isStaticAsset(pathname) {
 
 function cacheNameForPath(pathname) {
   if (pathname.startsWith("/offline-tiles/") || pathname.includes("arcgis") || pathname.includes("eox")) return TILES_CACHE;
-  if (pathname.startsWith("/models/") || pathname.startsWith("/audio/")) return MEDIA_CACHE;
+  if (pathname.startsWith("/models/") || pathname.startsWith("/cutouts/") || pathname.startsWith("/audio/")) return MEDIA_CACHE;
   if (pathname.startsWith("/_next/static/") || pathname.startsWith("/icons/")) return ASSETS_CACHE;
   return ASSETS_CACHE;
 }

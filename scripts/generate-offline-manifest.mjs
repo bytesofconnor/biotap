@@ -53,6 +53,10 @@ const allModels = publicFiles
   .filter((file) => file.includes(`${join("models")}`) && file.endsWith(".glb"))
   .map(toPublicUrl)
   .sort();
+const allCutouts = publicFiles
+  .filter((file) => file.includes(`${join("cutouts")}`) && file.endsWith(".webp"))
+  .map(toPublicUrl)
+  .sort();
 const models = allModels.filter((url) => INSTALL_MODEL_FILES.has(url.slice("/models/".length)));
 const audio = publicFiles.filter((file) => file.includes(`${join("audio")}`) && file.endsWith(".mp3")).map(toPublicUrl);
 const icons = publicFiles
@@ -117,6 +121,7 @@ const manifest = {
   models,
   /** Full on-disk roster for intentional flight-pack downloads (not SW install). */
   modelsAvailable: allModels,
+  cutoutsAvailable: allCutouts,
   audio,
   photos,
   nextStatic,
@@ -126,6 +131,7 @@ const manifest = {
     tiles: tiles.length,
     models: models.length,
     modelsAvailable: allModels.length,
+    cutoutsAvailable: allCutouts.length,
     audio: audio.length,
     photos: photos.length,
     nextStatic: nextStatic.length,

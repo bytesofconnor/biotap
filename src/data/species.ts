@@ -4,6 +4,7 @@ import { WAVE5_RAW_SPECIES } from "./wave5";
 import { WAVE6_RAW_SPECIES } from "./wave6";
 import { WAVE13_RAW_SPECIES } from "./species-wave13";
 import { hasBirdModeRecording } from "./verifiedBirdAudio";
+import { specimenCutoutUrl } from "./specimenCutouts";
 import { specimenModelUrl } from "./specimenModels";
 
 const RAW_SPECIES: RawSpecies[] = [
@@ -4877,7 +4878,16 @@ export const SPECIES_CATALOG = enrichCatalog([
   ...WAVE13_RAW_SPECIES,
 ]).map((species) => {
   const model3dUrl = specimenModelUrl(species.id);
-  return model3dUrl ? { ...species, media: { ...species.media, model3dUrl } } : species;
+  const cutoutUrl = model3dUrl ? undefined : specimenCutoutUrl(species.id);
+  if (!model3dUrl && !cutoutUrl) return species;
+  return {
+    ...species,
+    media: {
+      ...species.media,
+      ...(model3dUrl ? { model3dUrl } : {}),
+      ...(cutoutUrl ? { cutoutUrl } : {}),
+    },
+  };
 });
 
 export const SPECIES_BY_ID: Record<string, (typeof SPECIES_CATALOG)[number]> = Object.fromEntries(

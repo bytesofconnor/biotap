@@ -1,4 +1,9 @@
+import { selectIllustratedFieldStories } from "./illustratedSchedule";
 import type { RunResult, Species } from "./types";
+
+export function selectDailyFieldStories(catalog: Species[], date: string): Species[] {
+  return selectIllustratedFieldStories(catalog, date);
+}
 
 export type LockedStoryCard = {
   kind: "locked";

@@ -133,8 +133,9 @@ describe("Birds Mode photo-only specimen card", () => {
         listenAlong
       />,
     );
-    expect(screen.queryByTestId("specimen-view-toggle")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: new RegExp(`inspect.*${species.commonName} photo`, "i") })).toBeInTheDocument();
+    expect(screen.getByTestId("specimen-view-toggle")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Plate" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: new RegExp(`inspect.*${species.commonName} field plate`, "i") })).toBeInTheDocument();
     expect(screen.getByTestId("play-call-button")).toBeInTheDocument();
     expect(screen.getByTestId("birds-listen-player")).toBeInTheDocument();
     expect(screen.queryByText("Listen, then place the singer")).not.toBeInTheDocument();

@@ -78,6 +78,14 @@ export const SPECIMEN_MODELS: Record<string, SpecimenModelRecord> = {
   "maned-wolf": { speciesId: "maned-wolf", file: "maned-wolf.91f342f2.glb", bytes: 256304 },
   "fennec-fox": { speciesId: "fennec-fox", file: "fennec-fox.3c825b77.glb", bytes: 342512 },
   "keel-billed-toucan": { speciesId: "keel-billed-toucan", file: "keel-billed-toucan.b3678a5a.glb", bytes: 443076 },
+  "andean-condor": { speciesId: "andean-condor", file: "andean-condor.add434a5.glb", bytes: 386916 },
+  "blue-footed-booby": { speciesId: "blue-footed-booby", file: "blue-footed-booby.7c48d96e.glb", bytes: 449380 },
+  "indian-peafowl": { speciesId: "indian-peafowl", file: "indian-peafowl.243747c4.glb", bytes: 582996 },
+  kea: { speciesId: "kea", file: "kea.b425f5b3.glb", bytes: 368476 },
+  "resplendent-quetzal": { speciesId: "resplendent-quetzal", file: "resplendent-quetzal.372573dc.glb", bytes: 413196 },
+  "rhinoceros-hornbill": { speciesId: "rhinoceros-hornbill", file: "rhinoceros-hornbill.177369bd.glb", bytes: 325288 },
+  secretarybird: { speciesId: "secretarybird", file: "secretarybird.19122c14.glb", bytes: 355688 },
+  "superb-lyrebird": { speciesId: "superb-lyrebird", file: "superb-lyrebird.3f5a3eb0.glb", bytes: 429956 },
 };
 
 /** Models eagerly precached on service-worker install (keep this small). */

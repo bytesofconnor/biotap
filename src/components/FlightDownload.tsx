@@ -106,7 +106,7 @@ export function FlightDownload({ variant = "card" }: Props) {
           <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">AIRPLANE MODE</p>
           <h2 className="font-serif mt-1 text-[length:var(--text-lg)]">Download for Flight</h2>
           <p className="mt-1 max-w-xl text-sm text-[var(--ink-secondary)]">
-            Cache the globe, species photos, birdsong, and 3D specimens so Daily 5 still works with the cabin Wi-Fi off.
+            Cache the globe, species photos, cutout field plates, birdsong, and 3D specimens so Daily 5 still works with the cabin Wi-Fi off.
           </p>
         </div>
         {offline ? (

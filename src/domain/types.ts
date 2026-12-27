@@ -55,8 +55,10 @@ export type SpeciesMedia = {
   photoLicense: string;
   audioUrl?: string;
   audioCredit?: string;
-  /** Optional glTF/GLB specimen model for a future 360° turntable. */
+  /** Optional glTF/GLB specimen model for a 360° turntable. */
   model3dUrl?: string;
+  /** Optional transparent 2D Cutout Field Plate for species without a GLB. */
+  cutoutUrl?: string;
 };
 
 export type FieldNote = {

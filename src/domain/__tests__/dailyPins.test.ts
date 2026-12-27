@@ -8,6 +8,7 @@ import { DAILY_PINS, pinnedDailyDates, pinnedDailySpeciesIds } from "../dailyPin
 describe("pinned Daily 5 history", () => {
   it("covers every archive day through the checked-in horizon", () => {
     expect(DAILY_PINS.start).toBe(ARCHIVE_START_DATE);
+    expect(DAILY_PINS.through).toBe("2026-12-26");
     let date = ARCHIVE_START_DATE;
     const missing: string[] = [];
     while (date <= DAILY_PINS.through) {

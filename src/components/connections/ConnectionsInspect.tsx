@@ -1,8 +1,7 @@
 "use client";
 
 import { AccessibleDialog } from "@/components/AccessibleDialog";
-import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
-import { SpecimenPhoto } from "@/components/SpecimenPhoto";
+import { SpecimenInspectStage } from "@/components/specimen/SpecimenInspectStage";
 import type { Species } from "@/domain/types";
 
 type Props = {
@@ -44,30 +43,11 @@ export function ConnectionsInspect({ species, onClose }: Props) {
             </button>
           </div>
 
-          <div className="relative mt-3 h-[min(42vh,280px)] overflow-hidden rounded-[20px] bg-[#0c1611]">
-            {species.media.model3dUrl ? (
-              <LazySpecimenViewer3D
-                speciesId={species.id}
-                modelUrl={species.media.model3dUrl}
-                photoUrl={species.media.photoUrl}
-                commonName={species.commonName}
-                enabled
-                inspect
-                onInspect={() => undefined}
-                hideInspectBadge
-                fill
-                pageScroll
-              />
-            ) : (
-              <SpecimenPhoto
-                speciesId={species.id}
-                src={species.media.photoUrl}
-                alt={species.commonName}
-                variant="plate"
-                className="h-full w-full"
-              />
-            )}
-          </div>
+          <SpecimenInspectStage
+            species={species}
+            className="mt-3"
+            stageClassName="h-[min(42vh,280px)] rounded-[20px] bg-[#0c1611]"
+          />
 
           <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
             <div className="rounded-2xl bg-black/20 px-3 py-2">
