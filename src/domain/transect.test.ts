@@ -7,6 +7,7 @@ import {
   TRANSECT_ROUND_MAX,
   TRANSECT_RUN_MAX,
   TRANSECT_SPECIES,
+  formatTransectDelta,
   formatTransectReadout,
   formatTransectShareText,
   getTransectSpecies,
@@ -14,7 +15,10 @@ import {
   scoreTransectGuess,
   selectDailyTransect,
   selectPracticeTransect,
+  snapMetersForZone,
+  transectScoreTone,
   unitToMeters,
+  VERTICAL_ZONES,
   zoneForMeters,
 } from "./transect";
 
@@ -128,6 +132,15 @@ describe("transect share text", () => {
     expect(formatTransectReadout(3800)).toBe("+3,800 m · High Alpine");
     expect(formatTransectReadout(-650)).toBe("-650 m · Deep Ocean");
     expect(formatTransectReadout(0)).toBe("0 m · Coast");
+  });
+
+  it("snaps zone taps to the middle of each named band", () => {
+    expect(snapMetersForZone(VERTICAL_ZONES[0]!)).toBe(-2100);
+    expect(zoneForMeters(snapMetersForZone(VERTICAL_ZONES[2]!)).shortName).toBe("Coast");
+    expect(formatTransectDelta(0, true)).toBe("Spot on!");
+    expect(formatTransectDelta(320, false)).toBe("320 m off");
+    expect(transectScoreTone(100)).toBe("perfect");
+    expect(transectScoreTone(40)).toBe("fair");
   });
 });
 
