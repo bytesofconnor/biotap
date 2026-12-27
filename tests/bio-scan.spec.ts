@@ -19,6 +19,44 @@ async function assertNoHorizontalOverflow(page: Page) {
   expect(overflow).toBeFalsy();
 }
 
+function boxesOverlap(
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number },
+) {
+  return !(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
+}
+
+async function assertHudClearOfReticles(page: Page) {
+  const corners = ["nw", "ne", "sw", "se"] as const;
+  const chrome = [
+    page.getByTestId("bio-scan-status"),
+    page.getByTestId("bio-scan-optics"),
+  ];
+  for (const corner of corners) {
+    const cornerBox = await page.getByTestId(`bio-scan-corner-${corner}`).boundingBox();
+    expect(cornerBox).toBeTruthy();
+    for (const item of chrome) {
+      const chromeBox = await item.boundingBox();
+      expect(chromeBox).toBeTruthy();
+      expect(boxesOverlap(cornerBox!, chromeBox!), `${corner} overlaps HUD chrome`).toBeFalsy();
+    }
+  }
+}
+
+async function assertIdleFold(page: Page, viewportHeight: number) {
+  const ids = ["bio-scan-page", "bio-scan-viewfinder", "bio-scan-open-camera", "bio-scan-choose-photo"] as const;
+  for (const id of ids) {
+    const box = await page.getByTestId(id).boundingBox();
+    expect(box, id).toBeTruthy();
+    expect(box!.y + box!.height, `${id} should sit above the fold`).toBeLessThanOrEqual(viewportHeight + 1);
+  }
+  const viewfinder = await page.getByTestId("bio-scan-viewfinder").boundingBox();
+  const camera = await page.getByTestId("bio-scan-open-camera").boundingBox();
+  expect(viewfinder).toBeTruthy();
+  expect(camera).toBeTruthy();
+  expect(camera!.y - (viewfinder!.y + viewfinder!.height)).toBeGreaterThanOrEqual(12);
+}
+
 async function uploadScanPhoto(page: Page) {
   await page.getByTestId("bio-scan-roll-input").setInputFiles({
     name: "field-frame.png",
@@ -73,19 +111,35 @@ test.describe("Bio-Scanner HUD", () => {
     await seedFresh(page);
   });
 
-  test("idle HUD stays usable at 390 and 1280 without overflow", async ({ page }) => {
+  test("idle HUD stays usable at 375, 390, and 1280 without overflow", async ({ page }) => {
     for (const viewport of [
+      { width: 375, height: 812 },
       { width: 390, height: 844 },
       { width: 1280, height: 800 },
     ]) {
       await page.setViewportSize(viewport);
       await page.goto("/scan");
       await expect(page.getByRole("heading", { name: "Bio-Scanner" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Aim the field lens" })).toBeVisible();
       await expect(page.getByTestId("bio-scan-status")).toContainText("BIO-SCAN");
-      await expect(page.getByTestId("bio-scan-camera-roll")).toBeVisible();
+      await expect(page.getByTestId("bio-scan-optics")).toContainText("FIELD OPTICS · READY");
+      await expect(page.getByTestId("bio-scan-camera-roll")).toHaveCount(0);
       await expect(page.getByTestId("bio-scan-open-camera")).toBeVisible();
+      await expect(page.getByTestId("bio-scan-choose-photo")).toBeVisible();
+      await expect(page.getByTestId("bio-scan-life-list")).toContainText("Life List · 0 stamped");
+      await expect(page.getByTestId("bio-scan-life-list")).toHaveAttribute("href", "/atlas?view=lifelist");
+      await expect(page.getByTestId("bio-scan-briefing")).toContainText("Stamp 85%+");
+      await assertHudClearOfReticles(page);
       await assertNoHorizontalOverflow(page);
     }
+  });
+
+  test("idle header, viewfinder, and CTAs fit above the fold at 390x844", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/scan");
+    await expect(page.getByTestId("bio-scan-open-camera")).toBeVisible();
+    await assertIdleFold(page, 844);
+    await assertHudClearOfReticles(page);
   });
 
   test("high-confidence catalog match stamps the Life List", async ({ page }) => {
@@ -104,6 +158,8 @@ test.describe("Bio-Scanner HUD", () => {
     await expect(page.getByRole("heading", { name: "Emperor Penguin" })).toBeVisible();
     await page.getByTestId("bio-scan-stamp").click();
     await expect(page.getByTestId("bio-scan-stamped")).toBeVisible();
+    await expect(page.getByTestId("bio-scan-life-list")).toContainText("Life List · 1 stamped");
+    await expect(page.getByTestId("bio-scan-optics")).toContainText("LOCKED");
     const stored = await page.evaluate(() => window.localStorage.getItem("biotap_life_list_v1"));
     expect(stored).toContain("emperor-penguin");
     expect(stored).toContain("wild");
