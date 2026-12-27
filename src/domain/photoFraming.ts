@@ -37,6 +37,13 @@ export function photoObjectPosition(speciesId: string): string {
   return `${focusX}% ${focusY}%`;
 }
 
+/** Full-bleed binder/life-list crop: keep portrait heads in the upper band. */
+export function binderPhotoPosition(speciesId: string): string {
+  const { focusX, focusY, width, height } = photoFramingFor(speciesId);
+  if (height <= width) return `${focusX}% ${focusY}%`;
+  return `${focusX}% ${Math.min(focusY, 28)}%`;
+}
+
 export function coverCropFraction(photoRatio: number, plateRatio: number): number {
   const mismatch = photoMismatch(photoRatio, plateRatio);
   return 1 - 1 / mismatch;

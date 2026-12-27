@@ -9,6 +9,7 @@ import {
   photoFramingFor,
   photoMismatch,
   photoObjectPosition,
+  binderPhotoPosition,
 } from "./photoFraming";
 
 const PLATES = [
@@ -68,5 +69,12 @@ describe("species photo framing", () => {
     // Portrait maned wolf is closer to 4:5 than the old landscape, but still safely contained.
     expect(photoAspect(photoFramingFor("maned-wolf"))).toBeLessThan(0.7);
     expect(photoFitForPlate("maned-wolf", 362, 445)).toBe("contain");
+  });
+
+  it("clamps portrait binder crops toward heads while keeping landscape focal points", () => {
+    expect(binderPhotoPosition("emperor-penguin")).toBe("50% 28%");
+    expect(binderPhotoPosition("snowy-owl")).toBe("50% 45%");
+    expect(binderPhotoPosition("bald-eagle")).toBe("50% 45%");
+    expect(binderPhotoPosition("atlantic-puffin")).toBe("50% 45%");
   });
 });

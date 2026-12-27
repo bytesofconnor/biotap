@@ -13,6 +13,7 @@ type SpecimenViewer3DProps = {
   enabled: boolean;
   onInspect: () => void;
   hideInspectBadge?: boolean;
+  hideRotateHint?: boolean;
   fill?: boolean;
   pageScroll?: boolean;
   onUnavailable?: () => void;

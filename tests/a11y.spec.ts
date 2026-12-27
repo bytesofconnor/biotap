@@ -113,7 +113,8 @@ test.describe("WCAG 2.1 AA axe-core", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/atlas?view=binder", { waitUntil: "load" });
     await expect(page.getByTestId("atlas-binder-view")).toBeVisible();
-    await expectNoBlockingViolations(page, "atlas binder");
+    await expect(page.getByTestId("atlas-view-species")).toHaveAttribute("aria-selected", "true");
+    await expectNoBlockingViolations(page, "atlas species");
     await page.getByTestId("binder-card-snow-leopard").click();
     await expect(page.getByTestId("specimen-flip-card")).toBeVisible();
     await expectNoBlockingViolations(page, "atlas specimen card");
@@ -121,9 +122,13 @@ test.describe("WCAG 2.1 AA axe-core", () => {
     await expect(page.getByTestId("specimen-card-back")).toBeVisible();
     await expectNoBlockingViolations(page, "atlas specimen card back");
     await page.getByTestId("specimen-card-close").click();
-    await page.getByTestId("atlas-view-life-list").click();
-    await expect(page.getByTestId("atlas-life-list-view")).toBeVisible();
-    await expectNoBlockingViolations(page, "atlas life list");
+    await page.goto("/atlas?view=life-list", { waitUntil: "load" });
+    await expect(page.getByTestId("atlas-binder-view")).toBeVisible();
+    await expect(page.getByTestId("binder-filter-seen-in-real-life")).toHaveAttribute("aria-pressed", "true");
+    await expectNoBlockingViolations(page, "atlas species seen irl");
+    await page.getByTestId("atlas-view-map").click();
+    await expect(page.getByTestId("atlas-view-map")).toHaveAttribute("aria-selected", "true");
+    await expectNoBlockingViolations(page, "atlas map");
   });
 
   test("atlas field guide sheet stays accessible", async ({ page }) => {

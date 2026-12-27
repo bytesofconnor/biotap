@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { photoFitForPlate, photoObjectPosition, type PhotoFit } from "@/domain/photoFraming";
+import {
+  binderPhotoPosition,
+  photoFitForPlate,
+  photoObjectPosition,
+  type PhotoFit,
+} from "@/domain/photoFraming";
 import { safeImageSrc } from "@/lib/safeUrl";
 
 type Props = {
   speciesId: string;
   src: string;
   alt: string;
-  variant: "plate" | "thumb";
+  variant: "plate" | "thumb" | "cover";
   className?: string;
 };
 
@@ -31,8 +36,8 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
   const [retry, setRetry] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [plateFit, setPlateFit] = useState<PhotoFit>("contain");
-  const objectPosition = photoObjectPosition(speciesId);
-  const fit: PhotoFit = variant === "thumb" ? "cover" : plateFit;
+  const objectPosition = variant === "cover" ? binderPhotoPosition(speciesId) : photoObjectPosition(speciesId);
+  const fit: PhotoFit = variant === "thumb" || variant === "cover" ? "cover" : plateFit;
 
   useEffect(() => {
     if (variant !== "plate") return;
@@ -78,6 +83,28 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
           src={imgSrc}
           alt={alt}
           className="h-full w-full object-cover"
+          style={{ objectPosition, opacity: loaded ? 1 : 0 }}
+          data-photo-fit="cover"
+          data-photo-species={speciesId}
+          onLoad={() => setLoaded(true)}
+          onError={onError}
+          loading="eager"
+          referrerPolicy="no-referrer"
+        />
+      </span>
+    );
+  }
+
+  if (variant === "cover") {
+    return (
+      <span className={`relative block h-full w-full overflow-hidden ${className ?? ""}`}>
+        {/* External Wikimedia photos; fallback covers load failures. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={imgRef}
+          src={imgSrc}
+          alt={alt}
+          className="absolute inset-0 h-full w-full object-cover"
           style={{ objectPosition, opacity: loaded ? 1 : 0 }}
           data-photo-fit="cover"
           data-photo-species={speciesId}

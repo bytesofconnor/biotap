@@ -68,17 +68,47 @@ export function SpecimenCardModal({ species, history, lifeEntry, onClose }: Prop
       open={Boolean(species)}
       onClose={onClose}
       labelledBy="specimen-card-dialog-title"
-      className="topo-card relative z-10 flex max-h-[min(96dvh,calc(100dvh-0.5rem))] w-full max-w-lg flex-col overflow-hidden rounded-[24px]"
+      className="topo-card relative z-10 flex h-[min(96dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-0.5rem))] max-h-[min(96dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-0.5rem))] w-full max-w-lg flex-col overflow-hidden rounded-[24px]"
     >
       {species && mastery ? (
         <>
-          <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-2.5">
-            <h2 id="specimen-card-dialog-title" className="min-w-0 flex-1 font-serif text-xl leading-tight">
-              {species.commonName}
-            </h2>
-            <ModalCloseButton onClick={onClose} testId="specimen-card-close" />
+          <div className="flex shrink-0 flex-col gap-2 border-b border-[var(--border-subtle)] px-3 py-2 sm:px-4">
+            <div className="flex items-center gap-2">
+              <h2 id="specimen-card-dialog-title" className="min-w-0 flex-1 font-serif text-xl leading-tight">
+                {species.commonName}
+              </h2>
+              <ModalCloseButton onClick={onClose} testId="specimen-card-close" />
+            </div>
+            <div
+              className="specimen-flip-switch w-full"
+              role="group"
+              aria-label="Specimen card side"
+              data-testid="specimen-flip-switch"
+            >
+              <button
+                type="button"
+                aria-pressed={!flipped}
+                data-testid="specimen-flip-toggle-back"
+                onClick={() => setFlipped(false)}
+                className={`specimen-flip-switch-btn flex-1 ${!flipped ? "is-active" : ""}`}
+              >
+                Specimen
+              </button>
+              <button
+                type="button"
+                aria-pressed={flipped}
+                data-testid="specimen-flip-toggle"
+                onClick={() => setFlipped(true)}
+                className={`specimen-flip-switch-btn flex-1 ${flipped ? "is-active" : ""}`}
+              >
+                Field Record
+              </button>
+            </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+          <div
+            className="specimen-card-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-3"
+            data-testid="specimen-card-scroll"
+          >
             <SpecimenFlipCard
               species={species}
               stage={mastery.stage}
@@ -86,7 +116,6 @@ export function SpecimenCardModal({ species, history, lifeEntry, onClose }: Prop
               lifeEntry={lifeEntry}
               interactive3d
               flipped={flipped}
-              onFlippedChange={setFlipped}
               onStamp={stamp}
               onClearSighting={() => removeLifeListEntry(species.id)}
               onLifePatch={patch}

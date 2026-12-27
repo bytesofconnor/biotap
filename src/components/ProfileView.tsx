@@ -23,6 +23,7 @@ import { addDays, todayIso } from "@/domain/daily";
 import { buildNaturalistProfile, formatProfileShare, type DailyScorePoint } from "@/lib/progress/profile";
 import { pullRemoteProfile } from "@/lib/profileClient";
 import { usePlayerStore } from "@/lib/player-store";
+import { useLifeList } from "@/lib/useLifeList";
 import { dossierShareCardPath, passportFromName } from "@/lib/shareCardParams";
 import { copyTextToClipboard } from "@/lib/shareText";
 import { hashPlayerKey } from "@/domain/rankings";
@@ -112,6 +113,8 @@ function speciesPercent(found: number, total: number): number {
 
 export function ProfileView() {
   const { runs, atlas, stats, displayName, dossier } = usePlayerStore();
+  const lifeList = useLifeList();
+  const seenIrlCount = Object.keys(lifeList).length;
   const profile = useMemo(() => buildNaturalistProfile(runs, atlas, stats), [runs, atlas, stats]);
   const [dossierOpen, setDossierOpen] = useState(false);
   const { showToast } = useFieldToast();
@@ -307,6 +310,18 @@ export function ProfileView() {
             icon={<ExpeditionCompassMark size={20} />}
           />
         </section>
+
+        <Link
+          href="/atlas?view=species&filter=seen"
+          data-testid="profile-life-list-link"
+          className="topo-card flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-[24px] px-4 py-3"
+        >
+          <span>
+            <span className="block font-serif text-[length:var(--text-lg)]">Life List</span>
+            <span className="text-sm text-[var(--ink-secondary)]">Real-life Wild and Zoo stamps in Species</span>
+          </span>
+          <span className="tnum text-sm font-semibold text-[var(--accent-brass)]">Seen IRL · {seenIrlCount} →</span>
+        </Link>
 
         <section className="topo-card rounded-[24px] p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
