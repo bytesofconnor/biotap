@@ -14,6 +14,7 @@ import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { AppShell } from "@/components/AppShell";
 import { AtlasFieldGuideSheet } from "@/components/AtlasFieldGuideSheet";
+import { AtlasSheetDismiss } from "@/components/AtlasSheetDismiss";
 import { AtlasJumpPill } from "@/components/AtlasJumpPill";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
@@ -116,6 +117,7 @@ export function AtlasView() {
   });
   const [prefer3d, setPrefer3d] = useState(true);
   const [prefer3dSpeciesId, setPrefer3dSpeciesId] = useState<string | null>(null);
+  const [clusterIds, setClusterIds] = useState<string[] | null>(null);
   if (selected && prefer3dSpeciesId !== selected.id) {
     setPrefer3dSpeciesId(selected.id);
     setPrefer3d(true);
@@ -125,6 +127,11 @@ export function AtlasView() {
     // Unmounting LazySpecimenViewer3D runs SpecimenViewer3D cleanup, which
     // disposes the shared WebGL session when no mounts remain (iOS-safe).
     setSelected(null);
+  };
+
+  const selectSpecies = (species: Species) => {
+    setClusterIds(null);
+    setSelected(species);
   };
 
   useEffect(() => {
@@ -223,10 +230,9 @@ export function AtlasView() {
   };
 
   const jumpToGlobe = () => {
-    const stage = globeStageRef.current;
-    if (stage && typeof stage.scrollIntoView === "function") {
-      stage.scrollIntoView({
-        block: "start",
+    if (typeof window.scrollTo === "function") {
+      window.scrollTo({
+        top: 0,
         behavior: prefersReducedMotion() ? "auto" : "smooth",
       });
     }
@@ -264,15 +270,74 @@ export function AtlasView() {
                   centroid: species.centroid,
                   label: species.commonName,
                 }))}
+                selectedAtlasId={selected?.id ?? null}
                 onAtlasSelect={(speciesId) => {
                   try {
-                    setSelected(getSpecies(speciesId));
+                    selectSpecies(getSpecies(speciesId));
                   } catch {
                     setSelected(null);
                   }
                 }}
+                onAtlasCluster={(speciesIds) => {
+                  setClusterIds(speciesIds);
+                }}
               />
             </GlobeErrorBoundary>
+            {clusterIds && clusterIds.length > 1 ? (
+              <div
+                data-testid="atlas-cluster-picker"
+                className="absolute inset-x-2 bottom-2 z-20 rounded-2xl border border-[var(--border-default)] bg-[rgba(12,22,18,0.94)] p-2 shadow-[0_12px_32px_rgba(0,0,0,0.4)]"
+                role="listbox"
+                aria-label={`${clusterIds.length} species here`}
+              >
+                <div className="mb-1 flex items-center justify-between gap-2 px-1">
+                  <p className="text-sm font-medium text-[var(--ink-primary)]">{clusterIds.length} species here</p>
+                  <button
+                    type="button"
+                    aria-label="Close species list"
+                    data-testid="atlas-cluster-close"
+                    onClick={() => setClusterIds(null)}
+                    className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-lg text-[var(--ink-primary)]"
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
+                  {clusterIds.map((speciesId) => {
+                    let species: Species | null = null;
+                    try {
+                      species = getSpecies(speciesId);
+                    } catch {
+                      species = null;
+                    }
+                    if (!species) return null;
+                    return (
+                      <button
+                        key={species.id}
+                        type="button"
+                        role="option"
+                        aria-selected={selected?.id === species.id}
+                        data-testid={`atlas-cluster-option-${species.id}`}
+                        onClick={() => selectSpecies(species)}
+                        className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl bg-black/25 px-2 py-1.5 text-left"
+                      >
+                        <SpecimenPhoto
+                          speciesId={species.id}
+                          src={species.media.photoThumbUrl}
+                          alt=""
+                          variant="thumb"
+                          className="h-10 w-10 shrink-0 rounded-lg"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-serif text-[var(--ink-primary)]">{species.commonName}</span>
+                          <span className="block truncate text-xs italic text-[var(--ink-muted)]">{species.binomial}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
           </div>
           <div
             data-testid="atlas-globe-controls"
@@ -497,7 +562,7 @@ export function AtlasView() {
                   <button
                     key={species.id}
                     type="button"
-                    onClick={() => setSelected(species)}
+                    onClick={() => selectSpecies(species)}
                     data-testid={`atlas-species-row-${species.id}`}
                     aria-label={
                       species.media.model3dUrl
@@ -557,19 +622,24 @@ export function AtlasView() {
         onClose={closeSelected}
         labelledBy="atlas-species-title"
         describedBy="atlas-species-desc"
-        className="topo-card relative z-10 flex max-h-[min(94dvh,calc(100dvh-0.75rem))] w-full max-w-3xl flex-col overflow-hidden rounded-[24px]"
+        className="atlas-species-dialog topo-card relative z-10 flex max-h-[min(94dvh,calc(100dvh-0.75rem))] w-full max-w-3xl flex-col overflow-hidden rounded-[24px]"
       >
         {selected && (
           <>
-            <div
-              data-testid="atlas-species-header"
-              className="flex shrink-0 items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-2.5"
-            >
-              <h2 id="atlas-species-title" className="min-w-0 flex-1 font-serif text-[1.45rem] leading-tight sm:text-2xl">
-                {selected.commonName}
-              </h2>
-              <ModalCloseButton onClick={closeSelected} testId="atlas-species-close" />
-            </div>
+            <AtlasSheetDismiss onDismiss={closeSelected} testId="atlas-species-dismiss">
+              <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
+                <span className="atlas-guide-handle" data-testid="atlas-species-handle" />
+              </div>
+              <div
+                data-testid="atlas-species-header"
+                className="flex shrink-0 items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-2.5"
+              >
+                <h2 id="atlas-species-title" className="min-w-0 flex-1 font-serif text-[1.45rem] leading-tight sm:text-2xl">
+                  {selected.commonName}
+                </h2>
+                <ModalCloseButton onClick={closeSelected} testId="atlas-species-close" />
+              </div>
+            </AtlasSheetDismiss>
             <div
               data-testid="atlas-species-sheet"
               tabIndex={0}

@@ -21,7 +21,7 @@ export function useModalFocus(
         (el) => !el.hasAttribute("disabled") && el.tabIndex !== -1 && el.getClientRects().length > 0,
       );
     const initial = focusables()[0] ?? node;
-    initial?.focus();
+    initial?.focus({ preventScroll: true });
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -33,24 +33,24 @@ export function useModalFocus(
       const items = focusables();
       if (items.length === 0) {
         event.preventDefault();
-        node.focus();
+        node.focus({ preventScroll: true });
         return;
       }
       const first = items[0]!;
       const last = items[items.length - 1]!;
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
-        last.focus();
+        last.focus({ preventScroll: true });
       } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        first.focus();
+        first.focus({ preventScroll: true });
       }
     };
 
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      restoreRef.current?.focus();
+      restoreRef.current?.focus({ preventScroll: true });
     };
   }, [open, onClose, containerRef]);
 }
