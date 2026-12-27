@@ -17,7 +17,7 @@ import { ProfilePathsSection } from "@/components/paths/ProfilePathsSection";
 import { AccountStrip } from "@/components/AccountStrip";
 import { AppShell } from "@/components/AppShell";
 import { MergePreview } from "@/components/MergePreview";
-import { useSignedIn } from "@/components/auth/AuthState";
+import { useShowGuestSignIn } from "@/components/auth/AuthState";
 import { ProfileGuestSignIn } from "@/components/auth/ProfileGuestSignIn";
 import { addDays, todayIso } from "@/domain/daily";
 import { buildNaturalistProfile, formatProfileShare, type DailyScorePoint } from "@/lib/progress/profile";
@@ -119,7 +119,7 @@ export function ProfileView() {
   const transectRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyTransectSnapshot, () => EMPTY_TRANSECT);
   const connectionsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyConnectionsSnapshot, () => EMPTY_CONNECTIONS);
   const [shareOpen, setShareOpen] = useState(false);
-  const signedIn = useSignedIn();
+  const showGuestSignIn = useShowGuestSignIn();
   const offline = useSyncExternalStore(subscribeOnline, readOfflineSnapshot, readOnlineServerSnapshot);
 
   useEffect(() => {
@@ -498,7 +498,7 @@ export function ProfileView() {
               </span>
             ) : null}
           </div>
-          {!signedIn ? (
+          {showGuestSignIn ? (
             <div className="mt-2" data-testid="profile-guest-progress-note">
               <p className="text-sm text-[var(--ink-secondary)]">
                 Sign in with Google to keep your progress across devices.

@@ -1,8 +1,8 @@
 "use client";
 
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useConvexAuth } from "convex/react";
 import { useState, useSyncExternalStore } from "react";
+import { useAuthView } from "@/components/auth/AuthState";
 import { convexConfigured } from "@/lib/storage";
 
 const DISMISS_KEY = "biotap:v1:googlePromptDismissed";
@@ -108,19 +108,16 @@ function SignInShell({
 }
 
 function LiveGoogleSignInCard({ compact, parked }: { compact: boolean; parked: boolean }) {
-  const { isAuthenticated, isLoading } = useConvexAuth();
   const { signIn } = useAuthActions();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  if (isAuthenticated) return null;
 
   return (
     <SignInShell
       compact={compact}
       parked={parked}
       live
-      pending={pending || isLoading}
+      pending={pending}
       error={error}
       onContinue={() => {
         setPending(true);
@@ -141,7 +138,9 @@ export function GoogleSignInCard({
   compact?: boolean;
   parked?: boolean;
 }) {
+  const { isLoading, isAuthenticated } = useAuthView();
   const dismissed = useSyncExternalStore(subscribeDismissed, readDismissed, () => false);
+  if (isLoading || isAuthenticated) return null;
   if (!parked && dismissed) return null;
   if (!convexConfigured()) {
     return (
