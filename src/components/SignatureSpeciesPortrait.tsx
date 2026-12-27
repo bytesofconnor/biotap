@@ -5,6 +5,10 @@ import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { disposeObject3D } from "@/components/specimen/disposeObject3D";
 import { specimenDefaultAzimuth } from "@/components/specimen/specimenViewer";
 import { safeModelSrc } from "@/lib/safeUrl";
+import {
+  SIGNATURE_PORTRAIT_FOV_DEG,
+  signaturePortraitCameraDistance,
+} from "@/lib/signaturePortraitFraming";
 
 type Props = {
   speciesId: string;
@@ -84,7 +88,7 @@ export function SignatureSpeciesPortrait({ speciesId, modelUrl, photoUrl, common
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
         scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
+        camera = new THREE.PerspectiveCamera(SIGNATURE_PORTRAIT_FOV_DEG, 1, 0.1, 40);
         const key = new THREE.DirectionalLight(0xffe2bd, 2.8);
         key.position.set(-2.2, 3.2, 2.8);
         const fill = new THREE.HemisphereLight(0xcfdcea, 0x3a2f22, 1.05);
@@ -127,9 +131,9 @@ export function SignatureSpeciesPortrait({ speciesId, modelUrl, photoUrl, common
         const framed = new THREE.Box3().setFromObject(root);
         const sphere = framed.getBoundingSphere(new THREE.Sphere());
         const framedCenter = framed.getCenter(new THREE.Vector3());
-        const distance = Math.max(2.35, sphere.radius * 2.55);
+        let distance = signaturePortraitCameraDistance(sphere.radius, SIGNATURE_PORTRAIT_FOV_DEG, camera.aspect);
         const azimuth = specimenDefaultAzimuth(speciesId);
-        const polar = THREE.MathUtils.degToRad(74);
+        const polar = THREE.MathUtils.degToRad(78);
         const placeCamera = (theta: number) => {
           if (!camera) return;
           const spherical = new THREE.Spherical(distance, polar, theta);
@@ -142,7 +146,10 @@ export function SignatureSpeciesPortrait({ speciesId, modelUrl, photoUrl, common
 
         const observer = new ResizeObserver(() => {
           resize();
-          if (renderer && scene && camera) renderer.render(scene, camera);
+          if (!camera) return;
+          distance = signaturePortraitCameraDistance(sphere.radius, SIGNATURE_PORTRAIT_FOV_DEG, camera.aspect);
+          placeCamera(azimuth);
+          if (renderer && scene) renderer.render(scene, camera);
         });
         observer.observe(host);
 

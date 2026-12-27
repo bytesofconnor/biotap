@@ -49,7 +49,7 @@ export function ProfileAvatarMedallion({
           padding: 3,
         }}
       >
-        <div className="relative h-full w-full overflow-hidden rounded-full bg-[#0D1512] ring-1 ring-[#1E7A56]/80">
+        <div className="relative h-full w-full overflow-hidden rounded-full bg-[#0D1512] p-[3px] ring-1 ring-[#1E7A56]/80">
           {showSpecies ? (
             <SignatureSpeciesPortrait
               speciesId={species.id}

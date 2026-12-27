@@ -1,9 +1,9 @@
 "use client";
 
-import { useAuthActions } from "@convex-dev/auth/react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
+import { useSignOut } from "@/components/auth/SignOutProvider";
 import { FieldActionButton } from "@/components/field/FieldActionButton";
 import { useFieldToast } from "@/components/field/fieldToast";
 import { DISPLAY_NAME_MAX, saveDisplayName } from "@/lib/storage";
@@ -11,7 +11,7 @@ import { convexConfigured } from "@/lib/storage";
 
 function LiveAccountStrip() {
   const { isAuthenticated } = useConvexAuth();
-  const { signOut } = useAuthActions();
+  const { requestSignOut, signingOut } = useSignOut();
   const current = useQuery(api.users.currentUser, isAuthenticated ? {} : "skip");
   const updateName = useMutation(api.users.updateAccountDisplayName);
   const [editing, setEditing] = useState(false);
@@ -83,12 +83,6 @@ function LiveAccountStrip() {
             <p className="mt-1 truncate font-serif text-[length:var(--text-xl)] text-[var(--ink-primary)]">{current.displayName}</p>
           )}
         </div>
-        <p
-          className="inline-flex min-h-8 items-center rounded-full border border-[rgba(76,214,138,0.45)] bg-[var(--accent-emerald-tint)] px-3 text-[length:var(--text-2xs)] font-semibold tracking-[0.06em] text-[var(--accent-emerald)] uppercase"
-          data-testid="synced-status-pill"
-        >
-          Synced across your devices
-        </p>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {!editing ? (
@@ -108,9 +102,10 @@ function LiveAccountStrip() {
           idleLabel="Sign out"
           pendingLabel="Signing out…"
           successLabel="Signed out"
-          onAction={async () => {
-            await signOut();
-            showToast({ message: "Signed out", tone: "success" });
+          data-testid="account-sign-out"
+          disabled={signingOut}
+          onAction={() => {
+            requestSignOut();
           }}
         />
       </div>

@@ -70,7 +70,7 @@ function SignInShell({
       <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
         {live
           ? "Continue with Google to keep that notebook with you on another phone or computer. Guest play stays open either way."
-          : "Google sign-in needs a live connection. Until then, your progress stays safe on this device."}
+          : "Google sign-in needs a connection. Guest play still works while you wait."}
       </p>
       {error ? (
         <p className="mt-2 text-sm text-[var(--accent-brass)]" role="status">
@@ -127,7 +127,7 @@ function LiveGoogleSignInCard({ compact, parked }: { compact: boolean; parked: b
         setError(null);
         void signIn("google", { redirectTo: "/profile" }).catch(() => {
           setPending(false);
-          setError("Google sign-in could not start. Your progress is still safe on this device.");
+          setError("Google sign-in could not start. Try again in a moment.");
         });
       }}
     />
