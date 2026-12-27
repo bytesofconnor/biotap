@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { globeFillRatio, globeZoomForSize, revealCameraCenter } from "./framing";
+import {
+  clampGlobeZoom,
+  globeFillRatio,
+  globeZoomForSize,
+  isSaneGlobeCamera,
+  revealCameraCenter,
+} from "./framing";
 
 describe("globe framing", () => {
   it("targets a monumental desktop play globe and a slightly smaller mobile globe", () => {
@@ -16,5 +22,14 @@ describe("globe framing", () => {
     const camera = revealCameraCenter(-40, 78);
     expect(camera.lat).toBeLessThanOrEqual(32);
     expect(camera.lat).toBeGreaterThan(20);
+  });
+
+  it("rejects globe camera fits that collapse Earth into the halo", () => {
+    expect(clampGlobeZoom(-5.53)).toBe(0.9);
+    expect(clampGlobeZoom(0.51)).toBe(0.9);
+    expect(isSaneGlobeCamera({ center: { lng: -35, lat: -86 }, zoom: -5.53 })).toBe(false);
+    expect(isSaneGlobeCamera({ center: { lng: -35, lat: 16 }, zoom: 0.51 })).toBe(false);
+    expect(isSaneGlobeCamera({ center: { lng: -35, lat: 16 }, zoom: 0.93 })).toBe(false);
+    expect(isSaneGlobeCamera({ center: { lng: -35, lat: 16 }, zoom: 1.32 })).toBe(true);
   });
 });
