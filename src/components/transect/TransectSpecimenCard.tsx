@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import type { Species } from "@/domain/types";
 import { useInspectCopy } from "@/lib/inspectCopy";
@@ -29,10 +29,19 @@ function FieldPlateImage({
   speciesId: string;
   cutout: boolean;
 }) {
+  const imgRef = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const safeSrc = safeImageSrc(src);
+  const imgSrc = safeSrc && retry > 0 ? `${safeSrc}${safeSrc.includes("?") ? "&" : "?"}retry=${retry}` : safeSrc;
 
-  if (failed || !safeSrc) {
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+  }, [imgSrc]);
+
+  if (failed || !imgSrc) {
     return (
       <div
         className="flex h-full w-full items-center justify-center bg-[#0b1210] px-3 text-center text-sm text-[var(--ink-secondary)]"
@@ -48,14 +57,24 @@ function FieldPlateImage({
     // External Wikimedia photos and future same-origin cutouts; fallback covers load failures.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={safeSrc}
+      ref={imgRef}
+      src={imgSrc}
       alt={alt}
       className={`${styles.plateImage} ${cutout ? styles.cutoutImage : ""}`}
+      style={{ opacity: loaded ? 1 : 0 }}
       data-photo-fit="contain"
       data-photo-species={speciesId}
       data-testid={cutout ? "transect-cutout-plate" : "transect-photo-plate"}
-      onError={() => setFailed(true)}
-      loading="lazy"
+      onLoad={() => setLoaded(true)}
+      onError={() => {
+        setLoaded(false);
+        if (retry < 1) {
+          setRetry(1);
+          return;
+        }
+        setFailed(true);
+      }}
+      loading="eager"
       referrerPolicy="no-referrer"
     />
   );
@@ -69,10 +88,12 @@ export function TransectSpecimenCard({ species, habitatClue }: Props) {
   const [inspecting, setInspecting] = useState(false);
   const [view, setView] = useState<TransectSpecimenView>(() => defaultTransectView(species));
   const [viewSpeciesId, setViewSpeciesId] = useState(species.id);
+  const [modelReady, setModelReady] = useState(false);
   if (viewSpeciesId !== species.id) {
     setViewSpeciesId(species.id);
     setInspecting(false);
     setView(defaultTransectView(species));
+    setModelReady(false);
   }
 
   const show3d = view === "3d" && Boolean(modelUrl);
@@ -96,9 +117,32 @@ export function TransectSpecimenCard({ species, habitatClue }: Props) {
             background: "radial-gradient(circle at 50% 28%, rgba(242, 214, 150, 0.22) 0%, rgba(12, 22, 18, 0) 58%)",
           }}
         />
+        {show3d && !modelReady ? (
+          <div
+            data-testid="transect-3d-loading"
+            className="pointer-events-none absolute inset-x-0 bottom-3 z-[4] flex justify-center"
+            role="status"
+            aria-live="polite"
+          >
+            <span className="inline-flex items-center gap-2 rounded-full bg-black/55 px-2.5 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent-brass)] motion-safe:animate-pulse" />
+              Loading specimen
+            </span>
+          </div>
+        ) : null}
+        {show3d && !modelReady ? (
+          <div className="absolute inset-0">
+            <FieldPlateImage
+              key={`${species.id}-loading-photo`}
+              src={photoSrc}
+              alt={species.commonName}
+              speciesId={species.id}
+              cutout={false}
+            />
+          </div>
+        ) : null}
         {show3d && modelUrl ? (
           <LazySpecimenViewer3D
-            key={species.id}
             speciesId={species.id}
             modelUrl={modelUrl}
             photoUrl={photoSrc}
@@ -109,6 +153,8 @@ export function TransectSpecimenCard({ species, habitatClue }: Props) {
             hideInspectBadge
             fill
             pageScroll={!inspecting}
+            onUnavailable={() => setView("photo")}
+            onReady={() => setModelReady(true)}
           />
         ) : (
           <button
@@ -175,7 +221,10 @@ export function TransectSpecimenCard({ species, habitatClue }: Props) {
               className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full px-2 text-sm ${
                 view === togglePrimary ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
               }`}
-              onClick={() => setView(togglePrimary)}
+              onClick={() => {
+                setView(togglePrimary);
+                setModelReady(false);
+              }}
             >
               {togglePrimary === "3d" ? "3D" : "Plate"}
             </button>

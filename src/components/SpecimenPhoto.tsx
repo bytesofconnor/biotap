@@ -17,22 +17,24 @@ type Props = {
   className?: string;
 };
 
-function FallbackMark({ alt, className }: { alt: string; className?: string }) {
+function PhotoUnavailable({ alt, className }: { alt: string; className?: string }) {
   return (
-    <div className={`flex items-center justify-center bg-[#0c1412] ${className ?? ""}`} aria-label={alt}>
-      <svg viewBox="0 0 120 120" className="h-[70%] w-[70%] text-[#e6a84c]" aria-hidden>
-        <rect x="8" y="8" width="104" height="104" rx="10" fill="none" stroke="currentColor" strokeWidth="2" />
-        <ellipse cx="60" cy="68" rx="28" ry="18" fill="currentColor" opacity="0.35" />
-        <circle cx="78" cy="48" r="10" fill="currentColor" opacity="0.7" />
-        <path d="M30 78c12-22 28-30 48-22" fill="none" stroke="currentColor" strokeWidth="3" />
-      </svg>
+    <div
+      className={`flex items-center justify-center bg-[#0c1412] px-3 text-center text-sm text-[#c5d2cb] ${className ?? ""}`}
+      role="img"
+      aria-label={alt}
+    >
+      Photo unavailable
     </div>
   );
 }
 
 function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const [plateFit, setPlateFit] = useState<PhotoFit>("contain");
   const objectPosition = variant === "cover" ? binderPhotoPosition(speciesId) : photoObjectPosition(speciesId);
   const fit: PhotoFit = variant === "thumb" || variant === "cover" ? "cover" : plateFit;
@@ -51,25 +53,42 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
   }, [speciesId, variant]);
 
   const safeSrc = safeImageSrc(src);
+  const imgSrc = safeSrc && retry > 0 ? `${safeSrc}${safeSrc.includes("?") ? "&" : "?"}retry=${retry}` : safeSrc;
 
-  if (failed || !safeSrc) {
-    return <FallbackMark alt={alt} className={className} />;
+  const onError = () => {
+    setLoaded(false);
+    if (retry < 1) {
+      setRetry(1);
+      return;
+    }
+    setFailed(true);
+  };
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+  }, [imgSrc]);
+
+  if (failed || !imgSrc) {
+    return <PhotoUnavailable alt={alt} className={className} />;
   }
 
   if (variant === "thumb") {
     return (
       <span className={`relative block overflow-hidden ${className ?? ""}`}>
-        {/* External Wikimedia photos; fallback SVG covers load failures. */}
+        {/* External Wikimedia photos; fallback covers load failures. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={safeSrc}
+          ref={imgRef}
+          src={imgSrc}
           alt={alt}
           className="h-full w-full object-cover"
-          style={{ objectPosition }}
+          style={{ objectPosition, opacity: loaded ? 1 : 0 }}
           data-photo-fit="cover"
           data-photo-species={speciesId}
-          onError={() => setFailed(true)}
-          loading="lazy"
+          onLoad={() => setLoaded(true)}
+          onError={onError}
+          loading="eager"
           referrerPolicy="no-referrer"
         />
       </span>
@@ -79,17 +98,19 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
   if (variant === "cover") {
     return (
       <span className={`relative block h-full w-full overflow-hidden ${className ?? ""}`}>
-        {/* External Wikimedia photos; fallback SVG covers load failures. */}
+        {/* External Wikimedia photos; fallback covers load failures. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={safeSrc}
+          ref={imgRef}
+          src={imgSrc}
           alt={alt}
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition }}
+          style={{ objectPosition, opacity: loaded ? 1 : 0 }}
           data-photo-fit="cover"
           data-photo-species={speciesId}
-          onError={() => setFailed(true)}
-          loading="lazy"
+          onLoad={() => setLoaded(true)}
+          onError={onError}
+          loading="eager"
           referrerPolicy="no-referrer"
         />
       </span>
@@ -101,24 +122,26 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
       {fit === "contain" ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={safeSrc}
+          src={imgSrc}
           alt=""
           aria-hidden
-          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-xl"
-          style={{ objectPosition }}
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl"
+          style={{ objectPosition, opacity: loaded ? 0.45 : 0 }}
           referrerPolicy="no-referrer"
         />
       ) : null}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={safeSrc}
+        ref={imgRef}
+        src={imgSrc}
         alt={alt}
         className={`relative h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"}`}
-        style={{ objectPosition }}
+        style={{ objectPosition, opacity: loaded ? 1 : 0 }}
         data-photo-fit={fit}
         data-photo-species={speciesId}
-        onError={() => setFailed(true)}
-        loading="lazy"
+        onLoad={() => setLoaded(true)}
+        onError={onError}
+        loading="eager"
         referrerPolicy="no-referrer"
       />
     </div>

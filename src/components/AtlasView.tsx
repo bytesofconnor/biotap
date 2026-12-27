@@ -774,6 +774,7 @@ export function AtlasView() {
                         fill
                         pageScroll
                         onInspect={() => setPrefer3d(false)}
+                        onUnavailable={() => setPrefer3d(false)}
                       />
                     ) : (
                       <SpecimenPhoto
