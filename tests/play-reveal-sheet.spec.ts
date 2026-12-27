@@ -256,6 +256,78 @@ test.describe("play reveal and field note sheet", () => {
     await expect(page.getByTestId("earth-force-callout")).toHaveCount(0);
   });
 
+  for (const viewport of [
+    { width: 390, height: 664 },
+    { width: 375, height: 667 },
+    { width: 390, height: 844 },
+  ] as const) {
+    test(`peek Next Round stays fully visible at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await seedPlay(page);
+      await page.goto("/play?specimen=whale-shark");
+      await openGlobe(page);
+      await revealGuess(page);
+      const sheet = page.getByTestId("field-note-sheet");
+      await expect(sheet).toHaveAttribute("data-sheet-detent", "peek");
+      const next = page.getByRole("button", { name: /Next Round|See Score/i });
+      await expect(next).toBeVisible();
+      const metrics = await page.evaluate(() => {
+        const sheetEl = document.querySelector("[data-testid='field-note-sheet']");
+        const btn = [...document.querySelectorAll("button")].find((el) =>
+          /Next Round|See Score/.test(el.textContent || ""),
+        );
+        const dock = document.querySelector("[data-testid='field-dock']");
+        if (!sheetEl || !btn) return null;
+        const sr = sheetEl.getBoundingClientRect();
+        const br = btn.getBoundingClientRect();
+        const dr = dock?.getBoundingClientRect();
+        return {
+          btnTop: br.top,
+          btnBottom: br.bottom,
+          btnHeight: br.height,
+          sheetTop: sr.top,
+          sheetBottom: sr.bottom,
+          dockTop: dr?.top ?? window.innerHeight,
+          viewportHeight: window.innerHeight,
+        };
+      });
+      expect(metrics).toBeTruthy();
+      expect(metrics!.btnHeight).toBeGreaterThanOrEqual(44);
+      expect(metrics!.btnTop).toBeGreaterThanOrEqual(metrics!.sheetTop - 0.5);
+      expect(metrics!.btnBottom).toBeLessThanOrEqual(metrics!.sheetBottom + 0.5);
+      expect(metrics!.btnBottom).toBeLessThanOrEqual(metrics!.viewportHeight + 0.5);
+      expect(metrics!.btnBottom).toBeLessThanOrEqual(metrics!.dockTop + 0.5);
+    });
+  }
+
+  for (const viewport of [
+    { width: 390, height: 664 },
+    { width: 390, height: 844 },
+  ] as const) {
+    test(`tapping Forces twice keeps the globe zoom in bounds at ${viewport.width}x${viewport.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await seedPlay(page);
+      await page.addInitScript(() => {
+        window.localStorage.removeItem("biotap.earthForces");
+      });
+      await page.goto("/play?specimen=marine-iguana");
+      await openGlobe(page);
+      await revealGuess(page);
+      const afterReveal = await readCamera(page);
+      expect(afterReveal.zoom).toBeGreaterThanOrEqual(1.15);
+      const forces = page.getByRole("button", { name: "Earth forces overlay" });
+      await forces.click();
+      await expect.poll(async () => (await readCamera(page)).zoom).toBeGreaterThanOrEqual(1.15);
+      await forces.click();
+      await page.waitForTimeout(400);
+      const afterToggle = await readCamera(page);
+      expect(afterToggle.zoom).toBeGreaterThanOrEqual(1.15);
+      expect(afterToggle.zoom).toBeLessThanOrEqual(3.8);
+    });
+  }
+
   test("scrolling the field note does not move the globe camera", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedPlay(page);

@@ -26,10 +26,34 @@ export function globeDiameterPx(width: number, height: number, framing: GlobeFra
 // Measured MapLibre globe diameter is about 85% of worldSize / π.
 const MAPLIBRE_GLOBE_RENDER_SCALE = 0.85;
 
+/** Keep Earth readable: below this the globe shrinks into the atmosphere halo. */
+export const GLOBE_MIN_ZOOM = 0.9;
+/** Reveal fits below this still look like a distant marble on a phone globe. */
+export const GLOBE_REVEAL_MIN_ZOOM = 1.15;
+export const GLOBE_MAX_ZOOM = 3.8;
+
+export function clampGlobeZoom(zoom: number, maxZoom = GLOBE_MAX_ZOOM): number {
+  if (!Number.isFinite(zoom)) return GLOBE_MIN_ZOOM;
+  return Math.max(GLOBE_MIN_ZOOM, Math.min(maxZoom, zoom));
+}
+
+export function isSaneGlobeCamera(
+  camera: {
+    center?: { lat?: number; lng?: number } | [number, number] | null;
+    zoom?: number | null;
+  } | null | undefined,
+  minZoom = GLOBE_REVEAL_MIN_ZOOM,
+): boolean {
+  if (!camera || camera.zoom == null || camera.center == null) return false;
+  if (!Number.isFinite(camera.zoom) || camera.zoom < minZoom) return false;
+  const lat = Array.isArray(camera.center) ? camera.center[1] : camera.center.lat;
+  return Number.isFinite(lat) && Math.abs(lat as number) <= 75;
+}
+
 export function globeZoomForSize(width: number, height: number, framing: GlobeFraming): number {
   const diameter = globeDiameterPx(width, height, framing);
   const zoom = Math.log2((diameter * Math.PI) / (512 * MAPLIBRE_GLOBE_RENDER_SCALE));
-  return Math.max(0.9, Math.min(3.8, zoom));
+  return clampGlobeZoom(zoom);
 }
 
 export function playCameraCenter(): { lng: number; lat: number } {

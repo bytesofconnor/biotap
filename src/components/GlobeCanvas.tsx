@@ -22,7 +22,11 @@ if (typeof window !== "undefined") {
 }
 import { REALM_DEFINITIONS } from "@/data/realms";
 import {
+  GLOBE_MIN_ZOOM,
+  GLOBE_REVEAL_MIN_ZOOM,
+  clampGlobeZoom,
   globeZoomForSize,
+  isSaneGlobeCamera,
   playCameraCenter,
   revealCameraCenter,
   revealZoomForRange,
@@ -111,28 +115,30 @@ function fitBoundsOrEase(
   },
   fallback: { center: [number, number]; zoom: number },
 ) {
-  const camera =
-    map.cameraForBounds(bounds, {
-      padding: options.padding,
-      maxZoom: options.maxZoom,
-    }) ??
-    map.cameraForBounds(bounds, {
-      padding: 28,
-      maxZoom: options.maxZoom,
-    });
-  // Globe fitBounds/easeTo can warn or get cancelled and leave the camera on
-  // the guess hemisphere, so apply the reveal camera immediately.
+  const padded = map.cameraForBounds(bounds, {
+    padding: options.padding,
+    maxZoom: options.maxZoom,
+  });
+  const loose = isSaneGlobeCamera(padded)
+    ? padded
+    : map.cameraForBounds(bounds, {
+        padding: 28,
+        maxZoom: options.maxZoom,
+      });
+  // Globe cameraForBounds can return a collapsed zoom (even negative) when
+  // padding eats the canvas, which shrinks Earth into the atmosphere halo.
+  const camera = isSaneGlobeCamera(loose) ? loose : null;
   if (camera?.center != null && camera.zoom != null) {
     map.jumpTo({
       center: camera.center,
-      zoom: camera.zoom,
+      zoom: clampGlobeZoom(Math.max(camera.zoom, GLOBE_REVEAL_MIN_ZOOM), options.maxZoom),
       bearing: camera.bearing ?? 0,
     });
     return;
   }
   map.jumpTo({
     center: fallback.center,
-    zoom: fallback.zoom,
+    zoom: clampGlobeZoom(fallback.zoom),
   });
 }
 
@@ -377,6 +383,7 @@ export function GlobeCanvas({
   const idleDriftRef = useRef(idleDrift);
   const driftPausedRef = useRef(false);
   const revealedRef = useRef(false);
+  const forceFrameActiveRef = useRef(false);
   const framingRef = useRef(framing);
   const bottomPaddingRef = useRef(bottomPadding);
   const topPaddingRef = useRef(topPadding);
@@ -458,6 +465,7 @@ export function GlobeCanvas({
       style: GLOBE_STYLE,
       center: [center.lng, center.lat],
       zoom,
+      minZoom: GLOBE_MIN_ZOOM,
       attributionControl: false,
       canvasContextAttributes: { alpha: true },
       dragRotate: interactiveRef.current,
@@ -1394,7 +1402,20 @@ export function GlobeCanvas({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !flyTarget || forceFrameKey) return;
+    if (!map || !flyTarget) {
+      forceFrameActiveRef.current = false;
+      return;
+    }
+    if (forceFrameKey) {
+      forceFrameActiveRef.current = true;
+      return;
+    }
+    if (forceFrameActiveRef.current) {
+      // Leaving a Forces camera frame must not re-run reveal fitBounds.
+      // Globe cameraForBounds can collapse zoom and fling Earth into deep space.
+      forceFrameActiveRef.current = false;
+      return;
+    }
     const bounds = rangeBounds(flyTarget.range);
     const centroid = rangeCentroid(flyTarget.range);
     const spanLng = Math.abs(bounds.east - bounds.west);
@@ -1418,7 +1439,7 @@ export function GlobeCanvas({
     if (!closeGuess && east - west > 180) {
       map.jumpTo({
         center: [(flyTarget.pin.lng + nearest.lng) / 2, (flyTarget.pin.lat + nearest.lat) / 2],
-        zoom: Math.min(playZoomRef.current, missKm > 2500 ? 1.35 : 2.1),
+        zoom: clampGlobeZoom(Math.min(playZoomRef.current, missKm > 2500 ? 1.35 : 2.1)),
       });
       return;
     }
@@ -1435,7 +1456,7 @@ export function GlobeCanvas({
         },
         {
           center: [(flyTarget.pin.lng + nearest.lng) / 2, (flyTarget.pin.lat + nearest.lat) / 2],
-          zoom: Math.min(playZoomRef.current, missKm > 2500 ? 1.2 : 1.7),
+          zoom: clampGlobeZoom(Math.min(playZoomRef.current, missKm > 2500 ? 1.2 : 1.7)),
         },
       );
       return;
@@ -1482,7 +1503,7 @@ export function GlobeCanvas({
     const reduced =
       typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const span = Math.max(east - west, (north - south) * 1.35, 8);
-    const zoom = Math.max(1.7, Math.min(3.2, 3.55 - Math.log2(span / 16)));
+    const zoom = clampGlobeZoom(Math.max(1.7, Math.min(3.2, 3.55 - Math.log2(span / 16))));
     map.easeTo({
       center: [(west + east) / 2, (south + north) / 2],
       zoom,
@@ -1630,7 +1651,11 @@ export function GlobeCanvas({
     const requestedTop = Math.max(0, Math.round(topPadding));
     const requestedBottom = Math.max(0, Math.round(bottomPadding));
     const nextTop = Math.min(requestedTop, Math.max(0, canvasHeight - 120));
-    const nextBottom = Math.min(requestedBottom, Math.max(0, canvasHeight - nextTop - 96));
+    const nextBottom = Math.min(
+      requestedBottom,
+      Math.max(0, canvasHeight - nextTop - 96),
+      Math.round(canvasHeight * 0.46),
+    );
     const reduced =
       typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     map.setPadding({ top: nextTop, bottom: nextBottom, left: 0, right: 0 });
