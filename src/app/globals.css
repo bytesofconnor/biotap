@@ -1053,6 +1053,53 @@ main.page-shell:has(.cousins-page) {
   animation-delay: 280ms;
 }
 
+.cousins-split-path {
+  fill: none;
+  stroke: #7dcea0;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(125, 206, 160, 0.7));
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+}
+
+.cousins-cladogram.is-animated .cousins-split-path {
+  animation: cousins-split-draw 1.2s ease forwards;
+}
+
+.cousins-split-ring {
+  fill: none;
+  stroke: #e6a84c;
+  stroke-width: 2;
+  opacity: 0;
+}
+
+.cousins-cladogram.is-animated .cousins-split-ring {
+  animation: cousins-split-ring 1.2s ease forwards;
+}
+
+@keyframes cousins-split-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cousins-split-ring {
+  0%,
+  55% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+
 .cousins-choice:focus-visible,
 .cousins-page button:focus-visible {
   outline: 2px solid var(--accent-brass);
@@ -1167,17 +1214,28 @@ main.page-shell:has(.cousins-page) {
 
 .connections-tile {
   position: relative;
-  display: block;
+  display: flex;
   min-width: 0;
-  aspect-ratio: 1 / 1;
+  min-height: 7.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   overflow: hidden;
-  border-radius: 12px;
-  border: 2px solid transparent;
-  background: #0c1611;
-  padding: 0;
+  border-radius: 16px;
+  border: 1.5px solid rgba(232, 227, 213, 0.12);
+  background:
+    radial-gradient(circle at 50% 18%, rgba(230, 168, 76, 0.08), transparent 46%),
+    linear-gradient(180deg, #142019 0%, #0c1611 100%);
+  padding: 0.7rem 0.45rem 0.75rem;
   text-align: center;
   -webkit-touch-callout: none;
   transition: transform 140ms var(--ease-calm), border-color 140ms var(--ease-calm), box-shadow 140ms var(--ease-calm);
+}
+
+.connections-tile-glyph {
+  display: grid;
+  place-items: center;
 }
 
 .connections-tile.is-selected {
@@ -1190,48 +1248,21 @@ main.page-shell:has(.cousins-page) {
   transform: scale(0.97);
 }
 
-.connections-tile-photo {
-  position: absolute;
-  inset: -2px;
-  display: block;
-  overflow: hidden;
-}
-
-.connections-tile-photo > span,
-.connections-tile-photo img {
-  display: block;
-  height: 100%;
-  width: 100%;
-}
-
-.connections-tile-scrim {
-  pointer-events: none;
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 58%;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.4), transparent);
-}
-
 .connections-tile-name {
-  position: absolute;
-  right: 2px;
-  bottom: 5px;
-  left: 2px;
-  z-index: 1;
   display: -webkit-box;
   overflow: hidden;
   overflow-wrap: normal;
   word-break: normal;
   hyphens: manual;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: var(--text-2xs);
+  -webkit-line-clamp: 3;
+  max-width: 100%;
+  padding-inline: 2px;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #f4efe4;
 }
 
 .connections-tile-check {
@@ -1321,12 +1352,18 @@ main.page-shell:has(.cousins-page) {
   .cousins-call-wrong,
   .cousins-pip[data-state="active"],
   .cousins-cladogram.is-animated .cousins-branch,
+  .cousins-cladogram.is-animated .cousins-split-path,
+  .cousins-cladogram.is-animated .cousins-split-ring,
   .cousins-node-pulse {
     animation: none;
     transition: none;
   }
-  .cousins-cladogram.is-animated .cousins-branch {
+  .cousins-cladogram.is-animated .cousins-branch,
+  .cousins-split-path {
     stroke-dashoffset: 0;
+  }
+  .cousins-split-ring {
+    opacity: 0.9;
   }
   .cousins-choice,
   .cousins-choice:active,
@@ -1337,7 +1374,10 @@ main.page-shell:has(.cousins-page) {
 }
 
 @media (min-width: 768px) {
+  .connections-tile {
+    min-height: 8.5rem;
+  }
   .connections-tile-name {
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
 }

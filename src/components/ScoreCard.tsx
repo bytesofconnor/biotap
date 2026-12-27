@@ -326,7 +326,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
           <NextDailyMode
             href="/connections"
             title="BioConnections"
-            detail="Sort sixteen species into four nature groups while today’s grid is live."
+            detail="Sort nine species into three nature groups while today’s grid is live."
           />
         ) : null}
         <div className="mt-5 flex flex-wrap gap-2">
