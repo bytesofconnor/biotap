@@ -76,6 +76,10 @@ async function jumpGlobe(page: Page, lng: number, lat: number) {
   );
 }
 
+async function overflowWidth(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
 async function markerState(page: Page, selector: string) {
   return page.locator(selector).evaluate((el) => {
     const marker = (el.closest(".maplibregl-marker") ?? el) as HTMLElement;
@@ -126,6 +130,106 @@ test.describe("globe horizon occlusion", () => {
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     }
     await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("atlas dots keep a 44px hit slop and clustered New Zealand dots open a picker", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("biotap:v1:tutorialDone", "1");
+      window.localStorage.setItem("biotap.latLines", "1");
+      window.localStorage.setItem(
+        "biotap:v1:atlas",
+        JSON.stringify([
+          {
+            speciesId: "african-grey-parrot",
+            discoveredAt: "2026-12-22T12:00:00.000Z",
+            bestPercent: 90,
+            bestPoints: 90,
+            timesSeen: 1,
+            lastMode: "daily",
+          },
+          {
+            speciesId: "kea",
+            discoveredAt: "2026-12-22T12:00:00.000Z",
+            bestPercent: 88,
+            bestPoints: 88,
+            timesSeen: 1,
+            lastMode: "daily",
+          },
+          {
+            speciesId: "kakapo",
+            discoveredAt: "2026-12-22T12:00:00.000Z",
+            bestPercent: 86,
+            bestPoints: 86,
+            timesSeen: 1,
+            lastMode: "daily",
+          },
+          {
+            speciesId: "tuatara",
+            discoveredAt: "2026-12-22T12:00:00.000Z",
+            bestPercent: 84,
+            bestPoints: 84,
+            timesSeen: 1,
+            lastMode: "daily",
+          },
+        ]),
+      );
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/atlas");
+    await waitForGlobe(page);
+
+    await jumpGlobe(page, PARROT_CENTROID.lng, PARROT_CENTROID.lat);
+    const parrot = page.getByTestId("atlas-pin-african-grey-parrot");
+    await expect(parrot).toBeVisible();
+    const parrotBox = await parrot.boundingBox();
+    expect(parrotBox).toBeTruthy();
+    expect(parrotBox!.width).toBeGreaterThanOrEqual(44);
+    expect(parrotBox!.height).toBeGreaterThanOrEqual(44);
+    await page.mouse.click(parrotBox!.x + parrotBox!.width / 2 + 16, parrotBox!.y + parrotBox!.height / 2);
+    await expect(page.getByRole("heading", { name: "African Grey Parrot" })).toBeVisible();
+    await expect(parrot).toHaveClass(/is-selected/);
+    await page.getByTestId("atlas-species-close").click();
+
+    await jumpGlobe(page, 170.5, -43.5);
+    const kea = page.getByTestId("atlas-pin-kea");
+    await expect(kea).toBeVisible();
+    const keaBox = await kea.boundingBox();
+    expect(keaBox).toBeTruthy();
+    await page.mouse.click(keaBox!.x + keaBox!.width / 2, keaBox!.y + keaBox!.height / 2);
+    const picker = page.getByTestId("atlas-cluster-picker");
+    await expect(picker).toBeVisible();
+    await expect(picker).toContainText("species here");
+    const option = page.getByTestId("atlas-cluster-option-kea");
+    const optionBox = await option.boundingBox();
+    expect(optionBox!.height).toBeGreaterThanOrEqual(44);
+    expect(await option.evaluate((node) => getComputedStyle(node).cursor)).toBe("pointer");
+    await option.click();
+    await expect(page.getByRole("heading", { name: "Kea" })).toBeVisible();
+  });
+
+  test("latitude labels stay inside the globe card at 390 and 360", async ({ page }) => {
+    await seedAtlas(page);
+    for (const size of [
+      { width: 390, height: 844 },
+      { width: 360, height: 800 },
+    ] as const) {
+      await page.setViewportSize(size);
+      await page.goto("/atlas");
+      await waitForGlobe(page);
+      await expect(page.getByTestId("lat-guide-label-cancer")).toBeVisible();
+      const stage = await page.getByTestId("atlas-globe-stage").boundingBox();
+      expect(stage).toBeTruthy();
+      for (const id of ["cancer", "capricorn", "equator", "arctic", "antarctic"] as const) {
+        const label = page.getByTestId(`lat-guide-label-${id}`);
+        if (!(await label.isVisible().catch(() => false))) continue;
+        const box = await label.boundingBox();
+        expect(box, id).toBeTruthy();
+        expect(box!.x).toBeGreaterThanOrEqual(stage!.x - 1);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(stage!.x + stage!.width + 1);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(size.width + 1);
+      }
+      expect(await overflowWidth(page)).toBeLessThanOrEqual(1);
+    }
   });
 
   test("play guess pin hides when the globe is spun to the far side", async ({ page }) => {

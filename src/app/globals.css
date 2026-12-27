@@ -619,6 +619,9 @@ body {
 
 .lat-guide-label {
   pointer-events: none;
+  max-width: calc(100vw - 2.5rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
   border-radius: 999px;
   background: rgba(11, 22, 27, 0.72);
   padding: 1px 6px;
@@ -630,6 +633,9 @@ body {
 
 .atlas-guide-overlay {
   background: transparent;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   transition: background-color 280ms var(--ease-calm);
 }
 .atlas-guide-overlay[data-shown="true"] {
@@ -637,12 +643,29 @@ body {
 }
 .atlas-guide-sheet {
   opacity: 1;
+  max-height: min(85dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 0.75rem));
   transform: translateY(18px) scale(0.985);
   transition: transform 280ms var(--ease-calm);
   will-change: transform;
 }
 .atlas-guide-sheet.is-shown {
-  transform: translateY(0) scale(1);
+  transform: translateY(var(--sheet-drag-y, 0px)) scale(1);
+}
+.atlas-guide-sheet.is-sheet-dragging,
+.atlas-species-dialog.is-sheet-dragging {
+  transition: none;
+}
+.atlas-species-dialog {
+  max-height: min(94dvh, calc(100dvh - 0.75rem));
+  transform: translateY(var(--sheet-drag-y, 0px));
+  transition: transform 280ms var(--ease-calm);
+}
+.atlas-sheet-dismiss {
+  touch-action: none;
+  cursor: grab;
+}
+.atlas-sheet-dismiss:active {
+  cursor: grabbing;
 }
 .atlas-guide-handle {
   display: block;
@@ -656,7 +679,7 @@ body {
     transform: translateY(110%);
   }
   .atlas-guide-sheet.is-shown {
-    transform: translateY(0);
+    transform: translateY(var(--sheet-drag-y, 0px));
   }
 }
 
@@ -670,8 +693,10 @@ body {
     transition: opacity 0.01ms linear;
   }
   .atlas-guide-sheet,
-  .atlas-guide-sheet.is-shown {
+  .atlas-guide-sheet.is-shown,
+  .atlas-species-dialog {
     transform: none;
+    transition: opacity 0.01ms linear;
   }
 
   .globe-root .maplibregl-marker {
@@ -708,16 +733,38 @@ body {
 }
 
 .atlas-pin {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-items: center;
+}
+.atlas-pin::after {
+  content: "";
   width: 10px;
   height: 10px;
-  padding: 0;
   border-radius: 999px;
   background: #4ad691;
   border: 1px solid #eafff4;
   box-shadow: 0 0 10px rgba(74, 214, 145, 0.8);
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
+}
+.atlas-pin.is-selected::after {
+  box-shadow:
+    0 0 0 3px rgba(230, 168, 76, 0.95),
+    0 0 12px rgba(230, 168, 76, 0.72);
+}
+@media (pointer: coarse) {
+  .atlas-pin::after {
+    width: 12px;
+    height: 12px;
+  }
 }
 
 .globe-root .maplibregl-marker {
