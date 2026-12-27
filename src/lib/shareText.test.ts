@@ -61,7 +61,15 @@ describe("run share text", () => {
       { streak: 1, origin: LIVE_SITE_ORIGIN },
     );
     expect(text).toBe(
-      ["BioTap #358 · 364/1000", "🟩🟨🟧⬛🟩", "Streak 1 · Trail Scribe", `${LIVE_SITE_ORIGIN}/play`].join("\n"),
+      [
+        "BIOTAP · DAILY #358",
+        "364 / 1,000",
+        "🟢 0.0 km  🟢 0.0 km  🟢 0.0 km",
+        "🟢 0.0 km  🟢 0.0 km",
+        "Trail Scribe · 1-day streak",
+        "Can you read the planet better?",
+        `${LIVE_SITE_ORIGIN}/play`,
+      ].join("\n"),
     );
   });
 
@@ -70,8 +78,9 @@ describe("run share text", () => {
       run({ mode: "birds", guesses, totalScore: 720, puzzleNumber: 358 }),
       { streak: 4, origin: LIVE_SITE_ORIGIN },
     );
-    expect(text).toContain("BioTap Birds #358 · 720/1000");
-    expect(text).toContain("Streak 4 · Habitat Reader");
+    expect(text).toContain("BIOTAP · BIRDS #358");
+    expect(text).toContain("720 / 1,000");
+    expect(text).toContain("Habitat Reader · 4-day streak");
     expect(text).toContain(`${LIVE_SITE_ORIGIN}/birds`);
   });
 
@@ -88,9 +97,12 @@ describe("run share text", () => {
     );
     expect(text).toBe(
       [
-        "BioTap Archive #353 · 510/1000",
-        "🟩🟨🟧⬛🟩",
+        "BIOTAP · ARCHIVE #353",
+        "510 / 1,000",
+        "🟢 0.0 km  🟢 0.0 km  🟢 0.0 km",
+        "🟢 0.0 km  🟢 0.0 km",
         "Ridge Scout",
+        "Can you read the planet better?",
         `${LIVE_SITE_ORIGIN}/play?date=2026-12-19`,
       ].join("\n"),
     );
@@ -114,7 +126,7 @@ describe("run share text", () => {
       run({ mode: "daily", guesses: withInstinct, totalScore: 364, puzzleNumber: 358 }),
       { streak: 1, origin: LIVE_SITE_ORIGIN },
     );
-    expect(text.split("\n")[0]).toBe("BioTap #358 · 364/1000 · 3/5 Instinct");
+    expect(text.split("\n")[1]).toBe("364 / 1,000 · Instinct 3/5");
     expect(text).not.toMatch(/Snow Leopard|rainforest|sea ice/i);
   });
 
@@ -161,6 +173,7 @@ describe("profile share text", () => {
       strongestRealm: "None yet",
       origin: LIVE_SITE_ORIGIN,
     });
+    expect(text).toContain("BIOTAP · FIELD DOSSIER");
     expect(text).toContain("Ridge");
     expect(text).toContain("Rank: Trail Scribe");
     expect(text).toContain("Species: 0 / 150");

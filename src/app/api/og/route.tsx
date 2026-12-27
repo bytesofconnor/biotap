@@ -1,10 +1,12 @@
 import { ImageResponse } from "next/og";
 import { parseOgSearchParams } from "@/lib/og";
+import { originFromRequest, resolvePublicSiteHost } from "@/lib/siteUrl";
 
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
   const preview = parseOgSearchParams(new URL(request.url).searchParams);
+  const host = resolvePublicSiteHost(originFromRequest(request));
 
   return new ImageResponse(
     (
@@ -63,7 +65,7 @@ export async function GET(request: Request) {
           <div style={{ fontSize: "32px", color: "#d5e0da" }}>{preview.subtitle}</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <div style={{ fontSize: "24px", color: "#f0b35a" }}>biotap.app</div>
+          <div style={{ fontSize: "24px", color: "#f0b35a" }}>{host}</div>
           {preview.scoreLabel ? (
             <div style={{ fontSize: "56px", color: "#4ad691" }}>{preview.scoreLabel}</div>
           ) : (

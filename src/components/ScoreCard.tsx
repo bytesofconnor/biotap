@@ -7,6 +7,7 @@ import { FieldActionButton } from "@/components/field/FieldActionButton";
 import { useFieldToast } from "@/components/field/fieldToast";
 import { NextDailyMode } from "@/components/NextDailyMode";
 import { GoogleSignInCard } from "@/components/GoogleSignInCard";
+import { ShareArtifactSheet } from "@/components/ShareArtifactSheet";
 import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
 import { artRankId } from "@/components/art/artIds";
 import { getSpecies } from "@/data";
@@ -15,16 +16,11 @@ import { todayIso } from "@/domain/daily";
 import { nextScoreRank, rankForScore } from "@/domain/ranks";
 import { DAILY_MULTIPLIERS, scoreTone } from "@/domain/scoring";
 import type { RunResult } from "@/domain/types";
-import { formatInstinctSeal } from "@/domain/whyHereQuiz";
+import { formatInstinctSeal, instinctSealFromGuesses } from "@/domain/whyHereQuiz";
 import { encodeRunChallenge } from "@/lib/challenge";
-import {
-  defaultShareFormat,
-  downloadShareCard,
-  renderShareCardPng,
-  type ShareCardFormat,
-} from "@/lib/shareCard";
+import { dailyResultShareCardPath } from "@/lib/shareCardParams";
 import { CHALLENGE_COPIED_TOAST, shareChallengeLink } from "@/lib/shareChallenge";
-import { copyTextToClipboard, formatRunShareText, sharePlainText } from "@/lib/shareText";
+import { copyTextToClipboard, formatRunShareText } from "@/lib/shareText";
 import { fetchSpeciesStats, revealCopyForStats } from "@/lib/convexSpeciesStats";
 import { loadStats } from "@/lib/storage";
 
@@ -43,23 +39,9 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
   const upcoming = nextScoreRank(result.totalScore);
   const instinctSeal = formatInstinctSeal(result.guesses);
   const [communityCopy, setCommunityCopy] = useState<string | null>(null);
-  const [viewportWidth, setViewportWidth] = useState(1024);
-  const [pngBlob, setPngBlob] = useState<Blob | null>(null);
   const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const { showToast } = useFieldToast();
-  const format: ShareCardFormat = defaultShareFormat(viewportWidth);
-
-  const summary = useMemo(
-    () => ({
-      puzzleNumber: result.puzzleNumber,
-      score: result.totalScore,
-      maxScore: result.maxScore,
-      streak,
-      rankTitle: rank.title,
-      roundPercents: result.guesses.map((guess) => guess.percent),
-    }),
-    [rank.title, result, streak],
-  );
 
   const shareText = useMemo(
     () =>
@@ -71,12 +53,27 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
     [rank.title, result, streak],
   );
 
-  useEffect(() => {
-    const sync = () => setViewportWidth(window.innerWidth);
-    sync();
-    window.addEventListener("resize", sync);
-    return () => window.removeEventListener("resize", sync);
-  }, []);
+  const shareImageUrl = useMemo(() => {
+    const instinct = instinctSealFromGuesses(result.guesses);
+    const mode = result.mode === "birds" || result.mode === "archive" ? result.mode : "daily";
+    return dailyResultShareCardPath({
+      mode,
+      puzzleNumber: result.puzzleNumber,
+      score: result.totalScore,
+      maxScore: result.maxScore,
+      instinct: instinct.played ? `${instinct.correct}/${instinct.total}` : null,
+      rank: rank.title,
+      streak,
+      dateLabel: result.date,
+      rounds: result.guesses.map((guess, index) => ({
+        distanceKm: guess.distanceKm,
+        percent: guess.percent,
+        multiplier: guess.multiplier || DAILY_MULTIPLIERS[index] || 1,
+        insideRange: guess.insideRange,
+      })),
+      origin: typeof window === "undefined" ? undefined : window.location.origin,
+    });
+  }, [rank.title, result, streak]);
 
   useEffect(() => {
     let cancelled = false;
@@ -112,20 +109,6 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
     };
   }, [result.guesses]);
 
-  useEffect(() => {
-    let cancelled = false;
-    void renderShareCardPng(summary, format)
-      .then((blob) => {
-        if (!cancelled) setPngBlob(blob);
-      })
-      .catch(() => {
-        if (!cancelled) setPngBlob(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [format, summary]);
-
   const toast = (message: string) => {
     onToast(message);
     window.setTimeout(() => onToast(""), 1800);
@@ -143,17 +126,8 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
     showToast({ message: "Results copied", tone: "copy" });
   };
 
-  const shareResult = async () => {
-    const outcome = await sharePlainText(shareText);
-    if (outcome === "aborted") return;
-    if (outcome === "shared") {
-      toast("Shared");
-      showToast({ message: "Results shared", tone: "success" });
-      return;
-    }
-    markCopied();
-    toast("Copied!");
-    showToast({ message: "Results copied", tone: "copy" });
+  const shareResult = () => {
+    setShareOpen(true);
   };
 
   const challengeFriend = async () => {
@@ -174,13 +148,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
   };
 
   const savePng = () => {
-    if (!pngBlob) {
-      toast("Score card still rendering");
-      return;
-    }
-    downloadShareCard(pngBlob);
-    toast("Saved score card PNG");
-    showToast({ message: "Score card saved", tone: "success" });
+    setShareOpen(true);
   };
 
   return (
@@ -309,7 +277,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
           <button
             type="button"
             className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
-            onClick={() => void shareResult()}
+            onClick={shareResult}
             aria-label="Share score"
             data-testid="share-score"
           >
@@ -350,7 +318,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
               Replay (practice)
             </Link>
           )}
-          <Link href="/play?mode=birds" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
+          <Link href="/play?mode=birds" className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-white/15 px-4 py-2 text-sm">
             Play Birds Mode
           </Link>
         </div>
@@ -370,6 +338,15 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
           <GoogleSignInCard compact />
         </div>
         </div>
+        <ShareArtifactSheet
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          imageUrl={shareImageUrl}
+          filename={`biotap-daily-${result.puzzleNumber}.png`}
+          shareTitle={`BioTap Daily #${result.puzzleNumber}`}
+          shareText={shareText}
+          heading="Share expedition dispatch"
+        />
     </AccessibleDialog>
   );
 }
