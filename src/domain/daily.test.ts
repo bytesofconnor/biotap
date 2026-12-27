@@ -175,7 +175,15 @@ describe("share card", () => {
     const card = formatShareCard(result, { streak: 2, origin: "https://biotap-zeta.vercel.app" });
     expect(card.grid).toBe("🟩🟨🟧⬛🟩");
     expect(card.text).toBe(
-      "BioTap #356 · 582/1000\n🟩🟨🟧⬛🟩\nStreak 2 · Ridge Scout\nhttps://biotap-zeta.vercel.app/play",
+      [
+        "BIOTAP · DAILY #356",
+        "582 / 1,000",
+        "🟢 0.0 km  🟡 400 km  🟠 900 km",
+        "🟠 2,000 km  🟢 0.0 km",
+        "Ridge Scout · 2-day streak",
+        "Can you read the planet better?",
+        "https://biotap-zeta.vercel.app/play",
+      ].join("\n"),
     );
   });
 });

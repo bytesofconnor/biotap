@@ -72,8 +72,9 @@ async function playDailyFive(page: Page) {
   }
   await expect(page.getByTestId("cousins-scorecard")).toBeVisible();
   await expect(page.getByRole("heading", { name: /field calls/ })).toBeInViewport();
-  await expect(page.getByTestId("cousins-share-preview")).toContainText("BioTap Relatives or Lookalikes #");
-  await expect(page.getByTestId("cousins-share-preview")).toContainText("5/5");
+  await expect(page.getByTestId("cousins-share-preview")).toContainText("BIOTAP · RELATIVES #");
+  await expect(page.getByTestId("cousins-share-preview")).toContainText("5 / 5");
+  await expect(page.getByTestId("cousins-share-preview")).toContainText("/cousins");
 }
 
 test.describe("Relatives or Lookalikes face-off", () => {

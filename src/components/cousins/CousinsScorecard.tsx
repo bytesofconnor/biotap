@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { NextDailyMode } from "@/components/NextDailyMode";
+import { ShareArtifactSheet } from "@/components/ShareArtifactSheet";
 import {
   cousinsShareEmojiRow,
   formatCousinsShareText,
@@ -10,7 +11,8 @@ import {
 } from "@/domain/cousinsOrTwins";
 import { todayIso } from "@/domain/daily";
 import { fetchModeDailyStanding } from "@/lib/convexModeRuns";
-import { copyTextToClipboard, sharePlainText } from "@/lib/shareText";
+import { cousinsResultShareCardPath } from "@/lib/shareCardParams";
+import { copyTextToClipboard } from "@/lib/shareText";
 
 type Props = {
   puzzleNumber: number;
@@ -23,6 +25,7 @@ type Props = {
 
 export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice = false, onPractice }: Props) {
   const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [percentileCopy, setPercentileCopy] = useState<string | null>(null);
 
   useEffect(() => {
@@ -41,10 +44,18 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
     score,
     maxScore: guesses.length,
     guesses,
+    origin: typeof window === "undefined" ? undefined : window.location.origin,
+  });
+  const shareImageUrl = cousinsResultShareCardPath({
+    puzzleNumber,
+    score,
+    maxScore: guesses.length,
+    hits: guesses.map((guess) => guess.correct),
+    origin: typeof window === "undefined" ? undefined : window.location.origin,
   });
 
-  const share = async () => {
-    await sharePlainText(shareText);
+  const share = () => {
+    setShareOpen(true);
   };
 
   const copy = async () => {
@@ -123,7 +134,7 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
           data-testid="cousins-share"
           aria-label="Share Relatives or Lookalikes score"
           className="inline-flex min-h-12 cursor-pointer items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
-          onClick={() => void share()}
+          onClick={share}
         >
           Share
         </button>
@@ -153,6 +164,15 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
           detail="Place five species on Earth’s slice, from deep ocean to high peaks."
         />
       ) : null}
+      <ShareArtifactSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        imageUrl={shareImageUrl}
+        filename={`biotap-cousins-${puzzleNumber}.png`}
+        shareTitle={`BioTap Relatives or Lookalikes #${puzzleNumber}`}
+        shareText={shareText}
+        heading="Share Relatives dispatch"
+      />
     </section>
   );
 }
