@@ -77,6 +77,8 @@ const TEST_WEIGHTS = {
   "Atlas field guide and globe jump \u203a desktop keeps the globe beside filters and hides the jump pill": 1,
   "Atlas field guide and globe jump \u203a info buttons, active strip, and sheet stay tappable at 390px": 8,
   "Atlas field guide and globe jump \u203a jump pill appears only past the globe on a phone and frames once": 9,
+  "Atlas binder and life list \u203a binder view, card flip, and wild stamp stay usable on a phone": 12,
+  "Atlas binder and life list \u203a binder view, card flip, and wild stamp stay usable on desktop": 10,
   "Birds Mode visuals \u203a 360px /birds stays proportional and can open a photo-only bird": 33,
   "Birds Mode visuals \u203a 390px /birds shows toucan 3D, Play Call, and no photo hint": 28,
   "Birds Mode visuals \u203a desktop /birds shows the specimen panel beside the globe": 16,

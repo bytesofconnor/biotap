@@ -11,6 +11,7 @@
 import type * as atlas from "../atlas.js";
 import type * as auth from "../auth.js";
 import type * as dailyPuzzles from "../dailyPuzzles.js";
+import type * as lifeList from "../lifeList.js";
 import type * as dailyRuns from "../dailyRuns.js";
 import type * as groupRuns from "../groupRuns.js";
 import type * as groups from "../groups.js";
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   dailyPuzzles: typeof dailyPuzzles;
   dailyRuns: typeof dailyRuns;
+  lifeList: typeof lifeList;
   groupRuns: typeof groupRuns;
   groups: typeof groups;
   modeRuns: typeof modeRuns;

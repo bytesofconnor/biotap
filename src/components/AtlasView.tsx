@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DriverIcon } from "@/components/art/BioTapIcons";
 import { artDriverId } from "@/components/art/artIds";
 import { EarthForcesLegend } from "@/components/EarthForcesLegend";
@@ -16,6 +16,10 @@ import { AppShell } from "@/components/AppShell";
 import { AtlasFieldGuideSheet } from "@/components/AtlasFieldGuideSheet";
 import { AtlasSheetDismiss } from "@/components/AtlasSheetDismiss";
 import { AtlasJumpPill } from "@/components/AtlasJumpPill";
+import { AtlasBinderView } from "@/components/atlas/AtlasBinderView";
+import { AtlasLifeListView } from "@/components/atlas/AtlasLifeListView";
+import { AtlasViewSwitcher, parseAtlasArchiveView, type AtlasArchiveView } from "@/components/atlas/AtlasViewSwitcher";
+import { SpecimenCardModal } from "@/components/cards/SpecimenCardModal";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { filterCatalog } from "@/domain/atlas";
@@ -36,6 +40,8 @@ import {
 import { readLatLinesPreference, subscribeLatLines } from "@/lib/geo/latitudeGuides";
 import { atlasGuideItem, prefersReducedMotion, type AtlasGuideKind } from "@/lib/atlas/fieldGuideCopy";
 import { atlasChipForStats, fetchSpeciesStats } from "@/lib/convexSpeciesStats";
+import { useGameHistory } from "@/lib/useGameHistory";
+import { useLifeList } from "@/lib/useLifeList";
 import { usePlayerStore } from "@/lib/player-store";
 
 const FILTER_CHIP =
@@ -87,8 +93,19 @@ function subscribeAtlasDriver(onStoreChange: () => void): () => void {
 
 export function AtlasView() {
   const params = useSearchParams();
+  const router = useRouter();
   const requested = params.get("species");
+  const requestedView = parseAtlasArchiveView(params.get("view"));
+  const [archiveView, setArchiveView] = useState<AtlasArchiveView>(requestedView);
+  const [archiveViewParam, setArchiveViewParam] = useState(requestedView);
+  if (archiveViewParam !== requestedView) {
+    setArchiveViewParam(requestedView);
+    setArchiveView(requestedView);
+  }
   const { atlas } = usePlayerStore();
+  const history = useGameHistory();
+  const lifeList = useLifeList();
+  const [binderSpecies, setBinderSpecies] = useState<Species | null>(null);
   const [realm, setRealm] = useState<BiogeographicRealm | "All">("All");
   const [taxon, setTaxon] = useState<TaxonGroup | "All">("All");
   const [query, setQuery] = useState("");
@@ -222,6 +239,15 @@ export function AtlasView() {
     }, prefersReducedMotion() ? 0 : 280);
   }, []);
 
+  const chooseArchiveView = (next: AtlasArchiveView) => {
+    setArchiveView(next);
+    const nextParams = new URLSearchParams(params.toString());
+    if (next === "globe") nextParams.delete("view");
+    else nextParams.set("view", next);
+    const query = nextParams.toString();
+    router.replace(query ? `/atlas?${query}` : "/atlas");
+  };
+
   const applyGuideFilter = (kind: AtlasGuideKind, id: string) => {
     if (kind === "realm") setRealm((current) => (current === id ? "All" : (id as BiogeographicRealm)));
     if (kind === "taxon") setTaxon((current) => (current === id ? "All" : (id as TaxonGroup)));
@@ -244,6 +270,19 @@ export function AtlasView() {
 
   return (
     <AppShell>
+      <div className="sticky top-20 z-20 mb-4 flex min-w-0 justify-end bg-[color-mix(in_srgb,var(--bg-space)_88%,transparent)] py-1 backdrop-blur-md">
+        <AtlasViewSwitcher view={archiveView} onView={chooseArchiveView} />
+      </div>
+      {archiveView !== "globe" ? (
+        <h1 className="sr-only">Field Atlas</h1>
+      ) : null}
+      {archiveView === "binder" ? (
+        <AtlasBinderView history={history} lifeList={lifeList} onOpen={setBinderSpecies} />
+      ) : null}
+      {archiveView === "life-list" ? (
+        <AtlasLifeListView history={history} lifeList={lifeList} onOpen={setBinderSpecies} />
+      ) : null}
+      {archiveView === "globe" ? (
       <div
         className={`grid min-w-0 gap-4 md:grid-cols-[1.4fr_0.8fr] lg:items-start ${
           showJumpPill ? "pb-[calc(6.75rem+env(safe-area-inset-bottom))]" : ""
@@ -617,6 +656,13 @@ export function AtlasView() {
           </div>
         </aside>
       </div>
+      ) : null}
+      <SpecimenCardModal
+        species={binderSpecies}
+        history={history}
+        lifeEntry={binderSpecies ? (lifeList[binderSpecies.id] ?? null) : null}
+        onClose={() => setBinderSpecies(null)}
+      />
       <AccessibleDialog
         open={Boolean(selected)}
         onClose={closeSelected}
@@ -721,7 +767,11 @@ export function AtlasView() {
         onClose={closeGuide}
         onFilter={applyGuideFilter}
       />
-      <AtlasJumpPill visible={showJumpPill} discoveredCount={discoveredVisible.length} onJump={jumpToGlobe} />
+      <AtlasJumpPill
+        visible={archiveView === "globe" && showJumpPill}
+        discoveredCount={discoveredVisible.length}
+        onJump={jumpToGlobe}
+      />
     </AppShell>
   );
 }
