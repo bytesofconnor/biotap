@@ -2,40 +2,93 @@
 
 import { useState } from "react";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
-import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import type { Species } from "@/domain/types";
 import { useInspectCopy } from "@/lib/inspectCopy";
+import { safeImageSrc } from "@/lib/safeUrl";
+import {
+  defaultTransectView,
+  transectCutoutUrl,
+  transectTogglePrimary,
+  type TransectSpecimenView,
+} from "@/lib/transectMedia";
 import styles from "@/components/transect/transect.module.css";
 
 type Props = {
   species: Species;
   habitatClue: string;
-  prefer3d: boolean;
-  onPrefer3d: (next: boolean) => void;
 };
 
-export function TransectSpecimenCard({
-  species,
-  habitatClue,
-  prefer3d,
-  onPrefer3d,
-}: Props) {
+function FieldPlateImage({
+  src,
+  alt,
+  speciesId,
+  cutout,
+}: {
+  src: string;
+  alt: string;
+  speciesId: string;
+  cutout: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  const safeSrc = safeImageSrc(src);
+
+  if (failed || !safeSrc) {
+    return (
+      <div
+        className="flex h-full w-full items-center justify-center bg-[#0b1210] px-3 text-center text-sm text-[var(--ink-secondary)]"
+        role="img"
+        aria-label={alt}
+      >
+        Photo unavailable
+      </div>
+    );
+  }
+
+  return (
+    // External Wikimedia photos and future same-origin cutouts; fallback covers load failures.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={safeSrc}
+      alt={alt}
+      className={`${styles.plateImage} ${cutout ? styles.cutoutImage : ""}`}
+      data-photo-fit="contain"
+      data-photo-species={speciesId}
+      data-testid={cutout ? "transect-cutout-plate" : "transect-photo-plate"}
+      onError={() => setFailed(true)}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+    />
+  );
+}
+
+export function TransectSpecimenCard({ species, habitatClue }: Props) {
   const modelUrl = species.media.model3dUrl;
-  const canShow3d = Boolean(modelUrl && prefer3d);
+  const cutoutUrl = transectCutoutUrl(species);
+  const togglePrimary = transectTogglePrimary(species);
   const inspectCopy = useInspectCopy();
   const [inspecting, setInspecting] = useState(false);
-  const [inspectSpeciesId, setInspectSpeciesId] = useState(species.id);
-  if (inspectSpeciesId !== species.id) {
-    setInspectSpeciesId(species.id);
+  const [view, setView] = useState<TransectSpecimenView>(() => defaultTransectView(species));
+  const [viewSpeciesId, setViewSpeciesId] = useState(species.id);
+  if (viewSpeciesId !== species.id) {
+    setViewSpeciesId(species.id);
     setInspecting(false);
+    setView(defaultTransectView(species));
   }
+
+  const show3d = view === "3d" && Boolean(modelUrl);
+  const showPlate = view === "plate" && Boolean(cutoutUrl);
+  const photoSrc = species.media.photoUrl;
 
   return (
     <article
       className={`${styles.card} topo-card flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[24px] p-2`}
       data-testid="transect-species-card"
+      data-specimen-view={view}
     >
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-[18px] bg-black/30">
+      <div
+        className={`${styles.plateStage} relative min-h-0 flex-1 overflow-hidden rounded-[18px]`}
+        data-testid="transect-specimen-stage"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[1]"
@@ -43,12 +96,12 @@ export function TransectSpecimenCard({
             background: "radial-gradient(circle at 50% 28%, rgba(242, 214, 150, 0.22) 0%, rgba(12, 22, 18, 0) 58%)",
           }}
         />
-        {canShow3d && modelUrl ? (
+        {show3d && modelUrl ? (
           <LazySpecimenViewer3D
             key={species.id}
             speciesId={species.id}
             modelUrl={modelUrl}
-            photoUrl={species.media.photoUrl}
+            photoUrl={photoSrc}
             commonName={species.commonName}
             enabled
             inspect={inspecting}
@@ -61,47 +114,53 @@ export function TransectSpecimenCard({
           <button
             type="button"
             className="relative block h-full w-full cursor-pointer"
-            aria-label={`${inspectCopy}: ${species.commonName} photo`}
+            aria-label={`${inspectCopy}: ${species.commonName} ${showPlate ? "field plate" : "photo"}`}
             onClick={() => setInspecting((value) => !value)}
           >
-            <SpecimenPhoto
-              speciesId={species.id}
-              src={species.media.photoUrl}
+            <FieldPlateImage
+              key={`${species.id}-${showPlate ? "plate" : "photo"}`}
+              src={showPlate && cutoutUrl ? cutoutUrl : photoSrc}
               alt={species.commonName}
-              variant="plate"
-              className={`h-full w-full ${inspecting ? "scale-110" : ""}`}
+              speciesId={species.id}
+              cutout={showPlate}
             />
-          </button>
-        )}
-        {!inspecting ? (
-          <button
-            type="button"
-            data-testid="transect-inspect"
-            className="absolute right-2 bottom-2 z-[3] inline-flex min-h-11 cursor-pointer items-center rounded-full bg-black/55 px-3 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]"
-            onClick={() => setInspecting(true)}
-          >
-            {inspectCopy}
-          </button>
-        ) : (
-          <button
-            type="button"
-            data-testid="transect-inspect-close"
-            className="absolute right-2 bottom-2 z-[3] inline-flex min-h-11 cursor-pointer items-center rounded-full bg-black/55 px-3 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]"
-            onClick={() => setInspecting(false)}
-          >
-            Done
           </button>
         )}
       </div>
 
-      <div className={`mt-2 min-w-0 shrink-0 px-1 ${inspecting ? "hidden" : ""}`}>
-        <h2 className="font-serif text-lg leading-tight text-[var(--ink-primary)] md:text-xl" data-testid="transect-species-name" style={{ overflowWrap: "anywhere" }}>
+      <div className="mt-2 min-w-0 shrink-0 px-1">
+        <h2
+          className="font-serif text-lg leading-tight text-[var(--ink-primary)] md:text-xl"
+          data-testid="transect-species-name"
+          style={{ overflowWrap: "anywhere" }}
+        >
           {species.commonName}
         </h2>
         <p className="mt-1 text-sm leading-snug text-[var(--ink-secondary)]" data-testid="transect-clue">
           {habitatClue}
         </p>
-        {modelUrl ? (
+        {inspecting ? (
+          <button
+            type="button"
+            data-testid="transect-inspect-close"
+            aria-label={`Done inspecting ${species.commonName}`}
+            className="mt-2 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 px-3 text-sm text-[var(--ink-primary)]"
+            onClick={() => setInspecting(false)}
+          >
+            Done
+          </button>
+        ) : (
+          <button
+            type="button"
+            data-testid="transect-inspect"
+            aria-label={`${inspectCopy}: ${species.commonName}`}
+            className="mt-2 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 px-3 text-[length:var(--text-2xs)] tracking-[0.06em] text-[var(--ink-primary)]"
+            onClick={() => setInspecting(true)}
+          >
+            {inspectCopy}
+          </button>
+        )}
+        {togglePrimary ? (
           <div
             className="mt-2 grid w-full grid-cols-2 rounded-full border border-white/10 bg-white/5 p-0.5"
             data-testid="transect-view-toggle"
@@ -110,23 +169,25 @@ export function TransectSpecimenCard({
           >
             <button
               type="button"
-              data-testid="transect-toggle-3d"
-              aria-pressed={prefer3d}
+              data-testid={togglePrimary === "3d" ? "transect-toggle-3d" : "transect-toggle-plate"}
+              aria-pressed={view === togglePrimary}
+              aria-label={togglePrimary === "3d" ? "Show 3D specimen" : "Show cutout field plate"}
               className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full px-2 text-sm ${
-                prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
+                view === togglePrimary ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
               }`}
-              onClick={() => onPrefer3d(true)}
+              onClick={() => setView(togglePrimary)}
             >
-              3D
+              {togglePrimary === "3d" ? "3D" : "Plate"}
             </button>
             <button
               type="button"
               data-testid="transect-toggle-photo"
-              aria-pressed={!prefer3d}
+              aria-pressed={view === "photo"}
+              aria-label="Show habitat photo"
               className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full px-2 text-sm ${
-                !prefer3d ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
+                view === "photo" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
               }`}
-              onClick={() => onPrefer3d(false)}
+              onClick={() => setView("photo")}
             >
               Photo
             </button>

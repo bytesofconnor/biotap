@@ -1,3 +1,4 @@
+import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { hashString, mulberry32, puzzleNumberForDate } from "./daily";
 import { shareSquareForPercent } from "@/lib/shareText";
 
@@ -764,29 +765,77 @@ function takeUnique(pool: TransectSpecies[], count: number, rng: () => number, u
   return chosen;
 }
 
-export function transectPoolByBucket(bucket: TransectBucket): TransectSpecies[] {
-  return TRANSECT_SPECIES.filter((entry) => entry.bucket === bucket);
+export function transectHas3dModel(speciesId: string): boolean {
+  return Boolean(SPECIMEN_MODELS[speciesId]);
+}
+
+/** Daily Vertical Transect draws only from species with a shipped interactive 3D model. */
+export function dailyTransectSpeciesPool(): TransectSpecies[] {
+  return TRANSECT_SPECIES.filter((entry) => transectHas3dModel(entry.speciesId));
+}
+
+export function transectPoolByBucket(
+  bucket: TransectBucket,
+  pool: TransectSpecies[] = TRANSECT_SPECIES,
+): TransectSpecies[] {
+  return pool.filter((entry) => entry.bucket === bucket);
+}
+
+function sweetSpotZones(entries: TransectSpecies[]): Set<VerticalZoneId> {
+  return new Set(entries.map((entry) => zoneForMeters(entry.sweetSpotMeters).id));
+}
+
+/** Daily rounds should span sea to mountain life across at least four named bands. */
+export function dailyTransectHasSpread(entries: TransectSpecies[]): boolean {
+  if (entries.length !== TRANSECT_ROUNDS) return false;
+  const sweets = entries.map((entry) => entry.sweetSpotMeters);
+  return sweetSpotZones(entries).size >= 4 && Math.min(...sweets) < 0 && Math.max(...sweets) >= 1800;
+}
+
+function pickDailyTransectEntries(date: string, attempt: number): TransectSpecies[] {
+  const seed = attempt === 0 ? `biotap-transect:${date}` : `biotap-transect:${date}:spread${attempt}`;
+  const rng = mulberry32(hashString(seed));
+  const pool = dailyTransectSpeciesPool();
+  const used = new Set<string>();
+  const marine = takeUnique(transectPoolByBucket("marine", pool), 2, rng, used);
+  const lowland = takeUnique(transectPoolByBucket("lowland", pool), 1, rng, used);
+  const mountain = takeUnique(transectPoolByBucket("mountain", pool), 2, rng, used);
+  return shuffle([...marine, ...lowland, ...mountain], rng);
+}
+
+function puzzleFromEntries(date: string, mode: TransectMode, entries: TransectSpecies[]): TransectPuzzle {
+  return {
+    date,
+    puzzleNumber: mode === "daily" ? puzzleNumberForDate(date) : 0,
+    mode,
+    rounds: entries.map((entry, index) => ({
+      index,
+      speciesId: entry.speciesId,
+    })),
+  };
 }
 
 export function selectDailyTransect(date: string): TransectPuzzle {
-  const rng = mulberry32(hashString(`biotap-transect:${date}`));
-  const used = new Set<string>();
-  const marine = takeUnique(transectPoolByBucket("marine"), 2, rng, used);
-  const lowland = takeUnique(transectPoolByBucket("lowland"), 1, rng, used);
-  const mountain = takeUnique(transectPoolByBucket("mountain"), 2, rng, used);
-  const rounds = shuffle([...marine, ...lowland, ...mountain], rng).map((entry, index) => ({
-    index,
-    speciesId: entry.speciesId,
-  }));
-  if (rounds.length !== TRANSECT_ROUNDS) {
-    throw new Error(`Daily transect for ${date} did not fill 5 rounds`);
+  let best: TransectSpecies[] | null = null;
+  let bestZones = 0;
+  for (let attempt = 0; attempt < 48; attempt++) {
+    const chosen = pickDailyTransectEntries(date, attempt);
+    if (chosen.length !== TRANSECT_ROUNDS) {
+      throw new Error(`Daily transect for ${date} did not fill 5 rounds`);
+    }
+    if (dailyTransectHasSpread(chosen)) {
+      return puzzleFromEntries(date, "daily", chosen);
+    }
+    const zones = sweetSpotZones(chosen).size;
+    if (!best || zones > bestZones) {
+      best = chosen;
+      bestZones = zones;
+    }
   }
-  return {
-    date,
-    puzzleNumber: puzzleNumberForDate(date),
-    mode: "daily",
-    rounds,
-  };
+  if (best && best.length === TRANSECT_ROUNDS) {
+    return puzzleFromEntries(date, "daily", best);
+  }
+  throw new Error(`Daily transect for ${date} did not fill 5 rounds`);
 }
 
 export function selectPracticeTransect(seed = "practice"): TransectPuzzle {

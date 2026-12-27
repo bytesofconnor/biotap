@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SPECIES_BY_ID } from "@/data";
+import { SPECIMEN_MODELS } from "@/data/specimenModels";
+import { addDays } from "./daily";
 import {
   TRANSECT_DECAY_METERS,
   TRANSECT_MAX_METERS,
@@ -7,6 +9,8 @@ import {
   TRANSECT_ROUND_MAX,
   TRANSECT_RUN_MAX,
   TRANSECT_SPECIES,
+  dailyTransectHasSpread,
+  dailyTransectSpeciesPool,
   formatTransectDelta,
   formatTransectReadout,
   formatTransectShareText,
@@ -16,6 +20,7 @@ import {
   selectDailyTransect,
   selectPracticeTransect,
   snapMetersForZone,
+  transectHas3dModel,
   transectScoreTone,
   unitToMeters,
   VERTICAL_ZONES,
@@ -77,6 +82,50 @@ describe("daily transect selection", () => {
     expect(buckets.has("marine")).toBe(true);
     expect(buckets.has("lowland")).toBe(true);
     expect(buckets.has("mountain")).toBe(true);
+  });
+
+  it("limits Daily rounds to transect species with a shipped 3D model", () => {
+    const pool = dailyTransectSpeciesPool();
+    expect(pool.length).toBeGreaterThanOrEqual(24);
+    expect(pool.every((entry) => transectHas3dModel(entry.speciesId))).toBe(true);
+    expect(pool.every((entry) => Boolean(SPECIMEN_MODELS[entry.speciesId]))).toBe(true);
+    expect(pool.some((entry) => entry.speciesId === "hawaiian-monk-seal")).toBe(false);
+    expect(TRANSECT_SPECIES.some((entry) => entry.speciesId === "hawaiian-monk-seal")).toBe(true);
+    expect(transectHas3dModel("beluga")).toBe(true);
+
+    for (const bucket of ["marine", "lowland", "mountain"] as const) {
+      expect(pool.filter((entry) => entry.bucket === bucket).length).toBeGreaterThanOrEqual(bucket === "lowland" ? 1 : 2);
+    }
+
+    for (const zone of VERTICAL_ZONES) {
+      const inZone = pool.filter((entry) => zoneForMeters(entry.sweetSpotMeters).id === zone.id);
+      expect(inZone.length, zone.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("builds 3D-only Daily puzzles with vertical spread across 60 consecutive dates", () => {
+    let date = "2026-11-01";
+    for (let i = 0; i < 60; i += 1) {
+      const puzzle = selectDailyTransect(date);
+      const entries = puzzle.rounds.map((round) => getTransectSpecies(round.speciesId));
+      expect(puzzle.rounds).toHaveLength(5);
+      expect(new Set(puzzle.rounds.map((round) => round.speciesId)).size).toBe(5);
+      expect(entries.every((entry) => transectHas3dModel(entry.speciesId)), date).toBe(true);
+      expect(dailyTransectHasSpread(entries), date).toBe(true);
+      const buckets = entries.map((entry) => entry.bucket);
+      expect(buckets.filter((bucket) => bucket === "marine")).toHaveLength(2);
+      expect(buckets.filter((bucket) => bucket === "lowland")).toHaveLength(1);
+      expect(buckets.filter((bucket) => bucket === "mountain")).toHaveLength(2);
+      date = addDays(date, 1);
+    }
+  });
+
+  it("keeps Practice on the full transect catalog, including species still waiting on a model", () => {
+    const seen = new Set<string>();
+    for (const seed of ["seed-a", "seed-b", "seed-c", "2026-12-27-practice", "monk-seal"]) {
+      for (const round of selectPracticeTransect(seed).rounds) seen.add(round.speciesId);
+    }
+    expect([...seen].some((id) => !transectHas3dModel(id))).toBe(true);
   });
 });
 

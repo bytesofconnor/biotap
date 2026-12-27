@@ -121,7 +121,6 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
   const [finishedRun, setFinishedRun] = useState<TransectRun | null>(() => restored);
   const [showSummary, setShowSummary] = useState(() => Boolean(restored));
   const [shareOpen, setShareOpen] = useState(false);
-  const [prefer3d, setPrefer3d] = useState(true);
   const [percentileCopy, setPercentileCopy] = useState<string | null>(null);
   const [sessionKey, setSessionKey] = useState(speciesKey);
   const lockRef = useRef(false);
@@ -137,7 +136,6 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     setFinishedRun(nextRestored);
     setShowSummary(Boolean(nextRestored));
     setShareOpen(false);
-    setPrefer3d(true);
     setPercentileCopy(null);
   }
 
@@ -216,7 +214,6 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     setRoundIndex(nextIndex);
     setMeters(0);
     setLocked(false);
-    setPrefer3d(true);
     lockRef.current = false;
     persistProgress({ guesses, roundIndex: nextIndex, meters: 0, locked: false });
   };
@@ -232,7 +229,6 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     setRoundIndex(0);
     setMeters(0);
     setLocked(false);
-    setPrefer3d(true);
     lockRef.current = false;
   };
 
@@ -409,6 +405,8 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
         <div className="flex shrink-0 gap-1.5">
           <Link
             href="/transect"
+            aria-current={mode === "daily" ? "page" : undefined}
+            aria-label="Daily Vertical Transect"
             className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm ${
               mode === "daily" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "btn-ghost"
             }`}
@@ -417,6 +415,8 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
           </Link>
           <Link
             href="/transect?mode=practice"
+            aria-current={mode === "practice" ? "page" : undefined}
+            aria-label="Practice Vertical Transect"
             className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm ${
               mode === "practice" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "btn-ghost"
             }`}
@@ -434,12 +434,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
           reveal={locked ? transect : null}
           guessMeters={currentGuess?.meters ?? null}
         />
-        <TransectSpecimenCard
-          species={catalog}
-          habitatClue={transect.habitatClue}
-          prefer3d={prefer3d}
-          onPrefer3d={setPrefer3d}
-        />
+        <TransectSpecimenCard key={catalog.id} species={catalog} habitatClue={transect.habitatClue} />
       </div>
 
       <div className={`${styles.footerSlot} flex shrink-0 flex-col justify-end gap-1.5`}>
