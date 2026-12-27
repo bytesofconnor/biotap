@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/play", "/play/daily", "/atlas", "/profile", "/birds", "/paths", "/connections", "/cousins", "/transect"] as const;
+const PAGES = ["/", "/play", "/play/daily", "/atlas", "/scan", "/profile", "/birds", "/paths", "/connections", "/cousins", "/transect"] as const;
 
 const REQUIRED_HEADERS: Record<string, string | RegExp> = {
   "strict-transport-security": /max-age=63072000/i,
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
   "referrer-policy": "strict-origin-when-cross-origin",
-  "permissions-policy": /camera=\(\)/i,
+  "permissions-policy": /camera=\(self\)/i,
   "cross-origin-opener-policy": "same-origin",
   "content-security-policy": /frame-ancestors 'none'/,
 };

@@ -91,6 +91,7 @@ const shell = [
   "/paths/islands-life-cut-off-by-sea",
   "/paths/exam/easy",
   "/atlas",
+  "/scan",
   "/profile",
   "/stats",
   "/archive",
