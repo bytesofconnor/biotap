@@ -26,8 +26,10 @@ function PhotoUnavailable({ alt, className }: { alt: string; className?: string 
 
 function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const [plateFit, setPlateFit] = useState<PhotoFit>("contain");
   const objectPosition = photoObjectPosition(speciesId);
   const fit: PhotoFit = variant === "thumb" ? "cover" : plateFit;
@@ -49,12 +51,18 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
   const imgSrc = safeSrc && retry > 0 ? `${safeSrc}${safeSrc.includes("?") ? "&" : "?"}retry=${retry}` : safeSrc;
 
   const onError = () => {
+    setLoaded(false);
     if (retry < 1) {
       setRetry(1);
       return;
     }
     setFailed(true);
   };
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+  }, [imgSrc]);
 
   if (failed || !imgSrc) {
     return <PhotoUnavailable alt={alt} className={className} />;
@@ -66,12 +74,14 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
         {/* External Wikimedia photos; fallback covers load failures. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          ref={imgRef}
           src={imgSrc}
           alt={alt}
           className="h-full w-full object-cover"
-          style={{ objectPosition }}
+          style={{ objectPosition, opacity: loaded ? 1 : 0 }}
           data-photo-fit="cover"
           data-photo-species={speciesId}
+          onLoad={() => setLoaded(true)}
           onError={onError}
           loading="eager"
           referrerPolicy="no-referrer"
@@ -88,19 +98,21 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
           src={imgSrc}
           alt=""
           aria-hidden
-          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-xl"
-          style={{ objectPosition }}
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl"
+          style={{ objectPosition, opacity: loaded ? 0.45 : 0 }}
           referrerPolicy="no-referrer"
         />
       ) : null}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={imgRef}
         src={imgSrc}
         alt={alt}
         className={`relative h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"}`}
-        style={{ objectPosition }}
+        style={{ objectPosition, opacity: loaded ? 1 : 0 }}
         data-photo-fit={fit}
         data-photo-species={speciesId}
+        onLoad={() => setLoaded(true)}
         onError={onError}
         loading="eager"
         referrerPolicy="no-referrer"

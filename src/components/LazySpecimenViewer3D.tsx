@@ -31,7 +31,7 @@ function SpecimenViewerFallback({
       data-specimen-live="false"
       data-specimen-load="loading"
       className={`relative w-full overflow-hidden ${fill ? "h-full min-h-0" : "aspect-[4/3]"}`}
-      style={{ background: "radial-gradient(circle at 50% 32%, #2a3a30 0%, #15241c 72%)" }}
+      style={{ background: "transparent" }}
     >
       <SpecimenPhoto
         speciesId={speciesId}

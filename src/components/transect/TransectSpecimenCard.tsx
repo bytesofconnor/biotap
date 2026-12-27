@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import type { Species } from "@/domain/types";
 import { useInspectCopy } from "@/lib/inspectCopy";
@@ -29,10 +29,19 @@ function FieldPlateImage({
   speciesId: string;
   cutout: boolean;
 }) {
+  const imgRef = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const safeSrc = safeImageSrc(src);
+  const imgSrc = safeSrc && retry > 0 ? `${safeSrc}${safeSrc.includes("?") ? "&" : "?"}retry=${retry}` : safeSrc;
 
-  if (failed || !safeSrc) {
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+  }, [imgSrc]);
+
+  if (failed || !imgSrc) {
     return (
       <div
         className="flex h-full w-full items-center justify-center bg-[#0b1210] px-3 text-center text-sm text-[var(--ink-secondary)]"
@@ -48,14 +57,24 @@ function FieldPlateImage({
     // External Wikimedia photos and future same-origin cutouts; fallback covers load failures.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={safeSrc}
+      ref={imgRef}
+      src={imgSrc}
       alt={alt}
       className={`${styles.plateImage} ${cutout ? styles.cutoutImage : ""}`}
+      style={{ opacity: loaded ? 1 : 0 }}
       data-photo-fit="contain"
       data-photo-species={speciesId}
       data-testid={cutout ? "transect-cutout-plate" : "transect-photo-plate"}
-      onError={() => setFailed(true)}
-      loading="lazy"
+      onLoad={() => setLoaded(true)}
+      onError={() => {
+        setLoaded(false);
+        if (retry < 1) {
+          setRetry(1);
+          return;
+        }
+        setFailed(true);
+      }}
+      loading="eager"
       referrerPolicy="no-referrer"
     />
   );
