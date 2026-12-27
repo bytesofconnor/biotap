@@ -34,6 +34,13 @@ async function assertNoHorizontalOverflow(page: Page) {
   expect(overflow).toBeFalsy();
 }
 
+async function tapVisibleControl(page: Page, locator: ReturnType<Page["getByText"]>) {
+  await expect(locator).toBeVisible();
+  const box = await locator.boundingBox();
+  expect(box).toBeTruthy();
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+}
+
 async function assertPointerCursors(page: Page) {
   const issues = await page.evaluate(() => {
     const problems: string[] = [];
@@ -143,9 +150,57 @@ test.describe("Today's Field Slate hub", () => {
     await page.getByTestId("header-play").click();
     await expect(page).toHaveURL(/\/play\/?$/);
     await expect(page.getByRole("heading", { name: "Today's Field Slate" })).toBeVisible();
-    await page.getByTestId("field-slate-cta-daily").click();
+    await tapVisibleControl(page, page.getByTestId("field-slate-card-daily").getByText("Play", { exact: true }));
     await expect(page).toHaveURL(/\/play\/daily/);
     await expect(page.getByTestId("mobile-species-dossier")).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("completed Daily 5 View Results pill opens the globe scorecard", async ({ page }) => {
+    const today = todayIso();
+    await page.addInitScript((dateKey) => {
+      window.localStorage.setItem(
+        "biotap:v1:runs",
+        JSON.stringify([
+          {
+            id: "daily-run",
+            date: dateKey,
+            mode: "daily",
+            puzzleNumber: 1,
+            guesses: [
+              "snow-leopard",
+              "california-condor",
+              "hoatzin",
+              "keel-billed-toucan",
+              "andean-cock-of-the-rock",
+            ].map((speciesId) => ({
+              speciesId,
+              tap: { lng: 0, lat: 0 },
+              usedPhotoHint: false,
+              distanceKm: 100,
+              insideRange: false,
+              tappedRealm: null,
+              baseScore: 80,
+              multiplier: 1,
+              points: 80,
+              percent: 80,
+            })),
+            totalScore: 570,
+            maxScore: 1000,
+            perfects: 0,
+            completedAt: new Date().toISOString(),
+          },
+        ]),
+      );
+    }, today);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/play");
+    await tapVisibleControl(page, page.getByTestId("field-slate-card-daily").getByText("Replay", { exact: true }));
+    await expect(page).toHaveURL(/\/play\/daily\?replay=1/);
+    await page.goto("/play");
+    await tapVisibleControl(page, page.getByTestId("field-slate-card-daily").getByText("View Results", { exact: true }));
+    await expect(page).toHaveURL(/\/play\/daily/);
+    await expect(page.getByText("DAILY SCORE CARD")).toBeVisible({ timeout: 20_000 });
   });
 
   test("hub passes WCAG 2.1 AA axe-core", async ({ page }) => {

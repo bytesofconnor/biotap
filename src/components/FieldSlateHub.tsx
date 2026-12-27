@@ -221,8 +221,8 @@ function FieldSlateCard({ card }: { card: FieldSlateCardState }) {
 
       <p className="relative z-10 mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] pointer-events-none">{copy.hook}</p>
 
-      <div className="relative z-10 mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-        <div className="min-w-0 pointer-events-none">
+      <div className="relative z-10 mt-auto flex flex-wrap items-center justify-between gap-2 pt-4 pointer-events-none">
+        <div className="min-w-0">
           {card.status === "idle" ? (
             <p className="text-xs text-[var(--ink-muted)]">{copy.time}</p>
           ) : null}
@@ -247,7 +247,7 @@ function FieldSlateCard({ card }: { card: FieldSlateCardState }) {
           {card.status === "done" && card.replayHref ? (
             <Link
               href={card.replayHref}
-              className="btn-ghost relative z-20 inline-flex min-h-11 cursor-pointer items-center rounded-full px-3.5 py-2 text-sm"
+              className="btn-ghost pointer-events-auto relative z-20 inline-flex min-h-11 cursor-pointer items-center rounded-full px-3.5 py-2 text-sm"
             >
               Replay
             </Link>
