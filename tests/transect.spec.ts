@@ -27,7 +27,7 @@ async function assertNoHorizontalOverflow(page: Page) {
   expect(overflow).toBeFalsy();
 }
 
-async function boxesOverlap(
+function boxesOverlap(
   a: { x: number; y: number; width: number; height: number },
   b: { x: number; y: number; width: number; height: number },
 ) {
