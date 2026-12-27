@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
         destination: "/profile",
         permanent: false,
       },
+      {
+        source: "/relatives",
+        destination: "/cousins",
+        permanent: false,
+      },
     ];
   },
   async headers() {

@@ -32,7 +32,7 @@ export function CousinsInspect({ species, preferPhoto, revealed, onClose }: Prop
                 {revealed ? species.commonName : "Mystery specimen"}
               </h2>
               <p className="mt-1 text-sm italic text-[var(--ink-secondary)]">
-                {revealed ? species.binomial : "Look closely before you make the field call."}
+                {revealed ? species.binomial : "Spin the model, then make your call"}
               </p>
             </div>
             <button

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { DualSpecimenStage } from "@/components/cousins/DualSpecimenStage";
 import { CousinsCladogram } from "@/components/cousins/CousinsCladogram";
+import { CousinsFullTree } from "@/components/cousins/CousinsFullTree";
 import { CousinsScorecard } from "@/components/cousins/CousinsScorecard";
 import { getSpecies } from "@/data";
 import {
@@ -25,6 +26,13 @@ import {
   type CousinsRun,
 } from "@/domain/cousinsOrTwins";
 import { todayIso } from "@/domain/daily";
+import {
+  COUSINS_CHOICE_COPY,
+  COUSINS_HEADER_COPY,
+  COUSINS_MODE_TITLE,
+  COUSINS_RULES_COPY,
+  glossCousinsCopy,
+} from "@/domain/cousinsTaxonomy";
 import { persistModeRunRemote } from "@/lib/convexModeRuns";
 
 type Phase = "play" | "reveal" | "score";
@@ -78,8 +86,13 @@ function matchingProgress(today: string, pairIds: string[]) {
 function preloadPairModels(pair: CousinsPair | undefined) {
   if (!pair) return;
   for (const id of [pair.leftId, pair.rightId]) {
-    const url = getSpecies(id).media.model3dUrl;
+    const species = getSpecies(id);
+    const url = species.media.model3dUrl;
     if (url) void fetch(url, { cache: "force-cache" }).catch(() => undefined);
+    if (species.media.photoUrl) {
+      const image = new Image();
+      image.src = species.media.photoUrl;
+    }
   }
 }
 
@@ -155,7 +168,8 @@ function CousinsGameReady() {
   }, [activePhase, index]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => preloadPairModels(pairs[index + 1]), 700);
+    preloadPairModels(pairs[index]);
+    const timer = window.setTimeout(() => preloadPairModels(pairs[index + 1]), 240);
     return () => window.clearTimeout(timer);
   }, [index, pairs]);
 
@@ -167,17 +181,21 @@ function CousinsGameReady() {
         return;
       }
       if (document.querySelector("[data-testid='cousins-inspect-sheet']")) return;
+      if (event.key === "?" || event.key === "/") {
+        event.preventDefault();
+        setRulesOpen((open) => !open);
+      }
       if (activePhase === "play") {
-        if (event.key === "1") {
+        if (event.key === "1" || event.key === "c" || event.key === "C" || event.key === "r" || event.key === "R") {
           event.preventDefault();
           chooseRef.current("cousins");
         }
-        if (event.key === "2") {
+        if (event.key === "2" || event.key === "t" || event.key === "T" || event.key === "l" || event.key === "L") {
           event.preventDefault();
           chooseRef.current("twins");
         }
       }
-      if (activePhase === "reveal" && event.key === "Enter") {
+      if (activePhase === "reveal" && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
         nextRef.current();
       }
@@ -286,14 +304,16 @@ function CousinsGameReady() {
 
   if (activePhase === "score") {
     return (
-      <CousinsScorecard
-        puzzleNumber={puzzleNumber}
-        score={scoreCousinsGuesses(activeGuesses)}
-        guesses={activeGuesses}
-        pairs={scorePairs.length > 0 ? scorePairs : pairs}
-        practice={practice}
-        onPractice={startPractice}
-      />
+      <div className="cousins-page mx-auto w-full max-w-3xl overflow-x-hidden">
+        <CousinsScorecard
+          puzzleNumber={puzzleNumber}
+          score={scoreCousinsGuesses(activeGuesses)}
+          guesses={activeGuesses}
+          pairs={scorePairs.length > 0 ? scorePairs : pairs}
+          practice={practice}
+          onPractice={startPractice}
+        />
+      </div>
     );
   }
 
@@ -313,39 +333,38 @@ function CousinsGameReady() {
           </p>
           <div className="relative mt-1 flex items-center gap-2">
             <h1 className="font-serif text-[1.4rem] leading-tight text-[var(--ink-primary)] md:text-[length:var(--text-2xl)]">
-              Cousins or Twins?
+              {COUSINS_MODE_TITLE}
             </h1>
             <button
               type="button"
               data-testid="cousins-rules"
               aria-expanded={rulesOpen}
               aria-controls="cousins-rules-copy"
-              aria-label="How Cousins or Twins works"
+              aria-label="How Relatives or Lookalikes works"
               className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 text-sm text-[var(--ink-secondary)]"
               onClick={() => (rulesOpen ? closeRules() : setRulesOpen(true))}
             >
               ?
             </button>
-            {rulesOpen ? (
-              <p
-                id="cousins-rules-copy"
-                data-testid="cousins-rules-copy"
-                className="absolute left-0 top-full z-20 mt-1 w-[min(18.5rem,calc(100vw-2.5rem))] rounded-2xl border border-white/15 bg-[#122018] px-3 py-2 text-sm text-[var(--ink-secondary)] shadow-lg"
-              >
-                Cousins = close relatives · Twins = unrelated lookalikes
-              </p>
-            ) : null}
           </div>
-          <p className="mt-1 hidden max-w-xl text-sm text-[var(--ink-secondary)] sm:block">
-            Swivel both animals. Cousins share an ancestor. Twins independently grew a lookalike body.
-          </p>
+          {rulesOpen ? (
+            <p
+              id="cousins-rules-copy"
+              data-testid="cousins-rules-copy"
+              className="mt-2 rounded-2xl border border-white/15 bg-[#122018] px-3 py-2 text-sm text-[var(--ink-secondary)]"
+            >
+              {COUSINS_RULES_COPY}
+            </p>
+          ) : null}
+          <p className="mt-1 hidden max-w-xl text-sm text-[var(--ink-secondary)] sm:block">{COUSINS_HEADER_COPY}</p>
         </div>
         <div data-testid="cousins-progress" className="flex shrink-0 flex-col items-end gap-1 pt-1">
-          <ol className="flex items-center gap-1.5" aria-hidden="true">
+          <ol className="flex items-center gap-1.5" aria-label="Face-off progress">
             {Array.from({ length: roundCount }, (_, pip) => {
               const guess = activeGuesses[pip];
               const state = guess ? (guess.correct ? "right" : "wrong") : pip === index ? "active" : "todo";
-              return <li key={pip} className="cousins-pip" data-state={state} />;
+              const label = guess ? (guess.correct ? "correct" : "missed") : pip === index ? "current" : "upcoming";
+              return <li key={pip} className="cousins-pip" data-state={state} aria-label={`Matchup ${pip + 1} ${label}`} />;
             })}
           </ol>
           <span className="tnum text-sm text-[var(--ink-secondary)]">
@@ -367,54 +386,61 @@ function CousinsGameReady() {
           <button
             type="button"
             data-testid="cousins-choice-cousins"
-            className="cousins-choice inline-flex h-[3.75rem] min-h-12 cursor-pointer flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] px-2 text-center text-[var(--ink-primary)]"
+            aria-label={`${COUSINS_CHOICE_COPY.cousins.title}, ${COUSINS_CHOICE_COPY.cousins.subtitle}`}
+            className="cousins-choice inline-flex min-h-[4.25rem] cursor-pointer flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] px-2 py-2 text-center text-[var(--ink-primary)]"
             onClick={() => choose("cousins")}
           >
-            <span className="text-sm font-semibold leading-none">Cousins</span>
-            {" "}
-            <span className="mt-1 text-[11px] font-medium leading-none text-[var(--ink-secondary)]">Shared ancestor</span>
+            <span className="text-sm font-semibold leading-none">{COUSINS_CHOICE_COPY.cousins.title}</span>
+            <span className="mt-1 max-w-full text-[11px] font-medium leading-tight text-[var(--ink-secondary)]">
+              {COUSINS_CHOICE_COPY.cousins.subtitle}
+            </span>
           </button>
           <button
             type="button"
             data-testid="cousins-choice-twins"
-            className="cousins-choice inline-flex h-[3.75rem] min-h-12 cursor-pointer flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] px-2 text-center text-[var(--ink-primary)]"
+            aria-label={`${COUSINS_CHOICE_COPY.twins.title}, ${COUSINS_CHOICE_COPY.twins.subtitle}`}
+            className="cousins-choice inline-flex min-h-[4.25rem] cursor-pointer flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] px-2 py-2 text-center text-[var(--ink-primary)]"
             onClick={() => choose("twins")}
           >
-            <span className="text-sm font-semibold leading-none">Twins</span>
-            {" "}
-            <span className="mt-1 text-[11px] font-medium leading-none text-[var(--ink-secondary)]">Lookalike evolution</span>
+            <span className="text-sm font-semibold leading-none">{COUSINS_CHOICE_COPY.twins.title}</span>
+            <span className="mt-1 max-w-full text-[11px] font-medium leading-tight text-[var(--ink-secondary)]">
+              {COUSINS_CHOICE_COPY.twins.subtitle}
+            </span>
           </button>
         </div>
       ) : (
         <section
           ref={revealRef}
           data-testid="cousins-reveal"
-          className={`topo-card rounded-[24px] p-3 ${nailed ? "cousins-call-right" : "cousins-call-wrong"}`}
+          className={`cousins-reveal-slot topo-card rounded-[24px] p-3 ${nailed ? "cousins-call-right" : "cousins-call-wrong"}`}
           aria-live="polite"
         >
           <p className={`text-sm font-semibold tracking-[0.08em] ${nailed ? "text-[var(--accent-emerald)]" : "text-[var(--accent-brass)]"}`}>
             {nailed ? "NAILED IT" : "FIELD CORRECTION"}
           </p>
-          <h2 className="font-serif mt-1 text-2xl text-[var(--ink-primary)]">
-            {pair.answer === "cousins" ? "Cousins · Shared ancestor" : "Twins · Lookalike evolution"}
+          <h2 className="font-serif mt-1 text-[1.35rem] leading-tight text-[var(--ink-primary)] md:text-2xl">
+            {pair.answer === "cousins" ? COUSINS_CHOICE_COPY.cousins.reveal : COUSINS_CHOICE_COPY.twins.reveal}
           </h2>
-          <CousinsCladogram answer={pair.answer} animate={!reducedMotion} />
+          <CousinsCladogram pair={pair} leftName={left.commonName} rightName={right.commonName} animate={!reducedMotion} />
+          <CousinsFullTree key={pair.id} pair={pair} leftName={left.commonName} rightName={right.commonName} />
           <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
             <p className="min-w-0">
               <span className="block truncate font-medium text-[var(--ink-primary)]">{left.commonName}</span>
+              <span className="block truncate text-xs italic leading-snug text-[var(--ink-secondary)]">{left.binomial}</span>
               <span className="block text-xs leading-snug text-[var(--ink-secondary)]">
-                {left.taxon} · {left.fieldNote.order}
+                {left.fieldNote.family} · {left.fieldNote.order}
               </span>
             </p>
             <p className="min-w-0 text-right">
               <span className="block truncate font-medium text-[var(--ink-primary)]">{right.commonName}</span>
+              <span className="block truncate text-xs italic leading-snug text-[var(--ink-secondary)]">{right.binomial}</span>
               <span className="block text-xs leading-snug text-[var(--ink-secondary)]">
-                {right.taxon} · {right.fieldNote.order}
+                {right.fieldNote.family} · {right.fieldNote.order}
               </span>
             </p>
           </div>
-          <p className="mt-2 text-sm text-[var(--ink-secondary)]">{pair.sharedTrait}</p>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">{pair.revealStory}</p>
+          <p className="mt-2 text-sm text-[var(--ink-secondary)]">{glossCousinsCopy(pair.sharedTrait)}</p>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">{glossCousinsCopy(pair.revealStory)}</p>
           <p className="mt-2 text-xs tracking-[0.06em] text-[var(--ink-muted)]">{pair.divergenceNote}</p>
           <button
             type="button"

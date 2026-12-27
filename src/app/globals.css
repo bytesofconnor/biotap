@@ -910,19 +910,95 @@ main.page-shell:has(.cousins-page) {
   fill: #122018;
 }
 
-.cousins-cladogram .cousins-branch {
-  stroke-dasharray: 180;
-  stroke-dashoffset: 180;
-  animation: cousins-branch-draw 520ms ease forwards;
+.cousins-tree-name {
+  fill: #f4efe4;
+  font-size: 12px;
+  font-family: var(--font-fraunces), serif;
 }
 
-.cousins-cladogram .cousins-branch-right {
+.cousins-tree-rank {
+  fill: #9aaba3;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+}
+
+.cousins-tree-shared {
+  fill: #e6a84c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cousins-tree-converge {
+  fill: #9ec4b4;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cousins-branch-glow {
+  stroke: #7dcea0;
+  filter: drop-shadow(0 0 4px rgba(125, 206, 160, 0.55));
+}
+
+.cousins-node-lit {
+  fill: #1b3a2c;
+  stroke: #7dcea0;
+}
+
+.cousins-node-pulse {
+  fill: #e6a84c;
+  stroke: #f3d7a1;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: cousins-node-pulse 1.6s ease-in-out infinite;
+}
+
+.cousins-cladogram.is-animated .cousins-branch {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: cousins-branch-draw 640ms ease forwards;
+}
+
+.cousins-cladogram.is-animated .cousins-branch-right {
   animation-delay: 80ms;
 }
 
-.cousins-cladogram .cousins-branch-lookalike {
+.cousins-cladogram.is-animated .cousins-rung-2 {
+  animation-delay: 160ms;
+}
+
+.cousins-cladogram.is-animated .cousins-rung-3 {
+  animation-delay: 240ms;
+}
+
+.cousins-cladogram.is-animated .cousins-branch-lookalike {
   stroke: #9ec4b4;
-  animation-delay: 140ms;
+  animation-delay: 180ms;
+}
+
+.cousins-cladogram.is-animated .cousins-branch-deep {
+  animation-delay: 280ms;
+}
+
+.cousins-choice:focus-visible,
+.cousins-page button:focus-visible {
+  outline: 2px solid var(--accent-brass);
+  outline-offset: 2px;
+}
+
+.cousins-reveal-slot {
+  min-height: 22rem;
+  overflow-x: hidden;
+}
+
+.cousins-full-tree-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  transition: grid-template-rows 280ms ease;
+}
+
+.cousins-full-tree-panel.is-open {
+  grid-template-rows: 1fr;
 }
 
 @keyframes cousins-pip-pulse {
@@ -985,6 +1061,18 @@ main.page-shell:has(.cousins-page) {
 @keyframes cousins-branch-draw {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cousins-node-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.72;
   }
 }
 
@@ -1158,15 +1246,17 @@ main.page-shell:has(.cousins-page) {
   .cousins-call-right,
   .cousins-call-wrong,
   .cousins-pip[data-state="active"],
-  .cousins-cladogram .cousins-branch {
+  .cousins-cladogram.is-animated .cousins-branch,
+  .cousins-node-pulse {
     animation: none;
     transition: none;
   }
-  .cousins-cladogram .cousins-branch {
+  .cousins-cladogram.is-animated .cousins-branch {
     stroke-dashoffset: 0;
   }
   .cousins-choice,
-  .cousins-choice:active {
+  .cousins-choice:active,
+  .cousins-full-tree-panel {
     transition: none;
     transform: none;
   }
