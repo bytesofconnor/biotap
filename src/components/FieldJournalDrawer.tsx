@@ -5,6 +5,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { BioTapMark } from "@/components/art/BioTapIcons";
+import { useSignedIn } from "@/components/auth/AuthState";
+import { useSignOut } from "@/components/auth/SignOutProvider";
 import { FlightDownload } from "@/components/FlightDownload";
 import { SPECIES_CATALOG } from "@/data";
 import { overallMasteryPercent, rankProgress } from "@/domain/atlas";
@@ -232,6 +234,8 @@ export function FieldJournalDrawer({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { atlas, stats } = usePlayerStore();
+  const signedIn = useSignedIn();
+  const { requestSignOut, signingOut } = useSignOut();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const drawerRef = useRef<HTMLDivElement | null>(null);
@@ -451,6 +455,20 @@ export function FieldJournalDrawer({
 
         <footer className="shrink-0 border-t border-[var(--border-subtle)] px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
           <FlightDownload variant="drawer" />
+          {signedIn ? (
+            <button
+              type="button"
+              data-testid="drawer-sign-out"
+              disabled={signingOut}
+              onClick={() => {
+                closeForNavigation();
+                requestSignOut();
+              }}
+              className="mt-2 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-[12px] border border-[var(--border-control)] px-3 text-sm text-[var(--ink-primary)]"
+            >
+              Sign out
+            </button>
+          ) : null}
           <div className="mt-2 flex items-center gap-2">
             <FooterAction
               href="/"
