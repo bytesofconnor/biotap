@@ -311,4 +311,27 @@ export default defineSchema({
     perfectPlayers: v.number(),
     scoreBuckets: v.array(v.number()),
   }).index("by_mode_date", ["mode", "dateKey"]),
+
+  lifeListSightings: defineTable({
+    userId: v.id("users"),
+    speciesSlug: v.string(),
+    commonName: v.string(),
+    scientificName: v.string(),
+    sightingType: v.union(v.literal("wild"), v.literal("zoo")),
+    sightedDate: v.optional(v.string()),
+    location: v.optional(v.string()),
+    note: v.optional(v.string()),
+    photoStorageId: v.optional(v.id("_storage")),
+    isFieldDiscovery: v.optional(v.boolean()),
+    taxonomy: v.optional(
+      v.object({
+        className: v.optional(v.string()),
+        order: v.optional(v.string()),
+        family: v.optional(v.string()),
+      }),
+    ),
+    updatedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_species", ["userId", "speciesSlug"]),
 });

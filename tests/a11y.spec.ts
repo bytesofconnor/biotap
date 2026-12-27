@@ -109,6 +109,23 @@ test.describe("WCAG 2.1 AA axe-core", () => {
     await expectNoBlockingViolations(page, "play why here");
   });
 
+  test("atlas binder and life list stay accessible", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/atlas?view=binder", { waitUntil: "load" });
+    await expect(page.getByTestId("atlas-binder-view")).toBeVisible();
+    await expectNoBlockingViolations(page, "atlas binder");
+    await page.getByTestId("binder-card-snow-leopard").click();
+    await expect(page.getByTestId("specimen-flip-card")).toBeVisible();
+    await expectNoBlockingViolations(page, "atlas specimen card");
+    await page.getByTestId("specimen-flip-toggle").click();
+    await expect(page.getByTestId("specimen-card-back")).toBeVisible();
+    await expectNoBlockingViolations(page, "atlas specimen card back");
+    await page.getByTestId("specimen-card-close").click();
+    await page.getByTestId("atlas-view-life-list").click();
+    await expect(page.getByTestId("atlas-life-list-view")).toBeVisible();
+    await expectNoBlockingViolations(page, "atlas life list");
+  });
+
   test("atlas field guide sheet stays accessible", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/atlas", { waitUntil: "load" });
