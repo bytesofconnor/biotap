@@ -93,7 +93,7 @@ export function PackSummary({ result, slug, stats, completedToday, onToast, onCl
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link
-            href={`/play?pack=${next}`}
+            href={`/play/daily?pack=${next}`}
             className="inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
           >
             Play Another Pack →
@@ -106,7 +106,7 @@ export function PackSummary({ result, slug, stats, completedToday, onToast, onCl
             Challenge a Friend
           </button>
           <Link
-            href={`/play?pack=${slug}&replay=1`}
+            href={`/play/daily?pack=${slug}&replay=1`}
             className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm"
           >
             Replay Pack

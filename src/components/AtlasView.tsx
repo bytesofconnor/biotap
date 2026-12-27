@@ -551,7 +551,7 @@ export function AtlasView() {
                       Play Today&apos;s 5 →
                     </p>
                     <Link
-                      href="/play"
+                      href="/play/daily"
                       className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
                     >
                       Play Today&apos;s 5 →

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/play", "/atlas", "/profile", "/birds", "/paths", "/connections", "/cousins", "/transect"] as const;
+const PAGES = ["/", "/play", "/play/daily", "/atlas", "/profile", "/birds", "/paths", "/connections", "/cousins", "/transect"] as const;
 
 const REQUIRED_HEADERS: Record<string, string | RegExp> = {
   "strict-transport-security": /max-age=63072000/i,
@@ -47,7 +47,7 @@ test.describe("security headers and CSP", () => {
         window.localStorage.setItem("biotap:v1:tutorialDone", "1");
       });
       await page.goto(path, { waitUntil: "domcontentloaded" });
-      if (path === "/" || path === "/play" || path === "/atlas" || path === "/birds") {
+      if (path === "/" || path === "/play/daily" || path === "/atlas" || path === "/birds") {
         await page.locator(".maplibregl-canvas, canvas").first().waitFor({ state: "visible", timeout: 30_000 }).catch(() => undefined);
       }
       await page.waitForTimeout(2500);

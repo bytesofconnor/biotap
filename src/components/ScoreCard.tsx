@@ -350,7 +350,7 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
               Replay (practice)
             </Link>
           )}
-          <Link href="/play?mode=birds" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
+          <Link href="/birds" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
             Play Birds Mode
           </Link>
         </div>

@@ -127,7 +127,7 @@ export function decodeChallenge(token: string | null | undefined): ChallengeDeco
 }
 
 export function challengeSharePath(token: string): string {
-  return `/play?challenge=${encodeURIComponent(token)}`;
+  return `/play/daily?challenge=${encodeURIComponent(token)}`;
 }
 
 export function catalogHasChallengeSpecies(speciesIds: string[], catalogIds: Iterable<string>): boolean {

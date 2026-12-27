@@ -57,12 +57,12 @@ export function HomeHub() {
   const parsedModeStatus = JSON.parse(modeStatus) as ReturnType<typeof readDailyModeStatus>;
   const router = useRouter();
   const warmPlay = () => {
-    router.prefetch("/play");
+    router.prefetch("/play/daily");
   };
 
   useEffect(() => {
     if (settings.startOnTodaysGlobe) {
-      router.replace("/play");
+      router.replace("/play/daily");
     }
   }, [router, settings.startOnTodaysGlobe]);
 
@@ -183,7 +183,7 @@ export function HomeHub() {
                       Completed Today
                     </p>
                     <Link
-                      href="/play"
+                      href="/play/daily"
                       onPointerEnter={warmPlay}
                       onTouchStart={warmPlay}
                       className="btn-primary inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2.5 text-sm shadow-[0_8px_24px_rgba(230,168,76,0.28)] md:px-5"
@@ -191,7 +191,7 @@ export function HomeHub() {
                       View Summary
                     </Link>
                     <Link
-                      href="/play?mode=endless"
+                      href="/play/daily?mode=endless"
                       className="btn-ghost inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm"
                     >
                       Practice
@@ -199,7 +199,7 @@ export function HomeHub() {
                   </>
                 ) : (
                 <Link
-                  href="/play"
+                  href="/play/daily"
                   onPointerEnter={warmPlay}
                   onTouchStart={warmPlay}
                   className="btn-primary inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2.5 text-sm shadow-[0_8px_24px_rgba(230,168,76,0.28)] md:px-5"
@@ -315,7 +315,7 @@ export function HomeHub() {
               {dailyModeCta(parsedModeStatus.cousins, "Play today's 5 →", "Continue face-off →", "Review face-off →")}
             </p>
           </Link>
-          <Link href="/play?mode=birds" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
+          <Link href="/birds" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
             <div>
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">BIRDS MODE</p>
               <h3 className="font-serif mt-1 text-2xl">Birdsong</h3>
@@ -345,7 +345,7 @@ export function HomeHub() {
               <div className="h-full bg-[var(--accent-emerald)]" style={{ width: `${mastery}%` }} />
             </div>
           </Link>
-          <Link href="/play?mode=endless" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
+          <Link href="/play/daily?mode=endless" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
             <div>
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-secondary)]">PRACTICE</p>
               <h3 className="font-serif mt-1 text-2xl">Endless Field Run</h3>

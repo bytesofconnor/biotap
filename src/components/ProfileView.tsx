@@ -510,7 +510,7 @@ export function ProfileView() {
             {profile.recentRuns.length === 0 ? (
               <div className="mt-3">
                 <p className="text-sm text-[var(--ink-secondary)]">No plays yet</p>
-                <Link href="/play" className="btn-primary mt-4 inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm">
+                <Link href="/play/daily" className="btn-primary mt-4 inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm">
                   Play Today&apos;s 5
                 </Link>
               </div>

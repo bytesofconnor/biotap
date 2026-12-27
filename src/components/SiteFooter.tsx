@@ -4,8 +4,9 @@ import { SPECIES_CATALOG } from "@/data";
 import { WWF_REALMS } from "@/domain/types";
 
 const MODE_LINKS = [
-  { href: "/play", label: "Daily 5" },
-  { href: "/play?mode=birds", label: "Birds" },
+  { href: "/play", label: "Today's Field Slate" },
+  { href: "/play/daily", label: "Daily 5" },
+  { href: "/birds", label: "Birds" },
   { href: "/connections", label: "Connections" },
   { href: "/cousins", label: "Relatives or Lookalikes" },
   { href: "/transect", label: "Transect" },

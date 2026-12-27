@@ -19,7 +19,8 @@ export function resolveShareOrigin(origin?: string): string {
 
 export function playSharePath(mode: GameMode, date?: string): string {
   if (mode === "birds") return "/birds";
-  if (mode === "archive" && date) return `/play?date=${date}`;
+  if (mode === "archive" && date) return `/play/daily?date=${date}`;
+  if (mode === "daily") return "/play/daily";
   return "/play";
 }
 

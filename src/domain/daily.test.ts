@@ -175,7 +175,7 @@ describe("share card", () => {
     const card = formatShareCard(result, { streak: 2, origin: "https://biotap-zeta.vercel.app" });
     expect(card.grid).toBe("🟩🟨🟧⬛🟩");
     expect(card.text).toBe(
-      "BioTap #356 · 582/1000\n🟩🟨🟧⬛🟩\nStreak 2 · Ridge Scout\nhttps://biotap-zeta.vercel.app/play",
+      "BioTap #356 · 582/1000\n🟩🟨🟧⬛🟩\nStreak 2 · Ridge Scout\nhttps://biotap-zeta.vercel.app/play/daily",
     );
   });
 });

@@ -184,8 +184,10 @@ export async function downloadFlightPack(onProgress?: (progress: FlightPackProgr
   const manifest = await loadManifest();
   const fallback = localFallbackUrls();
   const currentPlay =
-    typeof window !== "undefined" && window.location.pathname === "/play" && window.location.search
-      ? `/play${window.location.search}`
+    typeof window !== "undefined" &&
+    (window.location.pathname === "/play" || window.location.pathname === "/play/daily") &&
+    window.location.search
+      ? `${window.location.pathname}${window.location.search}`
       : null;
   const shell = [
     ...APP_ROUTES,

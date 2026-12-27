@@ -5,6 +5,8 @@ describe("fieldNavItemIsActive", () => {
   it("keeps Daily 5 inactive during birds and endless play", () => {
     expect(fieldNavItemIsActive("daily", "/play", new URLSearchParams("mode=birds"))).toBe(false);
     expect(fieldNavItemIsActive("daily", "/play", new URLSearchParams("mode=endless"))).toBe(false);
+    expect(fieldNavItemIsActive("daily", "/play/daily", new URLSearchParams())).toBe(true);
+    expect(fieldNavItemIsActive("daily", "/play", new URLSearchParams())).toBe(false);
     expect(fieldNavItemIsActive("birds", "/play", new URLSearchParams("mode=birds"))).toBe(true);
     expect(fieldNavItemIsActive("rankings", "/rankings", new URLSearchParams())).toBe(true);
     expect(fieldNavItemIsActive("rankings", "/profile", new URLSearchParams())).toBe(false);

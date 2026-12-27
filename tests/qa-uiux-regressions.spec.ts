@@ -145,7 +145,7 @@ test.describe("QA UI/UX regressions", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Rankings" })).toBeVisible();
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await page.getByTestId("play-guide-button").click();
     await expect(page.getByRole("heading", { name: "How to Read the Bare Planet" })).toBeVisible();
     await page.mouse.click(12, 12);

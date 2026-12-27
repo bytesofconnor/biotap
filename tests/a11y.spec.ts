@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const ROUTES = ["/", "/play", "/birds", "/atlas", "/profile", "/groups", "/rankings"] as const;
+const ROUTES = ["/", "/play", "/play/daily", "/birds", "/atlas", "/profile", "/groups", "/rankings"] as const;
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1280, height: 800 },
@@ -28,7 +28,7 @@ async function seed(page: Page) {
 }
 
 async function waitForRoute(page: Page, route: string) {
-  if (route === "/play" || route === "/birds") {
+  if (route === "/play/daily" || route === "/birds") {
     const canvas = page.locator('[data-testid="play-globe-frame"] canvas, [data-testid="play-globe-stage"] canvas').first();
     const cta = page.getByTestId("place-pin-cta");
     await expect
@@ -98,8 +98,8 @@ test.describe("WCAG 2.1 AA axe-core", () => {
 
   test("play post-guess Why Here stays accessible", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/play", { waitUntil: "load" });
-    await waitForRoute(page, "/play");
+    await page.goto("/play/daily", { waitUntil: "load" });
+    await waitForRoute(page, "/play/daily");
     await openGlobeIfNeeded(page);
     const canvas = page.locator('[data-testid="play-globe-frame"] canvas, [data-testid="play-globe-stage"] canvas').first();
     const box = await canvas.boundingBox();

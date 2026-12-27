@@ -17,10 +17,11 @@ export function fieldNavItemIsActive(
   searchParams: { get(name: string): string | null },
 ): boolean {
   const mode = searchParams.get("mode");
-  const birdsMode = pathname === "/birds" || (pathname === "/play" && mode === "birds");
-  const endlessMode = pathname === "/play" && mode === "endless";
+  const onDailyGame = pathname === "/play/daily" || (pathname === "/play" && Boolean(mode || searchParams.get("date") || searchParams.get("pack") || searchParams.get("specimen") || searchParams.get("challenge") || searchParams.get("replay")));
+  const birdsMode = pathname === "/birds" || ((pathname === "/play" || pathname === "/play/daily") && mode === "birds");
+  const endlessMode = (pathname === "/play" || pathname === "/play/daily") && mode === "endless";
 
-  if (id === "daily") return pathname === "/play" && !birdsMode && !endlessMode;
+  if (id === "daily") return onDailyGame && !birdsMode && !endlessMode;
   if (id === "birds") return birdsMode;
   if (id === "cousins") return pathname === "/cousins" || pathname.startsWith("/cousins/");
   if (id === "practice") return endlessMode;

@@ -43,7 +43,8 @@ describe("field nav helpers", () => {
 
   it("marks Practice active only for endless mode", () => {
     expect(fieldNavItemIsActive("practice", "/play", new URLSearchParams("mode=endless"))).toBe(true);
-    expect(fieldNavItemIsActive("daily", "/play", new URLSearchParams())).toBe(true);
+    expect(fieldNavItemIsActive("daily", "/play/daily", new URLSearchParams())).toBe(true);
+    expect(fieldNavItemIsActive("daily", "/play", new URLSearchParams())).toBe(false);
     expect(fieldNavItemIsActive("daily", "/play", new URLSearchParams("mode=endless"))).toBe(false);
   });
 
@@ -71,7 +72,7 @@ describe("unified Field Journal drawer", () => {
     expect(within(drawer).getByTestId("field-status-strip")).toHaveTextContent("0 day streak");
     expect(within(drawer).getByTestId("field-status-strip")).toHaveTextContent("Trail Scribe");
     expect(within(drawer).getByText(`0/${SPECIES_CATALOG.length} discovered · Start today's 5`)).toBeInTheDocument();
-    expect(within(drawer).getByRole("link", { name: /Daily 5/ })).toHaveAttribute("href", "/play");
+    expect(within(drawer).getByRole("link", { name: /Daily 5/ })).toHaveAttribute("href", "/play/daily");
     expect(within(drawer).getByRole("link", { name: /Birds/ })).toHaveAttribute("href", "/birds");
     expect(within(drawer).getByRole("link", { name: /Rankings/ })).toHaveAttribute("href", "/rankings");
     expect(within(drawer).queryByRole("button", { name: "Field Guide" })).not.toBeInTheDocument();

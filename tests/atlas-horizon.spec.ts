@@ -250,7 +250,7 @@ test.describe("globe horizon occlusion", () => {
       window.localStorage.removeItem("biotap:v1:playSession");
     });
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/play");
+    await page.goto("/play/daily");
     const canvas = page.locator('[data-testid="play-globe-frame"] canvas').first();
     const cta = page.getByTestId("place-pin-cta");
     await expect

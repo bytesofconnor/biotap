@@ -95,9 +95,9 @@ describe("calendar status and streak rules", () => {
   });
 
   it("builds play and practice URLs", () => {
-    expect(playHrefForDate("2026-12-24", "2026-12-24")).toBe("/play");
-    expect(playHrefForDate("2026-12-19", "2026-12-24")).toBe("/play?date=2026-12-19");
-    expect(playHrefForDate("2026-12-19", "2026-12-24", true)).toBe("/play?date=2026-12-19&replay=1");
-    expect(playHrefForDate("2026-12-24", "2026-12-24", true)).toBe("/play?replay=1");
+    expect(playHrefForDate("2026-12-24", "2026-12-24")).toBe("/play/daily");
+    expect(playHrefForDate("2026-12-19", "2026-12-24")).toBe("/play/daily?date=2026-12-19");
+    expect(playHrefForDate("2026-12-19", "2026-12-24", true)).toBe("/play/daily?date=2026-12-19&replay=1");
+    expect(playHrefForDate("2026-12-24", "2026-12-24", true)).toBe("/play/daily?replay=1");
   });
 });

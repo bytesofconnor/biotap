@@ -78,7 +78,7 @@ async function assertScorecardStayClosed(page: Page) {
   await expect(page.getByText("DAILY SCORE CARD")).toHaveCount(0);
   await page.waitForTimeout(1500);
   await expect(page.getByText("DAILY SCORE CARD")).toHaveCount(0);
-  await expect(page).toHaveURL(/\/play\/?$/);
+  await expect(page).toHaveURL(/\/play\/daily\/?$/);
   await expect(page.getByTestId("completed-run-bar")).toBeVisible();
   await expect(page.getByTestId("view-score-card")).toBeVisible();
   await expect(page.getByTestId("place-pin-cta")).toHaveCount(0);
@@ -93,7 +93,7 @@ test.describe("daily scorecard close", () => {
 
     test("mobile tap closes the Daily scorecard and keeps it closed", async ({ page }) => {
       await seedCompletedDaily(page);
-      await page.goto("/play");
+      await page.goto("/play/daily");
       await assertScorecardStayClosed(page);
     });
   });
@@ -103,7 +103,7 @@ test.describe("daily scorecard close", () => {
 
     test("short mobile viewport still exposes a reachable close button", async ({ page }) => {
       await seedCompletedDaily(page);
-      await page.goto("/play");
+      await page.goto("/play/daily");
       await assertScorecardStayClosed(page);
     });
   });
@@ -111,7 +111,7 @@ test.describe("daily scorecard close", () => {
   test("desktop close keeps the Daily scorecard closed", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await seedCompletedDaily(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await expect(page.getByText("DAILY SCORE CARD")).toBeVisible();
     await page.getByRole("button", { name: "Close Daily Score Card" }).click();
     await expect(page.getByText("DAILY SCORE CARD")).toHaveCount(0);

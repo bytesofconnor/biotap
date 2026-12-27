@@ -25,7 +25,7 @@ export function PracticeDrillsShelf() {
             className="flex w-[min(272px,78vw)] shrink-0 snap-start self-stretch md:h-full md:w-auto md:min-w-0"
           >
             <Link
-              href={`/play?pack=${pack.slug}`}
+              href={`/play/daily?pack=${pack.slug}`}
               prefetch={false}
               className="card-interactive topo-card flex h-full min-h-[148px] w-full min-w-0 cursor-pointer flex-col rounded-[18px] p-4"
             >

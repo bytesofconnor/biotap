@@ -61,7 +61,7 @@ describe("run share text", () => {
       { streak: 1, origin: LIVE_SITE_ORIGIN },
     );
     expect(text).toBe(
-      ["BioTap #358 · 364/1000", "🟩🟨🟧⬛🟩", "Streak 1 · Trail Scribe", `${LIVE_SITE_ORIGIN}/play`].join("\n"),
+      ["BioTap #358 · 364/1000", "🟩🟨🟧⬛🟩", "Streak 1 · Trail Scribe", `${LIVE_SITE_ORIGIN}/play/daily`].join("\n"),
     );
   });
 
@@ -91,7 +91,7 @@ describe("run share text", () => {
         "BioTap Archive #353 · 510/1000",
         "🟩🟨🟧⬛🟩",
         "Ridge Scout",
-        `${LIVE_SITE_ORIGIN}/play?date=2026-12-19`,
+        `${LIVE_SITE_ORIGIN}/play/daily?date=2026-12-19`,
       ].join("\n"),
     );
   });
@@ -140,10 +140,10 @@ describe("run share text", () => {
   });
 
   it("builds play URLs from the live origin", () => {
-    expect(playShareUrl("daily", "2026-12-22", LIVE_SITE_ORIGIN)).toBe(`${LIVE_SITE_ORIGIN}/play`);
+    expect(playShareUrl("daily", "2026-12-22", LIVE_SITE_ORIGIN)).toBe(`${LIVE_SITE_ORIGIN}/play/daily`);
     expect(playShareUrl("birds", "2026-12-22", LIVE_SITE_ORIGIN)).toBe(`${LIVE_SITE_ORIGIN}/birds`);
     expect(playShareUrl("archive", "2026-12-19", LIVE_SITE_ORIGIN)).toBe(
-      `${LIVE_SITE_ORIGIN}/play?date=2026-12-19`,
+      `${LIVE_SITE_ORIGIN}/play/daily?date=2026-12-19`,
     );
   });
 });
