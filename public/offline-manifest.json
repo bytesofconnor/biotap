@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T02:35:53.793Z",
+  "generatedAt": "2026-12-27T02:37:00.783Z",
   "version": "v1",
   "shell": [
     "/",
@@ -38,9 +38,9 @@
     "/manifest.webmanifest",
     "/offline-manifest.json",
     "/maplibre-gl-worker.mjs",
-    "/_next/static/RxKDMyCK-ToHjm-xcbjeX/_buildManifest.js",
-    "/_next/static/RxKDMyCK-ToHjm-xcbjeX/_clientMiddlewareManifest.js",
-    "/_next/static/RxKDMyCK-ToHjm-xcbjeX/_ssgManifest.js",
+    "/_next/static/1WThThOJPJi9A_QCsXh7k/_buildManifest.js",
+    "/_next/static/1WThThOJPJi9A_QCsXh7k/_clientMiddlewareManifest.js",
+    "/_next/static/1WThThOJPJi9A_QCsXh7k/_ssgManifest.js",
     "/_next/static/chunks/035hdwu96i68k.js",
     "/_next/static/chunks/068-llw9b8v63.js",
     "/_next/static/chunks/07q-wzh9nqtuc.js",
@@ -878,9 +878,9 @@
     "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg/330px-Bar-tailed_Godwit_at_Lake_Wollumboola%2C_Jervis_Bay_National_Park_NSW.jpg"
   ],
   "nextStatic": [
-    "/_next/static/RxKDMyCK-ToHjm-xcbjeX/_buildManifest.js",
-    "/_next/static/RxKDMyCK-ToHjm-xcbjeX/_clientMiddlewareManifest.js",
-    "/_next/static/RxKDMyCK-ToHjm-xcbjeX/_ssgManifest.js",
+    "/_next/static/1WThThOJPJi9A_QCsXh7k/_buildManifest.js",
+    "/_next/static/1WThThOJPJi9A_QCsXh7k/_clientMiddlewareManifest.js",
+    "/_next/static/1WThThOJPJi9A_QCsXh7k/_ssgManifest.js",
     "/_next/static/chunks/035hdwu96i68k.js",
     "/_next/static/chunks/068-llw9b8v63.js",
     "/_next/static/chunks/07q-wzh9nqtuc.js",
