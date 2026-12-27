@@ -174,6 +174,8 @@ export default defineSchema({
     favoriteTaxon: v.optional(v.string()),
     avatarEmblem: v.optional(v.string()),
     avatarColor: v.optional(v.string()),
+    avatarMode: v.optional(v.string()),
+    signatureSpeciesId: v.optional(v.string()),
     createdAt: v.string(),
     updatedAt: v.string(),
   })

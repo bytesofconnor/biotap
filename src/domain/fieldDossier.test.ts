@@ -14,6 +14,14 @@ describe("field dossier sanitization", () => {
     expect(() => validateFieldDossierPatch({ bio: "y".repeat(141) })).toThrow(/140/);
     expect(() => validateFieldDossierPatch({ avatarEmblem: "dragon" })).toThrow(/Field Emblem/);
   });
+
+  it("defaults to a Signature Species and rejects unknown avatar modes", () => {
+    expect(sanitizeFieldDossier({}).avatarMode).toBe("species");
+    expect(sanitizeFieldDossier({}).signatureSpeciesId).toBe("snow-leopard");
+    expect(sanitizeFieldDossier({ avatarMode: "emblem", signatureSpeciesId: "red-panda" }).avatarMode).toBe("emblem");
+    expect(() => validateFieldDossierPatch({ avatarMode: "photo" })).toThrow(/Signature Species/);
+    expect(() => validateFieldDossierPatch({ signatureSpeciesId: "Not A Species" })).toThrow(/Signature Species/);
+  });
 });
 
 describe("group CRUD validation", () => {

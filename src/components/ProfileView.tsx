@@ -3,24 +3,28 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
-import { careerRankCrestId } from "@/components/art/artIds";
+import { CareerRankSeal } from "@/components/art/CareerRankSeals";
+import { ExpeditionCompassMark, SpeciesLoupeMark, StreakLanternMark } from "@/components/art/FieldJournalMarks";
+import { careerRankCrestId, careerRankSealId } from "@/components/art/artIds";
 import { ArchiveCalendar } from "@/components/ArchiveCalendar";
 import { AccountDataPanel } from "@/components/AccountDataPanel";
 import { FieldActionButton } from "@/components/field/FieldActionButton";
 import { useFieldToast } from "@/components/field/fieldToast";
 import { FieldDossierEditor } from "@/components/FieldDossierEditor";
-import { FieldEmblem } from "@/components/FieldEmblem";
 import { FieldLogStrip } from "@/components/MasteryDashboard";
+import { ProfileAvatarMedallion } from "@/components/ProfileAvatarMedallion";
 import { ProfilePathsSection } from "@/components/paths/ProfilePathsSection";
 import { AccountStrip } from "@/components/AccountStrip";
 import { AppShell } from "@/components/AppShell";
 import { MergePreview } from "@/components/MergePreview";
 import { addDays, todayIso } from "@/domain/daily";
 import { buildNaturalistProfile, formatProfileShare, type DailyScorePoint, type NaturalistProfile } from "@/lib/progress/profile";
-import { pullRemoteProfile, saveProfileEverywhere } from "@/lib/profileClient";
+import { pullRemoteProfile } from "@/lib/profileClient";
 import { usePlayerStore } from "@/lib/player-store";
 import { copyTextToClipboard, sharePlainText } from "@/lib/shareText";
-import { DISPLAY_NAME_MAX } from "@/lib/storage";
+import { hashPlayerKey } from "@/domain/rankings";
+import { resolveProfileAvatar } from "@/lib/signatureSpecies";
+import { getPlayerKey } from "@/lib/storage";
 import {
   COUSINS_STORAGE_KEY,
   findCousinsDailyRun,
@@ -110,9 +114,7 @@ function speciesPercent(found: number, total: number): number {
 export function ProfileView() {
   const { runs, atlas, stats, displayName, dossier } = usePlayerStore();
   const profile = useMemo(() => buildNaturalistProfile(runs, atlas, stats), [runs, atlas, stats]);
-  const [editing, setEditing] = useState(false);
   const [dossierOpen, setDossierOpen] = useState(false);
-  const [draft, setDraft] = useState(displayName);
   const { showToast } = useFieldToast();
   const cousinsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyCousinsSnapshot, () => EMPTY_COUSINS);
   const transectRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyTransectSnapshot, () => EMPTY_TRANSECT);
@@ -132,23 +134,6 @@ export function ProfileView() {
   useEffect(() => {
     void pullRemoteProfile();
   }, []);
-
-  const commitName = () => {
-    void saveProfileEverywhere({ displayName: draft })
-      .then(() => showToast({ message: "Name saved", tone: "success" }))
-      .catch((caught: unknown) => {
-        showToast({
-          message: caught instanceof Error ? caught.message : "Could not save that name.",
-          tone: "error",
-        });
-      });
-    setEditing(false);
-  };
-
-  const cancelEdit = () => {
-    setDraft(displayName);
-    setEditing(false);
-  };
 
   const profileShareText = () =>
     formatProfileShare({
@@ -170,7 +155,18 @@ export function ProfileView() {
 
   const next = profile.career.next;
   const crestId = careerRankCrestId(profile.career.current.id);
+  const sealId = careerRankSealId(profile.career.current.id);
+  const nextSealId = next ? careerRankSealId(next.id) : null;
   const foundPct = speciesPercent(profile.speciesFound, profile.speciesTotal);
+  const avatar = resolveProfileAvatar(dossier, atlas);
+  const naturalistTag = useSyncExternalStore(
+    () => () => {},
+    () => hashPlayerKey(getPlayerKey()),
+    () => "0000",
+  );
+  const realmLine =
+    [dossier.homeRealm || null, dossier.favoriteTaxon || null].filter(Boolean).join(" · ") ||
+    "Add a home realm and favorite taxon in your Field Dossier.";
 
   return (
     <AppShell>
@@ -178,113 +174,58 @@ export function ProfileView() {
         <AccountStrip />
         <MergePreview />
         <section className="topo-card relative overflow-hidden rounded-[28px] p-[var(--pad-card)]">
-          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-            <div className="relative shrink-0 p-1.5">
-              <span
-                aria-hidden
-                className="pointer-events-none absolute -inset-2.5 rounded-full"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(229,179,92,0.28) 0%, rgba(229,179,92,0.08) 45%, transparent 70%)",
-                }}
-              />
-              <div className="relative flex flex-col items-center gap-1">
-                <FieldEmblem
-                  emblem={dossier.avatarEmblem}
-                  color={dossier.avatarColor}
-                  size={64}
-                  title={`${displayName} field emblem`}
-                />
-                <NaturalistRankCrest rankId={crestId} size={28} title={profile.career.current.title} />
-              </div>
-            </div>
+          <button
+            type="button"
+            aria-label="Edit Field Dossier"
+            data-testid="edit-field-dossier"
+            onClick={() => setDossierOpen(true)}
+            className="absolute top-3 right-3 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full"
+          >
+            <span className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-full border border-[var(--border-control)]">
+              <PencilIcon />
+            </span>
+          </button>
+          <div className="flex min-w-0 items-center gap-3 pr-11 sm:gap-4">
+            <ProfileAvatarMedallion
+              mode={avatar.mode}
+              speciesId={avatar.speciesId}
+              emblem={dossier.avatarEmblem}
+              color={dossier.avatarColor}
+              displayName={displayName}
+            />
             <div className="min-w-0 flex-1">
-              {editing ? (
-                <form
-                  className="flex min-w-0 flex-wrap items-center gap-2"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    commitName();
-                  }}
-                >
-                  <label className="sr-only" htmlFor="naturalist-display-name">
-                    Display name
-                  </label>
-                  <input
-                    id="naturalist-display-name"
-                    value={draft}
-                    maxLength={DISPLAY_NAME_MAX}
-                    onChange={(event) => setDraft(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Escape") {
-                        event.preventDefault();
-                        cancelEdit();
-                      }
-                    }}
-                    className="min-h-11 min-w-0 flex-1 rounded-xl border border-[var(--border-control)] bg-black/20 px-3 text-[var(--ink-primary)]"
-                  />
-                  <button type="submit" className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 text-sm">
-                    Save
-                  </button>
-                  <button
-                    type="button"
-                    onClick={cancelEdit}
-                    className="btn-ghost inline-flex min-h-11 items-center rounded-full px-4 text-sm"
-                  >
-                    Cancel
-                  </button>
-                </form>
-              ) : (
-                <div className="flex min-w-0 items-center gap-1" data-testid="profile-identity-row">
-                  <h1 className="min-w-0 break-words font-serif text-[1.75rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
-                    {displayName}
-                  </h1>
-                  <button
-                    type="button"
-                    aria-label="Edit name"
-                    data-testid="profile-edit-name"
-                    onClick={() => {
-                      setDraft(displayName);
-                      setEditing(true);
-                    }}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
-                  >
-                    <span className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-full border border-[var(--border-control)]">
-                      <PencilIcon />
-                    </span>
-                  </button>
-                </div>
-              )}
-              <p className="mt-1.5 inline-block max-w-full rounded-2xl border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-2.5 py-1 text-[length:var(--text-2xs)] leading-snug font-semibold tracking-[0.08em] text-[var(--accent-brass)] uppercase">
-                FIELD NATURALIST · {profile.career.current.title}
+              <div className="flex min-w-0 items-baseline gap-1.5" data-testid="profile-identity-row">
+                <h1 className="min-w-0 truncate font-serif text-[1.45rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
+                  {displayName}
+                </h1>
+                <span className="tnum shrink-0 text-[length:var(--text-xs)] font-semibold tracking-[0.04em] text-[var(--ink-muted)]">
+                  #{naturalistTag}
+                </span>
+              </div>
+              <p className="mt-1 truncate text-xs text-[var(--ink-muted)]">{realmLine}</p>
+              <p className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] py-0.5 pr-2.5 pl-1 text-[length:var(--text-2xs)] leading-none font-semibold tracking-[0.08em] text-[var(--accent-brass)] uppercase">
+                <CareerRankSeal rankId={sealId} size={18} />
+                <span className="truncate">{profile.career.current.title}</span>
               </p>
               {dossier.bio ? <p className="mt-2 text-sm text-[var(--ink-secondary)]">{dossier.bio}</p> : null}
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">
-                {[dossier.homeRealm || null, dossier.favoriteTaxon || null].filter(Boolean).join(" · ") ||
-                  "Add a home realm and favorite taxon in your Field Dossier."}
-              </p>
-              <button
-                type="button"
-                data-testid="edit-field-dossier"
-                className="btn-ghost mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
-                onClick={() => setDossierOpen(true)}
-              >
-                Edit Field Dossier
-              </button>
             </div>
           </div>
 
           <div className="mt-4">
-            <div className="flex items-baseline justify-between gap-2 text-xs text-[var(--ink-secondary)]">
-              {next ? (
-                <p>
-                  <span className="tnum font-semibold text-[var(--accent-emerald)]">{profile.career.percent}%</span> to{" "}
-                  {next.title}
+            <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-secondary)]">
+              {next && nextSealId ? (
+                <p className="flex min-w-0 items-center gap-1.5">
+                  <span className="truncate">{profile.career.current.title}</span>
+                  <span aria-hidden className="text-[var(--ink-muted)]">
+                    →
+                  </span>
+                  <CareerRankSeal rankId={nextSealId} size={16} />
+                  <span className="truncate text-[var(--accent-brass)]">{next.title}</span>
                 </p>
               ) : (
                 <p>Career rank complete — keep reading the bare planet.</p>
               )}
-              <p className="tnum shrink-0 text-[var(--ink-muted)]">{next ? "Next rank" : "Complete"}</p>
+              <p className="tnum shrink-0 font-semibold text-[var(--accent-emerald)]">{profile.career.percent}%</p>
             </div>
             <div
               className="relative mt-2 h-2.5 rounded-full border border-[var(--track-border)] bg-[var(--track-bg)]"
@@ -318,8 +259,8 @@ export function ProfileView() {
               />
             </div>
             <div className="mt-1.5 flex justify-between gap-2 text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
-              <span className="truncate">{profile.career.current.title}</span>
-              {next ? <span className="truncate text-[var(--accent-brass)]">{next.title} ◆</span> : null}
+              <span>Career rank progress</span>
+              <span>Discoveries + mastery</span>
             </div>
           </div>
         </section>
@@ -329,41 +270,33 @@ export function ProfileView() {
           aria-label="Career totals"
         >
           <KpiCell
-            value={
-              <>
-                {formatCount(profile.currentStreak)}
-                <span className="ml-1 font-sans text-xs font-normal text-[var(--ink-muted)]">
-                  · best {formatCount(profile.longestStreak)}
-                </span>
-              </>
-            }
+            value={formatCount(profile.currentStreak)}
             label="Streak"
-            icon={<FlameIcon />}
+            hint={`Best ${formatCount(profile.longestStreak)}`}
+            icon={<StreakLanternMark size={20} />}
           />
           <KpiCell
             className="border-x border-[var(--border-subtle)]"
             value={
-              <span className="flex min-w-0 items-center gap-1.5" data-testid="profile-species-kpi">
-                <span className="tnum whitespace-nowrap">
-                  {profile.speciesFound}/{profile.speciesTotal}
-                </span>
-                <SpeciesRing pct={foundPct} />
+              <span className="tnum whitespace-nowrap" data-testid="profile-species-kpi">
+                {profile.speciesFound}/{profile.speciesTotal}
               </span>
             }
-            label={
-              <>
-                Species
-                <span className="tnum tracking-normal text-[var(--accent-emerald)]">· {foundPct}%</span>
-              </>
-            }
-            icon={<LeafIcon />}
+            label="Species"
+            hint={`${foundPct}% discovered`}
+            icon={<SpeciesLoupeMark size={20} />}
           />
-          <KpiCell value={formatCount(profile.expeditions)} label="Expeditions" icon={<CompassIcon />} />
+          <KpiCell
+            value={formatCount(profile.expeditions)}
+            label="Expeditions"
+            hint="All modes"
+            icon={<ExpeditionCompassMark size={20} />}
+          />
         </section>
 
         <section className="topo-card rounded-[24px] p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-serif text-[length:var(--text-lg)]">Recent Daily scores</h2>
+            <h2 className="font-serif text-[length:var(--text-lg)]">Recent Daily Scores</h2>
             {profile.hasPlays ? (
               <p className="tnum text-xs text-[var(--ink-secondary)]">
                 Best <span className="font-semibold text-[var(--accent-brass)]">{formatScore(profile.bestDailyScore.value, "—")}</span>
@@ -650,52 +583,25 @@ export function ProfileView() {
 function KpiCell({
   value,
   label,
+  hint,
   icon,
   className = "",
 }: {
   value: ReactNode;
   label: ReactNode;
+  hint: string;
   icon: ReactNode;
   className?: string;
 }) {
   return (
-    <div className={`flex min-w-0 flex-col gap-1 px-2 py-2.5 sm:px-3 sm:py-3 ${className}`}>
-      <p className="tnum min-w-0 font-serif text-[1.35rem] leading-none text-[var(--accent-brass)] sm:text-2xl">{value}</p>
-      <p className={`${EYEBROW} flex min-w-0 flex-col items-start gap-0.5 tracking-[0.04em] sm:flex-row sm:items-center sm:gap-1`}>
+    <div className={`flex min-w-0 flex-col gap-1.5 px-2 py-3 sm:px-3 ${className}`}>
+      <p className={`${EYEBROW} flex min-w-0 items-center gap-1.5 tracking-[0.06em]`}>
         <span className="shrink-0">{icon}</span>
-        <span className="min-w-0 leading-snug">{label}</span>
+        <span className="min-w-0 truncate leading-none">{label}</span>
       </p>
+      <p className="tnum min-w-0 font-serif text-[1.35rem] leading-none text-[var(--accent-brass)] sm:text-2xl">{value}</p>
+      <p className="truncate text-[length:var(--text-2xs)] text-[var(--ink-muted)]">{hint}</p>
     </div>
-  );
-}
-
-function SpeciesRing({ pct }: { pct: number }) {
-  const radius = 12;
-  const circ = 2 * Math.PI * radius;
-  return (
-    <svg
-      width={22}
-      height={22}
-      viewBox="0 0 30 30"
-      role="img"
-      aria-label={`${pct}% of species found`}
-      data-testid="profile-species-ring"
-      className="shrink-0"
-    >
-      <circle cx="15" cy="15" r={radius} stroke="var(--track-bg)" strokeWidth="3.5" fill="none" />
-      <circle
-        cx="15"
-        cy="15"
-        r={radius}
-        stroke="var(--accent-emerald)"
-        strokeWidth="3.5"
-        fill="none"
-        strokeLinecap="round"
-        strokeDasharray={circ}
-        strokeDashoffset={circ * (1 - Math.min(100, Math.max(0, pct)) / 100)}
-        transform="rotate(-90 15 15)"
-      />
-    </svg>
   );
 }
 
@@ -1019,7 +925,8 @@ function DailyScoreChart({ points }: { points: DailyScorePoint[] }) {
                   rx={5}
                   fill="none"
                   stroke="var(--track-border)"
-                  strokeDasharray="3 3"
+                  strokeOpacity={0.38}
+                  strokeDasharray="3 4"
                 />
                 <text x={cx} y={height - 10} textAnchor="middle" fontSize={11} fill="var(--ink-muted)" className="tnum">
                   {label}
@@ -1090,7 +997,7 @@ function DailyScoreChart({ points }: { points: DailyScorePoint[] }) {
         </li>
         {weekMode ? (
           <li className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="h-2.5 w-2.5 rounded-[3px] border border-dashed border-[var(--track-border)]" />
+            <span aria-hidden className="h-2.5 w-2.5 rounded-[3px] border border-dashed border-[var(--track-border)] opacity-50" />
             Not played
           </li>
         ) : null}
@@ -1127,12 +1034,6 @@ function Icon({ d, size = 14, color = "currentColor" }: { d: string; size?: numb
 
 function PencilIcon() {
   return <Icon d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" color="var(--ink-secondary)" />;
-}
-function FlameIcon() {
-  return <Icon d="M12 3c1 3.5 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2 1-3.2 2-4 .2 1.3.8 2 1.6 2.4C10.6 8.6 11 5.8 12 3z" size={12} color="var(--accent-brass)" />;
-}
-function LeafIcon() {
-  return <Icon d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19c3-4 6-7 10-9" size={12} color="var(--accent-emerald)" />;
 }
 function CompassIcon() {
   return <Icon d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9l-2 4-4 2 2-4z" size={12} color="var(--ink-secondary)" />;

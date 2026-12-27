@@ -20,6 +20,8 @@ const profilePublic = v.object({
   favoriteTaxon: v.string(),
   avatarEmblem: v.string(),
   avatarColor: v.string(),
+  avatarMode: v.string(),
+  signatureSpeciesId: v.string(),
   updatedAt: v.string(),
 });
 
@@ -77,6 +79,8 @@ export const getPlayerProfile = query({
       favoriteTaxon: profile.favoriteTaxon as never,
       avatarEmblem: profile.avatarEmblem as never,
       avatarColor: profile.avatarColor as never,
+      avatarMode: profile.avatarMode as never,
+      signatureSpeciesId: profile.signatureSpeciesId,
     });
     return {
       playerKey,
@@ -86,6 +90,8 @@ export const getPlayerProfile = query({
       favoriteTaxon: dossier.favoriteTaxon,
       avatarEmblem: dossier.avatarEmblem,
       avatarColor: dossier.avatarColor,
+      avatarMode: dossier.avatarMode,
+      signatureSpeciesId: dossier.signatureSpeciesId,
       updatedAt: profile.updatedAt,
     };
   },
@@ -100,6 +106,8 @@ export const updatePlayerProfile = mutation({
     favoriteTaxon: v.optional(v.string()),
     avatarEmblem: v.optional(v.string()),
     avatarColor: v.optional(v.string()),
+    avatarMode: v.optional(v.string()),
+    signatureSpeciesId: v.optional(v.string()),
     userId: v.optional(v.id("users")),
   },
   returns: profilePublic,
@@ -119,6 +127,8 @@ export const updatePlayerProfile = mutation({
       favoriteTaxon: args.favoriteTaxon ?? existing?.favoriteTaxon,
       avatarEmblem: args.avatarEmblem ?? existing?.avatarEmblem,
       avatarColor: args.avatarColor ?? existing?.avatarColor,
+      avatarMode: args.avatarMode ?? existing?.avatarMode,
+      signatureSpeciesId: args.signatureSpeciesId ?? existing?.signatureSpeciesId,
     });
     const displayName = sanitizeDossierDisplayName(next.displayName);
     const nowIso = new Date().toISOString();
@@ -131,6 +141,8 @@ export const updatePlayerProfile = mutation({
         favoriteTaxon: next.favoriteTaxon || undefined,
         avatarEmblem: next.avatarEmblem,
         avatarColor: next.avatarColor,
+        avatarMode: next.avatarMode,
+        signatureSpeciesId: next.signatureSpeciesId,
         userId: authUserId ?? existing.userId,
         updatedAt: nowIso,
       });
@@ -143,6 +155,8 @@ export const updatePlayerProfile = mutation({
         favoriteTaxon: next.favoriteTaxon || undefined,
         avatarEmblem: next.avatarEmblem,
         avatarColor: next.avatarColor,
+        avatarMode: next.avatarMode,
+        signatureSpeciesId: next.signatureSpeciesId,
         userId: authUserId,
         createdAt: nowIso,
         updatedAt: nowIso,
@@ -157,6 +171,8 @@ export const updatePlayerProfile = mutation({
       favoriteTaxon: next.favoriteTaxon,
       avatarEmblem: next.avatarEmblem,
       avatarColor: next.avatarColor,
+      avatarMode: next.avatarMode,
+      signatureSpeciesId: next.signatureSpeciesId,
       updatedAt: nowIso,
     };
   },

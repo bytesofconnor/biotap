@@ -51,6 +51,8 @@ const SERVER_SNAPSHOT: Snapshot = {
     favoriteTaxon: "",
     avatarEmblem: "compass",
     avatarColor: "brass",
+    avatarMode: "species",
+    signatureSpeciesId: "snow-leopard",
   },
 };
 

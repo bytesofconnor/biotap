@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { FieldEmblem } from "@/components/FieldEmblem";
 import { FieldActionButton } from "@/components/field/FieldActionButton";
 import { useFieldToast } from "@/components/field/fieldToast";
@@ -9,6 +9,8 @@ import { FIELD_ACCENTS, GROUP_EMBLEMS } from "@/domain/groups";
 import { TAXON_GROUPS, WWF_REALMS } from "@/domain/types";
 import { DISPLAY_NAME_MAX } from "@/lib/storage";
 import { saveProfileEverywhere } from "@/lib/profileClient";
+import { usePlayerStore } from "@/lib/player-store";
+import { listSignatureSpeciesChoices } from "@/lib/signatureSpecies";
 
 export function FieldDossierEditor({
   open,
@@ -22,9 +24,22 @@ export function FieldDossierEditor({
   const titleId = useId();
   const firstField = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(dossier);
+  const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const { showToast } = useFieldToast();
+  const { atlas } = usePlayerStore();
+  const speciesChoices = useMemo(() => listSignatureSpeciesChoices(atlas), [atlas]);
+  const filteredSpecies = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return speciesChoices;
+    return speciesChoices.filter(
+      (choice) =>
+        choice.commonName.toLowerCase().includes(needle) ||
+        choice.taxon.toLowerCase().includes(needle) ||
+        choice.realm.toLowerCase().includes(needle),
+    );
+  }, [query, speciesChoices]);
 
   useEffect(() => {
     if (!open) return;
@@ -144,26 +159,105 @@ export function FieldDossierEditor({
             </select>
           </label>
           <fieldset>
-            <legend className="text-sm text-[var(--ink-secondary)]">Field emblem</legend>
-            <div className="mt-2 grid grid-cols-4 gap-2">
-              {GROUP_EMBLEMS.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={draft.avatarEmblem === id}
-                  aria-label={`${id} emblem`}
-                  onClick={() => setDraft((current) => ({ ...current, avatarEmblem: id }))}
-                  className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-2xl border p-1 ${
-                    draft.avatarEmblem === id
-                      ? "border-[var(--border-accent)] bg-[var(--accent-brass-tint)]"
-                      : "border-[var(--border-subtle)]"
-                  }`}
-                >
-                  <FieldEmblem emblem={id} color={draft.avatarColor} size={36} />
-                </button>
-              ))}
+            <legend className="text-sm text-[var(--ink-secondary)]">Profile portrait</legend>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                aria-pressed={draft.avatarMode === "species"}
+                onClick={() => setDraft((current) => ({ ...current, avatarMode: "species" }))}
+                className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-2xl border px-3 text-sm ${
+                  draft.avatarMode === "species"
+                    ? "border-[var(--border-accent)] bg-[var(--accent-brass-tint)] text-[var(--ink-primary)]"
+                    : "border-[var(--border-subtle)] text-[var(--ink-secondary)]"
+                }`}
+              >
+                Signature Species
+              </button>
+              <button
+                type="button"
+                aria-pressed={draft.avatarMode === "emblem"}
+                onClick={() => setDraft((current) => ({ ...current, avatarMode: "emblem" }))}
+                className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-2xl border px-3 text-sm ${
+                  draft.avatarMode === "emblem"
+                    ? "border-[var(--border-accent)] bg-[var(--accent-brass-tint)] text-[var(--ink-primary)]"
+                    : "border-[var(--border-subtle)] text-[var(--ink-secondary)]"
+                }`}
+              >
+                Classic Field Emblem
+              </button>
             </div>
           </fieldset>
+          {draft.avatarMode === "species" ? (
+            <fieldset>
+              <legend className="text-sm text-[var(--ink-secondary)]">Signature Species</legend>
+              <label className="mt-2 block text-sm text-[var(--ink-secondary)]" htmlFor="dossier-species-search">
+                Search 3D species
+                <input
+                  id="dossier-species-search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  className="mt-2 min-h-[44px] w-full rounded-xl border border-[var(--border-control)] bg-black/20 px-3 py-2 text-[var(--ink-primary)]"
+                />
+              </label>
+              <div className="mt-2 grid max-h-56 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4">
+                {filteredSpecies.map((choice) => (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    aria-pressed={draft.signatureSpeciesId === choice.id}
+                    aria-label={`${choice.commonName} signature species`}
+                    onClick={() =>
+                      setDraft((current) => ({
+                        ...current,
+                        avatarMode: "species",
+                        signatureSpeciesId: choice.id,
+                      }))
+                    }
+                    className={`flex min-h-11 cursor-pointer flex-col items-center gap-1 rounded-2xl border p-1.5 ${
+                      draft.signatureSpeciesId === choice.id
+                        ? "border-[var(--border-accent)] bg-[var(--accent-brass-tint)]"
+                        : "border-[var(--border-subtle)]"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={choice.photoThumbUrl}
+                      alt=""
+                      className="h-12 w-12 rounded-full object-cover"
+                    />
+                    <span className="line-clamp-2 w-full text-center text-[length:var(--text-2xs)] leading-snug text-[var(--ink-secondary)]">
+                      {choice.commonName}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {filteredSpecies.length === 0 ? (
+                <p className="mt-2 text-sm text-[var(--ink-muted)]">No matching 3D species.</p>
+              ) : null}
+            </fieldset>
+          ) : (
+            <fieldset>
+              <legend className="text-sm text-[var(--ink-secondary)]">Field emblem</legend>
+              <div className="mt-2 grid grid-cols-4 gap-2">
+                {GROUP_EMBLEMS.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={draft.avatarEmblem === id}
+                    aria-label={`${id} emblem`}
+                    onClick={() => setDraft((current) => ({ ...current, avatarEmblem: id, avatarMode: "emblem" }))}
+                    className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-2xl border p-1 ${
+                      draft.avatarEmblem === id
+                        ? "border-[var(--border-accent)] bg-[var(--accent-brass-tint)]"
+                        : "border-[var(--border-subtle)]"
+                    }`}
+                  >
+                    <FieldEmblem emblem={id} color={draft.avatarColor} size={36} />
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
           <fieldset>
             <legend className="text-sm text-[var(--ink-secondary)]">Accent</legend>
             <div className="mt-2 flex flex-wrap gap-2">

@@ -49,9 +49,10 @@ describe("Wave 20 profile and atlas chrome", () => {
   it("renders an honest empty Naturalist Profile", () => {
     render(<ProfileView />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Naturalist");
-    expect(screen.getByRole("button", { name: "Edit name" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit Field Dossier" })).toBeInTheDocument();
     expect(screen.getAllByText("Trail Scribe").length).toBeGreaterThan(0);
-    expect(screen.getByText(/FIELD NATURALIST/)).toBeInTheDocument();
+    expect(screen.getByText("Career rank progress")).toBeInTheDocument();
+    expect(screen.getByText("Recent Daily Scores")).toBeInTheDocument();
     expect(screen.getAllByText("No plays yet").length).toBeGreaterThan(0);
     expect(screen.getAllByText("0/150").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Copy Summary" })).toBeInTheDocument();
@@ -125,11 +126,11 @@ describe("Wave 20 profile and atlas chrome", () => {
   it("lets the player edit a locally persisted display name", async () => {
     const user = userEvent.setup();
     render(<ProfileView />);
-    await user.click(screen.getByRole("button", { name: "Edit name" }));
+    await user.click(screen.getByRole("button", { name: "Edit Field Dossier" }));
     const input = screen.getByLabelText("Display name");
     await user.clear(input);
     await user.type(input, "Ridge Walker");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Save Field Dossier" }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ridge Walker");
     expect(window.localStorage.getItem("biotap:v1:displayName")).toBe("Ridge Walker");
   });
@@ -137,11 +138,11 @@ describe("Wave 20 profile and atlas chrome", () => {
   it("cancels an in-progress display name edit", async () => {
     const user = userEvent.setup();
     render(<ProfileView />);
-    await user.click(screen.getByRole("button", { name: "Edit name" }));
+    await user.click(screen.getByRole("button", { name: "Edit Field Dossier" }));
     const input = screen.getByLabelText("Display name");
     await user.clear(input);
     await user.type(input, "Should Not Save");
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Naturalist");
     expect(window.localStorage.getItem("biotap:v1:displayName")).toBeNull();
   });

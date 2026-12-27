@@ -84,16 +84,16 @@ test.describe("Wave 20 profile, header, and atlas UX", () => {
     await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller) || document.readyState === "complete");
     await page.goto("/stats");
     await expect(page).toHaveURL(/\/profile$/);
-    await expect(page.getByText(/FIELD NATURALIST/)).toBeVisible();
+    await expect(page.getByText("Career rank progress")).toBeVisible();
   });
 
   test("empty profile stays honest on mobile", async ({ page }) => {
     await seedFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/profile");
-    await expect(page.getByText(/FIELD NATURALIST/)).toBeVisible();
+    await expect(page.getByText("Career rank progress")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Naturalist");
-    await expect(page.getByRole("button", { name: "Edit name" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit Field Dossier" })).toBeVisible();
     await expect(page.getByText("No plays yet").first()).toBeVisible();
     await expect(page.getByText("0/150").first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy Summary" })).toBeVisible();
