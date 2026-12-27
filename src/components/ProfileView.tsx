@@ -10,7 +10,9 @@ import { FieldDossierEditor } from "@/components/FieldDossierEditor";
 import { FieldEmblem } from "@/components/FieldEmblem";
 import { FieldLogStrip } from "@/components/MasteryDashboard";
 import { ProfilePathsSection } from "@/components/paths/ProfilePathsSection";
+import { AccountStrip } from "@/components/AccountStrip";
 import { AppShell } from "@/components/AppShell";
+import { MergePreview } from "@/components/MergePreview";
 import { addDays, todayIso } from "@/domain/daily";
 import { buildNaturalistProfile, formatProfileShare, type DailyScorePoint, type NaturalistProfile } from "@/lib/progress/profile";
 import { pullRemoteProfile, saveProfileEverywhere } from "@/lib/profileClient";
@@ -152,6 +154,8 @@ export function ProfileView() {
   return (
     <AppShell>
       <div className="flex min-w-0 flex-col gap-5">
+        <AccountStrip />
+        <MergePreview />
         <section className="topo-card relative overflow-hidden rounded-[28px] p-[var(--pad-card)]">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <div className="relative shrink-0 p-1.5">

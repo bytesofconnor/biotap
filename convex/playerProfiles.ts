@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import type { MutationCtx } from "./_generated/server";
@@ -121,6 +122,7 @@ export const updatePlayerProfile = mutation({
     });
     const displayName = sanitizeDossierDisplayName(next.displayName);
     const nowIso = new Date().toISOString();
+    const authUserId = (await getAuthUserId(ctx)) ?? undefined;
     if (existing) {
       await ctx.db.patch("playerProfiles", existing._id, {
         displayName,
@@ -129,7 +131,7 @@ export const updatePlayerProfile = mutation({
         favoriteTaxon: next.favoriteTaxon || undefined,
         avatarEmblem: next.avatarEmblem,
         avatarColor: next.avatarColor,
-        userId: args.userId ?? existing.userId,
+        userId: authUserId ?? existing.userId,
         updatedAt: nowIso,
       });
     } else {
@@ -141,7 +143,7 @@ export const updatePlayerProfile = mutation({
         favoriteTaxon: next.favoriteTaxon || undefined,
         avatarEmblem: next.avatarEmblem,
         avatarColor: next.avatarColor,
-        userId: args.userId,
+        userId: authUserId,
         createdAt: nowIso,
         updatedAt: nowIso,
       });

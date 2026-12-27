@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
+import { createConvexServerClient } from "@/lib/convexServer";
 import {
   parseAtlasWritePayload,
   parsePlayerKey,
@@ -109,7 +110,7 @@ export async function POST(request: Request) {
   if (!payload) return invalidPayload();
 
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     await client.mutation(upsertEntry, {
       playerKey: payload.playerKey,
       speciesId: payload.entry.speciesId,

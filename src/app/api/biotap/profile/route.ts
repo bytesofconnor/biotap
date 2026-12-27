@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ConvexHttpClient } from "convex/browser";
+import { createConvexServerClient } from "@/lib/convexServer";
 import { makeFunctionReference } from "convex/server";
 import { parsePlayerKey } from "@/domain/playerKey";
 
@@ -55,7 +55,7 @@ export async function GET(request: Request) {
   const url = convexUrl();
   if (!url) return NextResponse.json({ ok: true, mode: "local", profile: null });
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     const profile = await client.query(getPlayerProfile, { playerKey });
     return NextResponse.json({ ok: true, mode: "convex", profile });
   } catch {
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
   const url = convexUrl();
   if (!url) return NextResponse.json({ ok: true, mode: "local" });
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     const profile = await client.mutation(updatePlayerProfile, {
       playerKey,
       displayName: asString(body.displayName),
@@ -108,7 +108,7 @@ export async function DELETE(request: Request) {
   const url = convexUrl();
   if (!url) return NextResponse.json({ ok: true, mode: "local" });
   try {
-    const client = new ConvexHttpClient(url);
+    const client = await createConvexServerClient(url);
     const result = await client.mutation(deletePlayerProfile, { playerKey });
     return NextResponse.json({ ok: true, mode: "convex", ...result });
   } catch {
