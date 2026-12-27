@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { FieldEmblem } from "@/components/FieldEmblem";
+import { FieldActionButton } from "@/components/field/FieldActionButton";
+import { useFieldToast } from "@/components/field/fieldToast";
 import { BIO_MAX, type FieldDossier } from "@/domain/fieldDossier";
 import { FIELD_ACCENTS, GROUP_EMBLEMS } from "@/domain/groups";
 import { TAXON_GROUPS, WWF_REALMS } from "@/domain/types";
@@ -22,6 +24,7 @@ export function FieldDossierEditor({
   const [draft, setDraft] = useState(dossier);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const { showToast } = useFieldToast();
 
   useEffect(() => {
     if (!open) return;
@@ -65,9 +68,14 @@ export function FieldDossierEditor({
             setSaving(true);
             setError(null);
             void saveProfileEverywhere(draft)
-              .then(() => onClose())
+              .then(() => {
+                showToast({ message: "Field Dossier saved", tone: "success" });
+                onClose();
+              })
               .catch((caught: unknown) => {
-                setError(caught instanceof Error ? caught.message : "Could not save this Field Dossier.");
+                const message = caught instanceof Error ? caught.message : "Could not save this Field Dossier.";
+                setError(message);
+                showToast({ message, tone: "error" });
               })
               .finally(() => setSaving(false));
           }}
@@ -184,13 +192,15 @@ export function FieldDossierEditor({
           ) : null}
           </div>
           <div className="border-t border-[var(--border-subtle)] px-4 py-3">
-            <button
+            <FieldActionButton
               type="submit"
+              className="w-full"
+              idleLabel="Save Field Dossier"
+              pendingLabel="Saving…"
+              successLabel="Saved"
+              phase={saving ? "pending" : "idle"}
               disabled={saving}
-              className="btn-primary inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full px-4 text-sm"
-            >
-              {saving ? "Saving…" : "Save Field Dossier"}
-            </button>
+            />
           </div>
         </form>
       </div>

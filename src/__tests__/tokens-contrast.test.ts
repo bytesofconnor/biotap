@@ -49,6 +49,8 @@ describe("WCAG AA token contrast matrix", () => {
     expect(contrast(token("--ink-muted"), surfaceCard)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(token("--ink-muted"), surfaceElevated)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(token("--ink-on-brass"), token("--accent-brass"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("--ink-on-coral"), token("--accent-coral"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("--accent-coral"), surfaceCard)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(token("--border-control"), surfaceCard)).toBeGreaterThanOrEqual(3);
   });
 

@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AppShell } from "@/components/AppShell";
 import { FieldEmblem } from "@/components/FieldEmblem";
+import { FieldActionButton } from "@/components/field/FieldActionButton";
+import { FieldConfirmDialog } from "@/components/field/FieldConfirmDialog";
+import { useFieldToast } from "@/components/field/fieldToast";
 import {
   GROUP_DESCRIPTION_MAX,
   GROUP_EMBLEMS,
@@ -31,6 +34,7 @@ import {
   loadLocalGroups,
   localMemberKey,
 } from "@/lib/localGroups";
+import { copyTextToClipboard } from "@/lib/shareText";
 
 function subscribeGroups(listener: () => void): () => void {
   window.addEventListener("biotap-storage", listener);
@@ -50,6 +54,13 @@ function readOrigin(): string {
   return window.location.origin;
 }
 
+type ConfirmState =
+  | { kind: "leave" }
+  | { kind: "delete" }
+  | { kind: "rotate" }
+  | { kind: "kick"; memberKey: string; memberName: string }
+  | { kind: "transfer"; memberKey: string; memberName: string };
+
 export function GroupDetailView({
   code,
   created = false,
@@ -60,6 +71,7 @@ export function GroupDetailView({
   joined?: boolean;
 }) {
   const router = useRouter();
+  const { showToast, dismissToast } = useFieldToast();
   const groups = useSyncExternalStore(subscribeGroups, loadLocalGroups, () => EMPTY_LOCAL_GROUPS);
   const origin = useSyncExternalStore(subscribeLocation, readOrigin, () => "");
   const hydrated = useSyncExternalStore(
@@ -68,13 +80,12 @@ export function GroupDetailView({
     () => false,
   );
   const group = findLocalGroup(code, groups);
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [draftMotto, setDraftMotto] = useState("");
   const [draftEmblem, setDraftEmblem] = useState("compass");
-  const [confirm, setConfirm] = useState<"leave" | "delete" | "rotate" | null>(null);
+  const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   const inviteCode = group?.inviteCode ?? normalizeInviteCode(code);
   const inviteUrl = inviteLinkFor(inviteCode, origin);
   const playerKey = hydrated ? getPlayerKey() : "";
@@ -93,17 +104,14 @@ export function GroupDetailView({
 
   const copyInvite = async () => {
     try {
-      await navigator.clipboard.writeText(inviteUrl);
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = inviteUrl;
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      area.remove();
+      await copyTextToClipboard(inviteUrl);
+      showToast({ message: "Invite link copied", tone: "copy" });
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : "Could not copy the invite link.";
+      setError(message);
+      showToast({ message, tone: "error" });
+      throw caught;
     }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
   };
 
   const run = async (work: () => Promise<unknown>, after?: () => void) => {
@@ -112,7 +120,10 @@ export function GroupDetailView({
       await work();
       after?.();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not update this group.");
+      const message = caught instanceof Error ? caught.message : "Could not update this group.";
+      setError(message);
+      showToast({ message, tone: "error" });
+      throw caught;
     }
   };
 
@@ -123,6 +134,58 @@ export function GroupDetailView({
         .sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.displayName.localeCompare(b.displayName)),
     [group],
   );
+
+  const confirmCopy = (() => {
+    if (!confirm) return null;
+    if (confirm.kind === "leave") {
+      return {
+        title: "Leave this group?",
+        description: "This cannot be undone from the old invite link.",
+        confirmLabel: "Leave this group",
+        pendingLabel: "Leaving…",
+        successLabel: "Left group",
+        tone: "destructive" as const,
+      };
+    }
+    if (confirm.kind === "delete") {
+      return {
+        title: "Delete this group?",
+        description: "This cannot be undone from the old invite link.",
+        confirmLabel: "Delete this group",
+        pendingLabel: "Deleting…",
+        successLabel: "Group deleted",
+        tone: "destructive" as const,
+      };
+    }
+    if (confirm.kind === "rotate") {
+      return {
+        title: "Make a new invite code?",
+        description: "The old invite code and link will stop working.",
+        confirmLabel: "Rotate code",
+        pendingLabel: "Rotating…",
+        successLabel: "Code rotated",
+        tone: "default" as const,
+      };
+    }
+    if (confirm.kind === "kick") {
+      return {
+        title: `Remove ${confirm.memberName}?`,
+        description: "They will lose this circle until they join again with a current invite.",
+        confirmLabel: "Remove member",
+        pendingLabel: "Removing…",
+        successLabel: "Member removed",
+        tone: "destructive" as const,
+      };
+    }
+    return {
+      title: `Make ${confirm.memberName} the owner?`,
+      description: "You will stay in the group as a member, and they will manage invites and edits.",
+      confirmLabel: "Make owner",
+      pendingLabel: "Transferring…",
+      successLabel: "Owner changed",
+      tone: "default" as const,
+    };
+  })();
 
   return (
     <AppShell>
@@ -173,18 +236,16 @@ export function GroupDetailView({
             ) : null}
             <div className="mt-4 flex flex-wrap gap-3">
               {inviteCode && (
-                <button
-                  type="button"
-                  className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-full px-5 py-2 text-sm"
-                  onClick={() => {
-                    void run(async () => {
-                      const joinedGroup = await joinGroupEverywhere(inviteCode);
-                      router.push(`/groups/${joinedGroup.inviteCode}?joined=1`);
-                    });
+                <FieldActionButton
+                  idleLabel="Join this group"
+                  pendingLabel="Joining…"
+                  successLabel="Joined"
+                  onAction={async () => {
+                    const joinedGroup = await joinGroupEverywhere(inviteCode);
+                    showToast({ message: "You joined this group", tone: "success" });
+                    router.push(`/groups/${joinedGroup.inviteCode}?joined=1`);
                   }}
-                >
-                  Join this group
-                </button>
+                />
               )}
               <Link
                 href="/groups"
@@ -216,17 +277,17 @@ export function GroupDetailView({
                 </p>
               )}
               {!isMember ? (
-                <button
-                  type="button"
-                  className="btn-primary mt-4 inline-flex min-h-11 cursor-pointer items-center rounded-full px-5 py-2 text-sm"
-                  onClick={() => {
-                    void run(async () => {
+                <div className="mt-4">
+                  <FieldActionButton
+                    idleLabel="Join this group"
+                    pendingLabel="Joining…"
+                    successLabel="Joined"
+                    onAction={async () => {
                       await joinGroupEverywhere(group.inviteCode);
-                    });
-                  }}
-                >
-                  Join this group
-                </button>
+                      showToast({ message: "You joined this group", tone: "success" });
+                    }}
+                  />
+                </div>
               ) : null}
             </section>
 
@@ -237,20 +298,21 @@ export function GroupDetailView({
               <p className="mt-3 text-xs tracking-[0.08em] text-[var(--ink-muted)]">Share link</p>
               <p className="mt-1 break-all text-sm text-[var(--ink-secondary)]">{inviteUrl}</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 py-2 text-sm"
-                  onClick={() => {
-                    void copyInvite();
-                  }}
-                >
-                  {copied ? "Invite copied" : "Copy invite link"}
-                </button>
+                <FieldActionButton
+                  variant="ghost"
+                  idleLabel="Copy invite link"
+                  pendingLabel="Copying…"
+                  successLabel="Invite copied"
+                  onAction={copyInvite}
+                />
                 {isOwner ? (
                   <button
                     type="button"
                     className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 py-2 text-sm"
-                    onClick={() => setConfirm("rotate")}
+                    onClick={() => {
+                      dismissToast();
+                      setConfirm({ kind: "rotate" });
+                    }}
                   >
                     New invite code
                   </button>
@@ -288,7 +350,8 @@ export function GroupDetailView({
                             type="button"
                             className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 py-2 text-sm"
                             onClick={() => {
-                              void run(() => transferOwnershipEverywhere(group.inviteCode, key));
+                              dismissToast();
+                              setConfirm({ kind: "transfer", memberKey: key, memberName: member.displayName });
                             }}
                           >
                             Make owner
@@ -297,7 +360,8 @@ export function GroupDetailView({
                             type="button"
                             className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 py-2 text-sm"
                             onClick={() => {
-                              void run(() => removeMemberEverywhere(group.inviteCode, key));
+                              dismissToast();
+                              setConfirm({ kind: "kick", memberKey: key, memberName: member.displayName });
                             }}
                           >
                             Remove
@@ -318,15 +382,6 @@ export function GroupDetailView({
                     className="mt-3 flex flex-col gap-3"
                     onSubmit={(event) => {
                       event.preventDefault();
-                      void run(
-                        () =>
-                          updateGroupEverywhere(group.inviteCode, {
-                            name: draftName,
-                            description: draftMotto,
-                            emblem: draftEmblem,
-                          }),
-                        () => setEditing(false),
-                      );
                     }}
                   >
                     <label className="text-sm text-[var(--ink-secondary)]" htmlFor="edit-group-name">
@@ -371,9 +426,26 @@ export function GroupDetailView({
                       </div>
                     </fieldset>
                     <div className="flex flex-wrap gap-2">
-                      <button type="submit" className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm">
-                        Save group
-                      </button>
+                      <FieldActionButton
+                        type="button"
+                        idleLabel="Save group"
+                        pendingLabel="Saving…"
+                        successLabel="Saved"
+                        onAction={async () => {
+                          await run(
+                            () =>
+                              updateGroupEverywhere(group.inviteCode, {
+                                name: draftName,
+                                description: draftMotto,
+                                emblem: draftEmblem,
+                              }),
+                            () => {
+                              setEditing(false);
+                              showToast({ message: "Group saved", tone: "success" });
+                            },
+                          );
+                        }}
+                      />
                       <button
                         type="button"
                         className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
@@ -400,7 +472,10 @@ export function GroupDetailView({
                 <button
                   type="button"
                   className="btn-ghost mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 py-2 text-sm"
-                  onClick={() => setConfirm("delete")}
+                  onClick={() => {
+                    dismissToast();
+                    setConfirm({ kind: "delete" });
+                  }}
                 >
                   Delete group
                 </button>
@@ -412,7 +487,10 @@ export function GroupDetailView({
                 <button
                   type="button"
                   className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 py-2 text-sm"
-                  onClick={() => setConfirm("leave")}
+                  onClick={() => {
+                    dismissToast();
+                    setConfirm({ kind: "leave" });
+                  }}
                 >
                   Leave group
                 </button>
@@ -425,63 +503,59 @@ export function GroupDetailView({
               </p>
             ) : null}
 
-            {confirm ? (
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="group-confirm-title"
-                className="fixed inset-0 z-40 flex items-end justify-center bg-[var(--surface-backdrop)] p-4 sm:items-center"
-              >
-                <div className="w-full max-w-md rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-card)] p-5">
-                  <h2 id="group-confirm-title" className="font-serif text-xl">
-                    {confirm === "leave"
-                      ? "Leave this group?"
-                      : confirm === "delete"
-                        ? "Delete this group?"
-                        : "Make a new invite code?"}
-                  </h2>
-                  <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-                    {confirm === "rotate"
-                      ? "The old invite code and link will stop working."
-                      : "This cannot be undone from the old invite link."}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
-                      onClick={() => {
-                        const current = confirm;
-                        setConfirm(null);
-                        if (current === "leave") {
-                          void run(
-                            () => leaveGroupEverywhere(group.inviteCode),
-                            () => router.push("/groups"),
-                          );
-                        } else if (current === "delete") {
-                          void run(
-                            () => archiveGroupEverywhere(group.inviteCode),
-                            () => router.push("/groups"),
-                          );
-                        } else {
-                          void run(async () => {
-                            const next = await rotateInviteEverywhere(group.inviteCode);
-                            router.replace(`/groups/${next.inviteCode}`);
-                          });
-                        }
-                      }}
-                    >
-                      Confirm
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
-                      onClick={() => setConfirm(null)}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              </div>
+            {confirm && confirmCopy ? (
+              <FieldConfirmDialog
+                open
+                title={confirmCopy.title}
+                description={confirmCopy.description}
+                confirmLabel={confirmCopy.confirmLabel}
+                pendingLabel={confirmCopy.pendingLabel}
+                successLabel={confirmCopy.successLabel}
+                tone={confirmCopy.tone}
+                onClose={() => setConfirm(null)}
+                onConfirm={async () => {
+                  const current = confirm;
+                  if (current.kind === "leave") {
+                    await run(
+                      () => leaveGroupEverywhere(group.inviteCode),
+                      () => {
+                        showToast({ message: "Left group", tone: "destructive" });
+                        router.push("/groups");
+                      },
+                    );
+                    return;
+                  }
+                  if (current.kind === "delete") {
+                    await run(
+                      () => archiveGroupEverywhere(group.inviteCode),
+                      () => {
+                        showToast({ message: "Group deleted", tone: "destructive" });
+                        router.push("/groups");
+                      },
+                    );
+                    return;
+                  }
+                  if (current.kind === "rotate") {
+                    await run(async () => {
+                      const next = await rotateInviteEverywhere(group.inviteCode);
+                      showToast({ message: "Invite code rotated", tone: "success" });
+                      router.replace(`/groups/${next.inviteCode}`);
+                    });
+                    return;
+                  }
+                  if (current.kind === "kick") {
+                    await run(
+                      () => removeMemberEverywhere(group.inviteCode, current.memberKey),
+                      () => showToast({ message: "Member removed", tone: "destructive" }),
+                    );
+                    return;
+                  }
+                  await run(
+                    () => transferOwnershipEverywhere(group.inviteCode, current.memberKey),
+                    () => showToast({ message: "Ownership transferred", tone: "success" }),
+                  );
+                }}
+              />
             ) : null}
           </>
         )}

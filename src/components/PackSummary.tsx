@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
+import { useFieldToast } from "@/components/field/fieldToast";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { getPack, type PackSlug } from "@/content/practicePacks";
 import { getSpecies } from "@/data";
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export function PackSummary({ result, slug, stats, completedToday, onToast, onClose }: Props) {
+  const { showToast } = useFieldToast();
   const pack = getPack(slug);
   const rank = rankForScore(result.totalScore);
   const next = nextPackSlug(slug, completedToday);
@@ -40,8 +42,14 @@ export function PackSummary({ result, slug, stats, completedToday, onToast, onCl
       totalScore: result.totalScore,
     });
     const outcome = await shareChallengeLink(token);
-    if (outcome === "copied") toast(CHALLENGE_COPIED_TOAST);
-    if (outcome === "shared") toast("Challenge shared");
+    if (outcome === "copied") {
+      toast(CHALLENGE_COPIED_TOAST);
+      showToast({ message: "Challenge link copied", tone: "copy" });
+    }
+    if (outcome === "shared") {
+      toast("Challenge shared");
+      showToast({ message: "Challenge shared", tone: "success" });
+    }
   };
 
   return (

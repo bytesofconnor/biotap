@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AppShell } from "@/components/AppShell";
+import { FieldActionButton } from "@/components/field/FieldActionButton";
+import { useFieldToast } from "@/components/field/fieldToast";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { getSpecies } from "@/data";
 import { addDays, isIsoDate } from "@/domain/daily";
@@ -51,6 +53,7 @@ function freshRun(date: string, puzzle: ConnectionsPuzzle): ConnectionsRun {
 }
 
 export function ConnectionsGame() {
+  const { showToast } = useFieldToast();
   const searchParams = useSearchParams();
   const today = todayConnectionsDate();
   const date = resolveDate(searchParams.get("date"), today);
@@ -180,6 +183,7 @@ export function ConnectionsGame() {
     await copyTextToClipboard(text);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
+    showToast({ message: "Results copied", tone: "copy" });
   }
 
   const pastDates = Array.from({ length: Math.min(14, CONNECTIONS_PUZZLES.length) }, (_, index) => addDays(today, -(index + 1)));
@@ -330,15 +334,15 @@ export function ConnectionsGame() {
                 ? `You found all four groups with ${run.mistakes} mistake${run.mistakes === 1 ? "" : "s"}.`
                 : "The field notes are open now. Come back tomorrow for a new grid."}
             </p>
-            <button
-              type="button"
+            <FieldActionButton
+              className="mt-4"
               data-testid="connections-share"
               aria-label="Copy spoiler-free share text"
-              onClick={() => void shareResult()}
-              className="btn-primary mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm"
-            >
-              {copied ? "Copied" : "Share result"}
-            </button>
+              idleLabel={copied ? "Copied" : "Share result"}
+              pendingLabel="Copying…"
+              successLabel="Copied"
+              onAction={shareResult}
+            />
           </section>
         )}
 

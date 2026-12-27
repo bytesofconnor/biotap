@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { FieldActionButton } from "@/components/field/FieldActionButton";
+import { useFieldToast } from "@/components/field/fieldToast";
 import { EarthColumn } from "@/components/transect/EarthColumn";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
@@ -67,6 +69,7 @@ export function TransectGame(props: Props) {
 }
 
 function TransectGameReady({ dateParam, modeParam }: Props) {
+  const { showToast } = useFieldToast();
   const today = todayIso();
   const date = dateParam && isIsoDate(dateParam) ? dateParam : today;
   const mode = resolveMode(modeParam);
@@ -182,8 +185,14 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     if (!run) return;
     const text = formatTransectShareText(run, window.location.origin);
     const outcome = await sharePlainText(text);
-    if (outcome === "copied") setShareState("copied");
-    if (outcome === "shared") setShareState("shared");
+    if (outcome === "copied") {
+      setShareState("copied");
+      showToast({ message: "Results copied", tone: "copy" });
+    }
+    if (outcome === "shared") {
+      setShareState("shared");
+      showToast({ message: "Results shared", tone: "success" });
+    }
   };
 
   if (complete && finishedRun && showSummary) {
@@ -225,14 +234,13 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
           })}
         </ol>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
+          <FieldActionButton
             data-testid="transect-share"
-            className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm"
-            onClick={() => void shareRun()}
-          >
-            {shareState === "copied" ? "Copied share text" : shareState === "shared" ? "Shared" : "Share score"}
-          </button>
+            idleLabel={shareState === "copied" ? "Copied share text" : shareState === "shared" ? "Shared" : "Share score"}
+            pendingLabel="Sharing…"
+            successLabel={shareState === "shared" ? "Shared" : "Copied share text"}
+            onAction={shareRun}
+          />
           {mode === "daily" ? (
             <Link
               href="/transect?mode=practice"

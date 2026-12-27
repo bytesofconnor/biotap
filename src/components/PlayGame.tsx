@@ -11,6 +11,7 @@ import { EarthForceCallout } from "@/components/EarthForceCallout";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { ArchiveDateNotice } from "@/components/ArchiveDateNotice";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
+import { useFieldToast } from "@/components/field/fieldToast";
 import { FieldSpecimenCard } from "@/components/FieldSpecimenCard";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import { specimenPreviewQueue } from "@/data/specimenModels";
@@ -305,6 +306,7 @@ export function PlayGame(props: Props) {
 }
 
 function PlayGameReady(props: Props) {
+  const { showToast } = useFieldToast();
   const router = useRouter();
   const search = useSyncExternalStore(subscribeSearch, readSearchSnapshot, readSearchServerSnapshot);
   const query = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
@@ -2262,10 +2264,12 @@ function PlayGameReady(props: Props) {
             void shareChallengeLink(token).then((outcome) => {
               if (outcome === "copied") {
                 setToast(CHALLENGE_COPIED_TOAST);
+                showToast({ message: "Challenge link copied", tone: "copy" });
                 window.setTimeout(() => setToast(null), 1800);
               }
               if (outcome === "shared") {
                 setToast("Challenge shared");
+                showToast({ message: "Challenge shared", tone: "success" });
                 window.setTimeout(() => setToast(null), 1800);
               }
             });
