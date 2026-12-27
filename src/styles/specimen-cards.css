@@ -1,0 +1,249 @@
+/* BioTap collectible specimen plates — obsidian-botanical field atlas */
+
+.specimen-flip-scene {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --sheen-x: 50%;
+  --sheen-y: 40%;
+  perspective: 1400px;
+  width: min(100%, 26.5rem);
+  margin-inline: auto;
+}
+
+.specimen-flip-card {
+  position: relative;
+  width: 100%;
+  min-height: 36rem;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 180ms var(--ease-calm);
+}
+
+.specimen-flip-card.is-flipped {
+  transform: rotateX(var(--tilt-x)) rotateY(calc(180deg + var(--tilt-y)));
+}
+
+.specimen-flip-card.is-reduced {
+  transition: none;
+}
+
+.specimen-flip-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.35rem;
+  border: 1px solid rgba(229, 179, 92, 0.28);
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(76, 214, 138, 0.08), transparent 46%),
+    linear-gradient(180deg, #122018 0%, #0a120e 100%);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(242, 245, 240, 0.06);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.specimen-flip-face-back {
+  transform: rotateY(180deg);
+}
+
+.specimen-flip-card:not(.is-flipped) .specimen-flip-face-back,
+.specimen-flip-card.is-flipped .specimen-flip-face:not(.specimen-flip-face-back) {
+  pointer-events: none;
+}
+
+.specimen-flip-sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(
+    420px circle at var(--sheen-x) var(--sheen-y),
+    rgba(255, 244, 214, 0.16),
+    transparent 42%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.85;
+}
+
+.specimen-flip-card.is-foil .specimen-flip-face {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px rgba(229, 179, 92, 0.55),
+    0 0 24px rgba(76, 214, 138, 0.18),
+    0 18px 40px rgba(0, 0, 0, 0.4);
+}
+
+.specimen-flip-card.is-foil::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -2px;
+  z-index: 5;
+  border-radius: 1.45rem;
+  padding: 2px;
+  background: conic-gradient(
+    from 120deg,
+    #e5b35c,
+    #4cd68a,
+    #f2f5f0,
+    #e5b35c,
+    #7dcea0,
+    #e5b35c
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: specimen-foil-spin 9s linear infinite;
+}
+
+.specimen-flip-card.is-reduced.is-foil::before {
+  animation: none;
+}
+
+@keyframes specimen-foil-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.specimen-plate-stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 11.5rem;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(8, 14, 12, 0.2), rgba(8, 14, 12, 0.72)),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 11px,
+      rgba(214, 232, 220, 0.035) 11px,
+      rgba(214, 232, 220, 0.035) 12px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 11px,
+      rgba(214, 232, 220, 0.03) 11px,
+      rgba(214, 232, 220, 0.03) 12px
+    ),
+    #070d0b;
+}
+
+.specimen-plate-stage.is-silhouette img,
+.specimen-plate-stage.is-silhouette .specimen-silhouette-fallback {
+  filter: grayscale(1) brightness(0.42) contrast(1.35) sepia(0.35);
+  opacity: 0.92;
+}
+
+.specimen-life-stamp {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(229, 179, 92, 0.72);
+  color: #e5b35c;
+  background: rgba(12, 22, 17, 0.55);
+  box-shadow: inset 0 0 0 4px rgba(229, 179, 92, 0.12);
+  transform: rotate(-12deg);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.specimen-life-stamp.is-zoo {
+  border-color: rgba(76, 214, 138, 0.7);
+  color: #8ee0b0;
+  box-shadow: inset 0 0 0 4px rgba(76, 214, 138, 0.12);
+}
+
+.specimen-stat-tile {
+  min-width: 0;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(214, 232, 220, 0.1);
+  background: rgba(0, 0, 0, 0.22);
+  padding: 0.5rem 0.6rem;
+}
+
+.specimen-iucn-pips {
+  display: flex;
+  gap: 0.28rem;
+  margin-top: 0.35rem;
+}
+
+.specimen-iucn-pip {
+  height: 0.42rem;
+  flex: 1;
+  border-radius: 999px;
+  background: rgba(214, 232, 220, 0.16);
+}
+
+.specimen-iucn-pip.is-active {
+  background: var(--accent-brass);
+}
+
+.specimen-binder-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  border: 1px solid rgba(214, 232, 220, 0.12);
+  background: linear-gradient(180deg, #122018, #0b1410);
+  text-align: left;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.specimen-binder-card.is-foil {
+  border-color: rgba(229, 179, 92, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(76, 214, 138, 0.2),
+    0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.specimen-field-snapshot {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(229, 179, 92, 0.28);
+  background: #1a140c;
+  padding: 0.45rem 0.45rem 1.4rem;
+}
+
+.specimen-field-snapshot img {
+  display: block;
+  width: 100%;
+  max-height: 9.5rem;
+  object-fit: cover;
+  filter: sepia(0.18) contrast(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specimen-flip-card,
+  .specimen-flip-card.is-foil::before {
+    transition: none;
+    animation: none;
+  }
+  .specimen-flip-sheen {
+    display: none;
+  }
+}
+
+@media (max-width: 430px) {
+  .specimen-flip-card {
+    min-height: 36.5rem;
+  }
+}
