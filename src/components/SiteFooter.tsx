@@ -12,6 +12,7 @@ const MODE_LINKS = [
   { href: "/transect", label: "Transect" },
   { href: "/paths", label: "Learning Paths" },
   { href: "/atlas", label: "Atlas" },
+  { href: "/why", label: "Why Life Lives Here" },
   { href: "/profile", label: "Profile" },
   { href: "/groups", label: "Groups" },
   { href: "/rankings", label: "Rankings" },

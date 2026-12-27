@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const ROUTES = ["/", "/play", "/play/daily", "/birds", "/atlas", "/scan", "/profile", "/groups", "/rankings", "/connections", "/cousins"] as const;
+const ROUTES = ["/", "/play", "/play/daily", "/birds", "/atlas", "/scan", "/why", "/profile", "/groups", "/rankings", "/connections", "/cousins"] as const;
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1280, height: 800 },

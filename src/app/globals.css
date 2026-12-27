@@ -3,6 +3,7 @@
 @import "../styles/tokens.css";
 @import "../styles/field-motion.css";
 @import "../styles/specimen-cards.css";
+@import "../styles/why.css";
 
 :root {
   --space: var(--bg-space);

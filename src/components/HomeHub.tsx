@@ -227,6 +227,16 @@ export function HomeHub() {
 
         <FlightDownload />
 
+        <Link href="/why" className="why-home-invite card-interactive topo-card" data-testid="home-why-invite">
+          <span>
+            <strong>Why does life live where it does?</strong>
+            <em>A short field-atlas invitation to islands, ranges, and the living puzzle of Earth.</em>
+          </span>
+          <span aria-hidden="true" className="shrink-0 text-[var(--accent-brass)]">
+            →
+          </span>
+        </Link>
+
         <FieldStories rounds={storyRounds} todayRun={todayRun} />
 
         <section className="grid gap-3 sm:grid-cols-2">

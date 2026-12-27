@@ -54,6 +54,7 @@ const EXPLORE_LINKS = [
   { href: "/birds", label: "Birds Mode", detail: "Song, specimen, and range" },
   { href: "/archive", label: "Daily Archive", detail: "Catch up on past Daily 5s" },
   { href: "/atlas", label: "Field Atlas", detail: "Ranges you have discovered" },
+  { href: "/why", label: "Why Life Lives Here", detail: "The living puzzle of ranges and islands" },
   { href: "/scan", label: "Bio-Scanner", detail: "Identify a wildlife photo" },
   { href: "/groups", label: "Field Groups", detail: "Play with friends" },
 ] as const;
