@@ -27,6 +27,7 @@ import {
 import { fetchModeDailyStanding, persistModeRunRemote } from "@/lib/convexModeRuns";
 import { safeImageSrc, safeModelSrc } from "@/lib/safeUrl";
 import { transectResultShareCardPath } from "@/lib/shareCardParams";
+import { scrollViewportToTop } from "@/lib/scrollToTop";
 import {
   clearPracticeTransect,
   clearTransectProgress,
@@ -210,6 +211,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     if (!locked) return;
     if (roundIndex >= puzzle.rounds.length - 1) return;
     const nextIndex = roundIndex + 1;
+    scrollViewportToTop();
     disposeTransectSpecimen();
     setRoundIndex(nextIndex);
     setMeters(0);

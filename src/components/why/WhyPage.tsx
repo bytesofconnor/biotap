@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { WhyHeroVisual } from "@/components/why/WhyHeroVisual";
 import { prefersReducedMotion } from "@/lib/atlas/fieldGuideCopy";
+import { scrollViewportToTop } from "@/lib/scrollToTop";
 
 type PuzzleId = "lemurs" | "wallace" | "rainforest" | "sky";
 
@@ -63,12 +64,7 @@ export function WhyPage() {
   const puzzle = useMemo(() => PUZZLES.find((item) => item.id === puzzleId) ?? PUZZLES[0]!, [puzzleId]);
 
   useEffect(() => {
-    const reduce = prefersReducedMotion();
-    try {
-      window.scrollTo({ top: 0, left: 0, behavior: reduce ? "auto" : "smooth" });
-    } catch {
-      window.scrollTo(0, 0);
-    }
+    scrollViewportToTop("smooth");
   }, []);
 
   useEffect(() => {

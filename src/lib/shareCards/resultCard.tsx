@@ -109,7 +109,7 @@ function ConnectionsDispatch({ card }: { card: ConnectionsResultShareCard }) {
       <HeaderRow kicker={`BIOTAP · CONNECTIONS #${card.puzzleNumber}`} stamp="EXPEDITION DISPATCH" />
       <div style={{ display: "flex", alignItems: "flex-end", marginTop: "28px" }}>
         <div style={{ display: "flex", fontSize: "92px", color: CARD.brassSoft, lineHeight: 0.9 }}>{card.solved}</div>
-        <div style={{ display: "flex", fontSize: "32px", color: CARD.muted, marginLeft: "12px", marginBottom: "10px" }}>/ 4</div>
+        <div style={{ display: "flex", fontSize: "32px", color: CARD.muted, marginLeft: "12px", marginBottom: "10px" }}>/ 3</div>
       </div>
       <div style={{ display: "flex", gap: "10px", marginTop: "18px" }}>
         <Pill label={card.won ? "Grid solved" : "Out of guesses"} tone={card.won ? "emerald" : "muted"} />
@@ -124,7 +124,7 @@ function ConnectionsDispatch({ card }: { card: ConnectionsResultShareCard }) {
                 <div
                   key={`${rowIndex}-${tileIndex}`}
                   style={{
-                    width: "118px",
+                    width: "156px",
                     height: "72px",
                     display: "flex",
                     borderRadius: "16px",

@@ -12,6 +12,7 @@ export type ConnectionsRun = {
   solvedGroupIds: string[];
   mistakes: number;
   guesses: ConnectionsShareGuess[];
+  hintedGroupIds?: string[];
   status: "playing" | "won" | "lost";
   completedAt?: string;
 };

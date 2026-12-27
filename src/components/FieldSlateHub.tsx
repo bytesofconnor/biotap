@@ -30,7 +30,7 @@ const GAME_COPY: Record<
   connections: {
     eyebrow: "How life connects",
     title: "BioConnections",
-    hook: "4×4 ecological & evolutionary grid",
+    hook: "3×3 ecological & evolutionary grid",
     time: "~3 min",
     Emblem: ConnectionsEmblem,
   },
