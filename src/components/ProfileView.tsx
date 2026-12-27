@@ -166,7 +166,7 @@ export function ProfileView() {
   );
   const realmLine =
     [dossier.homeRealm || null, dossier.favoriteTaxon || null].filter(Boolean).join(" · ") ||
-    "Add a home realm and favorite taxon in your Field Dossier.";
+    "Add a home realm and favorite taxon.";
 
   return (
     <AppShell>
@@ -195,17 +195,17 @@ export function ProfileView() {
             />
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-baseline gap-1.5" data-testid="profile-identity-row">
-                <h1 className="min-w-0 truncate font-serif text-[1.45rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
+                <h1 className="min-w-0 max-w-[calc(100%-3.25rem)] break-words font-serif text-[1.45rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
                   {displayName}
                 </h1>
                 <span className="tnum shrink-0 text-[length:var(--text-xs)] font-semibold tracking-[0.04em] text-[var(--ink-muted)]">
                   #{naturalistTag}
                 </span>
               </div>
-              <p className="mt-1 truncate text-xs text-[var(--ink-muted)]">{realmLine}</p>
+              <p className="mt-1 text-xs leading-snug text-[var(--ink-muted)]">{realmLine}</p>
               <p className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] py-0.5 pr-2.5 pl-1 text-[length:var(--text-2xs)] leading-none font-semibold tracking-[0.08em] text-[var(--accent-brass)] uppercase">
                 <CareerRankSeal rankId={sealId} size={18} />
-                <span className="truncate">{profile.career.current.title}</span>
+                <span className="min-w-0">{profile.career.current.title}</span>
               </p>
               {dossier.bio ? <p className="mt-2 text-sm text-[var(--ink-secondary)]">{dossier.bio}</p> : null}
             </div>
@@ -215,12 +215,12 @@ export function ProfileView() {
             <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-secondary)]">
               {next && nextSealId ? (
                 <p className="flex min-w-0 items-center gap-1.5">
-                  <span className="truncate">{profile.career.current.title}</span>
+                  <span className="min-w-0">{profile.career.current.title}</span>
                   <span aria-hidden className="text-[var(--ink-muted)]">
                     →
                   </span>
                   <CareerRankSeal rankId={nextSealId} size={16} />
-                  <span className="truncate text-[var(--accent-brass)]">{next.title}</span>
+                  <span className="min-w-0 text-[var(--accent-brass)]">{next.title}</span>
                 </p>
               ) : (
                 <p>Career rank complete — keep reading the bare planet.</p>
@@ -594,13 +594,13 @@ function KpiCell({
   className?: string;
 }) {
   return (
-    <div className={`flex min-w-0 flex-col gap-1.5 px-2 py-3 sm:px-3 ${className}`}>
-      <p className={`${EYEBROW} flex min-w-0 items-center gap-1.5 tracking-[0.06em]`}>
+    <div className={`flex min-w-0 flex-col gap-1.5 px-1.5 py-3 sm:px-3 ${className}`}>
+      <p className={`${EYEBROW} flex min-w-0 flex-col items-start gap-1 tracking-[0.04em] min-[400px]:flex-row min-[400px]:items-center`}>
         <span className="shrink-0">{icon}</span>
-        <span className="min-w-0 truncate leading-none">{label}</span>
+        <span className="min-w-0 leading-none">{label}</span>
       </p>
       <p className="tnum min-w-0 font-serif text-[1.35rem] leading-none text-[var(--accent-brass)] sm:text-2xl">{value}</p>
-      <p className="truncate text-[length:var(--text-2xs)] text-[var(--ink-muted)]">{hint}</p>
+      <p className="text-[length:var(--text-2xs)] leading-snug text-[var(--ink-muted)]">{hint}</p>
     </div>
   );
 }
