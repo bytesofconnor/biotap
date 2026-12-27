@@ -40,7 +40,8 @@ import {
 } from "@/lib/globeQuality";
 import { GLOBE_SKY, GLOBE_STYLE } from "@/lib/globe-style";
 import { arcDurationFor, easeOutCubic, sliceArcByProgress } from "@/lib/geo/arcAnimation";
-import { LATITUDE_GUIDES, LATITUDE_GUIDE_LABELS, buildLatitudeGuidesGeoJSON } from "@/lib/geo/latitudeGuides";
+import { LATITUDE_GUIDES, buildLatitudeGuidesGeoJSON, clampLatitudeLabelOffsetX, latitudeGuideLabel } from "@/lib/geo/latitudeGuides";
+import { ATLAS_HIT_SLOP_PX, resolveAtlasTap, type AtlasHitCandidate } from "@/lib/geo/atlasHit";
 import { isGlobeLocationVisible, maplibreGlobeCameraDistanceRadii } from "@/lib/geo/globeHorizon";
 import {
   EARTH_FORCES_LAYER_IDS,
@@ -151,6 +152,8 @@ export type GlobeCanvasProps = {
   /** Increment to frame the current atlas overlays once. Chip taps must not change this. */
   atlasFrameKey?: number;
   onAtlasSelect?: (speciesId: string) => void;
+  onAtlasCluster?: (speciesIds: string[]) => void;
+  selectedAtlasId?: string | null;
   showRealms?: boolean;
   flyTarget?: { pin: LngLat; range: RangeGeoJSON; percent?: number } | null;
   resetView?: boolean;
@@ -177,6 +180,64 @@ export type GlobeCanvasProps = {
 
 function emptyCollection(): GeoJSON.FeatureCollection {
   return { type: "FeatureCollection", features: [] };
+}
+
+function atlasDotCollection(overlays: AtlasOverlay[]): GeoJSON.FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: overlays.map((overlay) => ({
+      type: "Feature" as const,
+      properties: { id: overlay.id },
+      geometry: { type: "Point" as const, coordinates: [overlay.centroid.lng, overlay.centroid.lat] },
+    })),
+  };
+}
+
+function visibleAtlasCandidates(map: MapLibreMap, overlays: AtlasOverlay[]): AtlasHitCandidate[] {
+  return overlays.flatMap((overlay) => {
+    if (!isMapLocationVisible(map, overlay.centroid)) return [];
+    const projected = map.project([overlay.centroid.lng, overlay.centroid.lat]);
+    return [{ id: overlay.id, x: projected.x, y: projected.y }];
+  });
+}
+
+function queryAtlasHitIds(map: MapLibreMap, point: { x: number; y: number }): Set<string> | null {
+  if (!map.getLayer("atlas-dots-hit")) return null;
+  const features = map.queryRenderedFeatures(
+    [
+      [point.x - ATLAS_HIT_SLOP_PX, point.y - ATLAS_HIT_SLOP_PX],
+      [point.x + ATLAS_HIT_SLOP_PX, point.y + ATLAS_HIT_SLOP_PX],
+    ],
+    { layers: ["atlas-dots-hit"] },
+  );
+  const ids = new Set<string>();
+  for (const feature of features) {
+    const id = feature.properties?.id;
+    if (typeof id === "string") ids.add(id);
+  }
+  return ids;
+}
+
+function resolveAtlasPick(map: MapLibreMap, overlays: AtlasOverlay[], point: { x: number; y: number }) {
+  const projected = visibleAtlasCandidates(map, overlays);
+  const queried = queryAtlasHitIds(map, point);
+  const pool = queried && queried.size > 0 ? projected.filter((candidate) => queried.has(candidate.id)) : projected;
+  return resolveAtlasTap(pool, point);
+}
+
+function clampLatLabelMarkers(map: MapLibreMap, markers: Marker[]) {
+  const bound = map.getCanvas().getBoundingClientRect();
+  for (const marker of markers) {
+    marker.setOffset([0, 0]);
+    const rect = marker.getElement().getBoundingClientRect();
+    const dx = clampLatitudeLabelOffsetX({
+      labelLeft: rect.left,
+      labelRight: rect.right,
+      boundLeft: bound.left,
+      boundRight: bound.right,
+    });
+    if (dx !== 0) marker.setOffset([dx, 0]);
+  }
 }
 
 function arcLineFeatures(points: LngLat[]): GeoJSON.Feature[] {
@@ -268,6 +329,8 @@ export function GlobeCanvas({
   atlasOverlays = [],
   atlasFrameKey = 0,
   onAtlasSelect,
+  onAtlasCluster,
+  selectedAtlasId = null,
   showRealms = false,
   flyTarget = null,
   resetView = false,
@@ -306,6 +369,9 @@ export function GlobeCanvas({
   const atlasOverlaysRef = useRef(atlasOverlays);
   const onTapRef = useRef(onTap);
   const onAtlasSelectRef = useRef(onAtlasSelect);
+  const onAtlasClusterRef = useRef(onAtlasCluster);
+  const selectedAtlasIdRef = useRef(selectedAtlasId);
+  const atlasPointerDraggedRef = useRef(false);
   const interactiveRef = useRef(interactive);
   const autoRotateRef = useRef(autoRotate);
   const idleDriftRef = useRef(idleDrift);
@@ -333,6 +399,12 @@ export function GlobeCanvas({
   useEffect(() => {
     onAtlasSelectRef.current = onAtlasSelect;
   }, [onAtlasSelect]);
+  useEffect(() => {
+    onAtlasClusterRef.current = onAtlasCluster;
+  }, [onAtlasCluster]);
+  useEffect(() => {
+    selectedAtlasIdRef.current = selectedAtlasId;
+  }, [selectedAtlasId]);
   useEffect(() => {
     dragGuardMsRef.current = dragGuardMs;
   }, [dragGuardMs]);
@@ -411,7 +483,11 @@ export function GlobeCanvas({
         map.addSource("range-outline", { type: "geojson", data: emptyCollection() });
         map.addSource("arc", { type: "geojson", data: emptyCollection() });
         map.addSource("atlas-ranges", { type: "geojson", data: emptyCollection() });
+        map.addSource("atlas-dots", { type: "geojson", data: emptyCollection() });
         map.addSource("realms", { type: "geojson", data: emptyCollection() });
+      }
+      if (!map.getSource("atlas-dots")) {
+        map.addSource("atlas-dots", { type: "geojson", data: emptyCollection() });
       }
       if (!map.getSource("latitude-guides")) {
         map.addSource("latitude-guides", { type: "geojson", data: emptyCollection() });
@@ -422,7 +498,24 @@ export function GlobeCanvas({
       if (!map.getSource(EARTH_FORCES_SOURCE_ID)) {
         map.addSource(EARTH_FORCES_SOURCE_ID, { type: "geojson", data: emptyCollection() });
       }
-      if (map.getLayer("realm-fill")) return;
+      if (map.getLayer("realm-fill")) {
+        if (!map.getSource("atlas-dots")) {
+          map.addSource("atlas-dots", { type: "geojson", data: emptyCollection() });
+        }
+        if (!map.getLayer("atlas-dots-hit") && map.getSource("atlas-dots")) {
+          map.addLayer({
+            id: "atlas-dots-hit",
+            type: "circle",
+            source: "atlas-dots",
+            paint: {
+              "circle-radius": ATLAS_HIT_SLOP_PX,
+              "circle-opacity": 0,
+              "circle-stroke-width": 0,
+            },
+          });
+        }
+        return;
+      }
       if (!map.getLayer("latitude-guides-casing")) {
         map.addLayer(
           {
@@ -591,6 +684,18 @@ export function GlobeCanvas({
         source: "atlas-ranges",
         paint: { "line-color": "#4ade80", "line-width": 1.8, "line-opacity": 0.95 },
       });
+      if (!map.getLayer("atlas-dots-hit")) {
+        map.addLayer({
+          id: "atlas-dots-hit",
+          type: "circle",
+          source: "atlas-dots",
+          paint: {
+            "circle-radius": ATLAS_HIT_SLOP_PX,
+            "circle-opacity": 0,
+            "circle-stroke-width": 0,
+          },
+        });
+      }
       map.addLayer({
         id: "range-fill",
         type: "fill",
@@ -765,12 +870,16 @@ export function GlobeCanvas({
     const onGuessPointerDown = (event: PointerEvent) => {
       pointerDownAt = { x: event.clientX, y: event.clientY };
       pointerDragged = false;
+      atlasPointerDraggedRef.current = false;
     };
     const onGuessPointerMove = (event: PointerEvent) => {
       if (!pointerDownAt) return;
       const dx = event.clientX - pointerDownAt.x;
       const dy = event.clientY - pointerDownAt.y;
-      if (dx * dx + dy * dy > 64) pointerDragged = true;
+      if (dx * dx + dy * dy > 64) {
+        pointerDragged = true;
+        atlasPointerDraggedRef.current = true;
+      }
     };
     canvas.addEventListener("pointerdown", onGuessPointerDown);
     canvas.addEventListener("pointermove", onGuessPointerMove);
@@ -781,6 +890,13 @@ export function GlobeCanvas({
         if (pointerDragged) {
           pointerDragged = false;
           pointerDownAt = null;
+          atlasPointerDraggedRef.current = false;
+          return;
+        }
+        if (framingRef.current === "atlas") {
+          const result = resolveAtlasPick(map, atlasOverlaysRef.current, event.point);
+          if (result.kind === "species") onAtlasSelectRef.current?.(result.id);
+          if (result.kind === "cluster") onAtlasClusterRef.current?.(result.ids);
           return;
         }
         if (
@@ -1119,15 +1235,17 @@ export function GlobeCanvas({
     if (!map) return;
 
     const apply = () => {
-      const source = map.getSource("atlas-ranges") as GeoJSONSource | undefined;
-      if (!source) {
+      const rangeSource = map.getSource("atlas-ranges") as GeoJSONSource | undefined;
+      const dotSource = map.getSource("atlas-dots") as GeoJSONSource | undefined;
+      if (!rangeSource || !dotSource) {
         map.once("idle", apply);
         return;
       }
-      source.setData({
+      rangeSource.setData({
         type: "FeatureCollection",
         features: atlasOverlays.flatMap((overlay) => rangeFeatures(overlay.range).features),
       });
+      dotSource.setData(atlasDotCollection(atlasOverlays));
     };
 
     if (map.getSource("atlas-ranges")) apply();
@@ -1137,21 +1255,51 @@ export function GlobeCanvas({
     atlasMarkersRef.current = atlasOverlays.map((overlay) => {
       const el = document.createElement("button");
       el.type = "button";
-      el.className = "atlas-pin";
+      el.className = overlay.id === selectedAtlasIdRef.current ? "atlas-pin is-selected" : "atlas-pin";
       el.dataset.testid = `atlas-pin-${overlay.id}`;
       el.dataset.speciesId = overlay.id;
       el.setAttribute("aria-label", overlay.label ? `Open ${overlay.label}` : "Open discovered species");
+      let pinDown: { x: number; y: number } | null = null;
+      el.addEventListener("pointerdown", (event) => {
+        pinDown = { x: event.clientX, y: event.clientY };
+        atlasPointerDraggedRef.current = false;
+      });
+      el.addEventListener("pointermove", (event) => {
+        if (!pinDown) return;
+        const dx = event.clientX - pinDown.x;
+        const dy = event.clientY - pinDown.y;
+        if (dx * dx + dy * dy > 64) atlasPointerDraggedRef.current = true;
+      });
       el.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
         if (el.closest(".maplibregl-marker-covered")) return;
-        onAtlasSelectRef.current?.(overlay.id);
+        if (atlasPointerDraggedRef.current) {
+          atlasPointerDraggedRef.current = false;
+          return;
+        }
+        const rect = map.getCanvas().getBoundingClientRect();
+        const result = resolveAtlasPick(map, atlasOverlaysRef.current, {
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        });
+        if (result.kind === "species") onAtlasSelectRef.current?.(result.id);
+        else if (result.kind === "cluster") onAtlasClusterRef.current?.(result.ids);
+        else onAtlasSelectRef.current?.(overlay.id);
       });
       return new Marker({ element: el, ...GLOBE_MARKER_OPTIONS })
         .setLngLat([overlay.centroid.lng, overlay.centroid.lat])
         .addTo(map);
     });
   }, [atlasOverlays]);
+
+  useEffect(() => {
+    atlasMarkersRef.current.forEach((marker) => {
+      const el = marker.getElement();
+      const selected = el.dataset.speciesId === selectedAtlasId;
+      el.classList.toggle("is-selected", selected);
+    });
+  }, [selectedAtlasId, atlasOverlays]);
 
   useEffect(() => {
     atlasOverlaysRef.current = atlasOverlays;
@@ -1374,26 +1522,34 @@ export function GlobeCanvas({
       latLabelMarkersRef.current = [];
       if (!latLines) return;
       const lng = map.getCenter().lng;
+      const compact = map.getCanvas().clientWidth < 430;
       latLabelMarkersRef.current = LATITUDE_GUIDES.map((guide) => {
         const el = document.createElement("div");
         el.className = "lat-guide-label";
         el.dataset.testid = `lat-guide-label-${guide.id}`;
-        el.textContent = LATITUDE_GUIDE_LABELS[guide.id];
+        el.textContent = latitudeGuideLabel(guide.id, compact);
         return new Marker({ element: el, anchor: "left", ...GLOBE_MARKER_OPTIONS }).setLngLat([lng + 18, guide.lat]).addTo(map);
       });
+      clampLatLabelMarkers(map, latLabelMarkersRef.current);
     };
     apply();
     const onMove = () => {
       if (!latLinesRef.current || !mapRef.current) return;
       const lng = mapRef.current.getCenter().lng;
+      const compact = mapRef.current.getCanvas().clientWidth < 430;
       latLabelMarkersRef.current.forEach((marker, index) => {
         const guide = LATITUDE_GUIDES[index];
-        if (guide) marker.setLngLat([lng + 18, guide.lat]);
+        if (!guide) return;
+        marker.setLngLat([lng + 18, guide.lat]);
+        marker.getElement().textContent = latitudeGuideLabel(guide.id, compact);
       });
+      clampLatLabelMarkers(mapRef.current, latLabelMarkersRef.current);
     };
     map.on("move", onMove);
+    map.on("resize", onMove);
     return () => {
       map.off("move", onMove);
+      map.off("resize", onMove);
       latLabelMarkersRef.current.forEach((marker) => marker.remove());
       latLabelMarkersRef.current = [];
     };

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   LATITUDE_GUIDES,
   buildLatitudeGuidesGeoJSON,
+  clampLatitudeLabelOffsetX,
+  latitudeGuideLabel,
   readLatLinesPreference,
   writeLatLinesPreference,
 } from "./latitudeGuides";
@@ -55,6 +57,31 @@ describe("latitude guides", () => {
       "polar",
       "polar",
     ]);
+  });
+
+  it("keeps compact tropic labels short enough for a 360px globe card", () => {
+    expect(latitudeGuideLabel("capricorn", false)).toBe("23.5° Tropic of Capricorn");
+    expect(latitudeGuideLabel("capricorn", true)).toBe("Tropic of Capricorn");
+    expect(latitudeGuideLabel("cancer", true)).toBe("Tropic of Cancer");
+  });
+
+  it("shifts a clipped latitude pill back inside the globe card", () => {
+    expect(
+      clampLatitudeLabelOffsetX({
+        labelLeft: 250,
+        labelRight: 402,
+        boundLeft: 16,
+        boundRight: 374,
+      }),
+    ).toBe(-36);
+    expect(
+      clampLatitudeLabelOffsetX({
+        labelLeft: 40,
+        labelRight: 160,
+        boundLeft: 16,
+        boundRight: 374,
+      }),
+    ).toBe(0);
   });
 
   it("T17-5 persists the latitude-lines preference", () => {

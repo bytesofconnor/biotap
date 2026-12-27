@@ -70,6 +70,11 @@ test.describe("Atlas 3D preview spacing and modal", () => {
     await expect(page.getByTestId("atlas-species-3d")).toBeVisible();
     await expect(page.getByTestId("specimen-3d-host")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId("atlas-specimen-view-toggle")).toBeVisible();
+    await expect(page.getByTestId("atlas-species-handle")).toBeVisible();
+    const close = page.getByTestId("atlas-species-close");
+    const closeBox = await close.boundingBox();
+    expect(closeBox!.width).toBeGreaterThanOrEqual(44);
+    expect(closeBox!.height).toBeGreaterThanOrEqual(44);
 
     const dialogBox = await dialog.boundingBox();
     expect(dialogBox).toBeTruthy();
@@ -85,6 +90,36 @@ test.describe("Atlas 3D preview spacing and modal", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(row).toBeFocused();
+  });
+
+  test("swipe down on the species header dismisses, while a 3D drag does not", async ({ page }) => {
+    await seedAtlas(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/atlas");
+    await page.getByTestId("atlas-species-row-walrus").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(page.getByTestId("specimen-3d-host")).toBeVisible({ timeout: 20_000 });
+
+    const viewer = page.getByTestId("specimen-3d-host");
+    const viewerBox = await viewer.boundingBox();
+    expect(viewerBox).toBeTruthy();
+    await page.mouse.move(viewerBox!.x + viewerBox!.width / 2, viewerBox!.y + 24);
+    await page.mouse.down();
+    await page.mouse.move(viewerBox!.x + viewerBox!.width / 2, viewerBox!.y + 140, { steps: 8 });
+    await page.mouse.up();
+    await expect(dialog).toBeVisible();
+
+    const header = page.getByTestId("atlas-species-dismiss");
+    const box = await header.boundingBox();
+    expect(box).toBeTruthy();
+    const startX = box!.x + box!.width / 2;
+    const startY = box!.y + 16;
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(startX, startY + 120, { steps: 10 });
+    await page.mouse.up();
+    await expect(dialog).toHaveCount(0);
   });
 
   test("desktop list and modal stay within the viewport", async ({ page }) => {
