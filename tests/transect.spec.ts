@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const VIEWPORTS = [
-  { name: "360", width: 360, height: 740 },
+  { name: "360", width: 360, height: 800 },
   { name: "390", width: 390, height: 844 },
-  { name: "1280", width: 1280, height: 800 },
+  { name: "768", width: 768, height: 1024 },
+  { name: "1440", width: 1440, height: 900 },
 ] as const;
 
 async function seedFresh(page: Page) {
@@ -36,9 +37,29 @@ async function assertNoClippedText(page: Page, testId: string) {
   expect(clipped, `${testId} has clipped text`).toBeFalsy();
 }
 
+async function setTransectMeters(page: Page, target: number) {
+  const column = page.getByTestId("earth-column");
+  await column.focus();
+  await page.keyboard.press(target >= 0 ? "End" : "Home");
+  let current = target >= 0 ? 6000 : -4000;
+  const stepToward = async (delta: number, key: string) => {
+    while ((delta > 0 && current + delta <= target) || (delta < 0 && current + delta >= target)) {
+      await page.keyboard.press(key);
+      current += delta;
+    }
+  };
+  if (target >= 0) {
+    await stepToward(-500, "PageDown");
+    await stepToward(-50, "ArrowDown");
+  } else {
+    await stepToward(500, "PageUp");
+    await stepToward(50, "ArrowUp");
+  }
+}
+
 test.describe("Vertical Transect", () => {
   for (const viewport of VIEWPORTS) {
-    test(`slider, lock, reveal, pointer, and layout hold at ${viewport.name}px`, async ({ page }) => {
+    test(`column, lock, reveal, pointer, and layout hold at ${viewport.name}px`, async ({ page }) => {
       await seedFresh(page);
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/transect");
@@ -46,17 +67,29 @@ test.describe("Vertical Transect", () => {
       await expect(page.getByRole("heading", { name: "Vertical Transect" })).toBeVisible();
       await expect(page.getByTestId("transect-species-name")).toBeVisible();
       await expect(page.getByTestId("transect-clue")).toBeVisible();
+      await expect(page.getByTestId("transect-progress")).toBeVisible();
+      await expect(page.getByTestId("earth-column")).toHaveAttribute("role", "slider");
+      await expect(page.getByTestId("earth-column")).toHaveCSS("touch-action", "none");
 
-      const slider = page.getByTestId("transect-slider");
-      await slider.fill("3800");
+      const media = page.getByTestId("transect-species-card");
+      const mediaBox = await media.boundingBox();
+      expect(mediaBox?.height ?? 0).toBeGreaterThan(220);
+      expect(mediaBox?.width ?? 0).toBeGreaterThan(140);
+
+      await setTransectMeters(page, 3800);
       await expect(page.getByTestId("transect-readout")).toHaveText("+3,800 m · High Alpine");
-      await slider.fill("-650");
+      await setTransectMeters(page, -650);
       await expect(page.getByTestId("transect-readout")).toHaveText("-650 m · Deep Ocean");
+
+      await page.getByTestId("transect-zone-coast-wetlands").click();
+      await expect(page.getByTestId("transect-readout")).toHaveText("+300 m · Coast");
+      await page.getByTestId("transect-zone-forest-savanna").click();
+      await expect(page.getByTestId("transect-readout")).toHaveText("+1,200 m · Forest");
 
       const lock = page.getByTestId("transect-lock");
       await expect(lock).toHaveCSS("cursor", "pointer");
       const lockBox = await lock.boundingBox();
-      expect(lockBox, "Lock Altitude should be on screen").toBeTruthy();
+      expect(lockBox, "Lock placement should be on screen").toBeTruthy();
       expect(lockBox!.y + lockBox!.height).toBeLessThanOrEqual(viewport.height + 1);
       await lock.click();
 
@@ -107,7 +140,7 @@ test.describe("Vertical Transect", () => {
     await page.goto("/transect");
     await page.evaluate(() => window.localStorage.removeItem("biotap:v1:transectProgress"));
     for (let round = 0; round < 5; round++) {
-      await page.getByTestId("transect-slider").fill(String(round * 400 - 800));
+      await setTransectMeters(page, round * 400 - 800);
       await page.getByTestId("transect-lock").click();
       await expect(page.getByTestId("transect-reveal")).toBeVisible();
       if (round < 4) await page.getByTestId("transect-next").click();

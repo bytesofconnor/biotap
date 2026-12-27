@@ -98,8 +98,8 @@ test.describe("game UX polish", () => {
     await seedFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/transect");
-    await expect(page.getByText("Tap, drag, or slide to place")).toBeVisible();
-    await page.getByTestId("transect-slider").fill("120");
+    await expect(page.getByTestId("earth-column")).toBeVisible();
+    await page.getByTestId("transect-zone-coast-wetlands").click();
     await page.getByTestId("transect-lock").click();
     await expect(page.getByTestId("transect-reveal")).toBeVisible();
     await page.reload();

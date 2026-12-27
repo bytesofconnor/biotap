@@ -6,26 +6,27 @@ import { FieldActionButton } from "@/components/field/FieldActionButton";
 import { useFieldToast } from "@/components/field/fieldToast";
 import { NextDailyMode } from "@/components/NextDailyMode";
 import { EarthColumn } from "@/components/transect/EarthColumn";
-import { SpecimenPhoto } from "@/components/SpecimenPhoto";
-import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
+import { TransectSpecimenCard } from "@/components/transect/TransectSpecimenCard";
+import styles from "@/components/transect/transect.module.css";
 import { getSpecies } from "@/data";
 import { isIsoDate, todayIso } from "@/domain/daily";
 import {
-  TRANSECT_MAX_METERS,
-  TRANSECT_MIN_METERS,
   TRANSECT_RUN_MAX,
   formatMeters,
+  formatTransectDelta,
   formatTransectReadout,
   formatTransectShareText,
   getTransectSpecies,
   scoreTransectRound,
   selectDailyTransect,
   selectPracticeTransect,
+  transectScoreTone,
   type TransectGuess,
   type TransectMode,
   type TransectRun,
 } from "@/domain/transect";
 import { fetchModeDailyStanding, persistModeRunRemote } from "@/lib/convexModeRuns";
+import { safeImageSrc, safeModelSrc } from "@/lib/safeUrl";
 import { sharePlainText } from "@/lib/shareText";
 import {
   clearPracticeTransect,
@@ -72,6 +73,22 @@ function matchingProgress(date: string, mode: TransectMode, speciesIds: string[]
   return saved;
 }
 
+function preloadSpeciesMedia(speciesId: string) {
+  const species = getSpecies(speciesId);
+  const photo = safeImageSrc(species.media.photoUrl);
+  if (photo) {
+    const image = new Image();
+    image.referrerPolicy = "no-referrer";
+    image.src = photo;
+  }
+  const model = species.media.model3dUrl ? safeModelSrc(species.media.model3dUrl) : null;
+  if (model) void fetch(model, { cache: "force-cache" }).catch(() => undefined);
+}
+
+function disposeTransectSpecimen() {
+  void import("@/components/SpecimenViewer3D").then((mod) => mod.disposeSpecimenSession()).catch(() => undefined);
+}
+
 export function TransectGame(props: Props) {
   const clientReady = useSyncExternalStore(subscribeClient, clientReadySnapshot, serverReadySnapshot);
   if (!clientReady) {
@@ -106,7 +123,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
   const [finishedRun, setFinishedRun] = useState<TransectRun | null>(() => restored);
   const [showSummary, setShowSummary] = useState(() => Boolean(restored));
   const [shareState, setShareState] = useState<"idle" | "copied" | "shared">("idle");
-  const [show3d, setShow3d] = useState(false);
+  const [prefer3d, setPrefer3d] = useState(true);
   const [percentileCopy, setPercentileCopy] = useState<string | null>(null);
   const [sessionKey, setSessionKey] = useState(speciesKey);
   const lockRef = useRef(false);
@@ -122,7 +139,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     setFinishedRun(nextRestored);
     setShowSummary(Boolean(nextRestored));
     setShareState("idle");
-    setShow3d(false);
+    setPrefer3d(true);
     setPercentileCopy(null);
   }
 
@@ -130,8 +147,8 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
   const catalog = getSpecies(round.speciesId);
   const transect = getTransectSpecies(round.speciesId);
   const currentGuess = guesses[roundIndex];
-  const totalScore = guesses.reduce((sum, guess) => sum + guess.score, 0);
   const complete = guesses.length === puzzle.rounds.length;
+  const liveMeters = locked && currentGuess ? currentGuess.meters : meters;
 
   useEffect(() => {
     lockRef.current = locked;
@@ -197,10 +214,11 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     if (!locked) return;
     if (roundIndex >= puzzle.rounds.length - 1) return;
     const nextIndex = roundIndex + 1;
+    disposeTransectSpecimen();
     setRoundIndex(nextIndex);
     setMeters(0);
     setLocked(false);
-    setShow3d(false);
+    setPrefer3d(true);
     lockRef.current = false;
     persistProgress({ guesses, roundIndex: nextIndex, meters: 0, locked: false });
   };
@@ -208,6 +226,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
   const startPractice = () => {
     clearPracticeTransect();
     clearTransectProgress();
+    disposeTransectSpecimen();
     setPracticeSeed(`${Date.now()}`);
     setFinishedRun(null);
     setShowSummary(false);
@@ -215,7 +234,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     setRoundIndex(0);
     setMeters(0);
     setLocked(false);
-    setShow3d(false);
+    setPrefer3d(true);
     lockRef.current = false;
   };
 
@@ -232,6 +251,19 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
       locked,
     });
   }, [complete, date, finishedRun, guesses, locked, meters, mode, roundIndex, speciesKey]);
+
+  useEffect(() => {
+    const next = puzzle.rounds[roundIndex + 1];
+    if (!next) return;
+    const timer = window.setTimeout(() => preloadSpeciesMedia(next.speciesId), 240);
+    return () => window.clearTimeout(timer);
+  }, [puzzle.rounds, roundIndex]);
+
+  useEffect(() => {
+    return () => {
+      disposeTransectSpecimen();
+    };
+  }, [round.speciesId]);
 
   useEffect(() => {
     if (!showSummary || mode !== "daily" || !finishedRun) return;
@@ -338,166 +370,131 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
   }
 
   return (
-    <section className="mx-auto -mt-2 flex w-full max-w-5xl flex-col gap-2 md:mt-0 md:gap-4" data-testid="transect-game">
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 truncate text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
-            {mode === "practice" ? "PRACTICE" : `DAILY #${puzzle.puzzleNumber}`} · ROUND {roundIndex + 1}/5
+    <section
+      className="mx-auto -mt-3 flex h-[calc(100dvh-6.5rem)] w-full max-w-6xl flex-col gap-1.5 overflow-hidden md:mt-0 md:h-[calc(100dvh-7.25rem)] md:gap-2"
+      data-testid="transect-game"
+    >
+      <div className="flex shrink-0 items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
+            {mode === "practice" ? "PRACTICE" : `DAILY #${puzzle.puzzleNumber}`}
           </p>
-          <div className="flex shrink-0 gap-1.5">
-            <Link
-              href="/transect"
-              className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm ${
-                mode === "daily" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "btn-ghost"
-              }`}
-            >
-              Daily
-            </Link>
-            <Link
-              href="/transect?mode=practice"
-              className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm ${
-                mode === "practice" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "btn-ghost"
-              }`}
-            >
-              Practice
-            </Link>
-          </div>
+          <h1 className="font-serif text-[1.35rem] leading-tight text-[var(--ink-primary)] md:text-[length:var(--text-xl)]">
+            Vertical Transect
+          </h1>
+          <ol className="mt-1 flex items-center gap-1.5" data-testid="transect-progress" aria-label={`Round ${roundIndex + 1} of 5`}>
+            {puzzle.rounds.map((item, index) => {
+              const guess = guesses[index];
+              const tone = guess ? transectScoreTone(guess.score) : undefined;
+              const state = guess ? "done" : index === roundIndex ? "active" : "todo";
+              return (
+                <li
+                  key={item.speciesId}
+                  className={styles.pip}
+                  data-state={state}
+                  data-tone={tone}
+                  aria-hidden="true"
+                />
+              );
+            })}
+          </ol>
         </div>
-        <h1 className="font-serif text-[length:var(--text-xl)] leading-tight text-[var(--ink-primary)] md:text-[length:var(--text-2xl)]">
-          Vertical Transect
-        </h1>
+        <div className="flex shrink-0 gap-1.5">
+          <Link
+            href="/transect"
+            className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm ${
+              mode === "daily" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "btn-ghost"
+            }`}
+          >
+            Daily
+          </Link>
+          <Link
+            href="/transect?mode=practice"
+            className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm ${
+              mode === "practice" ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "btn-ghost"
+            }`}
+          >
+            Practice
+          </Link>
+        </div>
       </div>
 
-      <div className="grid gap-2 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] md:items-start md:gap-4">
-        <article className="topo-card overflow-hidden rounded-[24px] p-2.5 md:p-3" data-testid="transect-species-card">
-          <div className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-3 md:grid-cols-1">
-            <div className="relative h-[76px] w-[76px] overflow-hidden rounded-2xl bg-black/30 md:h-[168px] md:w-full">
-              {show3d && catalog.media.model3dUrl ? (
-                <LazySpecimenViewer3D
-                  speciesId={catalog.id}
-                  modelUrl={catalog.media.model3dUrl}
-                  photoUrl={catalog.media.photoUrl}
-                  commonName={catalog.commonName}
-                  enabled
-                  inspect={false}
-                  onInspect={() => undefined}
-                  hideInspectBadge
-                  fill
-                  pageScroll
-                />
-              ) : (
-                <SpecimenPhoto
-                  speciesId={catalog.id}
-                  src={catalog.media.photoUrl}
-                  alt={catalog.commonName}
-                  variant="plate"
-                  className="h-full w-full"
-                />
-              )}
-            </div>
+      <div className={`${styles.stage} grid min-h-0 grid-cols-[minmax(148px,168px)_minmax(0,1fr)] items-stretch gap-2 overflow-hidden md:grid-cols-[minmax(196px,240px)_minmax(0,1fr)] md:gap-4`}>
+        <EarthColumn
+          meters={meters}
+          onChange={setMeters}
+          locked={locked}
+          reveal={locked ? transect : null}
+          guessMeters={currentGuess?.meters ?? null}
+        />
+        <TransectSpecimenCard
+          species={catalog}
+          habitatClue={transect.habitatClue}
+          prefer3d={prefer3d}
+          onPrefer3d={setPrefer3d}
+        />
+      </div>
+
+      <div className={`${styles.footerSlot} flex shrink-0 flex-col justify-end gap-1.5`}>
+      <p
+        className={`${styles.readout} inline-flex min-h-9 max-w-full shrink-0 items-center self-start rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 text-sm font-semibold whitespace-nowrap text-[var(--accent-brass)]`}
+        data-testid="transect-readout"
+        aria-live="polite"
+      >
+        {formatTransectReadout(liveMeters)}
+      </p>
+
+      {!locked ? (
+        <button
+          type="button"
+          data-testid="transect-lock"
+          className="btn-primary inline-flex min-h-11 w-full shrink-0 cursor-pointer items-center justify-center rounded-full px-5 text-sm"
+          onClick={lockGuess}
+        >
+          Lock placement
+        </button>
+      ) : (
+        <div className="shrink-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-2.5" data-testid="transect-reveal">
+          <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="font-serif text-lg leading-tight text-[var(--ink-primary)] md:text-xl" data-testid="transect-species-name">
-                {catalog.commonName}
-              </h2>
-              <p className="mt-1 text-sm leading-snug text-[var(--ink-secondary)]" data-testid="transect-clue">
-                {transect.habitatClue}
+              <p className="tnum text-xl text-[var(--accent-emerald)]" data-testid="transect-round-score">
+                {currentGuess?.score ?? 0}/100
               </p>
-              {catalog.media.model3dUrl ? (
-                <button
-                  type="button"
-                  data-testid="transect-toggle-3d"
-                  className="btn-ghost mt-2 inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm"
-                  onClick={() => setShow3d((value) => !value)}
-                >
-                  {show3d ? "Show photo" : "Show 3D"}
-                </button>
-              ) : null}
+              <p className="text-sm font-semibold whitespace-nowrap text-[var(--accent-brass)]">
+                {currentGuess ? formatTransectDelta(currentGuess.distanceMeters, currentGuess.insideBand) : "Spot on!"}
+              </p>
+              <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">
+                Real band {formatMeters(transect.minMeters)} to {formatMeters(transect.maxMeters)}
+              </p>
             </div>
-          </div>
-        </article>
-
-        <div className="flex min-w-0 flex-col gap-2 md:gap-3">
-          <p
-            className="inline-flex min-h-9 max-w-full items-center self-start rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 text-sm font-semibold whitespace-nowrap text-[var(--accent-brass)] md:min-h-11 md:px-4"
-            data-testid="transect-readout"
-          >
-            {formatTransectReadout(locked && currentGuess ? currentGuess.meters : meters)}
-          </p>
-
-          <EarthColumn
-            meters={meters}
-            onChange={setMeters}
-            locked={locked}
-            reveal={locked ? transect : null}
-            guessMeters={currentGuess?.meters ?? null}
-          />
-
-          <div className="flex flex-col gap-2">
-            {!locked ? (
-              <label className="flex flex-col gap-1 text-sm text-[var(--ink-secondary)]">
-                <span>Tap, drag, or slide to place</span>
-                <input
-                  type="range"
-                  min={TRANSECT_MIN_METERS}
-                  max={TRANSECT_MAX_METERS}
-                  step={10}
-                  value={meters}
-                  aria-label="Altitude and depth slider"
-                  data-testid="transect-slider"
-                  className="h-11 w-full cursor-pointer accent-[#e5b35c]"
-                  onChange={(event) => setMeters(Number(event.target.value))}
-                />
-              </label>
-            ) : null}
-
-            {!locked ? (
+            {roundIndex < puzzle.rounds.length - 1 ? (
               <button
                 type="button"
-                data-testid="transect-lock"
-                className="btn-primary inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-5 text-sm"
-                onClick={lockGuess}
+                data-testid="transect-next"
+                className="btn-primary inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full px-3 text-sm"
+                onClick={nextRound}
               >
-                Lock placement
+                Next species →
               </button>
             ) : (
-              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3" data-testid="transect-reveal">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="tnum text-2xl text-[var(--accent-emerald)]" data-testid="transect-round-score">
-                      {currentGuess?.score ?? 0}/100
-                    </p>
-                    <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                      Real band {formatMeters(transect.minMeters)} to {formatMeters(transect.maxMeters)}
-                    </p>
-                  </div>
-                  {roundIndex < puzzle.rounds.length - 1 ? (
-                    <button
-                      type="button"
-                      data-testid="transect-next"
-                      className="btn-primary inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm"
-                      onClick={nextRound}
-                    >
-                      Next species
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      data-testid="transect-see-score"
-                      className="btn-primary inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm"
-                      onClick={() => setShowSummary(true)}
-                    >
-                      See score
-                    </button>
-                  )}
-                </div>
-                <p className="mt-2 text-sm leading-snug text-[var(--ink-primary)]" data-testid="transect-why">
-                  {transect.whyHere}
-                </p>
-              </div>
+              <button
+                type="button"
+                data-testid="transect-see-score"
+                className="btn-primary inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full px-3 text-sm"
+                onClick={() => setShowSummary(true)}
+              >
+                See score
+              </button>
             )}
-            <p className="text-sm text-[var(--ink-muted)]">Run score {totalScore}/{TRANSECT_RUN_MAX}</p>
           </div>
+          <p className="mt-1.5 text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
+            WHY THIS ALTITUDE?
+          </p>
+          <p className="mt-0.5 text-sm leading-snug text-[var(--ink-primary)]" data-testid="transect-why">
+            {transect.whyHere}
+          </p>
         </div>
+      )}
       </div>
     </section>
   );

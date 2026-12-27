@@ -1,0 +1,80 @@
+.stage {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.bandReveal {
+  transition:
+    top 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.readout {
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.pip {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--track-border);
+}
+
+.pip[data-tone="perfect"] {
+  background: var(--accent-emerald);
+}
+
+.pip[data-tone="strong"] {
+  background: #e5b35c;
+}
+
+.pip[data-tone="fair"] {
+  background: #e09a4a;
+}
+
+.pip[data-tone="miss"] {
+  background: #e07a5f;
+}
+
+.pip[data-state="active"] {
+  background: var(--accent-brass);
+  box-shadow: 0 0 0 4px rgba(229, 179, 92, 0.22);
+}
+
+.zoneIllumination {
+  transition: top 180ms ease, height 180ms ease, opacity 180ms ease;
+}
+
+.card :global(img) {
+  object-fit: cover !important;
+}
+
+.card :global(img[aria-hidden="true"]) {
+  display: none;
+}
+
+.stage :global([data-testid="specimen-3d-host"] > span) {
+  display: none;
+}
+
+.footerSlot {
+  min-height: 8.75rem;
+}
+
+@media (min-width: 768px) {
+  .stage {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bandReveal,
+  .readout,
+  .zoneIllumination,
+  .pip[data-state="active"] {
+    transition: none;
+    animation: none;
+  }
+}

@@ -656,6 +656,23 @@ export function formatTransectReadout(meters: number): string {
   return `${formatMeters(meters)} · ${zone.shortName}`;
 }
 
+/** Mid-band snap used when a player taps a named vertical zone. */
+export function snapMetersForZone(zone: VerticalZone): number {
+  return clampTransectMeters(Math.round((zone.minMeters + zone.maxMeters) / 2));
+}
+
+export function formatTransectDelta(distanceMeters: number, insideBand: boolean): string {
+  if (insideBand || distanceMeters <= 0) return "Spot on!";
+  return `${Math.round(distanceMeters).toLocaleString("en-US")} m off`;
+}
+
+export function transectScoreTone(score: number): "perfect" | "strong" | "fair" | "miss" {
+  if (score >= 95) return "perfect";
+  if (score >= 70) return "strong";
+  if (score >= 35) return "fair";
+  return "miss";
+}
+
 /**
  * Piecewise column scale so the sunlit sea, coast, and forest get enough
  * travel for a thumb, while the full −4,000 m to +6,000 m slice still fits.
