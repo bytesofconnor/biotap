@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PassportSeal } from "@/components/cards/PassportSeal";
 import { SpecimenBinderCard } from "@/components/cards/SpecimenBinderCard";
 import { SPECIES_BY_ID } from "@/data";
 import type { Species } from "@/domain/types";
@@ -57,18 +58,22 @@ export function AtlasLifeListView({ history, lifeList, onOpen }: Props) {
                   className="specimen-binder-card"
                   data-testid={`life-list-discovery-${entry.speciesSlug}`}
                 >
-                  <div className="specimen-plate-stage relative h-36">
+                  <div className="specimen-plate-stage specimen-binder-media relative h-36">
                     {entry.photoDataUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={entry.photoDataUrl}
                         alt=""
-                        className="h-full w-full object-cover"
+                        className="absolute inset-0 h-full w-full object-cover"
                       />
                     ) : null}
-                    <span className={`specimen-life-stamp ${entry.sightingType === "zoo" ? "is-zoo" : ""}`}>
-                      {entry.sightingType === "zoo" ? "ZOO" : "WILD"} · {entry.sightedDate?.slice(0, 4) || "2026"}
-                    </span>
+                    <span className="specimen-media-vignette" aria-hidden="true" />
+                    <PassportSeal
+                      kind={entry.sightingType === "zoo" ? "zoo" : "wild"}
+                      year={entry.sightedDate?.slice(0, 4) || "2026"}
+                      size="sm"
+                      decorative
+                    />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
                     <p className="text-[length:var(--text-2xs)] tracking-[0.1em] text-[var(--accent-brass)]">

@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useId, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { FieldPhotoPicker } from "@/components/cards/FieldPhotoPicker";
+import { PassportSeal } from "@/components/cards/PassportSeal";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import type { Species } from "@/domain/types";
@@ -25,7 +27,6 @@ type Props = {
   lifeEntry: LifeListEntry | null;
   interactive3d?: boolean;
   flipped: boolean;
-  onFlippedChange: (next: boolean) => void;
   onStamp: (type: LifeListSightingType) => void;
   onClearSighting: () => void;
   onLifePatch: (patch: Partial<LifeListEntry>) => void;
@@ -38,6 +39,13 @@ function rarityTone(rarity: string): string {
   return "text-[var(--ink-secondary)]";
 }
 
+function rarityClass(rarity: string): string {
+  if (rarity === "Apex") return "is-apex";
+  if (rarity === "Rare") return "is-rare";
+  if (rarity === "Uncommon") return "is-uncommon";
+  return "is-common";
+}
+
 export function SpecimenFlipCard({
   species,
   stage,
@@ -45,21 +53,22 @@ export function SpecimenFlipCard({
   lifeEntry,
   interactive3d = false,
   flipped,
-  onFlippedChange,
   onStamp,
   onClearSighting,
   onLifePatch,
 }: Props) {
   const card = specimenCardModel(species);
   const reduced = prefersReducedMotion();
-  const fileId = useId();
   const sceneRef = useRef<HTMLDivElement | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [animating, setAnimating] = useState(false);
+  const [pressedKind, setPressedKind] = useState<"wild" | "zoo" | null>(null);
   const year = stampYear(lifeEntry);
-  const stampLabel = lifeEntry
-    ? `${lifeEntry.sightingType === "zoo" ? "ZOO" : "WILD"} · ${year}`
-    : null;
+  const collected = Boolean(lifeEntry);
+  const undiscovered = stage === 1 && !collected;
+  const modelUrl = species.media.model3dUrl;
+  const show3d = Boolean(interactive3d && modelUrl && !flipped);
 
   const resetTilt = useCallback(() => {
     const node = sceneRef.current;
@@ -71,7 +80,7 @@ export function SpecimenFlipCard({
   }, []);
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (reduced || flipped) return;
+    if (reduced || flipped || animating) return;
     const node = sceneRef.current;
     if (!node) return;
     const rect = node.getBoundingClientRect();
@@ -83,9 +92,23 @@ export function SpecimenFlipCard({
     node.style.setProperty("--sheen-y", `${(py * 100).toFixed(1)}%`);
   };
 
-  const toggleFlip = () => {
+  const seenFlip = useRef(flipped);
+  useEffect(() => {
+    if (seenFlip.current === flipped) return;
+    seenFlip.current = flipped;
     resetTilt();
-    onFlippedChange(!flipped);
+    if (reduced) {
+      setAnimating(false);
+      return;
+    }
+    setAnimating(true);
+    const timer = window.setTimeout(() => setAnimating(false), 340);
+    return () => window.clearTimeout(timer);
+  }, [flipped, reduced, resetTilt]);
+
+  const stamp = (type: LifeListSightingType) => {
+    setPressedKind(type);
+    onStamp(type);
   };
 
   const onPhotoPicked = async (file: File | undefined) => {
@@ -111,15 +134,23 @@ export function SpecimenFlipCard({
       onPointerLeave={resetTilt}
     >
       <div
-        className={`specimen-flip-card ${flipped ? "is-flipped" : ""} ${stage === 3 ? "is-foil" : ""} ${
-          reduced ? "is-reduced" : ""
-        }`}
+        className={`specimen-flip-card ${rarityClass(card.rarity)} ${flipped ? "is-flipped" : ""} ${
+          animating ? "is-animating" : "is-settled"
+        } ${stage === 3 ? "is-foil" : ""} ${reduced ? "is-reduced" : ""}`}
         data-testid="specimen-flip-card"
         data-flipped={flipped ? "true" : "false"}
+        data-settled={animating ? "false" : "true"}
         data-stage={stage}
+        data-realm={species.realm}
+        data-rarity={card.rarity}
       >
-        <article className="specimen-flip-face" aria-hidden={flipped} data-testid="specimen-card-front">
-          {!reduced ? <span className="specimen-flip-sheen" aria-hidden="true" /> : null}
+        <article
+          className="specimen-flip-face"
+          aria-hidden={flipped}
+          data-testid="specimen-card-front"
+        >
+          {!reduced && !flipped ? <span className="specimen-flip-sheen" aria-hidden="true" /> : null}
+          <span className="specimen-realm-rule" aria-hidden="true" />
           <header className="flex items-start justify-between gap-2 px-3.5 pt-3">
             <div className="min-w-0">
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--ink-muted)]">
@@ -144,25 +175,29 @@ export function SpecimenFlipCard({
           </div>
           <div
             className={`specimen-plate-stage mx-3.5 mt-3 rounded-xl ${
-              stage === 1 && !(interactive3d && species.media.model3dUrl) ? "is-silhouette" : ""
+              undiscovered && !show3d ? "is-undiscovered" : ""
             }`}
             data-testid="specimen-plate-stage"
           >
-            {interactive3d && species.media.model3dUrl && !flipped ? (
+            {show3d && modelUrl ? (
               <div className="relative h-[13.5rem] w-full">
                 <LazySpecimenViewer3D
                   speciesId={species.id}
-                  modelUrl={species.media.model3dUrl}
+                  modelUrl={modelUrl}
                   photoUrl={species.media.photoUrl || species.media.photoThumbUrl}
                   commonName={species.commonName}
                   enabled
                   inspect
                   hideInspectBadge
+                  hideRotateHint
                   fill
                   pageScroll
                   onInspect={() => undefined}
                 />
-                <span className="pointer-events-none absolute bottom-2 left-2 rounded-full border border-white/15 bg-black/55 px-2 py-1 text-[11px] tracking-[0.08em] text-[var(--ink-primary)]">
+                <span
+                  className="specimen-stage-badge pointer-events-none absolute bottom-3 left-3"
+                  data-testid="specimen-rotate-badge"
+                >
                   3D · DRAG TO ROTATE
                 </span>
               </div>
@@ -171,22 +206,23 @@ export function SpecimenFlipCard({
                 <SpecimenPhoto
                   speciesId={species.id}
                   src={species.media.photoUrl || species.media.photoThumbUrl}
-                  alt={stage === 1 ? `${species.commonName} field silhouette` : species.commonName}
-                  variant="plate"
+                  alt={undiscovered ? `${species.commonName} undiscovered field plate` : species.commonName}
+                  variant="cover"
                   className="h-full w-full"
                 />
-                <span className="pointer-events-none absolute bottom-2 left-2 rounded-full border border-white/15 bg-black/55 px-2 py-1 text-[11px] tracking-[0.08em] text-[var(--ink-primary)]">
-                  {stage === 1 ? "SILHOUETTE" : species.media.model3dUrl ? "3D SPECIMEN" : "2D FIELD PLATE"}
+                <span className="specimen-media-vignette" aria-hidden="true" />
+                <span className="specimen-stage-badge pointer-events-none absolute bottom-3 left-3">
+                  {undiscovered ? "UNDISCOVERED" : species.media.model3dUrl ? "3D SPECIMEN" : "2D FIELD PLATE"}
                 </span>
               </div>
             )}
-            {stampLabel ? (
-              <span
-                className={`specimen-life-stamp ${lifeEntry?.sightingType === "zoo" ? "is-zoo" : ""}`}
-                data-testid="specimen-life-stamp"
-              >
-                {stampLabel}
-              </span>
+            {lifeEntry ? (
+              <PassportSeal
+                kind={lifeEntry.sightingType === "zoo" ? "zoo" : "wild"}
+                year={year}
+                pressed={pressedKind === lifeEntry.sightingType}
+                testId="specimen-life-stamp"
+              />
             ) : null}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2 px-3.5">
@@ -218,39 +254,20 @@ export function SpecimenFlipCard({
           </div>
           <footer className="mt-auto flex items-center justify-between gap-2 px-3.5 py-3">
             <p className="text-[length:var(--text-2xs)] tracking-[0.12em] text-[var(--ink-muted)]">BIOTAP · FIELD PLATE</p>
-            <button
-              type="button"
-              aria-pressed={flipped}
-              data-testid="specimen-flip-toggle"
-              onClick={toggleFlip}
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm text-[var(--accent-brass)]"
-            >
-              Tap to flip ↻
-            </button>
           </footer>
         </article>
 
         <article
-          className="specimen-flip-face specimen-flip-face-back overflow-y-auto"
+          className="specimen-flip-face specimen-flip-face-back"
           aria-hidden={!flipped}
           data-testid="specimen-card-back"
         >
-          <header className="flex items-start justify-between gap-2 px-3.5 pt-3">
-            <div>
-              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
-                YOUR FIELD RECORD
-              </p>
-              <h3 className="mt-1 font-serif text-xl text-[var(--ink-primary)]">{species.commonName}</h3>
-            </div>
-            <button
-              type="button"
-              aria-pressed={flipped}
-              data-testid="specimen-flip-toggle-back"
-              onClick={toggleFlip}
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm text-[var(--accent-brass)]"
-            >
-              Front ↻
-            </button>
+          <span className="specimen-realm-rule" aria-hidden="true" />
+          <header className="px-3.5 pt-3">
+            <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
+              YOUR FIELD RECORD
+            </p>
+            <h3 className="mt-1 font-serif text-xl text-[var(--ink-primary)]">{species.commonName}</h3>
           </header>
 
           <section className="mx-3.5 mt-3 rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3">
@@ -262,7 +279,7 @@ export function SpecimenFlipCard({
                 type="button"
                 data-testid="life-stamp-wild"
                 aria-pressed={lifeEntry?.sightingType === "wild"}
-                onClick={() => onStamp("wild")}
+                onClick={() => stamp("wild")}
                 className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-medium ${
                   lifeEntry?.sightingType === "wild"
                     ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]"
@@ -275,7 +292,7 @@ export function SpecimenFlipCard({
                 type="button"
                 data-testid="life-stamp-zoo"
                 aria-pressed={lifeEntry?.sightingType === "zoo"}
-                onClick={() => onStamp("zoo")}
+                onClick={() => stamp("zoo")}
                 className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-medium ${
                   lifeEntry?.sightingType === "zoo"
                     ? "bg-[var(--accent-emerald)] text-[var(--ink-on-emerald)]"
@@ -298,38 +315,27 @@ export function SpecimenFlipCard({
               <p className="mt-2 text-sm text-[var(--ink-secondary)]">Tap Wild or Zoo to stamp this plate. No other fields required.</p>
             )}
 
-            <div className="mt-3">
-              <label htmlFor={fileId} className="text-sm text-[var(--ink-secondary)]">
-                Personal field photo
-              </label>
-              <input
-                id={fileId}
-                data-testid="life-photo-input"
-                type="file"
-                accept="image/*"
-                disabled={!lifeEntry}
-                className="mt-2 block w-full cursor-pointer text-sm text-[var(--ink-secondary)] file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-full file:border-0 file:bg-[var(--accent-brass-tint)] file:px-3 file:text-[var(--accent-brass)] disabled:cursor-not-allowed"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  void onPhotoPicked(file);
-                  event.target.value = "";
-                }}
-              />
-              {photoBusy ? <p className="mt-1 text-sm text-[var(--ink-muted)]">Compressing photo…</p> : null}
-              {photoError ? <p className="mt-1 text-sm text-[var(--accent-coral)]">{photoError}</p> : null}
-              {lifeEntry?.photoDataUrl ? (
-                <figure className="specimen-field-snapshot mt-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={lifeEntry.photoDataUrl} alt={`Your field photo of ${species.commonName}`} />
-                  <span
-                    className={`specimen-life-stamp ${lifeEntry.sightingType === "zoo" ? "is-zoo" : ""}`}
-                    aria-hidden="true"
-                  >
-                    BIOTAP LIFE · {lifeEntry.sightingType === "zoo" ? "ZOO" : "WILD"} · {year}
-                  </span>
-                </figure>
-              ) : null}
-            </div>
+            <FieldPhotoPicker
+              disabled={!lifeEntry}
+              busy={photoBusy}
+              error={photoError}
+              photoDataUrl={lifeEntry?.photoDataUrl}
+              speciesName={species.commonName}
+              stamp={
+                lifeEntry ? (
+                  <PassportSeal
+                    kind={lifeEntry.sightingType === "zoo" ? "zoo" : "wild"}
+                    year={year}
+                    size="sm"
+                    decorative
+                  />
+                ) : null
+              }
+              onPick={(file) => {
+                void onPhotoPicked(file);
+              }}
+              onRemove={() => onLifePatch({ photoDataUrl: undefined })}
+            />
 
             <label className="mt-3 block text-sm text-[var(--ink-secondary)]">
               Date or year
@@ -369,7 +375,7 @@ export function SpecimenFlipCard({
             </label>
           </section>
 
-          <section className="mx-3.5 mt-3 rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3">
+          <section className="mx-3.5 mt-3 rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3" data-testid="specimen-game-mastery">
             <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.1em] text-[var(--ink-muted)]">
               GAME MASTERY
             </p>

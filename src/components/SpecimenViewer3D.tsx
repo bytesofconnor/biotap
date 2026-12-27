@@ -16,6 +16,7 @@ type Props = {
   enabled: boolean;
   onInspect: () => void;
   hideInspectBadge?: boolean;
+  hideRotateHint?: boolean;
   fill?: boolean;
   /** Allow vertical page/sheet scrolling to win over canvas capture. */
   pageScroll?: boolean;
@@ -46,6 +47,7 @@ export function SpecimenViewer3D({
   enabled,
   onInspect,
   hideInspectBadge = false,
+  hideRotateHint = false,
   fill = false,
   pageScroll = false,
 }: Props) {
@@ -111,7 +113,7 @@ export function SpecimenViewer3D({
 
     sharedViewer.setMode(inspect ? "inspect" : "card", pageScroll);
     sharedViewer.resize();
-    setHintVisible(hideInspectBadge || (!hintSeen && !inspect));
+    setHintVisible(!hideRotateHint && (hideInspectBadge || (!hintSeen && !inspect)));
 
     const load = async () => {
       try {
@@ -147,7 +149,7 @@ export function SpecimenViewer3D({
       if (sharedCanvas?.parentElement === host) host.removeChild(sharedCanvas);
       if (mounts === 0) disposeSpecimenSession();
     };
-  }, [commonName, enabled, failed, hideInspectBadge, inspect, modelUrl, pageScroll, speciesId]);
+  }, [commonName, enabled, failed, hideInspectBadge, hideRotateHint, inspect, modelUrl, pageScroll, speciesId]);
 
   const showCanvas = enabled && !failed && contextLosses < 2;
 
@@ -170,7 +172,7 @@ export function SpecimenViewer3D({
           live && showCanvas ? "opacity-0" : "opacity-100"
         }`}
       />
-      {live && (
+      {live && !hideRotateHint ? (
         <span
           className={`pointer-events-none absolute left-1/2 top-2 z-[2] -translate-x-1/2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7] transition-opacity duration-500 ${
             hintVisible ? "opacity-100" : "opacity-0"
@@ -178,7 +180,7 @@ export function SpecimenViewer3D({
         >
           Drag to rotate 360°
         </span>
-      )}
+      ) : null}
       {!hideInspectBadge && (
         <button
           type="button"

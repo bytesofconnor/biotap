@@ -56,7 +56,7 @@ export function AtlasBinderView({ history, lifeList, onOpen }: Props) {
       <div className="topo-card rounded-[24px] p-4">
         <h2 className="font-serif text-[length:var(--text-xl)]">Specimen Binder</h2>
         <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-          All {SPECIES_CATALOG.length} plates stay browsable. Silhouettes mark species you have not yet sighted in play.
+          All {SPECIES_CATALOG.length} plates stay browsable. Frosted plates mark species you have not yet sighted in play.
         </p>
         <label className="mt-3 block text-sm text-[var(--ink-secondary)]" htmlFor="binder-species-search">
           Search binder

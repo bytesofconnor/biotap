@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { photoFitForPlate, photoObjectPosition, type PhotoFit } from "@/domain/photoFraming";
+import {
+  binderPhotoPosition,
+  photoFitForPlate,
+  photoObjectPosition,
+  type PhotoFit,
+} from "@/domain/photoFraming";
 import { safeImageSrc } from "@/lib/safeUrl";
 
 type Props = {
   speciesId: string;
   src: string;
   alt: string;
-  variant: "plate" | "thumb";
+  variant: "plate" | "thumb" | "cover";
   className?: string;
 };
 
@@ -29,8 +34,8 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
   const hostRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   const [plateFit, setPlateFit] = useState<PhotoFit>("contain");
-  const objectPosition = photoObjectPosition(speciesId);
-  const fit: PhotoFit = variant === "thumb" ? "cover" : plateFit;
+  const objectPosition = variant === "cover" ? binderPhotoPosition(speciesId) : photoObjectPosition(speciesId);
+  const fit: PhotoFit = variant === "thumb" || variant === "cover" ? "cover" : plateFit;
 
   useEffect(() => {
     if (variant !== "plate") return;
@@ -60,6 +65,26 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
           src={safeSrc}
           alt={alt}
           className="h-full w-full object-cover"
+          style={{ objectPosition }}
+          data-photo-fit="cover"
+          data-photo-species={speciesId}
+          onError={() => setFailed(true)}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+        />
+      </span>
+    );
+  }
+
+  if (variant === "cover") {
+    return (
+      <span className={`relative block h-full w-full overflow-hidden ${className ?? ""}`}>
+        {/* External Wikimedia photos; fallback SVG covers load failures. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={safeSrc}
+          alt={alt}
+          className="absolute inset-0 h-full w-full object-cover"
           style={{ objectPosition }}
           data-photo-fit="cover"
           data-photo-species={speciesId}
