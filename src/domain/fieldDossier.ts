@@ -12,9 +12,14 @@ import {
 
 export const BIO_MAX = 140;
 export const DOSSIER_DISPLAY_NAME_MAX = 32;
+export const DEFAULT_SIGNATURE_SPECIES_ID = "snow-leopard";
 
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/g;
 const EMAIL_LIKE_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SPECIES_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const AVATAR_MODES = ["species", "emblem"] as const;
+export type AvatarMode = (typeof AVATAR_MODES)[number];
 
 export type FieldDossier = {
   displayName: string;
@@ -23,6 +28,8 @@ export type FieldDossier = {
   favoriteTaxon: TaxonGroup | "";
   avatarEmblem: GroupEmblem;
   avatarColor: FieldAccent;
+  avatarMode: AvatarMode;
+  signatureSpeciesId: string;
 };
 
 export const DEFAULT_FIELD_DOSSIER: FieldDossier = {
@@ -32,6 +39,8 @@ export const DEFAULT_FIELD_DOSSIER: FieldDossier = {
   favoriteTaxon: "",
   avatarEmblem: "compass",
   avatarColor: "brass",
+  avatarMode: "species",
+  signatureSpeciesId: DEFAULT_SIGNATURE_SPECIES_ID,
 };
 
 export function sanitizeDossierDisplayName(value: string | null | undefined): string {
@@ -60,6 +69,22 @@ export function normalizeFavoriteTaxon(value: string | null | undefined): TaxonG
   return isFavoriteTaxon(value) ? value : "";
 }
 
+export function isAvatarMode(value: string | null | undefined): value is AvatarMode {
+  return value === "species" || value === "emblem";
+}
+
+export function normalizeAvatarMode(value: string | null | undefined): AvatarMode {
+  return isAvatarMode(value) ? value : DEFAULT_FIELD_DOSSIER.avatarMode;
+}
+
+export function isSignatureSpeciesId(value: string | null | undefined): boolean {
+  return Boolean(value) && SPECIES_ID_RE.test(value!) && value!.length <= 80;
+}
+
+export function normalizeSignatureSpeciesId(value: string | null | undefined): string {
+  return isSignatureSpeciesId(value) ? value! : DEFAULT_SIGNATURE_SPECIES_ID;
+}
+
 export function sanitizeFieldDossier(input: Partial<FieldDossier> | null | undefined): FieldDossier {
   return {
     displayName: sanitizeDossierDisplayName(input?.displayName),
@@ -68,6 +93,8 @@ export function sanitizeFieldDossier(input: Partial<FieldDossier> | null | undef
     favoriteTaxon: normalizeFavoriteTaxon(input?.favoriteTaxon),
     avatarEmblem: normalizeGroupEmblem(input?.avatarEmblem),
     avatarColor: normalizeFieldAccent(input?.avatarColor),
+    avatarMode: normalizeAvatarMode(input?.avatarMode),
+    signatureSpeciesId: normalizeSignatureSpeciesId(input?.signatureSpeciesId),
   };
 }
 
@@ -78,6 +105,8 @@ export function validateFieldDossierPatch(input: {
   favoriteTaxon?: string;
   avatarEmblem?: string;
   avatarColor?: string;
+  avatarMode?: string;
+  signatureSpeciesId?: string;
 }): FieldDossier {
   if (input.bio != null && input.bio.replace(/\s+/g, " ").trim().length > BIO_MAX) {
     throw new Error(`Field notes can be up to ${BIO_MAX} characters.`);
@@ -94,6 +123,12 @@ export function validateFieldDossierPatch(input: {
   if (input.avatarColor && !isFieldAccent(input.avatarColor)) {
     throw new Error("Choose a Field Atlas accent color.");
   }
+  if (input.avatarMode && !isAvatarMode(input.avatarMode)) {
+    throw new Error("Choose a Signature Species or a classic Field Emblem.");
+  }
+  if (input.signatureSpeciesId && !isSignatureSpeciesId(input.signatureSpeciesId)) {
+    throw new Error("Choose a Signature Species from the Field Atlas 3D collection.");
+  }
   return sanitizeFieldDossier({
     displayName: input.displayName,
     bio: input.bio,
@@ -101,6 +136,8 @@ export function validateFieldDossierPatch(input: {
     favoriteTaxon: input.favoriteTaxon as FieldDossier["favoriteTaxon"],
     avatarEmblem: input.avatarEmblem as FieldDossier["avatarEmblem"],
     avatarColor: input.avatarColor as FieldDossier["avatarColor"],
+    avatarMode: input.avatarMode as FieldDossier["avatarMode"],
+    signatureSpeciesId: input.signatureSpeciesId,
   });
 }
 

@@ -11,6 +11,7 @@ test.describe("profile customization and group management", () => {
     await page.getByLabel("Field title").fill("Watches the dawn chorus");
     await page.getByLabel("Home realm").selectOption("Nearctic");
     await page.getByLabel("Favorite taxon").selectOption("Birds");
+    await page.getByRole("button", { name: "Classic Field Emblem" }).click();
     await page.getByRole("button", { name: "owl emblem" }).click();
     await page.getByRole("button", { name: "moss accent" }).click();
     await page.getByRole("button", { name: "Save Field Dossier" }).click();

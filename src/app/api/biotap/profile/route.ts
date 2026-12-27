@@ -11,6 +11,8 @@ type RemoteProfile = {
   favoriteTaxon: string;
   avatarEmblem: string;
   avatarColor: string;
+  avatarMode: string;
+  signatureSpeciesId: string;
   updatedAt: string;
 };
 
@@ -28,6 +30,8 @@ const updatePlayerProfile = makeFunctionReference<
     favoriteTaxon?: string;
     avatarEmblem?: string;
     avatarColor?: string;
+    avatarMode?: string;
+    signatureSpeciesId?: string;
   },
   RemoteProfile
 >("playerProfiles:updatePlayerProfile");
@@ -86,6 +90,8 @@ export async function POST(request: Request) {
       favoriteTaxon: asString(body.favoriteTaxon),
       avatarEmblem: asString(body.avatarEmblem),
       avatarColor: asString(body.avatarColor),
+      avatarMode: asString(body.avatarMode),
+      signatureSpeciesId: asString(body.signatureSpeciesId),
     });
     return NextResponse.json({ ok: true, mode: "convex", profile });
   } catch (caught) {

@@ -190,6 +190,7 @@
 }
 
 .field-confirm-panel {
+  opacity: 1;
   animation: field-dialog-in 240ms var(--ease-calm) both;
 }
 
