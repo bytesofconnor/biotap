@@ -31,8 +31,12 @@ test.describe("branded action feedback", () => {
     await page.getByRole("button", { name: "Delete group" }).click();
     const dialog = page.getByRole("dialog", { name: "Delete this group?" });
     await expect(dialog).toBeVisible();
+    await expect
+      .poll(async () => dialog.evaluate((node) => getComputedStyle(node).opacity))
+      .toBe("1");
     const confirm = page.getByRole("button", { name: "Delete this group" });
     await expect(confirm).toHaveClass(/field-action-btn-destructive/);
+    await expect(confirm).toHaveCSS("background-color", "rgb(224, 122, 106)");
     await expectNoBlockingViolations(page, "delete group dialog");
     await confirm.click();
     await expect(page).toHaveURL(/\/groups$/);
