@@ -40,16 +40,22 @@ test.describe("profile customization and group management", () => {
     await page.getByRole("button", { name: "Save group" }).click();
     await expect(page.getByRole("heading", { name: "Dawn Herons" })).toBeVisible();
     await page.getByRole("button", { name: "Leave group" }).click();
-    await page.getByRole("button", { name: "Confirm" }).click();
+    await expect(page.getByRole("dialog", { name: "Leave this group?" })).toBeVisible();
+    await page.getByRole("button", { name: "Leave this group" }).click();
     await expect(page).toHaveURL(/\/groups$/);
+    await expect(page.getByTestId("field-toast")).toContainText("Left group");
     await expect(page.getByText("No groups yet.")).toBeVisible();
 
     await page.getByLabel("Group name").fill("Ridge Crew");
     await page.getByRole("button", { name: "Create free group" }).click();
     await expect(page.getByRole("heading", { name: "Ridge Crew" })).toBeVisible();
     await page.getByRole("button", { name: "Delete group" }).click();
-    await page.getByRole("button", { name: "Confirm" }).click();
+    await expect(page.getByRole("dialog", { name: "Delete this group?" })).toBeVisible();
+    const confirmDelete = page.getByRole("button", { name: "Delete this group" });
+    await expect(confirmDelete).toHaveCSS("cursor", "pointer");
+    await confirmDelete.click();
     await expect(page).toHaveURL(/\/groups$/);
+    await expect(page.getByTestId("field-toast")).toContainText("Group deleted");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });

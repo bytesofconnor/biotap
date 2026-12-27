@@ -30,7 +30,8 @@ test.describe("groups creation", () => {
 
       await createGroup(page, "ccc");
       await expect(page).toHaveURL(/\/groups\/[A-Z0-9]{8}\?created=1$/);
-      await expect(page.getByRole("status")).toHaveText("Group created");
+      await expect(page.getByTestId("field-toast")).toContainText("Group created");
+      await expect(page.getByText("Group created").first()).toBeVisible();
       await expect(page.getByRole("heading", { name: "ccc" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Copy invite link" })).toBeVisible();
 
@@ -63,7 +64,8 @@ test.describe("groups creation", () => {
     await expect(page.locator("#group-create-error")).toHaveText("Enter a group name.");
 
     await createGroup(page, "Field Crew");
-    await expect(page.getByRole("status")).toHaveText("Group created");
+    await expect(page.getByTestId("field-toast")).toContainText("Group created");
+    await expect(page.getByText("Group created").first()).toBeVisible();
     const invite = await page.locator("p.tnum.mt-1").innerText();
 
     await page.evaluate(() => {
@@ -78,7 +80,8 @@ test.describe("groups creation", () => {
     await page.getByLabel("Invite code").fill(invite);
     await page.getByRole("button", { name: "Join group" }).click();
     await expect(page).toHaveURL(new RegExp(`/groups/${invite}\\?joined=1$`));
-    await expect(page.getByRole("status")).toHaveText("You joined this group");
+    await expect(page.getByTestId("field-toast")).toContainText("You joined this group");
+    await expect(page.getByText("You joined this group").first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Field Crew" })).toBeVisible();
   });
 });

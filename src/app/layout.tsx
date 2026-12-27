@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Fraunces, IBM_Plex_Sans } from "next/font/google";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
+import { FieldToastProvider } from "@/components/field/fieldToast";
 import { OfflineProvider } from "@/components/OfflineProvider";
 import { Providers } from "@/components/Providers";
 import { biotapShareMetadata } from "@/lib/og";
@@ -48,7 +49,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   const app = (
     <OfflineProvider>
-      <Providers>{children}</Providers>
+      <FieldToastProvider>
+        <Providers>{children}</Providers>
+      </FieldToastProvider>
     </OfflineProvider>
   );
   return (

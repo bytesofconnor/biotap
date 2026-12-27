@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AppShell } from "@/components/AppShell";
 import { FieldEmblem } from "@/components/FieldEmblem";
+import { FieldActionButton } from "@/components/field/FieldActionButton";
+import { useFieldToast } from "@/components/field/fieldToast";
 import {
   GROUP_DESCRIPTION_MAX,
   GROUP_EMBLEMS,
@@ -48,6 +50,7 @@ function readJoinCode(): string {
 
 export function GroupsView() {
   const router = useRouter();
+  const { showToast } = useFieldToast();
   const groups = useSyncExternalStore(subscribeGroups, loadLocalGroups, () => EMPTY_LOCAL_GROUPS);
   const [name, setName] = useState("Dawn Chorus");
   const [description, setDescription] = useState("");
@@ -106,6 +109,7 @@ export function GroupsView() {
               void createGroupEverywhere(name, { description, emblem })
                 .then((group) => {
                   setName("");
+                  showToast({ message: "Group created", tone: "success" });
                   router.push(groupPagePath(group.inviteCode, "created"));
                 })
                 .catch((caught: unknown) => {
@@ -113,7 +117,9 @@ export function GroupsView() {
                     setCreateError(caught.message);
                     setDuplicateGroup(caught.existing);
                   } else {
-                    setCreateError(caught instanceof Error ? caught.message : "Could not create group.");
+                    const message = caught instanceof Error ? caught.message : "Could not create group.";
+                    setCreateError(message);
+                    showToast({ message, tone: "error" });
                   }
                   creatingRef.current = false;
                   setCreating(false);
@@ -183,13 +189,15 @@ export function GroupsView() {
                 )}
               </div>
             )}
-            <button
+            <FieldActionButton
               type="submit"
+              className="mt-4 whitespace-nowrap px-5"
+              idleLabel="Create free group"
+              pendingLabel="Creating…"
+              successLabel="Created"
+              phase={creating ? "pending" : "idle"}
               disabled={creating}
-              className="btn-primary mt-4 inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-full px-5 py-2 text-sm"
-            >
-              {creating ? "Creating…" : "Create free group"}
-            </button>
+            />
           </form>
 
           <form
@@ -203,10 +211,13 @@ export function GroupsView() {
               void joinGroupEverywhere(code)
                 .then((group) => {
                   setCodeOverride("");
+                  showToast({ message: "You joined this group", tone: "success" });
                   router.push(groupPagePath(group.inviteCode, "joined"));
                 })
                 .catch((caught: unknown) => {
-                  setJoinError(caught instanceof Error ? caught.message : "Could not join group.");
+                  const message = caught instanceof Error ? caught.message : "Could not join group.";
+                  setJoinError(message);
+                  showToast({ message, tone: "error" });
                   joiningRef.current = false;
                   setJoining(false);
                 });
@@ -234,13 +245,16 @@ export function GroupsView() {
                 {joinError}
               </p>
             )}
-            <button
+            <FieldActionButton
               type="submit"
+              variant="ghost"
+              className="mt-4 whitespace-nowrap px-5"
+              idleLabel="Join group"
+              pendingLabel="Joining…"
+              successLabel="Joined"
+              phase={joining ? "pending" : "idle"}
               disabled={joining}
-              className="btn-ghost mt-4 inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-full px-5 py-2 text-sm"
-            >
-              {joining ? "Joining…" : "Join group"}
-            </button>
+            />
           </form>
         </section>
 
