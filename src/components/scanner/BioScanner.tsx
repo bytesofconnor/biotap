@@ -332,7 +332,7 @@ export function BioScanner() {
         <div className="bio-scan-title-row mt-1">
           <h1>Bio-Scanner</h1>
           <Link
-            href="/atlas?view=lifelist"
+            href="/atlas?view=species&filter=seen"
             className="bio-scan-life-pill"
             data-testid="bio-scan-life-list"
             aria-label={`Life List · ${stampedCount} stamped →`}
@@ -635,7 +635,7 @@ export function BioScanner() {
                 <p className="mt-2 text-sm text-[var(--accent-emerald)]" data-testid="bio-scan-stamped">
                   Saved to your Life List.{" "}
                   <Link
-                    href="/atlas?view=lifelist"
+                    href="/atlas?view=species&filter=seen"
                     className="cursor-pointer underline decoration-[var(--accent-brass)] underline-offset-2"
                   >
                     Open Field Atlas

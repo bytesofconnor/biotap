@@ -92,19 +92,17 @@ export function SpecimenFlipCard({
     node.style.setProperty("--sheen-y", `${(py * 100).toFixed(1)}%`);
   };
 
-  const seenFlip = useRef(flipped);
+  const [renderedFlipped, setRenderedFlipped] = useState(flipped);
+  if (flipped !== renderedFlipped) {
+    setRenderedFlipped(flipped);
+    setAnimating(!reduced);
+  }
+
   useEffect(() => {
-    if (seenFlip.current === flipped) return;
-    seenFlip.current = flipped;
-    resetTilt();
-    if (reduced) {
-      setAnimating(false);
-      return;
-    }
-    setAnimating(true);
+    if (!animating) return;
     const timer = window.setTimeout(() => setAnimating(false), 340);
     return () => window.clearTimeout(timer);
-  }, [flipped, reduced, resetTilt]);
+  }, [animating]);
 
   const stamp = (type: LifeListSightingType) => {
     setPressedKind(type);
@@ -143,6 +141,9 @@ export function SpecimenFlipCard({
         data-stage={stage}
         data-realm={species.realm}
         data-rarity={card.rarity}
+        onTransitionEnd={(event) => {
+          if (event.target === event.currentTarget) setAnimating(false);
+        }}
       >
         <article
           className="specimen-flip-face"

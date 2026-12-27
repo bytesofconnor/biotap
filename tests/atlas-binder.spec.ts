@@ -44,17 +44,23 @@ async function assertFullBleedThumb(page: Page, speciesId: string) {
     const stageBox = stage.getBoundingClientRect();
     const imgBox = img.getBoundingClientRect();
     return {
-      stageW: stageBox.width,
-      stageH: stageBox.height,
-      imgW: imgBox.width,
-      imgH: imgBox.height,
+      stageLeft: stageBox.left,
+      stageTop: stageBox.top,
+      stageRight: stageBox.right,
+      stageBottom: stageBox.bottom,
+      imgLeft: imgBox.left,
+      imgTop: imgBox.top,
+      imgRight: imgBox.right,
+      imgBottom: imgBox.bottom,
       fit: getComputedStyle(img).objectFit,
     };
   });
   expect(metrics).toBeTruthy();
   expect(metrics!.fit).toBe("cover");
-  expect(Math.abs(metrics!.imgW - metrics!.stageW)).toBeLessThanOrEqual(1.5);
-  expect(Math.abs(metrics!.imgH - metrics!.stageH)).toBeLessThanOrEqual(1.5);
+  expect(metrics!.imgLeft).toBeLessThanOrEqual(metrics!.stageLeft + 1);
+  expect(metrics!.imgTop).toBeLessThanOrEqual(metrics!.stageTop + 1);
+  expect(metrics!.imgRight).toBeGreaterThanOrEqual(metrics!.stageRight - 1);
+  expect(metrics!.imgBottom).toBeGreaterThanOrEqual(metrics!.stageBottom - 1);
 }
 
 test.describe("Atlas binder and life list", () => {
@@ -63,7 +69,9 @@ test.describe("Atlas binder and life list", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/atlas");
     await expect(page.getByRole("heading", { name: "Field Atlas" })).toBeVisible();
-    await page.getByTestId("atlas-view-binder").click();
+    await expect(page.getByTestId("atlas-view-map")).toBeVisible();
+    await expect(page.getByTestId("atlas-view-species")).toBeVisible();
+    await page.getByTestId("atlas-view-species").click();
     await expect(page.getByTestId("atlas-binder-view")).toBeVisible();
     await expect(page.getByTestId("binder-card-snow-leopard")).toBeVisible();
     expect(await overflowWidth(page)).toBeLessThanOrEqual(1);
@@ -85,11 +93,16 @@ test.describe("Atlas binder and life list", () => {
     await page.getByTestId("specimen-flip-toggle-back").click();
     await expect(page.getByTestId("specimen-life-stamp")).toContainText("WILD");
     await page.getByTestId("specimen-card-close").click();
+    await page.setViewportSize({ width: 375, height: 812 });
+    expect(await overflowWidth(page)).toBeLessThanOrEqual(1);
+    await page.setViewportSize({ width: 390, height: 844 });
 
-    await page.getByTestId("atlas-view-life-list").click();
-    await expect(page.getByTestId("atlas-life-list-view")).toBeVisible();
+    await page.getByTestId("binder-filter-seen-in-real-life").click();
+    await expect(page.getByTestId("binder-filter-seen-in-real-life")).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("binder-card-snow-leopard")).toBeVisible();
     await expect(page.getByTestId("binder-card-snow-leopard")).toHaveAttribute("data-collected", "true");
+    await expect(page.getByTestId("binder-card-snow-leopard")).toHaveCSS("opacity", "1");
+    await expect(page.getByTestId("binder-card-snow-leopard").locator(".passport-seal")).toBeVisible();
     await expect(page.getByTestId("open-bio-scanner")).toHaveAttribute("href", "/scan");
     expect(await overflowWidth(page)).toBeLessThanOrEqual(1);
   });
@@ -97,7 +110,7 @@ test.describe("Atlas binder and life list", () => {
   test("binder view, card flip, and wild stamp stay usable on desktop", async ({ page }) => {
     await seed(page);
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/atlas?view=binder");
+    await page.goto("/atlas?view=species");
     await expect(page.getByTestId("atlas-binder-view")).toBeVisible();
     await expect(page.getByTestId("binder-card-snow-leopard")).toBeVisible();
     expect(await overflowWidth(page)).toBeLessThanOrEqual(1);
@@ -114,7 +127,7 @@ test.describe("Atlas binder and life list", () => {
   test("flipped specimen card back scrolls to Game Mastery on a phone", async ({ page }) => {
     await seed(page);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/atlas?view=binder");
+    await page.goto("/atlas?view=species");
     await page.getByTestId("binder-species-search").fill("Superb Lyrebird");
     await page.getByTestId("binder-card-superb-lyrebird").click();
     const card = page.getByTestId("specimen-flip-card");
@@ -166,7 +179,7 @@ test.describe("Atlas binder and life list", () => {
   test("binder thumbnails fill the media frame edge to edge", async ({ page }) => {
     await seed(page);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/atlas?view=binder");
+    await page.goto("/atlas?view=species");
     await expect(page.getByTestId("atlas-binder-view")).toBeVisible();
     for (const id of ["emperor-penguin", "snowy-owl", "bald-eagle", "atlantic-puffin"]) {
       await page.getByTestId("binder-species-search").fill("");
@@ -180,10 +193,57 @@ test.describe("Atlas binder and life list", () => {
     expect(await overflowWidth(page)).toBeLessThanOrEqual(1);
   });
 
-  test("jaguar 3D card keeps a single inset rotate badge", async ({ page }) => {
+  test("legacy binder and life-list links land on Species", async ({ page }) => {
     await seed(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/atlas?view=binder");
+    await expect(page.getByTestId("atlas-view-species")).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByTestId("atlas-binder-view")).toBeVisible();
+    await expect(page).toHaveURL(/\/atlas\?view=species$/);
+
+    await page.goto("/atlas?view=lifelist");
+    await expect(page.getByTestId("atlas-view-species")).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByTestId("binder-filter-seen-in-real-life")).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/\/atlas\?view=species&filter=seen/);
+
+    await page.goto("/atlas?view=life-list");
+    await expect(page.getByTestId("binder-filter-seen-in-real-life")).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/\/atlas\?view=species&filter=seen/);
+
+    await page.goto("/atlas?tab=life-list");
+    await expect(page.getByTestId("binder-filter-seen-in-real-life")).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/\/atlas\?view=species&filter=seen/);
+
+    await page.goto("/atlas?tab=binder");
+    await expect(page.getByTestId("atlas-view-species")).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveURL(/\/atlas\?view=species$/);
+
+    await page.goto("/atlas?view=species&filter=seen");
+    await expect(page.getByTestId("binder-filter-seen-in-real-life")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("binder-filter-seen-in-real-life")).toContainText("Seen IRL ·");
+    expect(await overflowWidth(page)).toBeLessThanOrEqual(1);
+  });
+
+  test("scan and profile Life List links open Species Seen IRL", async ({ page }) => {
+    await seed(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/scan");
+    await page.getByTestId("bio-scan-life-list").click();
+    await expect(page).toHaveURL(/\/atlas\?view=species&filter=seen/);
+    await expect(page.getByTestId("atlas-view-species")).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByTestId("binder-filter-seen-in-real-life")).toHaveAttribute("aria-pressed", "true");
+
+    await page.goto("/profile");
+    await page.getByTestId("profile-life-list-link").click();
+    await expect(page).toHaveURL(/\/atlas\?view=species&filter=seen/);
+    await expect(page.getByTestId("binder-filter-seen-in-real-life")).toHaveAttribute("aria-pressed", "true");
+    expect(await overflowWidth(page)).toBeLessThanOrEqual(1);
+  });
+
+  test("jaguar 3D card keeps a single inset rotate badge", async ({ page }) => {
+    await seed(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/atlas?view=species");
     await page.getByTestId("binder-species-search").fill("Jaguar");
     await page.getByTestId("binder-card-jaguar").click();
     await expect(page.getByTestId("specimen-flip-card")).toBeVisible();

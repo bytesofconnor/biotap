@@ -11,6 +11,10 @@
   padding: 0.15rem;
 }
 
+.specimen-flip-switch.w-full .specimen-flip-switch-btn {
+  flex: 1 1 0;
+}
+
 .specimen-flip-switch-btn {
   display: inline-flex;
   min-height: 2.75rem;
@@ -433,6 +437,27 @@
 .specimen-binder-card.is-collected {
   filter: none;
   opacity: 1;
+  border-color: rgba(229, 179, 92, 0.62);
+  box-shadow:
+    0 0 0 1px rgba(229, 179, 92, 0.28),
+    0 0 22px rgba(229, 179, 92, 0.12),
+    0 14px 30px rgba(0, 0, 0, 0.32);
+}
+
+.specimen-photo-indicator {
+  position: absolute;
+  left: 0.55rem;
+  top: 0.55rem;
+  z-index: 4;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 245, 240, 0.18);
+  background: rgba(8, 14, 12, 0.72);
+  padding: 0.18rem 0.45rem;
+  color: var(--ink-primary);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .specimen-binder-card.is-foil {

@@ -58,6 +58,11 @@ export function SpecimenBinderCard({ species, stage, lifeEntry, onOpen }: Props)
             decorative
           />
         ) : null}
+        {lifeEntry?.photoDataUrl ? (
+          <span className="specimen-photo-indicator" data-testid={`binder-photo-${species.id}`} aria-hidden="true">
+            Photo
+          </span>
+        ) : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
         <p className="flex items-center justify-between gap-2 text-[length:var(--text-2xs)] tracking-[0.1em] text-[var(--ink-muted)]">
