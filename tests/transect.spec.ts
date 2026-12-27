@@ -2,8 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 const VIEWPORTS = [
   { name: "360", width: 360, height: 800 },
+  { name: "375", width: 375, height: 812 },
   { name: "390", width: 390, height: 844 },
   { name: "768", width: 768, height: 1024 },
+  { name: "1280", width: 1280, height: 800 },
   { name: "1440", width: 1440, height: 900 },
 ] as const;
 
@@ -23,6 +25,24 @@ async function assertNoHorizontalOverflow(page: Page) {
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
   );
   expect(overflow).toBeFalsy();
+}
+
+function boxesOverlap(
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number },
+) {
+  return !(a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1);
+}
+
+async function assertInspectClearOfSpecimen(page: Page) {
+  const inspect = page.getByTestId("transect-inspect");
+  await expect(inspect).toBeVisible();
+  await expect(inspect).toHaveCSS("cursor", "pointer");
+  const inspectBox = await inspect.boundingBox();
+  const stageBox = await page.getByTestId("transect-specimen-stage").boundingBox();
+  expect(inspectBox, "Tap to inspect should be on screen").toBeTruthy();
+  expect(stageBox, "Specimen stage should be on screen").toBeTruthy();
+  expect(boxesOverlap(inspectBox!, stageBox!), "Tap to inspect must sit outside the specimen image").toBeFalsy();
 }
 
 async function assertNoClippedText(page: Page, testId: string) {
@@ -75,6 +95,10 @@ test.describe("Vertical Transect", () => {
       const mediaBox = await media.boundingBox();
       expect(mediaBox?.height ?? 0).toBeGreaterThan(220);
       expect(mediaBox?.width ?? 0).toBeGreaterThan(140);
+      await expect(media).toHaveAttribute("data-specimen-view", "3d");
+      await expect(page.getByTestId("transect-toggle-3d")).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByTestId("transect-toggle-photo")).toHaveAttribute("aria-pressed", "false");
+      await assertInspectClearOfSpecimen(page);
 
       await setTransectMeters(page, 3800);
       await expect(page.getByTestId("transect-readout")).toHaveText("+3,800 m · High Alpine");
@@ -151,5 +175,67 @@ test.describe("Vertical Transect", () => {
     await page.reload();
     await expect(page.getByTestId("transect-summary")).toBeVisible();
     await expect(page.getByTestId("transect-total")).toContainText("/500");
+  });
+
+  test("daily rounds default to uncropped 3D and keep Photo as a secondary toggle", async ({ page }) => {
+    await seedFresh(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/transect");
+    await expect(page.getByTestId("transect-game")).toBeVisible();
+    await expect(page.getByTestId("transect-species-card")).toHaveAttribute("data-specimen-view", "3d");
+    await expect(page.getByTestId("transect-toggle-3d")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("specimen-3d-host")).toBeVisible();
+    await expect(page.getByTestId("specimen-3d-canvas")).toBeVisible({ timeout: 30_000 });
+    await assertInspectClearOfSpecimen(page);
+
+    await page.getByTestId("transect-toggle-photo").click();
+    await expect(page.getByTestId("transect-species-card")).toHaveAttribute("data-specimen-view", "photo");
+    await expect(page.getByTestId("transect-toggle-photo")).toHaveAttribute("aria-pressed", "true");
+    const photo = page.getByTestId("transect-photo-plate");
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveCSS("object-fit", "contain");
+    await expect(photo).toHaveAttribute("data-photo-fit", "contain");
+    await assertInspectClearOfSpecimen(page);
+
+    await page.getByTestId("transect-lock").click();
+    await page.getByTestId("transect-next").click();
+    await expect(page.getByTestId("transect-species-card")).toHaveAttribute("data-specimen-view", "3d");
+    await expect(page.getByTestId("transect-toggle-3d")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("transect-toggle-photo")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("practice non-3D specimens render an uncropped photo with inspect off the animal", async ({ page }) => {
+    await seedFresh(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/transect?mode=practice");
+    await expect(page.getByTestId("transect-game")).toBeVisible();
+
+    for (let round = 0; round < 5; round++) {
+      const view = await page.getByTestId("transect-species-card").getAttribute("data-specimen-view");
+      if (view === "photo") break;
+      await page.getByTestId("transect-lock").click();
+      if (round < 4) await page.getByTestId("transect-next").click();
+    }
+
+    await expect(page.getByTestId("transect-species-card")).toHaveAttribute("data-specimen-view", "photo");
+    await expect(page.getByTestId("transect-view-toggle")).toHaveCount(0);
+    const photo = page.getByTestId("transect-photo-plate");
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveCSS("object-fit", "contain");
+    await expect(photo).toHaveAttribute("data-photo-fit", "contain");
+    await assertInspectClearOfSpecimen(page);
+    await expect(page.locator("[data-testid='transect-species-card'] img")).toHaveCSS("object-fit", "contain");
+  });
+
+  test("desktop daily transect keeps 3D default and inspect off the specimen", async ({ page }) => {
+    await seedFresh(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/transect");
+    await expect(page.getByTestId("transect-game")).toBeVisible();
+    await expect(page.getByTestId("transect-species-card")).toHaveAttribute("data-specimen-view", "3d");
+    await expect(page.getByTestId("specimen-3d-canvas")).toBeVisible({ timeout: 30_000 });
+    await assertInspectClearOfSpecimen(page);
+    await assertNoHorizontalOverflow(page);
+    await assertNoClippedText(page, "transect-game");
   });
 });
