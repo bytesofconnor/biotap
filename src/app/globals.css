@@ -1383,6 +1383,69 @@ main.page-shell:has(.cousins-page) {
   }
 }
 
+.sign-out-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(229, 179, 92, 0.16), transparent 34%),
+    rgba(6, 12, 10, 0.94);
+  color: var(--ink-primary);
+  animation: sign-out-fade 320ms var(--ease-calm) both;
+}
+
+.sign-out-transition-seal {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 179, 92, 0.45);
+  background: rgba(13, 21, 18, 0.92);
+  box-shadow: 0 0 0 8px rgba(229, 179, 92, 0.08);
+  animation: sign-out-seal 360ms var(--ease-calm) both;
+}
+
+.sign-out-transition-copy {
+  margin: 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+  color: #f3ead7;
+}
+
+@keyframes sign-out-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sign-out-seal {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign-out-transition,
+  .sign-out-transition-seal {
+    animation: none;
+  }
+}
+
 @media (min-width: 768px) {
   .connections-tile {
     min-height: 7.75rem;

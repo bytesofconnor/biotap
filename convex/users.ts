@@ -149,6 +149,19 @@ export const cloudSnapshot = query({
           mode: dailyMode,
           totalScore: v.number(),
           roundScores: v.array(v.number()),
+          roundGuesses: v.optional(
+            v.array(
+              v.object({
+                lng: v.number(),
+                lat: v.number(),
+                distanceKm: v.number(),
+                speciesId: v.optional(v.string()),
+                instinctCorrect: v.optional(v.boolean()),
+                points: v.optional(v.number()),
+                percent: v.optional(v.number()),
+              }),
+            ),
+          ),
           completedAt: v.string(),
           source: v.union(v.literal("official"), v.literal("archive")),
         }),
@@ -202,6 +215,7 @@ export const cloudSnapshot = query({
         mode: row.mode,
         totalScore: row.totalScore,
         roundScores: row.roundScores,
+        roundGuesses: row.roundGuesses,
         completedAt: row.completedAt,
         source: row.source ?? "official",
       })),
@@ -214,6 +228,44 @@ export const cloudSnapshot = query({
         mistakes: row.mistakes,
         completedAt: row.completedAt,
       })),
+    };
+  },
+});
+
+export const accountDossier = query({
+  args: {},
+  returns: v.union(
+    v.null(),
+    v.object({
+      displayName: v.string(),
+      bio: v.string(),
+      homeRealm: v.string(),
+      favoriteTaxon: v.string(),
+      avatarEmblem: v.string(),
+      avatarColor: v.string(),
+      avatarMode: v.string(),
+      signatureSpeciesId: v.string(),
+    }),
+  ),
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+    const user = await ctx.db.get("users", userId);
+    if (!user) return null;
+    const profiles = await ctx.db
+      .query("playerProfiles")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .take(1);
+    const profile = profiles[0];
+    return {
+      displayName: profile?.displayName || publicDisplayName(user, userId),
+      bio: profile?.bio ?? "",
+      homeRealm: profile?.homeRealm ?? "",
+      favoriteTaxon: profile?.favoriteTaxon ?? "",
+      avatarEmblem: profile?.avatarEmblem ?? "compass",
+      avatarColor: profile?.avatarColor ?? "brass",
+      avatarMode: profile?.avatarMode ?? "species",
+      signatureSpeciesId: profile?.signatureSpeciesId ?? "snow-leopard",
     };
   },
 });
