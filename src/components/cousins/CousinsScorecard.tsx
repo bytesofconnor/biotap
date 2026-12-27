@@ -94,7 +94,7 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
           );
         })}
       </ol>
-      <div data-testid="cousins-share-grid" className="mt-4 flex items-center gap-1.5" aria-label="Spoiler-free round results">
+      <div data-testid="cousins-share-grid" className="mt-4 flex items-center gap-1.5" role="img" aria-label="Spoiler-free round results">
         {guesses.map((guess, index) => (
           <span
             key={`${guess.pairId}-share-${index}`}
@@ -125,7 +125,7 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
         <button
           type="button"
           data-testid="cousins-copy"
-          aria-label={copied ? "Copied" : "Copy Cousins or Twins score"}
+          aria-label={copied ? "Copied!" : "Copy score"}
           className="inline-flex min-h-12 cursor-pointer items-center rounded-full border border-[#e6a84c]/50 px-4 py-2 text-sm text-[#e6a84c]"
           onClick={() => void copy()}
         >
@@ -134,7 +134,7 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
         <button
           type="button"
           data-testid="cousins-practice"
-          aria-label="Play a practice face-off"
+          aria-label="Practice replay"
           className="inline-flex min-h-12 cursor-pointer items-center rounded-full border border-white/15 px-4 py-2 text-sm"
           onClick={onPractice}
         >

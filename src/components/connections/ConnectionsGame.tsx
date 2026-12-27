@@ -283,7 +283,7 @@ export function ConnectionsGame() {
 
         <div className="mb-1.5 flex items-center justify-between gap-3 text-sm text-[var(--ink-secondary)]">
           <p data-testid="connections-mistakes">Mistakes remaining</p>
-          <div className="flex items-center gap-1.5" aria-label={`${mistakesLeft} mistakes remaining`}>
+          <div className="flex items-center gap-1.5" role="img" aria-label={`${mistakesLeft} mistakes remaining`}>
             {Array.from({ length: CONNECTIONS_MAX_MISTAKES }, (_, index) => (
               <span
                 key={index}
@@ -432,7 +432,11 @@ export function ConnectionsGame() {
               <button
                 type="button"
                 data-testid="connections-submit"
-                aria-label={selectedCount === 4 ? "Submit four selected species" : `Select ${4 - selectedCount} more species`}
+                aria-label={
+                  selectedCount === 4
+                    ? "Submit four selected species"
+                    : `Pick ${4 - selectedCount}, select ${4 - selectedCount} more species`
+                }
                 onClick={submitGuess}
                 disabled={selectedCount !== 4 || submittedKey === selectedKey}
                 className="btn-primary inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-2 text-sm disabled:cursor-not-allowed"

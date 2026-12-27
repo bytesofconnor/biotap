@@ -367,21 +367,21 @@ function CousinsGameReady() {
           <button
             type="button"
             data-testid="cousins-choice-cousins"
-            aria-label="Cousins, shared ancestor"
             className="cousins-choice inline-flex h-[3.75rem] min-h-12 cursor-pointer flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] px-2 text-center text-[var(--ink-primary)]"
             onClick={() => choose("cousins")}
           >
             <span className="text-sm font-semibold leading-none">Cousins</span>
+            {" "}
             <span className="mt-1 text-[11px] font-medium leading-none text-[var(--ink-secondary)]">Shared ancestor</span>
           </button>
           <button
             type="button"
             data-testid="cousins-choice-twins"
-            aria-label="Twins, lookalike evolution"
             className="cousins-choice inline-flex h-[3.75rem] min-h-12 cursor-pointer flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] px-2 text-center text-[var(--ink-primary)]"
             onClick={() => choose("twins")}
           >
             <span className="text-sm font-semibold leading-none">Twins</span>
+            {" "}
             <span className="mt-1 text-[11px] font-medium leading-none text-[var(--ink-secondary)]">Lookalike evolution</span>
           </button>
         </div>
@@ -419,7 +419,7 @@ function CousinsGameReady() {
           <button
             type="button"
             data-testid="cousins-next"
-            aria-label={index + 1 >= roundCount ? "See face-off scorecard" : "Next matchup"}
+            aria-label={index + 1 >= roundCount ? "See scorecard" : "Next Matchup →"}
             className="mt-4 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408] sm:w-auto"
             onClick={nextMatchup}
           >
