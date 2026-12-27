@@ -24,6 +24,8 @@ async function seedFresh(page: Page) {
       }),
     );
     window.localStorage.removeItem("biotap:v1:cousinsRuns");
+    window.localStorage.removeItem("biotap:v1:cousinsProgress");
+    window.localStorage.setItem("biotap:v1:cousinsRulesSeen", "1");
   });
 }
 

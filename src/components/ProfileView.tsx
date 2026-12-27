@@ -30,6 +30,7 @@ import {
 import { fetchModeRunHistory, type ModeRunHistoryRow } from "@/lib/convexModeRuns";
 import { TRANSECT_RUN_MAX, TRANSECT_STORAGE_KEY, type TransectRun } from "@/domain/transect";
 import { listTransectDailyRuns } from "@/lib/transectStorage";
+import { CONNECTIONS_STORAGE_KEY, readConnectionsStore, type ConnectionsRun } from "@/lib/connectionsStorage";
 
 const EYEBROW =
   "text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] uppercase text-[var(--ink-muted)]";
@@ -67,6 +68,20 @@ function readDailyTransectSnapshot(): TransectRun[] {
   return cachedDailyTransect;
 }
 
+const EMPTY_CONNECTIONS: ConnectionsRun[] = [];
+let cachedConnectionsRaw: string | null = null;
+let cachedDailyConnections: ConnectionsRun[] = EMPTY_CONNECTIONS;
+
+function readDailyConnectionsSnapshot(): ConnectionsRun[] {
+  const raw = window.localStorage.getItem(CONNECTIONS_STORAGE_KEY);
+  if (raw === cachedConnectionsRaw) return cachedDailyConnections;
+  cachedConnectionsRaw = raw;
+  cachedDailyConnections = Object.values(readConnectionsStore().runs).filter(
+    (run) => run.status === "won" || run.status === "lost",
+  );
+  return cachedDailyConnections;
+}
+
 function formatCount(value: number): string {
   return value.toLocaleString("en-US");
 }
@@ -101,6 +116,7 @@ export function ProfileView() {
   const { showToast } = useFieldToast();
   const cousinsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyCousinsSnapshot, () => EMPTY_COUSINS);
   const transectRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyTransectSnapshot, () => EMPTY_TRANSECT);
+  const connectionsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyConnectionsSnapshot, () => EMPTY_CONNECTIONS);
   const [syncedModeRuns, setSyncedModeRuns] = useState<ModeRunHistoryRow[]>([]);
 
   useEffect(() => {
@@ -526,15 +542,24 @@ export function ProfileView() {
         <section className="topo-card rounded-[24px] p-4" data-testid="profile-field-modes">
           <h2 className="font-serif text-[length:var(--text-lg)]">Field modes</h2>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Cousins or Twins and Vertical Transect stay on this device first, then sync when the live field log is reachable.
+            BioConnections, Cousins or Twins, and Vertical Transect stay on this device first, then sync when the live field log is reachable.
           </p>
-          {cousinsRuns.length === 0 && transectRuns.length === 0 && syncedModeRuns.length === 0 ? (
+          {cousinsRuns.length === 0 && transectRuns.length === 0 && connectionsRuns.length === 0 && syncedModeRuns.length === 0 ? (
             <p className="mt-3 text-sm text-[var(--ink-secondary)]">No field-mode finishes yet</p>
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5">
               {(syncedModeRuns.length > 0
                 ? syncedModeRuns
                 : [
+                    ...connectionsRuns.map((run) => ({
+                      mode: "connections" as const,
+                      dateKey: run.date,
+                      score: run.status === "won" ? 4 : run.solvedGroupIds.length,
+                      maxScore: 4,
+                      perfectCount: run.status === "won" && run.mistakes === 0 ? 1 : 0,
+                      mistakes: run.mistakes,
+                      completedAt: run.completedAt ?? `${run.date}T00:00:00.000Z`,
+                    })),
                     ...cousinsRuns.map((run) => ({
                       mode: "cousins" as const,
                       dateKey: run.date,
@@ -562,7 +587,7 @@ export function ProfileView() {
                     className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-1.5 text-sm"
                   >
                     <span className="tnum truncate text-[var(--ink-secondary)]">
-                      {run.dateKey} · {run.mode === "transect" ? "Vertical Transect" : "Cousins or Twins"}
+                      {run.dateKey} · {run.mode === "transect" ? "Vertical Transect" : run.mode === "connections" ? "BioConnections" : "Cousins or Twins"}
                       {syncedModeRuns.length > 0 ? " · synced" : ""}
                     </span>
                     <span className="tnum shrink-0 font-semibold text-[var(--accent-emerald)]">

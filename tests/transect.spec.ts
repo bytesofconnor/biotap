@@ -11,6 +11,7 @@ async function seedFresh(page: Page) {
     window.localStorage.setItem("biotap:v1:tutorialDone", "1");
     if (!window.sessionStorage.getItem("biotap:transect-seeded")) {
       window.localStorage.removeItem("biotap:v1:transect");
+      window.localStorage.removeItem("biotap:v1:transectProgress");
       window.sessionStorage.setItem("biotap:transect-seeded", "1");
     }
   });
@@ -104,6 +105,7 @@ test.describe("Vertical Transect", () => {
     await seedFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/transect");
+    await page.evaluate(() => window.localStorage.removeItem("biotap:v1:transectProgress"));
     for (let round = 0; round < 5; round++) {
       await page.getByTestId("transect-slider").fill(String(round * 400 - 800));
       await page.getByTestId("transect-lock").click();

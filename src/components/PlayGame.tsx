@@ -1700,7 +1700,7 @@ function PlayGameReady(props: Props) {
                 onContinue={() => {
                   setBeat2Open(false);
                 }}
-                continueLabel="Continue →"
+                continueLabel="See pin reveal →"
               />
             </div>
           )}
@@ -1962,7 +1962,7 @@ function PlayGameReady(props: Props) {
             onChoose={(driverId) => recordWhyHereOutcome(gradeWhyHereChoice(whyHereRound, driverId))}
             onSkip={() => closeWhyHereBeat("skipped")}
             onContinue={() => setBeat2Open(false)}
-            continueLabel="Continue →"
+            continueLabel="See pin reveal →"
           />
         </div>
       )}

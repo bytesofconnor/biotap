@@ -1,8 +1,21 @@
 import {
   TRANSECT_STORAGE_KEY,
+  type TransectGuess,
   type TransectMode,
   type TransectRun,
 } from "@/domain/transect";
+
+export const TRANSECT_PROGRESS_KEY = "biotap:v1:transectProgress";
+
+export type TransectProgress = {
+  date: string;
+  mode: TransectMode;
+  speciesIds: string[];
+  guesses: TransectGuess[];
+  roundIndex: number;
+  meters: number;
+  locked: boolean;
+};
 
 type TransectStore = {
   daily: Record<string, TransectRun>;
@@ -51,14 +64,58 @@ export function writeTransectRun(run: TransectRun) {
     store.daily[run.date] = run;
   }
   writeStore(store);
+  clearTransectProgress();
 }
 
 export function clearPracticeTransect() {
   const store = readStore();
   store.practice = null;
   writeStore(store);
+  const progress = readTransectProgress();
+  if (progress?.mode === "practice") clearTransectProgress();
 }
 
 export function listTransectDailyRuns(): TransectRun[] {
   return Object.values(readStore().daily).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function readTransectProgress(): TransectProgress | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(TRANSECT_PROGRESS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as TransectProgress;
+    if (!parsed || typeof parsed.date !== "string" || !Array.isArray(parsed.guesses) || !Array.isArray(parsed.speciesIds)) {
+      return null;
+    }
+    return {
+      date: parsed.date,
+      mode: parsed.mode === "practice" ? "practice" : "daily",
+      speciesIds: parsed.speciesIds,
+      guesses: parsed.guesses,
+      roundIndex: Math.max(0, Number(parsed.roundIndex) || 0),
+      meters: Number(parsed.meters) || 0,
+      locked: Boolean(parsed.locked),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function writeTransectProgress(progress: TransectProgress): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(TRANSECT_PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    // Quota errors must not crash an in-progress transect.
+  }
+}
+
+export function clearTransectProgress(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(TRANSECT_PROGRESS_KEY);
+  } catch {
+    // Ignore storage failures while leaving a finished transect.
+  }
 }

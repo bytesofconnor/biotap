@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { FieldActionButton } from "@/components/field/FieldActionButton";
 import { useFieldToast } from "@/components/field/fieldToast";
+import { NextDailyMode } from "@/components/NextDailyMode";
 import { GoogleSignInCard } from "@/components/GoogleSignInCard";
 import { NaturalistRankCrest } from "@/components/art/BioTapIcons";
 import { artRankId } from "@/components/art/artIds";
@@ -352,6 +353,15 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
           <Link href="/play?mode=birds" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
             Play Birds Mode
           </Link>
+        </div>
+        {(result.mode === "daily" || result.mode === "archive") && !practiceReplay ? (
+          <NextDailyMode
+            href="/connections"
+            title="BioConnections"
+            detail="Sort sixteen species into four nature groups while today’s grid is live."
+          />
+        ) : null}
+        <div className="mt-5 flex flex-wrap gap-2">
           <Link href="/atlas" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 py-2 text-sm">
             Explore Field Atlas
           </Link>
