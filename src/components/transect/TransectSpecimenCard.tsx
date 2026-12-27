@@ -69,10 +69,12 @@ export function TransectSpecimenCard({ species, habitatClue }: Props) {
   const [inspecting, setInspecting] = useState(false);
   const [view, setView] = useState<TransectSpecimenView>(() => defaultTransectView(species));
   const [viewSpeciesId, setViewSpeciesId] = useState(species.id);
+  const [modelReady, setModelReady] = useState(false);
   if (viewSpeciesId !== species.id) {
     setViewSpeciesId(species.id);
     setInspecting(false);
     setView(defaultTransectView(species));
+    setModelReady(false);
   }
 
   const show3d = view === "3d" && Boolean(modelUrl);
@@ -96,9 +98,32 @@ export function TransectSpecimenCard({ species, habitatClue }: Props) {
             background: "radial-gradient(circle at 50% 28%, rgba(242, 214, 150, 0.22) 0%, rgba(12, 22, 18, 0) 58%)",
           }}
         />
+        {show3d && !modelReady ? (
+          <div
+            data-testid="transect-3d-loading"
+            className="pointer-events-none absolute inset-x-0 bottom-3 z-[4] flex justify-center"
+            role="status"
+            aria-live="polite"
+          >
+            <span className="inline-flex items-center gap-2 rounded-full bg-black/55 px-2.5 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent-brass)] motion-safe:animate-pulse" />
+              Loading specimen
+            </span>
+          </div>
+        ) : null}
+        {show3d && !modelReady ? (
+          <div className="absolute inset-0">
+            <FieldPlateImage
+              key={`${species.id}-loading-photo`}
+              src={photoSrc}
+              alt={species.commonName}
+              speciesId={species.id}
+              cutout={false}
+            />
+          </div>
+        ) : null}
         {show3d && modelUrl ? (
           <LazySpecimenViewer3D
-            key={species.id}
             speciesId={species.id}
             modelUrl={modelUrl}
             photoUrl={photoSrc}
@@ -109,6 +134,8 @@ export function TransectSpecimenCard({ species, habitatClue }: Props) {
             hideInspectBadge
             fill
             pageScroll={!inspecting}
+            onUnavailable={() => setView("photo")}
+            onReady={() => setModelReady(true)}
           />
         ) : (
           <button
@@ -175,7 +202,10 @@ export function TransectSpecimenCard({ species, habitatClue }: Props) {
               className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full px-2 text-sm ${
                 view === togglePrimary ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
               }`}
-              onClick={() => setView(togglePrimary)}
+              onClick={() => {
+                setView(togglePrimary);
+                setModelReady(false);
+              }}
             >
               {togglePrimary === "3d" ? "3D" : "Plate"}
             </button>

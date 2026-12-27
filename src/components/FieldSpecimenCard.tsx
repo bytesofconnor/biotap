@@ -193,6 +193,7 @@ export function FieldSpecimenCard({
               onInspect={onInspectPhoto}
               hideInspectBadge={hideInspectBadge}
               fill={stacked}
+              onUnavailable={() => setPrefer3d(false)}
             />
           ) : (
             <button

@@ -25,7 +25,9 @@ import {
   type TransectRun,
 } from "@/domain/transect";
 import { fetchModeDailyStanding, persistModeRunRemote } from "@/lib/convexModeRuns";
-import { safeImageSrc, safeModelSrc } from "@/lib/safeUrl";
+import { safeImageSrc } from "@/lib/safeUrl";
+import { prefetchSpecimenViewer } from "@/lib/prefetchSpecimenViewer";
+import { prefetchSpecimenModel, prefetchUpcomingSpecimenModels } from "@/lib/specimenModelCache";
 import { transectResultShareCardPath } from "@/lib/shareCardParams";
 import {
   clearPracticeTransect,
@@ -80,12 +82,7 @@ function preloadSpeciesMedia(speciesId: string) {
     image.referrerPolicy = "no-referrer";
     image.src = photo;
   }
-  const model = species.media.model3dUrl ? safeModelSrc(species.media.model3dUrl) : null;
-  if (model) void fetch(model, { cache: "force-cache" }).catch(() => undefined);
-}
-
-function disposeTransectSpecimen() {
-  void import("@/components/SpecimenViewer3D").then((mod) => mod.disposeSpecimenSession()).catch(() => undefined);
+  void prefetchSpecimenModel(species.media.model3dUrl)?.catch(() => undefined);
 }
 
 export function TransectGame(props: Props) {
@@ -210,7 +207,6 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     if (!locked) return;
     if (roundIndex >= puzzle.rounds.length - 1) return;
     const nextIndex = roundIndex + 1;
-    disposeTransectSpecimen();
     setRoundIndex(nextIndex);
     setMeters(0);
     setLocked(false);
@@ -221,7 +217,6 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
   const startPractice = () => {
     clearPracticeTransect();
     clearTransectProgress();
-    disposeTransectSpecimen();
     setPracticeSeed(`${Date.now()}`);
     setFinishedRun(null);
     setShowSummary(false);
@@ -247,17 +242,17 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
   }, [complete, date, finishedRun, guesses, locked, meters, mode, roundIndex, speciesKey]);
 
   useEffect(() => {
-    const next = puzzle.rounds[roundIndex + 1];
-    if (!next) return;
-    const timer = window.setTimeout(() => preloadSpeciesMedia(next.speciesId), 240);
+    prefetchSpecimenViewer();
+    const urls = puzzle.rounds.map((item) => getSpecies(item.speciesId).media.model3dUrl);
+    preloadSpeciesMedia(puzzle.rounds[roundIndex]?.speciesId ?? puzzle.rounds[0]!.speciesId);
+    prefetchUpcomingSpecimenModels(urls, roundIndex);
+    const timer = window.setTimeout(() => {
+      for (const upcoming of puzzle.rounds.slice(roundIndex + 1, roundIndex + 3)) {
+        preloadSpeciesMedia(upcoming.speciesId);
+      }
+    }, 180);
     return () => window.clearTimeout(timer);
   }, [puzzle.rounds, roundIndex]);
-
-  useEffect(() => {
-    return () => {
-      disposeTransectSpecimen();
-    };
-  }, [round.speciesId]);
 
   useEffect(() => {
     if (!showSummary || mode !== "daily" || !finishedRun) return;
