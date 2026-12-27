@@ -1,10 +1,11 @@
 import { rankForScore } from "@/domain/ranks";
 import { scoreTone } from "@/domain/scoring";
 import type { GameMode, RunResult } from "@/domain/types";
-import { formatInstinctSeal } from "@/domain/whyHereQuiz";
+import { instinctSealFromGuesses } from "@/domain/whyHereQuiz";
+import { formatShareKm, shareDotForDistance } from "@/lib/shareDistance";
+import { LIVE_SITE_ORIGIN, resolvePublicSiteOrigin } from "@/lib/siteUrl";
 
-/** Live production origin used when a share is formatted off-window. */
-export const LIVE_SITE_ORIGIN = "https://biotap-zeta.vercel.app";
+export { LIVE_SITE_ORIGIN };
 
 export type ShareTextOptions = {
   streak?: number;
@@ -14,7 +15,7 @@ export type ShareTextOptions = {
 
 export function resolveShareOrigin(origin?: string): string {
   const raw = origin?.trim() || (typeof window !== "undefined" ? window.location.origin : "") || LIVE_SITE_ORIGIN;
-  return raw.replace(/\/$/, "");
+  return resolvePublicSiteOrigin(raw);
 }
 
 export function playSharePath(mode: GameMode, date?: string): string {
@@ -44,19 +45,35 @@ export function shareGridForPercents(percents: number[]): string {
   return percents.map(shareSquareForPercent).join("");
 }
 
-function runShareHeader(
-  result: Pick<RunResult, "mode" | "puzzleNumber" | "totalScore" | "maxScore" | "guesses">,
-): string {
-  const score = `${result.totalScore}/${result.maxScore}`;
-  const instinct = formatInstinctSeal(result.guesses);
-  const instinctBit = instinct ? ` · ${instinct}` : "";
-  if (result.mode === "birds") return `BioTap Birds #${result.puzzleNumber} · ${score}${instinctBit}`;
-  if (result.mode === "archive") return `BioTap Archive #${result.puzzleNumber} · ${score}${instinctBit}`;
-  return `BioTap #${result.puzzleNumber} · ${score}${instinctBit}`;
+function runShareModeLabel(mode: GameMode): string {
+  if (mode === "birds") return "BIRDS";
+  if (mode === "archive") return "ARCHIVE";
+  return "DAILY";
+}
+
+function formatScorePair(score: number, maxScore: number): string {
+  return `${score.toLocaleString("en-US")} / ${maxScore.toLocaleString("en-US")}`;
+}
+
+function instinctCaption(guesses: RunResult["guesses"]): string | null {
+  const seal = instinctSealFromGuesses(guesses);
+  if (!seal.played) return null;
+  return `Instinct ${seal.correct}/${seal.total}`;
+}
+
+function distanceTelemetryRows(guesses: RunResult["guesses"]): string[] {
+  const bits = guesses.map((guess) => {
+    const km = Number.isFinite(guess.distanceKm) ? guess.distanceKm : 0;
+    return `${shareDotForDistance(km, guess.insideRange)} ${formatShareKm(km)}`;
+  });
+  if (bits.length <= 3) return [bits.join("  ")];
+  return [bits.slice(0, 3).join("  "), bits.slice(3).join("  ")];
 }
 
 function streakRankLine(streak: number | undefined, rankTitle: string): string {
-  if (typeof streak === "number" && streak > 0) return `Streak ${streak} · ${rankTitle}`;
+  if (typeof streak === "number" && streak > 0) {
+    return `${rankTitle} · ${streak}-day streak`;
+  }
   return rankTitle;
 }
 
@@ -65,11 +82,16 @@ export function formatRunShareText(
   options: ShareTextOptions = {},
 ): string {
   const rankTitle = options.rankTitle ?? rankForScore(result.totalScore).title;
-  const grid = shareGridForPercents(result.guesses.map((guess) => guess.percent));
+  const instinct = instinctCaption(result.guesses);
+  const scoreLine = instinct
+    ? `${formatScorePair(result.totalScore, result.maxScore)} · ${instinct}`
+    : formatScorePair(result.totalScore, result.maxScore);
   return [
-    runShareHeader(result),
-    grid,
+    `BIOTAP · ${runShareModeLabel(result.mode)} #${result.puzzleNumber}`,
+    scoreLine,
+    ...distanceTelemetryRows(result.guesses),
     streakRankLine(options.streak, rankTitle),
+    "Can you read the planet better?",
     playShareUrl(result.mode, result.date, options.origin),
   ].join("\n");
 }
@@ -86,14 +108,14 @@ export function formatProfileShareText(input: {
   origin?: string;
 }): string {
   return [
-    "BioTap Field Naturalist",
+    "BIOTAP · FIELD DOSSIER",
     input.displayName,
     `Rank: ${input.rankTitle}`,
     `Streak: ${input.currentStreak} (best ${input.longestStreak})`,
     `Best Daily: ${input.bestDaily}`,
     `Species: ${input.speciesFound} / ${input.speciesTotal}`,
     `Strongest realm: ${input.strongestRealm}`,
-    playShareUrl("daily", undefined, input.origin),
+    `${resolveShareOrigin(input.origin)}/play`,
   ].join("\n");
 }
 

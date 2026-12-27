@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { FieldActionButton } from "@/components/field/FieldActionButton";
-import { useFieldToast } from "@/components/field/fieldToast";
 import { NextDailyMode } from "@/components/NextDailyMode";
+import { ShareArtifactSheet } from "@/components/ShareArtifactSheet";
 import { EarthColumn } from "@/components/transect/EarthColumn";
 import { TransectSpecimenCard } from "@/components/transect/TransectSpecimenCard";
 import styles from "@/components/transect/transect.module.css";
@@ -27,7 +26,7 @@ import {
 } from "@/domain/transect";
 import { fetchModeDailyStanding, persistModeRunRemote } from "@/lib/convexModeRuns";
 import { safeImageSrc, safeModelSrc } from "@/lib/safeUrl";
-import { sharePlainText } from "@/lib/shareText";
+import { transectResultShareCardPath } from "@/lib/shareCardParams";
 import {
   clearPracticeTransect,
   clearTransectProgress,
@@ -102,7 +101,6 @@ export function TransectGame(props: Props) {
 }
 
 function TransectGameReady({ dateParam, modeParam }: Props) {
-  const { showToast } = useFieldToast();
   const today = todayIso();
   const date = dateParam && isIsoDate(dateParam) ? dateParam : today;
   const mode = resolveMode(modeParam);
@@ -122,7 +120,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
   const [guesses, setGuesses] = useState<TransectGuess[]>(() => restored?.guesses ?? progress?.guesses ?? []);
   const [finishedRun, setFinishedRun] = useState<TransectRun | null>(() => restored);
   const [showSummary, setShowSummary] = useState(() => Boolean(restored));
-  const [shareState, setShareState] = useState<"idle" | "copied" | "shared">("idle");
+  const [shareOpen, setShareOpen] = useState(false);
   const [prefer3d, setPrefer3d] = useState(true);
   const [percentileCopy, setPercentileCopy] = useState<string | null>(null);
   const [sessionKey, setSessionKey] = useState(speciesKey);
@@ -138,7 +136,7 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     setGuesses(nextRestored?.guesses ?? nextProgress?.guesses ?? []);
     setFinishedRun(nextRestored);
     setShowSummary(Boolean(nextRestored));
-    setShareState("idle");
+    setShareOpen(false);
     setPrefer3d(true);
     setPercentileCopy(null);
   }
@@ -276,19 +274,9 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
     };
   }, [date, finishedRun, mode, showSummary]);
 
-  const shareRun = async () => {
-    const run = finishedRun;
-    if (!run) return;
-    const text = formatTransectShareText(run, window.location.origin);
-    const outcome = await sharePlainText(text);
-    if (outcome === "copied") {
-      setShareState("copied");
-      showToast({ message: "Results copied", tone: "copy" });
-    }
-    if (outcome === "shared") {
-      setShareState("shared");
-      showToast({ message: "Results shared", tone: "success" });
-    }
+  const shareRun = () => {
+    if (!finishedRun) return;
+    setShareOpen(true);
   };
 
   if (complete && finishedRun && showSummary) {
@@ -330,12 +318,31 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
           })}
         </ol>
         <div className="flex flex-wrap gap-2">
-          <FieldActionButton
+          <button
+            type="button"
             data-testid="transect-share"
-            idleLabel={shareState === "copied" ? "Copied share text" : shareState === "shared" ? "Shared" : "Share score"}
-            pendingLabel="Sharing…"
-            successLabel={shareState === "shared" ? "Shared" : "Copied share text"}
-            onAction={shareRun}
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+            onClick={shareRun}
+          >
+            Share score
+          </button>
+          <ShareArtifactSheet
+            open={shareOpen}
+            onClose={() => setShareOpen(false)}
+            imageUrl={transectResultShareCardPath({
+              puzzleNumber: finishedRun.puzzleNumber,
+              practice: mode === "practice",
+              score: finishedRun.totalScore,
+              maxScore: TRANSECT_RUN_MAX,
+              scores: finishedRun.guesses.map((guess) => guess.score),
+              hits: finishedRun.guesses.map((guess) => guess.insideBand),
+              deltas: finishedRun.guesses.map((guess) => guess.distanceMeters),
+              origin: typeof window === "undefined" ? undefined : window.location.origin,
+            })}
+            filename={`biotap-transect-${finishedRun.puzzleNumber || "practice"}.png`}
+            shareTitle={mode === "practice" ? "BioTap Transect Practice" : `BioTap Transect #${finishedRun.puzzleNumber}`}
+            shareText={formatTransectShareText(finishedRun, typeof window === "undefined" ? undefined : window.location.origin)}
+            heading="Share Transect dispatch"
           />
           {mode === "daily" ? (
             <Link

@@ -21,15 +21,6 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("@/lib/shareCard", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/shareCard")>("@/lib/shareCard");
-  return {
-    ...actual,
-    renderShareCardPng: vi.fn(async () => new Blob(["png-bytes".repeat(2000)], { type: "image/png" })),
-    downloadShareCard: vi.fn(),
-  };
-});
-
 function sampleResult(): RunResult {
   const ids = SPECIES_CATALOG.slice(0, 5).map((species) => species.id);
   const percents = [100, 82, 55, 20, 96];
@@ -61,6 +52,13 @@ describe("scorecard text share", () => {
   beforeEach(() => {
     window.localStorage.clear();
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        blob: async () => new Blob(["png-bytes".repeat(200)], { type: "image/png" }),
+      })),
+    );
   });
 
   it("previews spoiler-free share text and copies it", async () => {
@@ -76,21 +74,20 @@ describe("scorecard text share", () => {
     );
 
     const preview = await screen.findByTestId("share-text-preview");
-    expect(preview).toHaveTextContent("BioTap #358 · 364/1000");
-    expect(preview).toHaveTextContent("🟩🟨🟧⬛🟩");
+    expect(preview).toHaveTextContent("BIOTAP · DAILY #358");
+    expect(preview).toHaveTextContent("364 / 1,000");
+    expect(preview).toHaveTextContent("100 km");
     expect(preview.textContent).not.toContain(SPECIES_CATALOG[0]!.commonName);
 
     await user.click(screen.getByTestId("copy-score"));
     await waitFor(() => expect(writeText).toHaveBeenCalled());
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("BioTap #358 · 364/1000"));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("BIOTAP · DAILY #358"));
     expect(screen.getByTestId("copy-score")).toHaveTextContent("Copied!");
     expect(onToast).toHaveBeenCalledWith("Copied!");
   });
 
-  it("shares plain text without a PNG file payload", async () => {
+  it("opens the share artifact sheet with a live PNG preview", async () => {
     const user = userEvent.setup();
-    const share = vi.fn(async (data?: ShareData) => data);
-    Object.defineProperty(navigator, "share", { configurable: true, value: share });
     render(
       <ScoreCard
         result={sampleResult()}
@@ -101,9 +98,14 @@ describe("scorecard text share", () => {
     );
 
     await user.click(screen.getByTestId("share-score"));
-    await waitFor(() => expect(share).toHaveBeenCalled());
-    expect(share).toHaveBeenCalledWith({ text: expect.stringContaining("BioTap #358 · 364/1000") });
-    expect(share.mock.calls[0]?.[0]).not.toHaveProperty("files");
+    expect(await screen.findByRole("heading", { name: "Share expedition dispatch" })).toBeVisible();
+    expect(screen.getByTestId("share-artifact-preview")).toHaveAttribute(
+      "src",
+      expect.stringContaining("/api/share-card/result"),
+    );
+    expect(screen.getByTestId("share-artifact-share")).toHaveTextContent("Share Card");
+    expect(screen.getByTestId("share-artifact-save")).toHaveTextContent("Save Photo");
+    expect(screen.getByTestId("share-artifact-copy")).toHaveTextContent("Copy Score");
     expect(screen.getByRole("button", { name: "Save image" })).toBeVisible();
   });
 });

@@ -10,16 +10,18 @@ import { FieldActionButton } from "@/components/field/FieldActionButton";
 import { useFieldToast } from "@/components/field/fieldToast";
 import { FieldDossierEditor } from "@/components/FieldDossierEditor";
 import { FieldEmblem } from "@/components/FieldEmblem";
+import { ShareArtifactSheet } from "@/components/ShareArtifactSheet";
 import { FieldLogStrip } from "@/components/MasteryDashboard";
 import { ProfilePathsSection } from "@/components/paths/ProfilePathsSection";
 import { AccountStrip } from "@/components/AccountStrip";
 import { AppShell } from "@/components/AppShell";
 import { MergePreview } from "@/components/MergePreview";
 import { addDays, todayIso } from "@/domain/daily";
-import { buildNaturalistProfile, formatProfileShare, type DailyScorePoint, type NaturalistProfile } from "@/lib/progress/profile";
+import { buildNaturalistProfile, formatProfileShare, type DailyScorePoint } from "@/lib/progress/profile";
 import { pullRemoteProfile, saveProfileEverywhere } from "@/lib/profileClient";
 import { usePlayerStore } from "@/lib/player-store";
-import { copyTextToClipboard, sharePlainText } from "@/lib/shareText";
+import { dossierShareCardPath, passportFromName } from "@/lib/shareCardParams";
+import { copyTextToClipboard } from "@/lib/shareText";
 import { DISPLAY_NAME_MAX } from "@/lib/storage";
 import {
   COUSINS_STORAGE_KEY,
@@ -118,6 +120,7 @@ export function ProfileView() {
   const transectRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyTransectSnapshot, () => EMPTY_TRANSECT);
   const connectionsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyConnectionsSnapshot, () => EMPTY_CONNECTIONS);
   const [syncedModeRuns, setSyncedModeRuns] = useState<ModeRunHistoryRow[]>([]);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -162,15 +165,31 @@ export function ProfileView() {
     showToast({ message: "Summary copied", tone: "copy" });
   };
 
-  const shareSummary = async () => {
-    const outcome = await sharePlainText(profileShareText());
-    if (outcome === "copied") showToast({ message: "Summary copied", tone: "copy" });
-    if (outcome === "shared") showToast({ message: "Summary shared", tone: "success" });
+  const shareSummary = () => {
+    setShareOpen(true);
   };
 
   const next = profile.career.next;
   const crestId = careerRankCrestId(profile.career.current.id);
   const foundPct = speciesPercent(profile.speciesFound, profile.speciesTotal);
+  const dossierImageUrl = dossierShareCardPath({
+    name: displayName,
+    rank: profile.career.current.title,
+    realm: dossier.homeRealm || profile.strongestRealm?.label || "",
+    focus: dossier.favoriteTaxon || "",
+    found: profile.speciesFound,
+    total: profile.speciesTotal,
+    bestDaily: profile.bestDailyScore.value,
+    expeditions: profile.expeditions,
+    streak: profile.currentStreak,
+    emblem: dossier.avatarEmblem,
+    color: dossier.avatarColor,
+    passport: passportFromName(displayName),
+    homeRealm: dossier.homeRealm,
+    discoveredRealms: profile.realms.filter((row) => row.discovered > 0).map((row) => row.realm),
+    pips: lastSevenDays(todayIso()).map((date) => runs.some((run) => run.date === date)),
+    origin: typeof window === "undefined" ? undefined : window.location.origin,
+  });
 
   return (
     <AppShell>
@@ -608,19 +627,17 @@ export function ProfileView() {
 
         <section className="topo-card rounded-[24px] p-4">
           <h2 className="font-serif text-[length:var(--text-lg)]">Shareable field card</h2>
-          <SharePreview displayName={displayName} profile={profile} crestId={crestId} />
+          <SharePreview imageUrl={dossierImageUrl} displayName={displayName} />
           <div className="mt-3 flex flex-wrap gap-2">
-            <FieldActionButton
-              idleLabel={
-                <>
-                  <ShareIcon />
-                  Share
-                </>
-              }
-              pendingLabel="Sharing…"
-              successLabel="Shared"
-              onAction={shareSummary}
-            />
+            <button
+              type="button"
+              data-testid="profile-share-card"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
+              onClick={shareSummary}
+            >
+              <ShareIcon />
+              Share
+            </button>
             <FieldActionButton
               variant="ghost"
               idleLabel={
@@ -642,6 +659,15 @@ export function ProfileView() {
         open={dossierOpen}
         dossier={dossier}
         onClose={() => setDossierOpen(false)}
+      />
+      <ShareArtifactSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        imageUrl={dossierImageUrl}
+        filename={`biotap-dossier-${passportFromName(displayName)}.png`}
+        shareTitle="BioTap Field Dossier"
+        shareText={profileShareText()}
+        heading="Share Field Dossier"
       />
     </AppShell>
   );
@@ -865,53 +891,18 @@ function SpecimenTag({
   );
 }
 
-function SharePreview({
-  displayName,
-  profile,
-  crestId,
-}: {
-  displayName: string;
-  profile: NaturalistProfile;
-  crestId: ReturnType<typeof careerRankCrestId>;
-}) {
-  const tiles = [
-    ["Streak", formatCount(profile.currentStreak)],
-    ["Best", formatScore(profile.bestDailyScore.value, "—")],
-    ["Species", `${profile.speciesFound}/${profile.speciesTotal}`],
-    ["Realm", profile.strongestRealm?.label ?? "None yet"],
-  ] as const;
-
+function SharePreview({ imageUrl, displayName }: { imageUrl: string; displayName: string }) {
   return (
-    <div className="relative mt-3 overflow-hidden rounded-[18px] border border-[var(--border-accent)] bg-[linear-gradient(160deg,#13221B_0%,#0C1611_60%,#0a1410_100%)] p-3.5">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-8 -right-8 h-[140px] w-[140px] rounded-full"
-        style={{ background: "radial-gradient(circle, rgba(229,179,92,0.18), transparent 70%)" }}
+    <div className="relative mx-auto mt-3 w-full max-w-[360px] overflow-hidden rounded-[18px] border border-[var(--border-accent)] bg-[#0A120F]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={imageUrl}
+        alt={`${displayName} Field Dossier expedition passport`}
+        data-testid="profile-dossier-preview"
+        className="aspect-[4/5] h-auto w-full object-contain"
       />
-      <div className="relative flex items-center gap-3">
-        <NaturalistRankCrest rankId={crestId} size={48} title={`${profile.career.current.title} crest`} />
-        <div className="min-w-0">
-          <p className={`${EYEBROW} text-[var(--accent-brass)]`}>BioTap · Field Naturalist</p>
-          <p className="mt-0.5 truncate font-serif text-[22px] text-[var(--ink-primary)]">{displayName}</p>
-          <p className="text-[13px] text-[var(--accent-brass)]">{profile.career.current.title}</p>
-        </div>
-      </div>
-      <div className="relative mt-3 grid grid-cols-4 gap-1.5">
-        {tiles.map(([label, value]) => (
-          <div key={label} className="min-w-0 rounded-[10px] bg-black/25 px-0.5 py-1.5 text-center">
-            <p
-              className={`tnum truncate font-semibold leading-5 text-[var(--ink-primary)] ${
-                label === "Realm" ? "text-[11px]" : "text-[15px]"
-              }`}
-            >
-              {value}
-            </p>
-            <p className={`${EYEBROW} mt-0.5`}>{label}</p>
-          </div>
-        ))}
-      </div>
-      <p className="relative mt-2.5 text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
-        Spoiler-free: no species names or locations.
+      <p className="px-3 py-2 text-[length:var(--text-2xs)] text-[var(--ink-muted)]">
+        Spoiler-free Field Dossier passport. Long-press to save on iPhone.
       </p>
     </div>
   );

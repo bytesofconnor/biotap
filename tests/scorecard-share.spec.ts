@@ -75,7 +75,7 @@ async function seedCompletedDaily(page: Page) {
 }
 
 test.describe("scorecard text share", () => {
-  test("mobile scorecard shares copyable text instead of a PNG file", async ({ page, context }) => {
+  test("mobile scorecard opens a PNG share sheet and copies spoiler-free telemetry", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.setViewportSize({ width: 390, height: 844 });
     await seedCompletedDaily(page);
@@ -84,9 +84,10 @@ test.describe("scorecard text share", () => {
     await expect(page.getByText("DAILY SCORE CARD")).toBeVisible();
     const preview = page.getByTestId("share-text-preview");
     await expect(preview).toBeVisible();
-    await expect(preview).toContainText("BioTap #358 · 364/1000");
-    await expect(preview).toContainText("🟩🟨🟧⬛🟩");
-    await expect(preview).toContainText("Streak 1 · Trail Scribe");
+    await expect(preview).toContainText("BIOTAP · DAILY #358");
+    await expect(preview).toContainText("364 / 1,000");
+    await expect(preview).toContainText("100 km");
+    await expect(preview).toContainText("Trail Scribe · 1-day streak");
     await expect(preview).not.toContainText("Snow Leopard");
 
     const share = page.getByTestId("share-score");
@@ -103,7 +104,16 @@ test.describe("scorecard text share", () => {
     await copy.click();
     await expect(copy).toHaveText("Copied!");
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-    expect(clipboard).toContain("BioTap #358 · 364/1000");
+    expect(clipboard).toContain("BIOTAP · DAILY #358");
     expect(clipboard).not.toContain("Snow Leopard");
+
+    await share.click();
+    await expect(page.getByRole("heading", { name: "Share expedition dispatch" })).toBeVisible();
+    const card = page.getByTestId("share-artifact-preview");
+    await expect(card).toBeVisible();
+    await expect(card).toHaveAttribute("src", /\/api\/share-card\/result/);
+    await expect(page.getByTestId("share-artifact-share")).toHaveCSS("cursor", "pointer");
+    const sheetOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(sheetOverflow).toBeLessThanOrEqual(1);
   });
 });

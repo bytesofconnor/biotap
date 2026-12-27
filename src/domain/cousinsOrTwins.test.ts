@@ -159,7 +159,9 @@ describe("Cousins or Twins share text and persistence", () => {
         score: 4,
         guesses,
       }),
-    ).toBe("BioTap Relatives or Lookalikes #12 · 4/5\n🟩🟩⬛🟩🟩\nClose family or distant lookalikes");
+    ).toBe(
+      "BIOTAP · RELATIVES #12\n4 / 5 field calls\n🟩🟩⬛🟩🟩\nClose family or distant lookalikes\nhttps://biotap-zeta.vercel.app/cousins",
+    );
   });
 
   it("keeps the first completed Daily 5 score in localStorage", () => {
