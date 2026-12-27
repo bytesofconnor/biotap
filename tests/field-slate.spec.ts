@@ -132,7 +132,7 @@ test.describe("Today's Field Slate hub", () => {
     await expect(page.getByTestId("field-slate-card-daily")).toHaveAttribute("data-status", "done");
     await expect(page.getByTestId("field-slate-result-daily")).toHaveText("570 / 1,000");
     await expect(page.getByTestId("field-slate-card-connections")).toHaveAttribute("data-status", "playing");
-    await expect(page.getByTestId("field-slate-progress-connections")).toHaveText("2/4 groups found");
+    await expect(page.getByTestId("field-slate-progress-connections")).toHaveText("2/3 groups found");
     await expect(page.getByTestId("field-slate-progress-copy")).toHaveText("1 / 4 expeditions completed today");
     await expect(page.getByTestId("field-slate-continue")).toHaveAttribute("href", "/connections");
   });

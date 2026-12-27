@@ -91,12 +91,15 @@ export function DualSpecimenStage({ left, right, revealed, roundIndex }: Props) 
         />
       </div>
 
-      <div className="relative flex h-14 items-end justify-center border-t border-white/10 pb-1.5 pt-6">
+      <div
+        data-testid="cousins-spin-strip"
+        className="flex items-center justify-center border-t border-white/10 px-3 py-3"
+      >
         <button
           type="button"
           data-testid="cousins-spin-both"
           aria-label="Spin both specimens"
-          className="absolute left-1/2 top-0 inline-flex min-h-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center rounded-full border border-white/15 bg-[#122018] px-4 text-xs text-[var(--ink-primary)]"
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-white/15 bg-[#122018] px-4 text-xs text-[var(--ink-primary)]"
           onClick={() => {
             setHintGone(true);
             setSpinToken((value) => value + 1);
@@ -164,7 +167,7 @@ function SpecimenPane({
           </button>
         )}
       </div>
-      <div className="min-h-[3.25rem] border-t border-white/10 px-2 pb-5 pt-2">
+      <div className="min-h-[3.25rem] border-t border-white/10 px-2 py-2.5">
         {revealed ? (
           <>
             <p className="truncate font-serif text-sm text-[var(--ink-primary)]">{species.commonName}</p>

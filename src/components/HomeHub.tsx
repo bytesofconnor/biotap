@@ -235,7 +235,7 @@ export function HomeHub() {
               <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">DAILY GRID</p>
               <h3 className="font-serif mt-1 text-2xl leading-tight">BioConnections</h3>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Sort sixteen species into four nature groups. A new field puzzle every day.
+                Sort nine species into three nature groups. A new field puzzle every day.
               </p>
             </div>
             <p className="mt-4 text-sm text-[var(--accent-brass)]">

@@ -323,7 +323,7 @@ export function FieldJournalDrawer({
     { id: "birds", href: "/birds", label: "Birds", subtitle: "Listen by ear", icon: <BirdsIcon /> },
     { id: "cousins", href: "/cousins", label: "Relatives", subtitle: "Close family or distant lookalikes", icon: <CousinsIcon /> },
     { id: "practice", href: "/play/daily?mode=endless", label: "Practice", subtitle: "Endless & themed", icon: <PracticeIcon /> },
-    { id: "connections", href: "/connections", label: "Connections", subtitle: "Daily 4×4 nature grid", icon: <ConnectionsIcon /> },
+    { id: "connections", href: "/connections", label: "Connections", subtitle: "Daily 3×3 nature grid", icon: <ConnectionsIcon /> },
     { id: "transect", href: "/transect", label: "Transect", subtitle: "Depth to peaks", icon: <TransectIcon /> },
   ];
   const exploreItems: NavItem[] = [

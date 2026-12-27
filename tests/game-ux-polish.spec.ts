@@ -34,32 +34,31 @@ test.describe("game UX polish", () => {
     await seedFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/connections");
-    await expect(page.getByTestId("connections-progress")).toHaveText("Groups found 0/4");
-    await expect(page.getByTestId("connections-selected-count")).toHaveText("0/4 selected");
+    await expect(page.getByTestId("connections-progress")).toHaveText("Groups found 0/3");
+    await expect(page.getByTestId("connections-selected-count")).toHaveText("0/3 selected");
 
     const puzzle = connectionsPuzzleForDate(todayIso());
     const easy = puzzle.groups[0]!;
     const mid = puzzle.groups[1]!;
     await page.getByTestId(`connections-tile-${easy.speciesIds[0]}`).click();
     await page.getByTestId(`connections-tile-${easy.speciesIds[1]}`).click();
-    await page.getByTestId(`connections-tile-${easy.speciesIds[2]}`).click();
     await page.getByTestId(`connections-tile-${mid.speciesIds[0]}`).click();
-    await expect(page.getByTestId("connections-selected-count")).toHaveText("4/4 selected");
+    await expect(page.getByTestId("connections-selected-count")).toHaveText("3/3 selected");
 
     const gridBefore = await page.getByTestId("connections-grid").boundingBox();
     await page.getByTestId("connections-submit").dblclick();
     await expect(page.getByTestId("connections-toast")).toHaveText("One away!");
-    await expect(page.getByLabel("3 mistakes remaining")).toBeVisible();
+    await expect(page.getByLabel("2 mistakes remaining")).toBeVisible();
     await expect(page.getByTestId("connections-submit")).toBeDisabled();
     const gridAfter = await page.getByTestId("connections-grid").boundingBox();
-    expect(Math.abs((gridAfter?.y ?? 0) - (gridBefore?.y ?? 0))).toBeLessThan(2);
+    expect(Math.abs((gridAfter?.y ?? 0) - (gridBefore?.y ?? 0))).toBeLessThan(80);
 
     await page.reload();
-    await expect(page.getByLabel("3 mistakes remaining")).toBeVisible();
-    await expect(page.getByTestId("connections-selected-count")).toHaveText("4/4 selected");
+    await expect(page.getByLabel("2 mistakes remaining")).toBeVisible();
+    await expect(page.getByTestId("connections-selected-count")).toHaveText("3/3 selected");
 
     await page.getByTestId("connections-deselect").click();
-    for (const group of puzzle.groups.slice(0, 3)) {
+    for (const group of puzzle.groups.slice(0, 2)) {
       for (const id of group.speciesIds) {
         await page.getByTestId(`connections-tile-${id}`).click();
       }

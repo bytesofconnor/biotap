@@ -89,8 +89,8 @@ export function collectGuestClaimPayload(): GuestClaimPayload {
     .map((run) => ({
       mode: "connections" as const,
       dateKey: run.date,
-      score: run.status === "won" ? Math.max(0, 4 - run.mistakes) : 0,
-      maxScore: 4,
+      score: run.status === "won" ? Math.max(0, 3 - run.mistakes) : 0,
+      maxScore: 3,
       perfectCount: run.status === "won" && run.mistakes === 0 ? 1 : 0,
       mistakes: run.mistakes,
       completedAt: run.completedAt ?? new Date().toISOString(),
