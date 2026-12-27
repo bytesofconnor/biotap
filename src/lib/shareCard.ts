@@ -1,4 +1,5 @@
 import { DAILY_MULTIPLIERS } from "@/domain/scoring";
+import { LIVE_SITE_HOST, resolvePublicSiteHost } from "@/lib/siteUrl";
 
 export type ShareCardFormat = "portrait" | "landscape";
 
@@ -119,7 +120,8 @@ export async function renderShareCardPng(
 
   ctx.fillStyle = "#9aaba3";
   ctx.font = "500 22px 'IBM Plex Sans', sans-serif";
-  ctx.fillText("Read the planet. Find the life. · biotap.app", portrait ? 72 : 64, height - 64);
+  const host = typeof window === "undefined" ? LIVE_SITE_HOST : resolvePublicSiteHost(window.location.origin);
+  ctx.fillText(`Read the planet. Find the life. · ${host}`, portrait ? 72 : 64, height - 64);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("PNG export failed");
@@ -151,6 +153,9 @@ export function downloadShareCard(blob: Blob, filename = "biotap-score-card.png"
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
+  link.rel = "noopener";
+  document.body.appendChild(link);
   link.click();
-  URL.revokeObjectURL(url);
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }

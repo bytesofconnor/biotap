@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AppShell } from "@/components/AppShell";
-import { FieldActionButton } from "@/components/field/FieldActionButton";
-import { useFieldToast } from "@/components/field/fieldToast";
 import { ConnectionsInspect } from "@/components/connections/ConnectionsInspect";
 import { NextDailyMode } from "@/components/NextDailyMode";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
@@ -20,6 +18,7 @@ import {
   connectionsPuzzleNumber,
   evaluateConnectionsGuess,
   formatConnectionsShareText,
+  groupForSpecies,
   remainingSpeciesIds,
   shuffleSpeciesIds,
   shuffledSpeciesIds,
@@ -35,7 +34,8 @@ import {
   type ConnectionsRun,
 } from "@/lib/connectionsStorage";
 import { fetchModeDailyStanding, persistModeRunRemote } from "@/lib/convexModeRuns";
-import { copyTextToClipboard } from "@/lib/shareText";
+import { ShareArtifactSheet } from "@/components/ShareArtifactSheet";
+import { connectionsResultShareCardPath } from "@/lib/shareCardParams";
 
 function resolveDate(raw: string | null, today: string): string {
   if (raw && isIsoDate(raw) && raw <= today) return raw;
@@ -57,7 +57,6 @@ function freshRun(date: string, puzzle: ConnectionsPuzzle): ConnectionsRun {
 }
 
 export function ConnectionsGame() {
-  const { showToast } = useFieldToast();
   const searchParams = useSearchParams();
   const today = todayConnectionsDate();
   const date = resolveDate(searchParams.get("date"), today);
@@ -76,7 +75,7 @@ export function ConnectionsGame() {
   const streak = store.streak.current;
   const [toast, setToast] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [percentileCopy, setPercentileCopy] = useState<string | null>(null);
   const [submittedKey, setSubmittedKey] = useState<string | null>(null);
   const [inspectId, setInspectId] = useState<string | null>(null);
@@ -241,19 +240,27 @@ export function ConnectionsGame() {
     });
   }
 
-  async function shareResult() {
-    const text = formatConnectionsShareText({
-      puzzleNumber,
-      guesses: run.guesses,
-      puzzle,
-      solvedCount: run.status === "won" ? 4 : run.solvedGroupIds.length,
-      won: run.status === "won",
-      origin: window.location.origin,
-    });
-    await copyTextToClipboard(text);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
-    showToast({ message: "Results copied", tone: "copy" });
+  const connectionsShareText = formatConnectionsShareText({
+    puzzleNumber,
+    guesses: run.guesses,
+    puzzle,
+    solvedCount: run.status === "won" ? 4 : run.solvedGroupIds.length,
+    won: run.status === "won",
+    origin: typeof window === "undefined" ? undefined : window.location.origin,
+  });
+  const connectionsShareImage = connectionsResultShareCardPath({
+    puzzleNumber,
+    solved: run.status === "won" ? 4 : run.solvedGroupIds.length,
+    mistakes: run.mistakes,
+    won: run.status === "won",
+    rows: run.guesses.map((guess) =>
+      guess.speciesIds.slice(0, 4).map((speciesId) => groupForSpecies(puzzle, speciesId)?.tier ?? 1),
+    ),
+    origin: typeof window === "undefined" ? undefined : window.location.origin,
+  });
+
+  function shareResult() {
+    setShareOpen(true);
   }
 
   const pastDates = Array.from({ length: Math.min(14, CONNECTIONS_PUZZLES.length) }, (_, index) => addDays(today, -(index + 1)));
@@ -465,14 +472,23 @@ export function ConnectionsGame() {
                 {percentileCopy}
               </p>
             ) : null}
-            <FieldActionButton
-              className="mt-4"
+            <button
+              type="button"
+              className="mt-4 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[#e6a84c] px-4 py-2 text-sm font-semibold text-[#1a1408]"
               data-testid="connections-share"
-              aria-label="Copy spoiler-free share text"
-              idleLabel={copied ? "Copied" : "Share result"}
-              pendingLabel="Copying…"
-              successLabel="Copied"
-              onAction={shareResult}
+              aria-label="Share BioConnections result"
+              onClick={shareResult}
+            >
+              Share result
+            </button>
+            <ShareArtifactSheet
+              open={shareOpen}
+              onClose={() => setShareOpen(false)}
+              imageUrl={connectionsShareImage}
+              filename={`biotap-connections-${puzzleNumber}.png`}
+              shareTitle={`BioTap Connections #${puzzleNumber}`}
+              shareText={connectionsShareText}
+              heading="Share BioConnections dispatch"
             />
             {isDaily ? (
               <NextDailyMode
