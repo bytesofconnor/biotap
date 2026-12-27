@@ -68,7 +68,7 @@ describe("run share text", () => {
         "🟢 0.0 km  🟢 0.0 km",
         "Trail Scribe · 1-day streak",
         "Can you read the planet better?",
-        `${LIVE_SITE_ORIGIN}/play`,
+        `${LIVE_SITE_ORIGIN}/play/daily`,
       ].join("\n"),
     );
   });
@@ -103,7 +103,7 @@ describe("run share text", () => {
         "🟢 0.0 km  🟢 0.0 km",
         "Ridge Scout",
         "Can you read the planet better?",
-        `${LIVE_SITE_ORIGIN}/play?date=2026-12-19`,
+        `${LIVE_SITE_ORIGIN}/play/daily?date=2026-12-19`,
       ].join("\n"),
     );
   });
@@ -152,10 +152,10 @@ describe("run share text", () => {
   });
 
   it("builds play URLs from the live origin", () => {
-    expect(playShareUrl("daily", "2026-12-22", LIVE_SITE_ORIGIN)).toBe(`${LIVE_SITE_ORIGIN}/play`);
+    expect(playShareUrl("daily", "2026-12-22", LIVE_SITE_ORIGIN)).toBe(`${LIVE_SITE_ORIGIN}/play/daily`);
     expect(playShareUrl("birds", "2026-12-22", LIVE_SITE_ORIGIN)).toBe(`${LIVE_SITE_ORIGIN}/birds`);
     expect(playShareUrl("archive", "2026-12-19", LIVE_SITE_ORIGIN)).toBe(
-      `${LIVE_SITE_ORIGIN}/play?date=2026-12-19`,
+      `${LIVE_SITE_ORIGIN}/play/daily?date=2026-12-19`,
     );
   });
 });

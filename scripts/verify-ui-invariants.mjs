@@ -9,7 +9,7 @@ const PORT = Number(process.env.E2E_PORT ?? 3001);
 const BASE = `http://127.0.0.1:${PORT}`;
 const SHARD = readShard();
 const CONCURRENCY = readConcurrency();
-const ROUTES = ["/", "/play", "/birds", "/connections", "/cousins", "/transect", "/atlas", "/profile", "/groups", "/paths"];
+const ROUTES = ["/", "/play", "/play/daily", "/birds", "/connections", "/cousins", "/transect", "/atlas", "/profile", "/groups", "/paths"];
 const VIEWPORTS = [
   { name: "phone-360", width: 360, height: 780 },
   { name: "phone-390", width: 390, height: 844 },
@@ -349,7 +349,7 @@ async function collectLayoutErrors(page, viewport, route, state) {
   });
   errors.push(...layout);
 
-  if ((route === "/play" || route === "/birds") && viewport.width === 390 && viewport.height === 844 && state !== "reveal") {
+  if ((route === "/play/daily" || route === "/birds") && viewport.width === 390 && viewport.height === 844 && state !== "reveal") {
     const hud = page.locator('[data-testid="play-top-hud"]');
     if (await hud.count()) {
       const box = await hud.boundingBox();
@@ -407,7 +407,7 @@ async function inspectScenario(browser, viewport, route, state) {
     }
   }
 
-  if (route === "/play" || route === "/birds") {
+  if (route === "/play/daily" || route === "/birds") {
     if (viewport.width < 768) {
       await page.getByTestId("mobile-species-dossier").waitFor({ timeout: 20000 });
       if (state === "reveal") await enterMobileGlobe(page, viewport);
@@ -458,7 +458,7 @@ async function inspectCursor(browser, viewport, route) {
   await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.locator("body").waitFor({ timeout: 15000 });
   await settlePaint(page);
-  if (route === "/play") {
+  if (route === "/play/daily") {
     if (viewport.width < 768) await enterMobileGlobe(page, viewport);
     await waitForCanvas(page, '[data-testid="play-globe-stage"] canvas, canvas');
   }
@@ -512,7 +512,7 @@ async function inspectSpecimenCard(browser, viewport) {
   const errors = [];
   attachErrorCollectors(page, errors);
   await seedStorage(page, { tutorialDone: true });
-  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(`${BASE}/play/daily`, { waitUntil: "domcontentloaded", timeout: 30000 });
   const card = page.locator('[data-testid="field-specimen-card"]');
   await card.waitFor({ timeout: 20000 });
   if (!(await card.isVisible())) errors.push("desktop specimen card not visible");
@@ -699,7 +699,7 @@ async function inspectMobilePlayUx(browser, viewport) {
     }
   }
 
-  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(`${BASE}/play/daily`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await assertDossierThenGlobe("/play photo");
 
   await page.goto(`${BASE}/play?specimen=snow-leopard`, { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -767,7 +767,7 @@ async function inspectDailyScorecardClose(browser, viewport) {
     );
   });
   try {
-    await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await page.goto(`${BASE}/play/daily`, { waitUntil: "domcontentloaded", timeout: 30000 });
     await page.getByText("DAILY SCORE CARD").waitFor({ timeout: 15000 });
     const close = page.getByRole("button", { name: "Close Daily Score Card" });
     await close.waitFor({ timeout: 10000 });
@@ -781,8 +781,8 @@ async function inspectDailyScorecardClose(browser, viewport) {
     if (await page.getByText("DAILY SCORE CARD").isVisible().catch(() => false)) {
       errors.push("Daily scorecard reopened after close");
     }
-    if (!page.url().includes("/play")) {
-      errors.push(`expected to stay on /play after close, got ${page.url()}`);
+    if (!page.url().includes("/play/daily")) {
+      errors.push(`expected to stay on /play/daily after close, got ${page.url()}`);
     }
     if (!(await page.getByTestId("completed-run-bar").isVisible().catch(() => false))) {
       errors.push("completed run bar missing after closing scorecard");
@@ -801,7 +801,7 @@ async function inspectMobileSettingsSheet(browser, viewport) {
   const errors = [];
   attachErrorCollectors(page, errors);
   await seedStorage(page, { tutorialDone: true });
-  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(`${BASE}/play/daily`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await enterMobileGlobe(page, viewport);
   await page.locator('[data-testid="play-globe-frame"] canvas').first().waitFor({ state: "visible", timeout: 30000 });
 
@@ -863,7 +863,7 @@ async function inspectWave17(browser, viewport) {
   const errors = [];
   attachErrorCollectors(page, errors);
   await seedStorage(page, { tutorialDone: true });
-  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(`${BASE}/play/daily`, { waitUntil: "domcontentloaded", timeout: 30000 });
   if (viewport.width < 768) {
     await page.getByTestId("mobile-species-dossier").waitFor({ timeout: 20000 });
   } else {
@@ -970,7 +970,7 @@ async function inspectPlayPopovers(browser, viewport) {
   const errors = [];
   attachErrorCollectors(page, errors);
   await seedStorage(page, { tutorialDone: true });
-  await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(`${BASE}/play/daily`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await enterMobileGlobe(page, viewport);
   const card = page.locator('[data-testid="field-specimen-dock"]');
   const cardVisible = viewport.width >= 1180;
@@ -1058,7 +1058,7 @@ async function inspectWave18(browser, viewport) {
   if (atlasTitle !== "Field Atlas · BioTap") errors.push(`/atlas title ${atlasTitle}`);
   const emptyCta = page.getByRole("link", { name: "Play Today's 5 →" });
   if (!(await emptyCta.count())) errors.push("/atlas empty state missing Play Today's 5 CTA");
-  else if ((await emptyCta.first().getAttribute("href")) !== "/play") errors.push("/atlas empty CTA does not link to /play");
+  else if ((await emptyCta.first().getAttribute("href")) !== "/play/daily") errors.push("/atlas empty CTA does not link to /play/daily");
   const undiscovered = page.getByText("Keep exploring to reveal this range").first();
   await undiscovered.waitFor({ timeout: 10000 }).catch(() => {});
   if (await undiscovered.count()) {
@@ -1235,7 +1235,9 @@ async function inspectFooter(browser, viewport) {
     if (overflow) errors.push(`${route} footer viewport horizontal overflow`);
   }
   await page.goto(`${BASE}/play`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  if ((await page.locator("footer").count()) > 0) errors.push("/play should not render the site footer");
+  if ((await page.locator("footer").count()) === 0) errors.push("/play hub missing footer");
+  await page.goto(`${BASE}/play/daily`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if ((await page.locator("footer").count()) > 0) errors.push("/play/daily should not render the site footer");
   await context.close();
   return errors;
 }
@@ -1245,7 +1247,7 @@ function collectInvariantTasks(browser) {
 
   for (const viewport of VIEWPORTS) {
     for (const route of ROUTES) {
-      const states = route === "/play" ? ["guess", "reveal", "warmup"] : route === "/birds" ? ["guess", "reveal"] : ["page"];
+      const states = route === "/play/daily" ? ["guess", "reveal", "warmup"] : route === "/birds" ? ["guess", "reveal"] : ["page"];
       for (const state of states) {
         tasks.push({
           label: `${viewport.name} ${viewport.width}x${viewport.height} ${route} ${state}`,
@@ -1260,7 +1262,7 @@ function collectInvariantTasks(browser) {
     { name: "desktop-1280", width: 1280, height: 800 },
   ];
   for (const viewport of cursorViewports) {
-    for (const route of ["/", "/play", "/connections", "/cousins", "/transect", "/atlas", "/profile", "/groups"]) {
+    for (const route of ["/", "/play", "/play/daily", "/connections", "/cousins", "/transect", "/atlas", "/profile", "/groups"]) {
       tasks.push({
         label: `${viewport.name} ${viewport.width}x${viewport.height} ${route} cursor`,
         run: () => inspectCursor(browser, viewport, route),

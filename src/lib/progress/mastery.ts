@@ -48,7 +48,7 @@ export function aggregateRealmMastery(corpus: Species[], atlas: AtlasEntry[]): R
       total: members.length,
       avgAccuracy,
       practicePack: playable ? mapped : "endless",
-      practiceHref: playable ? `/play?pack=${mapped}` : "/play?mode=endless",
+      practiceHref: playable ? `/play/daily?pack=${mapped}` : "/play/daily?mode=endless",
     };
   });
 }

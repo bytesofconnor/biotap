@@ -41,7 +41,7 @@ export function PriorDaysModal({ open, onClose }: Props) {
         {days.map((day) => (
           <Link
             key={day.date}
-            href={`/play?date=${day.date}`}
+            href={`/play/daily?date=${day.date}`}
             className="card-interactive flex items-center justify-between rounded-2xl px-4 py-3"
           >
             <span>

@@ -79,7 +79,7 @@ test.describe("scorecard text share", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.setViewportSize({ width: 390, height: 844 });
     await seedCompletedDaily(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
 
     await expect(page.getByText("DAILY SCORE CARD")).toBeVisible();
     const preview = page.getByTestId("share-text-preview");

@@ -364,6 +364,32 @@ body {
   }
 }
 
+.field-slate::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -24px -12px auto;
+  height: 280px;
+  z-index: 0;
+  opacity: 0.55;
+  background-image:
+    repeating-radial-gradient(
+      circle at 18% 0%,
+      rgba(229, 179, 92, 0.08) 0 1px,
+      transparent 1px 22px
+    ),
+    repeating-linear-gradient(
+      118deg,
+      transparent 0 18px,
+      rgba(76, 214, 138, 0.035) 18px 19px
+    );
+}
+
+.field-slate > * {
+  position: relative;
+  z-index: 1;
+}
+
 .topo-card {
   background-color: var(--surface-card);
   background-image:

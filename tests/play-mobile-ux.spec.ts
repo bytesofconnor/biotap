@@ -29,7 +29,7 @@ test.describe("mobile /play UX", () => {
 
   test("photo species starts on a full-screen dossier then a huge globe", async ({ page }) => {
     await seedPlay(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await expect(page.getByTestId("mobile-species-dossier")).toBeVisible();
     await expect(page.getByTestId("place-pin-cta")).toBeVisible();
     await expect(page.getByTestId("play-globe-frame")).toBeHidden();
@@ -68,7 +68,7 @@ test.describe("mobile /play UX", () => {
 
   test("species pill returns to the dossier without losing the round", async ({ page }) => {
     await seedPlay(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await openGlobe(page);
     await page.getByTestId("mobile-species-pill").click();
     await expect(page.getByTestId("mobile-species-dossier")).toBeVisible();
@@ -77,7 +77,7 @@ test.describe("mobile /play UX", () => {
 
   test("clean dock keeps one unobstructed prompt above Hints and Settings", async ({ page }) => {
     await seedPlay(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await expect(page.getByText("Marine & Plant")).toHaveCount(0);
     await openGlobe(page);
     await expect(page.getByRole("button", { name: "Sound" })).toHaveCount(0);
@@ -101,7 +101,7 @@ test.describe("mobile /play UX", () => {
 
   test("MENU opens an opaque drawer that stays open and closes cleanly", async ({ page }) => {
     await seedPlay(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await expect(page.getByTestId("mobile-species-dossier")).toBeVisible();
 
     async function assertMenuOpen() {
@@ -158,7 +158,7 @@ test.describe("mobile /play UX", () => {
 
   test("globe settings opens as an in-viewport opaque sheet", async ({ page }) => {
     await seedPlay(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await openGlobe(page);
 
     async function assertSheet() {
@@ -220,7 +220,7 @@ test.describe("mobile /play UX", () => {
 
   test("Hints opens an opaque sheet that stays open and toggles closed", async ({ page }) => {
     await seedPlay(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await openGlobe(page);
 
     async function assertHintsOpen() {
@@ -271,7 +271,7 @@ test.describe("mobile /play UX", () => {
 
   test("Field Guide uses opaque header and footer that never cover scrolled rules", async ({ page }) => {
     await seedPlay(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await expect(page.getByTestId("mobile-species-dossier")).toBeVisible();
     await page.getByRole("button", { name: "GUIDE" }).click();
 
@@ -346,7 +346,7 @@ test.describe("mobile /play audio", () => {
     expect((await ranged.body()).byteLength).toBe(2);
 
     await seedPlay(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await page.waitForFunction(async () => {
       if (!("serviceWorker" in navigator)) return false;
       const registration = await navigator.serviceWorker.ready;
@@ -404,7 +404,7 @@ test.describe("mobile /play audio", () => {
         return result;
       };
     });
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await openGlobe(page);
     await expect(page.getByRole("button", { name: "Sound" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "UNMUTE" })).toHaveCount(0);
@@ -446,7 +446,7 @@ test.describe("daily persistence", () => {
 
   test("finishing Daily 5 survives reload, home, and return to play", async ({ page }) => {
     await seedPlay(page);
-    await page.goto("/play");
+    await page.goto("/play/daily");
 
     for (let round = 0; round < 5; round++) {
       await openGlobe(page);
@@ -473,7 +473,7 @@ test.describe("daily persistence", () => {
     await expect(page.getByRole("link", { name: "View Summary" })).toBeVisible();
     await expect(page.getByText(String(score)).first()).toBeVisible();
 
-    await page.goto("/play");
+    await page.goto("/play/daily");
     await expect(page.getByText("DAILY SCORE CARD")).toBeVisible();
     await expect(page.locator("#daily-score-title")).toContainText(String(score));
 

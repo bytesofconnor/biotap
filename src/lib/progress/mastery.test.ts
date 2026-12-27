@@ -56,7 +56,7 @@ describe("mastery dashboard", () => {
 
   it("T20-5 maps realms to practice packs", () => {
     const rows = aggregateRealmMastery(SPECIES_CATALOG, []);
-    expect(rows.find((row) => row.realm === "Afrotropical")?.practiceHref).toBe("/play?pack=desert-rain-shadow");
+    expect(rows.find((row) => row.realm === "Afrotropical")?.practiceHref).toBe("/play/daily?pack=desert-rain-shadow");
     expect(rows.find((row) => row.realm === "Oceanic")?.practicePack).toBe("island-endemics");
   });
 

@@ -182,7 +182,7 @@ describe("share card", () => {
         "🟠 2,000 km  🟢 0.0 km",
         "Ridge Scout · 2-day streak",
         "Can you read the planet better?",
-        "https://biotap-zeta.vercel.app/play",
+        "https://biotap-zeta.vercel.app/play/daily",
       ].join("\n"),
     );
   });

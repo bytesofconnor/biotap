@@ -112,7 +112,7 @@ test.describe("Field Journal mobile drawer", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/atlas");
     await expect(page.getByTestId("header-menu")).toBeHidden();
-    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Daily 5" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Play" })).toBeVisible();
     await expect(page.getByRole("dialog", { name: "BioTap" })).toHaveCount(0);
     await captureArtifact(page, "field-journal-desktop-atlas.png");
   });

@@ -77,7 +77,7 @@ export function FieldGuideModal({ open, onClose }: Props) {
         className="flex shrink-0 justify-end border-t border-white/12 bg-[var(--surface-card)] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-5"
       >
         <Link
-          href="/play"
+          href="/play/daily"
           className="btn-primary inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-full px-5 py-2 text-sm"
         >
           Play Today&apos;s 5

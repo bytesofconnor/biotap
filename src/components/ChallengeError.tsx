@@ -14,7 +14,7 @@ export function ChallengeError({ message }: Props) {
         <h1 className="font-serif mt-2 text-3xl text-white">This challenge could not be opened</h1>
         <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">{message}</p>
         <Link
-          href="/play"
+          href="/play/daily"
           className="btn-primary mt-5 inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm"
         >
           Play Today&apos;s 5

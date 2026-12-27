@@ -27,7 +27,7 @@ export function ArchiveDateNotice({ issue }: { issue: DailyDateIssue }) {
         <h1 className="font-serif mt-2 text-3xl text-white">{copy.title}</h1>
         <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">{copy.body}</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/play" className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm">
+          <Link href="/play/daily" className="btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm">
             Play Today&apos;s 5
           </Link>
           <Link href="/profile" className="btn-ghost inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm">
