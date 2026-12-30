@@ -36,6 +36,9 @@ async function assertNoOverflow(page: Page) {
 
 async function waitForToucanModel(page: Page) {
   await expect(page.getByTestId("specimen-3d-canvas")).toBeVisible({ timeout: 20000 });
+  await expect(page.getByTestId("specimen-3d-host")).toHaveAttribute("data-specimen-live", "true", {
+    timeout: 20000,
+  });
   await expect(page.getByText("Drag to rotate 360°")).toBeVisible({ timeout: 20000 });
 }
 

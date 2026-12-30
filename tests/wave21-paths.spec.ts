@@ -264,7 +264,7 @@ test.describe("Wave 21 Learning Paths", () => {
     if (await page.getByTestId("path-field-rule").count()) {
       await page.getByRole("button", { name: /Skip lesson card/i }).click();
     }
-    await page.waitForTimeout(500);
+    await expect(page.getByTestId("path-session")).toBeVisible();
     const after = await page.evaluate(() => ({
       runs: window.localStorage.getItem("biotap:v1:runs"),
       stats: window.localStorage.getItem("biotap:v1:stats"),

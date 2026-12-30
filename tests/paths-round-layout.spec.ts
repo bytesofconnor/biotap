@@ -32,6 +32,7 @@ async function seedBase(page: Page) {
 }
 
 async function shot(page: Page, name: string) {
+  if (process.env.CI) return;
   fs.mkdirSync(ARTIFACTS, { recursive: true });
   const target = path.join(ARTIFACTS, name);
   let lastError: unknown;

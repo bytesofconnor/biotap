@@ -107,7 +107,7 @@ test.describe("mobile /play UX", () => {
     async function assertMenuOpen() {
       const menu = page.getByTestId("play-nav-menu");
       await expect(menu).toBeVisible();
-      await page.waitForTimeout(400);
+      await menu.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
       await expect(menu).toBeVisible();
       for (const label of ["Daily 5", "Birds", "Relatives", "Practice", "Connections", "Transect", "Field Atlas", "Groups", "Profile", "Home"]) {
         await expect(menu.getByRole("link", { name: new RegExp(`^${label}\\b`) })).toBeVisible();
@@ -180,7 +180,9 @@ test.describe("mobile /play UX", () => {
 
     await page.getByTestId("play-settings-button").click();
     await assertSheet();
-    await page.waitForTimeout(400);
+    await page.getByTestId("globe-settings-panel").evaluate((el) =>
+      Promise.all(el.getAnimations().map((animation) => animation.finished)),
+    );
     await expect(page.getByTestId("globe-settings-panel")).toBeVisible();
     const settingsTitle = page.getByText("Globe Settings", { exact: true });
     const settingsBox = await settingsTitle.boundingBox();
@@ -226,7 +228,7 @@ test.describe("mobile /play UX", () => {
     async function assertHintsOpen() {
       const panel = page.getByTestId("hint-panel");
       await expect(panel).toBeVisible();
-      await page.waitForTimeout(400);
+      await panel.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
       await expect(panel).toBeVisible();
       await expect(panel.getByText("Hints", { exact: true })).toBeVisible();
       const alpha = await panel.evaluate((el) => {

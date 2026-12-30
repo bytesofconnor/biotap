@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund --prefer-offline
       - run: npm run lint
 
   typecheck:
@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund --prefer-offline
       - run: npm run typecheck
 
   unit:
@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund --prefer-offline
       - run: npm test
 
   build:
@@ -66,7 +66,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund --prefer-offline
       - uses: actions/cache@v4
         with:
           path: .next/cache
@@ -93,12 +93,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
-      E2E_SHARD: ${{ matrix.shard }}/8
-      # Two Chromium contexts keep each 4-vCPU runner busy without the
-      # SwiftShader pile-up that showed up at higher concurrency.
-      E2E_CONCURRENCY: "2"
+      E2E_SHARD: ${{ matrix.shard }}/12
+      # One Chromium context per runner. Extra contexts contend on SwiftShader.
+      E2E_CONCURRENCY: "1"
     steps:
       - uses: actions/checkout@v5
         with:
@@ -113,16 +112,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
       - uses: ./.github/actions/setup-e2e
       # Duration-balanced shards keep the slow globe specs from clustering.
-      # Eight jobs stay inside the 20-job Free concurrency cap with UI and a11y
-      # shards. Four workers match the public ubuntu-latest 4-vCPU runner.
-      - run: npm run test:playwright:shard -- --shard=${{ matrix.shard }}/8 --workers=4 --reporter=list
+      # One worker avoids SwiftShader/CPU contention on the 4-vCPU runner.
+      - run: npm run test:playwright:shard -- --shard=${{ matrix.shard }}/24 --workers=1 --reporter=list
 
   a11y:
     needs: build
@@ -131,13 +129,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
       - uses: ./.github/actions/setup-e2e
-      - run: npm run test:a11y -- --shard=${{ matrix.shard }}/2 --workers=2 --reporter=list
+      - run: npm run test:a11y -- --shard=${{ matrix.shard }}/4 --workers=1 --reporter=list
 
   # Keep the required status check name `check` so existing branch protection
   # and auto-merge rules continue to wait on a single aggregator job.

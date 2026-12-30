@@ -1384,7 +1384,12 @@ try {
   await waitForServer(server.getOutput);
   browser = await chromium.launch({
     headless: true,
-    args: ["--disable-dev-shm-usage"],
+    args: [
+      "--disable-dev-shm-usage",
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows",
+      "--disable-renderer-backgrounding",
+    ],
   });
 
   const tasks = shardTasks(collectInvariantTasks(browser), SHARD);

@@ -321,7 +321,7 @@ test.describe("play reveal and field note sheet", () => {
       await forces.click();
       await expect.poll(async () => (await readCamera(page)).zoom).toBeGreaterThanOrEqual(1.15);
       await forces.click();
-      await page.waitForTimeout(400);
+      await expect.poll(async () => (await readCamera(page)).zoom).toBeGreaterThanOrEqual(1.15);
       const afterToggle = await readCamera(page);
       expect(afterToggle.zoom).toBeGreaterThanOrEqual(1.15);
       expect(afterToggle.zoom).toBeLessThanOrEqual(3.8);
