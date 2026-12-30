@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -14,6 +14,7 @@ const VIEWPORTS = [
 
 async function seedBase(page: Page) {
   await page.addInitScript(() => {
+    window.localStorage.setItem("biotap:e2e:specimens3d", "1");
     window.localStorage.setItem("biotap:v1:tutorialDone", "1");
     window.localStorage.setItem(
       "biotap:v1:settings",
@@ -43,7 +44,7 @@ async function shot(page: Page, name: string) {
       return;
     } catch (error) {
       lastError = error;
-      await page.waitForTimeout(250);
+      await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
     }
   }
   throw lastError;

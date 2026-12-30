@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 import fs from "node:fs";
 
 const ARTIFACTS = "/opt/cursor/artifacts";
@@ -8,6 +8,7 @@ async function seedPopulated(page: Page, once = false) {
   await page.addInitScript((seedOnce) => {
     if (seedOnce && window.sessionStorage.getItem("__e2eSeeded") === "1") return;
     if (seedOnce) window.sessionStorage.setItem("__e2eSeeded", "1");
+    window.localStorage.setItem("biotap:e2e:specimens3d", "1");
     window.localStorage.setItem("biotap:v1:tutorialDone", "1");
     window.localStorage.setItem("biotap:v1:player", "local-connor-profile");
     window.localStorage.setItem("biotap:v1:displayName", "Naturalist #7048");

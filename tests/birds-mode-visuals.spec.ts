@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -6,6 +6,7 @@ const ARTIFACT_DIR = "/opt/cursor/artifacts";
 
 async function seedPlay(page: Page) {
   await page.addInitScript(() => {
+    window.localStorage.setItem("biotap:e2e:specimens3d", "1");
     window.localStorage.setItem("biotap:v1:tutorialDone", "1");
     window.localStorage.setItem(
       "biotap:v1:settings",

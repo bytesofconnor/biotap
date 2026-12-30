@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./biotap-test";
 
 const PAGES = ["/", "/play", "/play/daily", "/atlas", "/scan", "/why", "/profile", "/birds", "/paths", "/connections", "/cousins", "/transect"] as const;
 

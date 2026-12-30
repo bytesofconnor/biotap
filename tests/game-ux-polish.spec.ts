@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 import { connectionsPuzzleForDate } from "../src/domain/connections";
 import { todayIso } from "../src/domain/daily";
 
@@ -69,6 +69,9 @@ test.describe("game UX polish", () => {
   });
 
   test("cousins restores an in-progress daily face-off and shows a swivel hint", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("biotap:e2e:specimens3d", "1");
+    });
     await seedFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/cousins");

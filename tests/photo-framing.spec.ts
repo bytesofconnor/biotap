@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 import path from "node:path";
 
 const ARTIFACT_DIR = "/opt/cursor/artifacts";
@@ -34,7 +34,7 @@ const SPECIES_LABELS: Record<string, string> = {
 };
 
 async function openPhotoPlate(page: Page, speciesId: string) {
-  await page.goto(`/play?specimen=${speciesId}`, { waitUntil: "networkidle" });
+  await page.goto(`/play?specimen=${speciesId}`, { waitUntil: "domcontentloaded" });
   const label = SPECIES_LABELS[speciesId] ?? speciesId;
   await expect(page.getByRole("heading", { name: label }).first()).toBeVisible({ timeout: 20000 });
   const dossier = page.getByTestId("mobile-species-dossier");
@@ -191,7 +191,7 @@ test.describe("species photo framing", () => {
   async function openDesktopPhoto(page: Page, speciesId: string) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await seedPlay(page);
-    await page.goto(`/play?specimen=${speciesId}`, { waitUntil: "networkidle" });
+    await page.goto(`/play?specimen=${speciesId}`, { waitUntil: "domcontentloaded" });
     const label = SPECIES_LABELS[speciesId] ?? speciesId;
     await expect(page.getByRole("heading", { name: label }).first()).toBeVisible({ timeout: 20000 });
     const closeInspect = page.getByRole("button", { name: "Close" });

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 import fs from "node:fs";
 
 const ARTIFACTS = "/opt/cursor/artifacts";

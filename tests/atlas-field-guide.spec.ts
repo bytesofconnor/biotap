@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 
 async function seedAtlas(page: Page) {
   await page.addInitScript(() => {
@@ -217,7 +217,7 @@ test.describe("Atlas field guide and globe jump", () => {
       .toBeGreaterThan(0);
     const flights = await page.evaluate(() => (window as unknown as { __atlasFlights?: number }).__atlasFlights ?? 0);
     await page.getByRole("button", { name: "Oceanic" }).click();
-    await page.waitForTimeout(200);
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     const afterChip = await page.evaluate(() => (window as unknown as { __atlasFlights?: number }).__atlasFlights ?? 0);
     expect(afterChip).toBe(flights);
   });

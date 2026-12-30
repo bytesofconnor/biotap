@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 
 async function seedPlay(page: Page) {
   await page.addInitScript(() => {
@@ -54,6 +54,9 @@ test.describe("mobile /play UX", () => {
   });
 
   test("3D snow leopard fills the dossier then the globe", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("biotap:e2e:specimens3d", "1");
+    });
     await seedPlay(page);
     await page.goto("/play?specimen=snow-leopard");
     await expect(page.getByRole("heading", { name: /Snow Leopard/i })).toBeVisible();

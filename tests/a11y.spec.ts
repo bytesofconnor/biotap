@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 
 const ROUTES = ["/", "/play", "/play/daily", "/birds", "/atlas", "/scan", "/why", "/profile", "/groups", "/rankings", "/connections", "/cousins"] as const;
 const VIEWPORTS = [

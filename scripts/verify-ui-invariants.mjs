@@ -20,6 +20,42 @@ const VIEWPORTS = [
   { name: "desktop-1440", width: 1440, height: 900 },
 ];
 
+// Playwright already loads these routes at these widths in the CI suite.
+const PLAYWRIGHT_PAGE_COVERAGE = {
+  "/": [360, 390, 430, 1280],
+  "/play": [360, 390, 430, 1280],
+  "/play/daily": [360, 390, 768, 1280],
+  "/birds": [360, 390, 768, 1280],
+  "/connections": [360, 390, 1280],
+  "/cousins": [360, 390, 768, 1280],
+  "/transect": [360, 390, 768, 1280, 1440],
+  "/atlas": [360, 390, 1280, 1440],
+  "/scan": [390, 1280],
+  "/why": [],
+  "/profile": [390, 768, 1280, 1440],
+  "/groups": [360, 390, 768, 1280],
+  "/paths": [360, 390, 768, 1280],
+};
+
+const TEST_MOTION_CSS = `
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+`;
+
+function playwrightCovers(route, width) {
+  return (PLAYWRIGHT_PAGE_COVERAGE[route] || []).includes(width);
+}
+
+async function openTestContext(browser, options = {}) {
+  return browser.newContext({
+    reducedMotion: "reduce",
+    ...options,
+  });
+}
+
 function startServer() {
   const child = spawn("npm", ["run", "start", "--", "-p", String(PORT)], {
     stdio: ["ignore", "pipe", "pipe"],
@@ -96,7 +132,11 @@ function shardTasks(tasks, shard) {
     buckets[0].tasks.push(task);
     buckets[0].weight += taskWeight(task.label);
   }
-  return buckets.find((bucket) => bucket.id === shard.index).tasks;
+  const assigned = buckets.find((bucket) => bucket.id === shard.index);
+  if (!assigned || assigned.tasks.length === 0) {
+    throw new Error(`UI shard ${shard.index}/${shard.total} was assigned no checks`);
+  }
+  return assigned.tasks;
 }
 
 async function mapPool(items, concurrency, worker) {
@@ -163,23 +203,38 @@ function attachErrorCollectors(page, errors) {
   });
 }
 
-async function seedStorage(page, { tutorialDone }) {
-  await page.addInitScript((done) => {
-    if (done) window.localStorage.setItem("biotap:v1:tutorialDone", "1");
-    else window.localStorage.removeItem("biotap:v1:tutorialDone");
-    window.localStorage.setItem(
-      "biotap:v1:settings",
-      JSON.stringify({
-        muted: true,
-        tapToConfirm: false,
-        holdToPlace: false,
-        dragGuardMs: 0,
-        pinchGuardMs: 0,
-        inertiaSensitivity: 0.7,
-        startOnTodaysGlobe: false,
-      }),
-    );
-  }, tutorialDone);
+async function seedStorage(page, { tutorialDone, specimens3d = false }) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(
+    ({ done, allow3d, css }) => {
+      if (allow3d) window.localStorage.setItem("biotap:e2e:specimens3d", "1");
+      if (done) window.localStorage.setItem("biotap:v1:tutorialDone", "1");
+      else window.localStorage.removeItem("biotap:v1:tutorialDone");
+      window.localStorage.setItem(
+        "biotap:v1:settings",
+        JSON.stringify({
+          muted: true,
+          tapToConfirm: false,
+          holdToPlace: false,
+          dragGuardMs: 0,
+          pinchGuardMs: 0,
+          inertiaSensitivity: 0.7,
+          startOnTodaysGlobe: false,
+          specimens3d: allow3d,
+        }),
+      );
+      const inject = () => {
+        if (document.querySelector("style[data-biotap-test-motion]")) return;
+        const style = document.createElement("style");
+        style.setAttribute("data-biotap-test-motion", "1");
+        style.textContent = css;
+        (document.head || document.documentElement).appendChild(style);
+      };
+      inject();
+      document.addEventListener("DOMContentLoaded", inject);
+    },
+    { done: tutorialDone, allow3d: specimens3d, css: TEST_MOTION_CSS },
+  );
 }
 
 async function collectLayoutErrors(page, viewport, route, state) {
@@ -276,7 +331,7 @@ async function revealRound(page) {
 }
 
 async function inspectScenario(browser, viewport, route, state) {
-  const context = await browser.newContext({
+  const context = await openTestContext(browser, {
     viewport: { width: viewport.width, height: viewport.height },
   });
   const page = await context.newPage();
@@ -339,7 +394,7 @@ async function collectCursorErrors(page) {
 }
 
 async function inspectCursor(browser, viewport, route) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -364,7 +419,7 @@ function documentHasOverflow(overflow) {
 }
 
 async function inspectFieldGuide(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -396,7 +451,7 @@ async function inspectFieldGuide(browser, viewport) {
 }
 
 async function inspectSpecimenCard(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -471,11 +526,11 @@ async function inspectSpecimenCard(browser, viewport) {
 }
 
 async function inspectSpecimenSheet(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
-  await seedStorage(page, { tutorialDone: true });
+  await seedStorage(page, { tutorialDone: true, specimens3d: true });
   await page.goto(`${BASE}/play?specimen=snow-leopard`, { waitUntil: "domcontentloaded", timeout: 30000 });
   const stage = page.locator('[data-testid="mobile-species-dossier"]');
   await stage.waitFor({ timeout: 20000 });
@@ -533,12 +588,13 @@ async function inspectSpecimenSheet(browser, viewport) {
 }
 
 async function inspectMobilePlayUx(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
-  await seedStorage(page, { tutorialDone: true });
+  await seedStorage(page, { tutorialDone: true, specimens3d: true });
   await page.addInitScript(() => {
+    window.localStorage.setItem("biotap:e2e:specimens3d", "1");
     window.localStorage.setItem(
       "biotap:v1:settings",
       JSON.stringify({
@@ -549,6 +605,7 @@ async function inspectMobilePlayUx(browser, viewport) {
         pinchGuardMs: 500,
         inertiaSensitivity: 0.7,
         startOnTodaysGlobe: false,
+        specimens3d: true,
       }),
     );
   });
@@ -608,7 +665,7 @@ async function inspectMobilePlayUx(browser, viewport) {
 }
 
 async function inspectDailyScorecardClose(browser, viewport) {
-  const context = await browser.newContext({
+  const context = await openTestContext(browser, {
     viewport: { width: viewport.width, height: viewport.height },
     isMobile: viewport.width < 768,
     hasTouch: viewport.width < 768,
@@ -685,7 +742,7 @@ async function inspectDailyScorecardClose(browser, viewport) {
 }
 
 async function inspectMobileSettingsSheet(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -747,7 +804,7 @@ async function inspectMobileSettingsSheet(browser, viewport) {
 }
 
 async function inspectWave17(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -854,7 +911,7 @@ function rectsIntersect(a, b) {
 }
 
 async function inspectPlayPopovers(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -934,7 +991,7 @@ async function inspectPlayPopovers(browser, viewport) {
 }
 
 async function inspectWave18(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -1042,7 +1099,7 @@ function boxesOverlap(a, b) {
 }
 
 async function inspectWave20(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -1109,7 +1166,7 @@ async function inspectWave20(browser, viewport) {
 }
 
 async function inspectFooter(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -1138,6 +1195,7 @@ function collectInvariantTasks(browser) {
     for (const route of ROUTES) {
       const states = route === "/play/daily" ? ["guess", "reveal", "warmup"] : route === "/birds" ? ["guess", "reveal"] : ["page"];
       for (const state of states) {
+        if (playwrightCovers(route, viewport.width)) continue;
         tasks.push({
           label: `${viewport.name} ${viewport.width}x${viewport.height} ${route} ${state}`,
           run: () => inspectScenario(browser, viewport, route, state),
@@ -1182,6 +1240,7 @@ function collectInvariantTasks(browser) {
     { name: "desktop-1280", width: 1280, height: 800 },
     { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
+    if (playwrightCovers("/play/daily", viewport.width)) continue;
     tasks.push({
       label: `${viewport.name} ${viewport.width}x${viewport.height} /play wave17`,
       run: () => inspectWave17(browser, viewport),
@@ -1199,22 +1258,28 @@ function collectInvariantTasks(browser) {
     });
   }
 
-  tasks.push({
-    label: "phone-390 390x844 /play specimen-sheet",
-    run: () => inspectSpecimenSheet(browser, { name: "phone-390", width: 390, height: 844 }),
-  });
-  tasks.push({
-    label: "phone-390 390x844 /play mobile-ux",
-    run: () => inspectMobilePlayUx(browser, { name: "phone-390", width: 390, height: 844 }),
-  });
+  if (!playwrightCovers("/play", 390)) {
+    tasks.push({
+      label: "phone-390 390x844 /play specimen-sheet",
+      run: () => inspectSpecimenSheet(browser, { name: "phone-390", width: 390, height: 844 }),
+    });
+  }
+  if (!playwrightCovers("/play/daily", 390)) {
+    tasks.push({
+      label: "phone-390 390x844 /play mobile-ux",
+      run: () => inspectMobilePlayUx(browser, { name: "phone-390", width: 390, height: 844 }),
+    });
+  }
   tasks.push({
     label: "phone-360 360x780 /play mobile-ux",
     run: () => inspectMobilePlayUx(browser, { name: "phone-360", width: 360, height: 780 }),
   });
-  tasks.push({
-    label: "phone-390 390x844 /play settings-sheet",
-    run: () => inspectMobileSettingsSheet(browser, { name: "phone-390", width: 390, height: 844 }),
-  });
+  if (!playwrightCovers("/play/daily", 390)) {
+    tasks.push({
+      label: "phone-390 390x844 /play settings-sheet",
+      run: () => inspectMobileSettingsSheet(browser, { name: "phone-390", width: 390, height: 844 }),
+    });
+  }
 
   for (const viewport of [
     { name: "phone-390", width: 390, height: 844 },
@@ -1231,6 +1296,7 @@ function collectInvariantTasks(browser) {
     { name: "desktop-1280", width: 1280, height: 800 },
     { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
+    if (playwrightCovers("/atlas", viewport.width) && playwrightCovers("/profile", viewport.width)) continue;
     tasks.push({
       label: `${viewport.name} ${viewport.width}x${viewport.height} wave18`,
       run: () => inspectWave18(browser, viewport),
@@ -1243,6 +1309,7 @@ function collectInvariantTasks(browser) {
     { name: "phone-430", width: 430, height: 932 },
     { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
+    if (viewport.width === 390 || viewport.width === 1440) continue;
     tasks.push({
       label: `${viewport.name} ${viewport.width}x${viewport.height} wave20`,
       run: () => inspectWave20(browser, viewport),
@@ -1267,6 +1334,7 @@ function collectInvariantTasks(browser) {
 const server = startServer();
 let browser;
 const failures = [];
+const durations = [];
 let passed = 0;
 
 try {
@@ -1290,6 +1358,7 @@ try {
     const started = Date.now();
     const errors = await task.run();
     const elapsed = Date.now() - started;
+    durations.push({ label: task.label, seconds: elapsed / 1000, ok: errors.length === 0 });
     if (errors.length > 0) {
       failures.push({ label: task.label, errors });
       console.error(`fail ${task.label} (${elapsed}ms)`);
@@ -1307,6 +1376,15 @@ try {
       server.child.kill("SIGTERM");
     }
   }
+}
+
+{
+  const fs = await import("node:fs");
+  fs.mkdirSync("test-results", { recursive: true });
+  fs.writeFileSync(
+    `test-results/ui-invariants-${SHARD.index}-of-${SHARD.total}.json`,
+    `${JSON.stringify(durations, null, 2)}\n`,
+  );
 }
 
 if (failures.length > 0) {

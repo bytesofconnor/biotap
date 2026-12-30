@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 import { connectionsPuzzleForDate } from "../src/domain/connections";
 import { buildCousinsDaily, cousinsPuzzleNumber } from "../src/domain/cousinsOrTwins";
 import { todayIso } from "../src/domain/daily";

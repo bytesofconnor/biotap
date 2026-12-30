@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./biotap-test";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -79,7 +79,7 @@ async function shot(page: import("@playwright/test").Page, name: string) {
       return;
     } catch (error) {
       lastError = error;
-      await page.waitForTimeout(250);
+      await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
     }
   }
   throw lastError;

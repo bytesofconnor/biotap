@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 
 const VIEWPORTS = [
   { name: "360", width: 360, height: 740 },
