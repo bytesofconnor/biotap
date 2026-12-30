@@ -1,40 +1,50 @@
 "use client";
 
+import Link from "next/link";
 import { TIER_META, type PathTier } from "@/content/learningPaths";
-import type { CertificationProgress } from "@/lib/paths/pathProgress";
-import { EmblemSeal } from "@/components/paths/PathEmblems";
+import { CertificationSeal } from "@/components/paths/CertificationSeals";
+import { certificationCardModel } from "@/lib/certificationCard";
+import type { CertificationProgress, ExamProgress } from "@/lib/paths/pathProgress";
 
 type Props = {
   tier: PathTier;
   cert?: CertificationProgress;
+  exam?: ExamProgress;
+  trailPercent: number;
 };
 
-export function CertificationCard({ tier, cert }: Props) {
+export function CertificationCard({ tier, cert, exam, trailPercent }: Props) {
   const meta = TIER_META[tier];
-  const earned = Boolean(cert);
+  const model = certificationCardModel({ tier, cert, exam, trailPercent });
+  const earned = model.status === "earned";
   return (
-    <article
+    <Link
+      href={model.href}
       data-testid={`cert-${tier}`}
-      className={`topo-card flex h-full min-h-[132px] flex-col justify-between rounded-[20px] p-4 ${
-        earned ? "border-[var(--accent-emerald)]/35" : ""
+      data-status={model.status}
+      className={`topo-card flex h-full min-h-[148px] cursor-pointer flex-col justify-between rounded-[20px] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)] ${
+        earned ? "border-[var(--accent-emerald)]/35" : "card-interactive"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
-            {earned ? "CERTIFIED" : "SEAL"}
+            {model.statusLabel}
           </p>
           <h3 className="font-serif mt-1 text-lg text-[var(--ink-primary)]">{meta.badge}</h3>
         </div>
-        <EmblemSeal
-          className={`h-9 w-9 ${earned ? "text-[var(--accent-emerald)]" : "text-[var(--ink-muted)]"}`}
-        />
+        <span aria-hidden="true">
+          <CertificationSeal
+            tier={tier}
+            earned={earned}
+            className={`h-10 w-10 shrink-0 ${earned ? "text-[var(--accent-emerald)]" : "text-[var(--accent-brass)]"}`}
+          />
+        </span>
       </div>
-      <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-        {earned
-          ? `Earned at ${cert!.percent}% · ${new Date(cert!.earnedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
-          : `Pass the ${meta.title} Field Exam to earn this seal.`}
+      <p className="mt-2 text-sm text-[var(--ink-secondary)]">{model.detail}</p>
+      <p className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-[var(--accent-brass)]">
+        {model.actionLabel}
       </p>
-    </article>
+    </Link>
   );
 }

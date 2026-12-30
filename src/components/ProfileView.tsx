@@ -17,23 +17,22 @@ import { ProfilePathsSection } from "@/components/paths/ProfilePathsSection";
 import { AccountStrip } from "@/components/AccountStrip";
 import { AppShell } from "@/components/AppShell";
 import { MergePreview } from "@/components/MergePreview";
+import { useShowGuestSignIn } from "@/components/auth/AuthState";
+import { ProfileGuestSignIn } from "@/components/auth/ProfileGuestSignIn";
 import { addDays, todayIso } from "@/domain/daily";
 import { buildNaturalistProfile, formatProfileShare, type DailyScorePoint } from "@/lib/progress/profile";
 import { pullRemoteProfile } from "@/lib/profileClient";
 import { usePlayerStore } from "@/lib/player-store";
+import { useLifeList } from "@/lib/useLifeList";
 import { dossierShareCardPath, passportFromName } from "@/lib/shareCardParams";
 import { copyTextToClipboard } from "@/lib/shareText";
 import { hashPlayerKey } from "@/domain/rankings";
 import { resolveProfileAvatar } from "@/lib/signatureSpecies";
 import { getPlayerKey } from "@/lib/storage";
-import {
-  COUSINS_STORAGE_KEY,
-  findCousinsDailyRun,
-  readCousinsRuns,
-  type CousinsRun,
-} from "@/domain/cousinsOrTwins";
-import { fetchModeRunHistory, type ModeRunHistoryRow } from "@/lib/convexModeRuns";
+import { COUSINS_DAILY_SIZE, COUSINS_STORAGE_KEY, readCousinsRuns, type CousinsRun } from "@/domain/cousinsOrTwins";
 import { TRANSECT_RUN_MAX, TRANSECT_STORAGE_KEY, type TransectRun } from "@/domain/transect";
+import { displayNameContainsTag, fieldModeLabel, formatFieldModeDate } from "@/lib/authSession";
+import { readOfflineSnapshot, readOnlineServerSnapshot, subscribeOnline } from "@/lib/offline/online";
 import { listTransectDailyRuns } from "@/lib/transectStorage";
 import { CONNECTIONS_STORAGE_KEY, readConnectionsStore, type ConnectionsRun } from "@/lib/connectionsStorage";
 
@@ -114,24 +113,17 @@ function speciesPercent(found: number, total: number): number {
 
 export function ProfileView() {
   const { runs, atlas, stats, displayName, dossier } = usePlayerStore();
+  const lifeList = useLifeList();
+  const seenIrlCount = Object.keys(lifeList).length;
   const profile = useMemo(() => buildNaturalistProfile(runs, atlas, stats), [runs, atlas, stats]);
   const [dossierOpen, setDossierOpen] = useState(false);
   const { showToast } = useFieldToast();
   const cousinsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyCousinsSnapshot, () => EMPTY_COUSINS);
   const transectRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyTransectSnapshot, () => EMPTY_TRANSECT);
   const connectionsRuns = useSyncExternalStore(subscribeCousinsSnapshot, readDailyConnectionsSnapshot, () => EMPTY_CONNECTIONS);
-  const [syncedModeRuns, setSyncedModeRuns] = useState<ModeRunHistoryRow[]>([]);
   const [shareOpen, setShareOpen] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetchModeRunHistory().then((rows) => {
-      if (!cancelled) setSyncedModeRuns(rows);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const showGuestSignIn = useShowGuestSignIn();
+  const offline = useSyncExternalStore(subscribeOnline, readOfflineSnapshot, readOnlineServerSnapshot);
 
   useEffect(() => {
     void pullRemoteProfile();
@@ -212,12 +204,20 @@ export function ProfileView() {
             />
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-baseline gap-1.5" data-testid="profile-identity-row">
-                <h1 className="min-w-0 max-w-[calc(100%-3.25rem)] break-words font-serif text-[1.45rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
-                  {displayName}
-                </h1>
-                <span className="tnum shrink-0 text-[length:var(--text-xs)] font-semibold tracking-[0.04em] text-[var(--ink-muted)]">
-                  #{naturalistTag}
-                </span>
+                {displayNameContainsTag(displayName, naturalistTag) ? (
+                  <h1 className="min-w-0 break-words font-serif text-[1.45rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
+                    {displayName}
+                  </h1>
+                ) : (
+                  <>
+                    <h1 className="min-w-0 max-w-[calc(100%-3.25rem)] break-words font-serif text-[1.45rem] leading-[1.1] text-[var(--ink-primary)] sm:text-[length:var(--text-2xl)]">
+                      {displayName}
+                    </h1>
+                    <span className="tnum shrink-0 text-[length:var(--text-xs)] font-semibold tracking-[0.04em] text-[var(--ink-muted)]">
+                      #{naturalistTag}
+                    </span>
+                  </>
+                )}
               </div>
               <p className="mt-1 text-xs leading-snug text-[var(--ink-muted)]">{realmLine}</p>
               <p className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] py-0.5 pr-2.5 pl-1 text-[length:var(--text-2xs)] leading-none font-semibold tracking-[0.08em] text-[var(--accent-brass)] uppercase">
@@ -310,6 +310,18 @@ export function ProfileView() {
             icon={<ExpeditionCompassMark size={20} />}
           />
         </section>
+
+        <Link
+          href="/atlas?view=species&filter=seen"
+          data-testid="profile-life-list-link"
+          className="topo-card flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-[24px] px-4 py-3"
+        >
+          <span>
+            <span className="block font-serif text-[length:var(--text-lg)]">Life List</span>
+            <span className="text-sm text-[var(--ink-secondary)]">Real-life Wild and Zoo stamps in Species</span>
+          </span>
+          <span className="tnum text-sm font-semibold text-[var(--accent-brass)]">Seen IRL · {seenIrlCount} →</span>
+        </Link>
 
         <section className="topo-card rounded-[24px] p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -490,55 +502,60 @@ export function ProfileView() {
         <FieldLogStrip runs={runs} />
 
         <section className="topo-card rounded-[24px] p-4" data-testid="profile-field-modes">
-          <h2 className="font-serif text-[length:var(--text-lg)]">Field modes</h2>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            BioConnections, Relatives or Lookalikes, and Vertical Transect stay on this device first, then sync when the live field log is reachable.
-          </p>
-          {cousinsRuns.length === 0 && transectRuns.length === 0 && connectionsRuns.length === 0 && syncedModeRuns.length === 0 ? (
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <h2 className="font-serif text-[length:var(--text-lg)]">Field modes</h2>
+            {offline ? (
+              <span
+                data-testid="profile-offline-pill"
+                className="inline-flex min-h-7 items-center rounded-full border border-[var(--border-default)] px-2 text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)] uppercase"
+              >
+                Offline
+              </span>
+            ) : null}
+          </div>
+          {showGuestSignIn ? (
+            <div className="mt-2" data-testid="profile-guest-progress-note">
+              <p className="text-sm text-[var(--ink-secondary)]">
+                Sign in with Google to keep your progress across devices.
+              </p>
+              <ProfileGuestSignIn />
+            </div>
+          ) : null}
+          {cousinsRuns.length === 0 && transectRuns.length === 0 && connectionsRuns.length === 0 ? (
             <p className="mt-3 text-sm text-[var(--ink-secondary)]">No field-mode finishes yet</p>
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5">
-              {(syncedModeRuns.length > 0
-                ? syncedModeRuns
-                : [
-                    ...connectionsRuns.map((run) => ({
-                      mode: "connections" as const,
-                      dateKey: run.date,
-                      score: run.status === "won" ? 3 : run.solvedGroupIds.length,
-                      maxScore: 3,
-                      perfectCount: run.status === "won" && run.mistakes === 0 ? 1 : 0,
-                      mistakes: run.mistakes,
-                      completedAt: run.completedAt ?? `${run.date}T00:00:00.000Z`,
-                    })),
-                    ...cousinsRuns.map((run) => ({
-                      mode: "cousins" as const,
-                      dateKey: run.date,
-                      score: run.score,
-                      maxScore: run.guesses.length,
-                      perfectCount: run.score === run.guesses.length ? 1 : 0,
-                      mistakes: run.guesses.length - run.score,
-                      completedAt: run.completedAt,
-                    })),
-                    ...transectRuns.map((run) => ({
-                      mode: "transect" as const,
-                      dateKey: run.date,
-                      score: run.totalScore,
-                      maxScore: TRANSECT_RUN_MAX,
-                      perfectCount: run.guesses.filter((guess) => guess.score === 100).length,
-                      mistakes: run.guesses.filter((guess) => guess.score < 100).length,
-                      completedAt: run.completedAt,
-                    })),
-                  ].sort((a, b) => b.dateKey.localeCompare(a.dateKey) || a.mode.localeCompare(b.mode))
-              )
+              {[
+                ...connectionsRuns.map((run) => ({
+                  mode: "connections" as const,
+                  dateKey: run.date,
+                  score: run.status === "won" ? 3 : run.solvedGroupIds.length,
+                  maxScore: 3,
+                })),
+                ...cousinsRuns.map((run) => ({
+                  mode: "cousins" as const,
+                  dateKey: run.date,
+                  score: run.score,
+                  maxScore: run.guesses.length || run.pairIds.length || COUSINS_DAILY_SIZE,
+                })),
+                ...transectRuns.map((run) => ({
+                  mode: "transect" as const,
+                  dateKey: run.date,
+                  score: run.totalScore,
+                  maxScore: TRANSECT_RUN_MAX,
+                })),
+              ]
+                .sort((a, b) => b.dateKey.localeCompare(a.dateKey) || a.mode.localeCompare(b.mode))
                 .slice(0, 6)
                 .map((run) => (
                   <li
                     key={`${run.mode}-${run.dateKey}`}
-                    className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-1.5 text-sm"
+                    className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-black/20 px-3 py-1.5 text-sm"
                   >
-                    <span className="tnum truncate text-[var(--ink-secondary)]">
-                      {run.dateKey} · {run.mode === "transect" ? "Vertical Transect" : run.mode === "connections" ? "BioConnections" : "Relatives or Lookalikes"}
-                      {syncedModeRuns.length > 0 ? " · synced" : ""}
+                    <span className="min-w-0 text-[var(--ink-secondary)]">
+                      <span className="tnum">{formatFieldModeDate(run.dateKey)}</span>
+                      <span className="text-[var(--ink-muted)]"> · </span>
+                      <span>{fieldModeLabel(run.mode)}</span>
                     </span>
                     <span className="tnum shrink-0 font-semibold text-[var(--accent-emerald)]">
                       {run.score}/{run.maxScore}
@@ -547,9 +564,6 @@ export function ProfileView() {
                 ))}
             </ul>
           )}
-          {findCousinsDailyRun(cousinsRuns, todayIso()) ? (
-            <p className="mt-2 text-[length:var(--text-2xs)] text-[var(--ink-muted)]">Today&apos;s face-off is saved.</p>
-          ) : null}
         </section>
 
         <ProfilePathsSection />

@@ -63,6 +63,11 @@ self.addEventListener("fetch", (event) => {
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
   if (isDocumentRequest(request) || isRscRequest(request, url)) {
+    // Convex Auth finishes Google sign-in on `?code=`. The proxy exchanges that
+    // code, sets httpOnly cookies, and 307s without the query. Intercepting the
+    // navigation lets a 2.5s timeout or ignoreSearch cache fallback serve the
+    // guest `/profile` shell and drop the session.
+    if (isAuthCallbackRequest(url)) return;
     event.respondWith(isRscRequest(request, url) ? networkFirstRsc(request) : networkFirstNavigation(request));
     return;
   }
@@ -103,6 +108,10 @@ function isDocumentRequest(request) {
 
 function isRscRequest(request, url) {
   return request.headers.get("RSC") === "1" || url.searchParams.has("_rsc");
+}
+
+function isAuthCallbackRequest(url) {
+  return url.searchParams.has("code") || url.pathname === "/api/auth" || url.pathname.startsWith("/api/auth/");
 }
 
 function isStaticAsset(pathname) {
@@ -268,6 +277,9 @@ function navigationRedirect(response, url) {
 async function networkFirstNavigation(request) {
   const cache = await caches.open(SHELL_CACHE);
   const url = new URL(request.url);
+  if (isAuthCallbackRequest(url)) {
+    return fetch(request);
+  }
   try {
     const response = await fetchWithTimeout(request, 2500);
     const redirected = navigationRedirect(response, url);

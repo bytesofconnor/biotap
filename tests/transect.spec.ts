@@ -236,6 +236,42 @@ test.describe("Vertical Transect", () => {
     await assertInspectClearOfSpecimen(page);
   });
 
+  test("daily and practice rounds keep a live 3D specimen after every advance", async ({ page }) => {
+    await seedFresh(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+
+    for (const path of ["/transect", "/transect?mode=practice"] as const) {
+      await page.goto(path);
+      await expect(page.getByTestId("transect-game")).toBeVisible();
+      for (let round = 0; round < 5; round++) {
+        const card = page.getByTestId("transect-species-card");
+        const view = await card.getAttribute("data-specimen-view");
+        if (view === "3d") {
+          await expect(page.getByTestId("transect-toggle-3d")).toHaveAttribute("aria-pressed", "true");
+          await expect(page.getByTestId("specimen-3d-host")).toBeVisible();
+          await expect(page.getByTestId("specimen-3d-host")).toHaveAttribute("data-specimen-live", "true", {
+            timeout: 30_000,
+          });
+          await expect(page.getByTestId("specimen-3d-canvas")).toBeVisible();
+          await expect(page.getByText("Photo unavailable")).toHaveCount(0);
+        }
+        await assertNoHorizontalOverflow(page);
+        await page.getByTestId("transect-lock").click();
+        await expect(page.getByTestId("transect-reveal")).toBeVisible();
+        if (round < 4) {
+          await expect(page.getByTestId("transect-next")).toHaveCSS("cursor", "pointer");
+          await page.getByTestId("transect-next").click();
+        }
+      }
+    }
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
   test("desktop daily transect keeps 3D default and inspect off the specimen", async ({ page }) => {
     await seedFresh(page);
     await page.setViewportSize({ width: 1280, height: 800 });

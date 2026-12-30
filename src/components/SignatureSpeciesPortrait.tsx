@@ -5,6 +5,10 @@ import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { disposeObject3D } from "@/components/specimen/disposeObject3D";
 import { specimenDefaultAzimuth } from "@/components/specimen/specimenViewer";
 import { safeModelSrc } from "@/lib/safeUrl";
+import {
+  SIGNATURE_PORTRAIT_FOV_DEG,
+  signaturePortraitCameraDistance,
+} from "@/lib/signaturePortraitFraming";
 
 type Props = {
   speciesId: string;
@@ -84,7 +88,7 @@ export function SignatureSpeciesPortrait({ speciesId, modelUrl, photoUrl, common
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
         scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
+        camera = new THREE.PerspectiveCamera(SIGNATURE_PORTRAIT_FOV_DEG, 1, 0.1, 40);
         const key = new THREE.DirectionalLight(0xffe2bd, 2.8);
         key.position.set(-2.2, 3.2, 2.8);
         const fill = new THREE.HemisphereLight(0xcfdcea, 0x3a2f22, 1.05);
@@ -127,9 +131,9 @@ export function SignatureSpeciesPortrait({ speciesId, modelUrl, photoUrl, common
         const framed = new THREE.Box3().setFromObject(root);
         const sphere = framed.getBoundingSphere(new THREE.Sphere());
         const framedCenter = framed.getCenter(new THREE.Vector3());
-        const distance = Math.max(2.35, sphere.radius * 2.55);
+        let distance = signaturePortraitCameraDistance(sphere.radius, SIGNATURE_PORTRAIT_FOV_DEG, camera.aspect);
         const azimuth = specimenDefaultAzimuth(speciesId);
-        const polar = THREE.MathUtils.degToRad(74);
+        const polar = THREE.MathUtils.degToRad(78);
         const placeCamera = (theta: number) => {
           if (!camera) return;
           const spherical = new THREE.Spherical(distance, polar, theta);
@@ -142,14 +146,18 @@ export function SignatureSpeciesPortrait({ speciesId, modelUrl, photoUrl, common
 
         const observer = new ResizeObserver(() => {
           resize();
-          if (renderer && scene && camera) renderer.render(scene, camera);
+          if (!camera) return;
+          distance = signaturePortraitCameraDistance(sphere.radius, SIGNATURE_PORTRAIT_FOV_DEG, camera.aspect);
+          placeCamera(azimuth);
+          if (renderer && scene) renderer.render(scene, camera);
         });
         observer.observe(host);
 
         if (!reducedMotion) {
           let last = performance.now();
+          let leaving = false;
           const tick = (now: number) => {
-            if (cancelled || !renderer || !scene || !camera || document.hidden) {
+            if (cancelled || leaving || !renderer || !scene || !camera || document.hidden) {
               raf = 0;
               return;
             }
@@ -160,16 +168,32 @@ export function SignatureSpeciesPortrait({ speciesId, modelUrl, photoUrl, common
             raf = requestAnimationFrame(tick);
             void dt;
           };
+          const resume = () => {
+            if (cancelled || leaving || document.hidden || raf !== 0) return;
+            last = performance.now();
+            raf = requestAnimationFrame(tick);
+          };
           const onVisibility = () => {
-            if (!document.hidden && !cancelled && raf === 0) {
-              last = performance.now();
-              raf = requestAnimationFrame(tick);
-            }
+            resume();
+          };
+          // Stop the portrait loop before a full navigation tears the page down.
+          // Leaving the SwiftShader frame loop running can stall the next load.
+          const onLeave = () => {
+            leaving = true;
+            stop();
+          };
+          const onShow = () => {
+            leaving = false;
+            resume();
           };
           document.addEventListener("visibilitychange", onVisibility);
+          window.addEventListener("beforeunload", onLeave);
+          window.addEventListener("pageshow", onShow);
           raf = requestAnimationFrame(tick);
           return () => {
             document.removeEventListener("visibilitychange", onVisibility);
+            window.removeEventListener("beforeunload", onLeave);
+            window.removeEventListener("pageshow", onShow);
             observer.disconnect();
           };
         }

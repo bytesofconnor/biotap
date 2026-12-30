@@ -127,7 +127,7 @@ test.describe("Bio-Scanner HUD", () => {
       await expect(page.getByTestId("bio-scan-open-camera")).toBeVisible();
       await expect(page.getByTestId("bio-scan-choose-photo")).toBeVisible();
       await expect(page.getByTestId("bio-scan-life-list")).toContainText("Life List · 0 stamped");
-      await expect(page.getByTestId("bio-scan-life-list")).toHaveAttribute("href", "/atlas?view=lifelist");
+      await expect(page.getByTestId("bio-scan-life-list")).toHaveAttribute("href", "/atlas?view=species&filter=seen");
       await expect(page.getByTestId("bio-scan-briefing")).toContainText("Stamp 85%+");
       await assertHudClearOfReticles(page);
       await assertNoHorizontalOverflow(page);

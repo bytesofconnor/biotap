@@ -39,7 +39,7 @@ describe("Google sign-in card", () => {
     render(<GoogleSignInCard />);
 
     expect(screen.getByTestId("google-signin-card")).toBeInTheDocument();
-    expect(screen.getByText(/progress stays safe on this device/i)).toBeInTheDocument();
+    expect(screen.getByText(/Guest play still works while you wait/i)).toBeInTheDocument();
     expect(screen.queryByTestId("coming-soon-badge")).not.toBeInTheDocument();
 
     const google = screen.getByRole("button", { name: "Continue with Google" });

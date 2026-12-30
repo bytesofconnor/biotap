@@ -19,8 +19,13 @@ import { AtlasFieldGuideSheet } from "@/components/AtlasFieldGuideSheet";
 import { AtlasSheetDismiss } from "@/components/AtlasSheetDismiss";
 import { AtlasJumpPill } from "@/components/AtlasJumpPill";
 import { AtlasBinderView } from "@/components/atlas/AtlasBinderView";
-import { AtlasLifeListView } from "@/components/atlas/AtlasLifeListView";
-import { AtlasViewSwitcher, parseAtlasArchiveView, type AtlasArchiveView } from "@/components/atlas/AtlasViewSwitcher";
+import {
+  AtlasViewSwitcher,
+  parseAtlasArchiveView,
+  parseAtlasSpeciesFilter,
+  type AtlasArchiveView,
+  type AtlasSpeciesFilter,
+} from "@/components/atlas/AtlasViewSwitcher";
 import { SpecimenCardModal } from "@/components/cards/SpecimenCardModal";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { SPECIES_CATALOG, getSpecies } from "@/data";
@@ -75,12 +80,16 @@ export function AtlasView() {
   const params = useSearchParams();
   const router = useRouter();
   const requested = params.get("species");
-  const requestedView = parseAtlasArchiveView(params.get("view"));
+  const requestedView = parseAtlasArchiveView(params.get("view"), params.get("tab"));
+  const requestedFilter = parseAtlasSpeciesFilter(params.get("filter"), params.get("view"), params.get("tab"));
+  const requestedArchiveKey = `${params.get("view") ?? ""}|${params.get("tab") ?? ""}|${params.get("filter") ?? ""}`;
   const [archiveView, setArchiveView] = useState<AtlasArchiveView>(requestedView);
-  const [archiveViewParam, setArchiveViewParam] = useState(requestedView);
-  if (archiveViewParam !== requestedView) {
-    setArchiveViewParam(requestedView);
+  const [archiveViewParam, setArchiveViewParam] = useState(requestedArchiveKey);
+  const [speciesFilter, setSpeciesFilter] = useState<AtlasSpeciesFilter>(requestedFilter);
+  if (archiveViewParam !== requestedArchiveKey) {
+    setArchiveViewParam(requestedArchiveKey);
     setArchiveView(requestedView);
+    setSpeciesFilter(requestedFilter);
   }
   const { atlas } = usePlayerStore();
   const history = useGameHistory();
@@ -166,6 +175,7 @@ export function AtlasView() {
   const showJumpPill = globeOutOfView && !sheetOpen;
 
   useEffect(() => {
+    if (archiveView !== "map") return;
     const node = globeStageRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
@@ -176,7 +186,29 @@ export function AtlasView() {
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [archiveView]);
+
+  useEffect(() => {
+    const view = params.get("view");
+    const tab = params.get("tab");
+    const filter = params.get("filter");
+    const parsedView = parseAtlasArchiveView(view, tab);
+    const parsedFilter = parseAtlasSpeciesFilter(filter, view, tab);
+    const nextParams = new URLSearchParams(params.toString());
+    nextParams.delete("tab");
+    if (parsedView === "map") {
+      nextParams.delete("view");
+      nextParams.delete("filter");
+    } else {
+      nextParams.set("view", "species");
+      if (parsedFilter === "all") nextParams.delete("filter");
+      else nextParams.set("filter", parsedFilter);
+    }
+    const nextQuery = nextParams.toString();
+    if (nextQuery !== params.toString()) {
+      router.replace(nextQuery ? `/atlas?${nextQuery}` : "/atlas");
+    }
+  }, [params, router]);
 
   useEffect(() => {
     guideOpenRef.current = guideOpen;
@@ -222,10 +254,26 @@ export function AtlasView() {
   const chooseArchiveView = (next: AtlasArchiveView) => {
     setArchiveView(next);
     const nextParams = new URLSearchParams(params.toString());
-    if (next === "globe") nextParams.delete("view");
-    else nextParams.set("view", next);
+    nextParams.delete("tab");
+    if (next === "map") {
+      nextParams.delete("view");
+      nextParams.delete("filter");
+    } else {
+      nextParams.set("view", "species");
+    }
     const query = nextParams.toString();
     router.replace(query ? `/atlas?${query}` : "/atlas");
+  };
+
+  const chooseSpeciesFilter = (next: AtlasSpeciesFilter) => {
+    setSpeciesFilter(next);
+    const nextParams = new URLSearchParams(params.toString());
+    nextParams.delete("tab");
+    nextParams.set("view", "species");
+    if (next === "all") nextParams.delete("filter");
+    else nextParams.set("filter", next);
+    const query = nextParams.toString();
+    router.replace(`/atlas?${query}`);
   };
 
   const applyGuideFilter = (kind: AtlasGuideKind, id: string) => {
@@ -253,16 +301,19 @@ export function AtlasView() {
       <div className="sticky top-20 z-20 mb-4 flex min-w-0 justify-end bg-[color-mix(in_srgb,var(--bg-space)_88%,transparent)] py-1 backdrop-blur-md">
         <AtlasViewSwitcher view={archiveView} onView={chooseArchiveView} />
       </div>
-      {archiveView !== "globe" ? (
+      {archiveView !== "map" ? (
         <h1 className="sr-only">Field Atlas</h1>
       ) : null}
-      {archiveView === "binder" ? (
-        <AtlasBinderView history={history} lifeList={lifeList} onOpen={setBinderSpecies} />
+      {archiveView === "species" ? (
+        <AtlasBinderView
+          history={history}
+          lifeList={lifeList}
+          initialFilter={speciesFilter}
+          onOpen={setBinderSpecies}
+          onFilterChange={chooseSpeciesFilter}
+        />
       ) : null}
-      {archiveView === "life-list" ? (
-        <AtlasLifeListView history={history} lifeList={lifeList} onOpen={setBinderSpecies} />
-      ) : null}
-      {archiveView === "globe" ? (
+      {archiveView === "map" ? (
       <div
         className={`grid min-w-0 gap-4 md:grid-cols-[1.4fr_0.8fr] lg:items-start ${
           showJumpPill ? "pb-[calc(6.75rem+env(safe-area-inset-bottom))]" : ""
@@ -708,6 +759,7 @@ export function AtlasView() {
                         fill
                         pageScroll
                         onInspect={() => setSpecimenView("photo")}
+                        onUnavailable={() => setSpecimenView("photo")}
                       />
                     ) : specimenView === "plate" && specimenCutoutUrl(selected) ? (
                       <SpecimenCutoutPlate
@@ -766,7 +818,7 @@ export function AtlasView() {
         onFilter={applyGuideFilter}
       />
       <AtlasJumpPill
-        visible={archiveView === "globe" && showJumpPill}
+        visible={archiveView === "map" && showJumpPill}
         discoveredCount={discoveredVisible.length}
         onJump={jumpToGlobe}
       />

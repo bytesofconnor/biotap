@@ -1,8 +1,8 @@
 "use client";
 
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useConvexAuth } from "convex/react";
 import { useState, useSyncExternalStore } from "react";
+import { useAuthView } from "@/components/auth/AuthState";
 import { convexConfigured } from "@/lib/storage";
 
 const DISMISS_KEY = "biotap:v1:googlePromptDismissed";
@@ -70,7 +70,7 @@ function SignInShell({
       <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
         {live
           ? "Continue with Google to keep that notebook with you on another phone or computer. Guest play stays open either way."
-          : "Google sign-in needs a live connection. Until then, your progress stays safe on this device."}
+          : "Google sign-in needs a connection. Guest play still works while you wait."}
       </p>
       {error ? (
         <p className="mt-2 text-sm text-[var(--accent-brass)]" role="status">
@@ -108,26 +108,23 @@ function SignInShell({
 }
 
 function LiveGoogleSignInCard({ compact, parked }: { compact: boolean; parked: boolean }) {
-  const { isAuthenticated, isLoading } = useConvexAuth();
   const { signIn } = useAuthActions();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  if (isAuthenticated) return null;
 
   return (
     <SignInShell
       compact={compact}
       parked={parked}
       live
-      pending={pending || isLoading}
+      pending={pending}
       error={error}
       onContinue={() => {
         setPending(true);
         setError(null);
         void signIn("google", { redirectTo: "/profile" }).catch(() => {
           setPending(false);
-          setError("Google sign-in could not start. Your progress is still safe on this device.");
+          setError("Google sign-in could not start. Try again in a moment.");
         });
       }}
     />
@@ -141,7 +138,9 @@ export function GoogleSignInCard({
   compact?: boolean;
   parked?: boolean;
 }) {
+  const { isLoading, isAuthenticated } = useAuthView();
   const dismissed = useSyncExternalStore(subscribeDismissed, readDismissed, () => false);
+  if (isLoading || isAuthenticated) return null;
   if (!parked && dismissed) return null;
   if (!convexConfigured()) {
     return (

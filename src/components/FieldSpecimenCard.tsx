@@ -172,6 +172,7 @@ export function FieldSpecimenCard({
               onInspect={onInspectPhoto}
               hideInspectBadge={hideInspectBadge}
               fill={stacked}
+              onUnavailable={() => setView("photo")}
             />
           ) : (
             <button

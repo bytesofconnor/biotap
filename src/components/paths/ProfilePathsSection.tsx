@@ -55,7 +55,13 @@ export function ProfilePathsSection() {
         <h3 className="font-serif text-base text-[var(--ink-primary)]">Field Certifications</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {TIERS.map((tier) => (
-            <CertificationCard key={tier} tier={tier} cert={progress.certifications[tier]} />
+            <CertificationCard
+              key={tier}
+              tier={tier}
+              cert={progress.certifications[tier]}
+              exam={progress.exams[tier]}
+              trailPercent={tierCompletionPercent(progress, tier)}
+            />
           ))}
         </div>
       </div>
