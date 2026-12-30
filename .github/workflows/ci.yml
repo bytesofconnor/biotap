@@ -93,11 +93,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: [1, 2, 3, 4, 5, 6]
     env:
-      E2E_SHARD: ${{ matrix.shard }}/12
-      # One Chromium context per runner. Extra contexts contend on SwiftShader.
-      E2E_CONCURRENCY: "1"
+      E2E_SHARD: ${{ matrix.shard }}/6
+      # Two contexts keep UI work inside the 20-job Free concurrency cap.
+      E2E_CONCURRENCY: "2"
     steps:
       - uses: actions/checkout@v5
         with:
@@ -112,15 +112,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
       - uses: ./.github/actions/setup-e2e
       # Duration-balanced shards keep the slow globe specs from clustering.
-      # One worker avoids SwiftShader/CPU contention on the 4-vCPU runner.
-      - run: npm run test:playwright:shard -- --shard=${{ matrix.shard }}/24 --workers=1 --reporter=list
+      # Twelve Playwright jobs, six UI jobs, and two a11y jobs fill the
+      # 20-job Free concurrency cap. Two workers is the most this runner
+      # can take before SwiftShader tests start failing.
+      - run: npm run test:playwright:shard -- --shard=${{ matrix.shard }}/12 --workers=2 --reporter=list
 
   a11y:
     needs: build
@@ -129,13 +131,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
       - uses: ./.github/actions/setup-e2e
-      - run: npm run test:a11y -- --shard=${{ matrix.shard }}/4 --workers=1 --reporter=list
+      - run: npm run test:a11y -- --shard=${{ matrix.shard }}/2 --workers=2 --reporter=list
 
   # Keep the required status check name `check` so existing branch protection
   # and auto-merge rules continue to wait on a single aggregator job.

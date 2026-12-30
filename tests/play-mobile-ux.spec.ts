@@ -107,7 +107,16 @@ test.describe("mobile /play UX", () => {
     async function assertMenuOpen() {
       const menu = page.getByTestId("play-nav-menu");
       await expect(menu).toBeVisible();
-      await menu.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+      await expect(menu).toHaveAttribute("data-open", "true");
+      await expect
+        .poll(async () =>
+          page.getByTestId("play-nav-drawer").evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            const transform = getComputedStyle(el).transform;
+            return box.x >= -0.5 && (transform === "none" || transform === "matrix(1, 0, 0, 1, 0, 0)");
+          }),
+        )
+        .toBe(true);
       await expect(menu).toBeVisible();
       for (const label of ["Daily 5", "Birds", "Relatives", "Practice", "Connections", "Transect", "Field Atlas", "Groups", "Profile", "Home"]) {
         await expect(menu.getByRole("link", { name: new RegExp(`^${label}\\b`) })).toBeVisible();
@@ -180,9 +189,11 @@ test.describe("mobile /play UX", () => {
 
     await page.getByTestId("play-settings-button").click();
     await assertSheet();
-    await page.getByTestId("globe-settings-panel").evaluate((el) =>
-      Promise.all(el.getAnimations().map((animation) => animation.finished)),
-    );
+    await expect
+      .poll(async () =>
+        page.getByTestId("globe-settings-panel").evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity) >= 0.99),
+      )
+      .toBe(true);
     await expect(page.getByTestId("globe-settings-panel")).toBeVisible();
     const settingsTitle = page.getByText("Globe Settings", { exact: true });
     const settingsBox = await settingsTitle.boundingBox();
@@ -228,7 +239,9 @@ test.describe("mobile /play UX", () => {
     async function assertHintsOpen() {
       const panel = page.getByTestId("hint-panel");
       await expect(panel).toBeVisible();
-      await panel.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+      await expect
+        .poll(async () => panel.evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity) >= 0.99))
+        .toBe(true);
       await expect(panel).toBeVisible();
       await expect(panel.getByText("Hints", { exact: true })).toBeVisible();
       const alpha = await panel.evaluate((el) => {
