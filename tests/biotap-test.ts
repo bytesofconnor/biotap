@@ -49,14 +49,16 @@ export const test = base.extend({
       }
 
       const inject = () => {
-        if (document.querySelector("style[data-biotap-test-motion]")) return;
+        const root = document.head || document.documentElement;
+        if (!root || document.querySelector("style[data-biotap-test-motion]")) return;
         const style = document.createElement("style");
         style.setAttribute("data-biotap-test-motion", "1");
         style.textContent = css;
-        (document.head || document.documentElement).appendChild(style);
+        root.appendChild(style);
       };
       inject();
       document.addEventListener("DOMContentLoaded", inject);
+      new MutationObserver(inject).observe(document, { childList: true, subtree: true });
     }, TEST_CSS);
     await runTest(page);
   },
