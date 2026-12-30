@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { BirdWaveform } from "@/components/BirdWaveform";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
+import { SpecimenCutoutPlate } from "@/components/specimen/SpecimenCutoutPlate";
+import { SpecimenViewToggle } from "@/components/specimen/SpecimenViewToggle";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import {
   conservationTone,
@@ -14,6 +16,12 @@ import {
 import type { Species } from "@/domain/types";
 import { useInspectCopy } from "@/lib/inspectCopy";
 import { safeExternalHref } from "@/lib/safeUrl";
+import {
+  defaultSpecimenView,
+  specimenCutoutUrl,
+  specimenTogglePrimary,
+  type SpecimenStageView,
+} from "@/lib/specimenMedia";
 
 type Props = {
   species: Species;
@@ -38,39 +46,6 @@ type Props = {
   songCredit?: string | null;
   songAttributionUrl?: string | null;
 };
-
-function SpecimenViewToggle({
-  prefer3d,
-  onPrefer3d,
-  overlay,
-}: {
-  prefer3d: boolean;
-  onPrefer3d: (next: boolean) => void;
-  overlay?: boolean;
-}) {
-  const segmentClass = (active: boolean) =>
-    `inline-flex h-10 min-h-11 w-full min-w-0 cursor-pointer items-center justify-center rounded-full px-2.5 text-xs font-medium tracking-[0.02em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-1 ${
-      overlay ? "focus-visible:ring-offset-black/50" : "focus-visible:ring-offset-[var(--surface-card)]"
-    } ${active ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"}`;
-
-  return (
-    <div
-      className={`${
-        overlay ? "absolute bottom-2 left-2 z-[3] bg-black/55" : "mt-2 bg-white/5"
-      } inline-grid w-[7.75rem] grid-cols-2 rounded-full border border-white/10 p-0.5`}
-      data-testid="specimen-view-toggle"
-      role="group"
-      aria-label="Specimen view"
-    >
-      <button type="button" aria-pressed={prefer3d} onClick={() => onPrefer3d(true)} className={segmentClass(prefer3d)}>
-        3D
-      </button>
-      <button type="button" aria-pressed={!prefer3d} onClick={() => onPrefer3d(false)} className={segmentClass(!prefer3d)}>
-        Photo
-      </button>
-    </div>
-  );
-}
 
 function FieldSpecsStrip({
   range,
@@ -146,17 +121,21 @@ export function FieldSpecimenCard({
   const showBinomial = showBinomialOnSpecimenCard(species, revealed);
   const showHabitat = dossier || (!mobile && !compact);
   const modelUrl = species.media.model3dUrl;
-  // Each species with a GLB opens on 3D. Photo is a per-species choice and
-  // does not persist across rounds, remounts, or prior visits.
-  const [prefer3d, setPrefer3d] = useState(true);
-  const [prefer3dSpeciesId, setPrefer3dSpeciesId] = useState(species.id);
-  if (prefer3dSpeciesId !== species.id) {
-    setPrefer3dSpeciesId(species.id);
-    setPrefer3d(true);
+  const cutoutUrl = specimenCutoutUrl(species);
+  const togglePrimary = specimenTogglePrimary(species);
+  // Each species opens on its primary plate: 3D when a GLB ships, otherwise the
+  // cutout field plate. Photo is a per-species choice and does not persist.
+  const [view, setView] = useState<SpecimenStageView>(() => defaultSpecimenView(species));
+  const [viewSpeciesId, setViewSpeciesId] = useState(species.id);
+  if (viewSpeciesId !== species.id) {
+    setViewSpeciesId(species.id);
+    setView(defaultSpecimenView(species));
   }
   const inspectCopy = useInspectCopy();
-  const canShow3d = Boolean(showPhoto && modelUrl && specimens3d && prefer3d && stageActive);
+  const canShow3d = Boolean(showPhoto && modelUrl && specimens3d && view === "3d" && stageActive);
+  const canShowPlate = Boolean(showPhoto && !canShow3d && cutoutUrl && view === "plate");
   const cardPhotoUrl = species.media.photoThumbUrl || species.media.photoUrl;
+  const showToggle = Boolean(showPhoto && togglePrimary && (togglePrimary === "plate" || (modelUrl && specimens3d)));
 
   return (
     <article
@@ -171,7 +150,7 @@ export function FieldSpecimenCard({
     >
       <div
         data-testid="specimen-media-slot"
-        data-model-slot={modelUrl ? "ready" : "photo"}
+        data-model-slot={modelUrl ? "ready" : cutoutUrl ? "plate" : "photo"}
         className={`relative overflow-hidden bg-black/30 ${
           dossier
             ? "specimen-museum-plate aspect-[4/3] w-full shrink-0"
@@ -193,22 +172,31 @@ export function FieldSpecimenCard({
               onInspect={onInspectPhoto}
               hideInspectBadge={hideInspectBadge}
               fill={stacked}
-              onUnavailable={() => setPrefer3d(false)}
+              onUnavailable={() => setView("photo")}
             />
           ) : (
             <button
               type="button"
               onClick={onInspectPhoto}
-              aria-label={`${inspectCopy}: ${species.commonName} photo`}
+              aria-label={`${inspectCopy}: ${species.commonName} ${canShowPlate ? "field plate" : "photo"}`}
               className={`group relative block w-full cursor-pointer ${stacked ? "h-full" : "aspect-[4/3]"}`}
             >
-              <SpecimenPhoto
-                speciesId={species.id}
-                src={cardPhotoUrl}
-                alt={species.commonName}
-                variant="plate"
-                className={stacked ? "h-full w-full" : "aspect-[4/3]"}
-              />
+              {canShowPlate && cutoutUrl ? (
+                <SpecimenCutoutPlate
+                  src={cutoutUrl}
+                  alt={species.commonName}
+                  speciesId={species.id}
+                  className={stacked ? "h-full w-full" : "aspect-[4/3]"}
+                />
+              ) : (
+                <SpecimenPhoto
+                  speciesId={species.id}
+                  src={cardPhotoUrl}
+                  alt={species.commonName}
+                  variant="plate"
+                  className={stacked ? "h-full w-full" : "aspect-[4/3]"}
+                />
+              )}
               {!hideInspectBadge && (
                 <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-1 text-[length:var(--text-2xs)] tracking-[0.06em] text-[#f3ead7]">
                   {inspectCopy}
@@ -222,13 +210,13 @@ export function FieldSpecimenCard({
             <p className="text-xs tracking-[0.08em] text-[var(--ink-secondary)]">Listen, then place the singer</p>
           </div>
         )}
-        {stacked && showPhoto && modelUrl && specimens3d && (
-          <SpecimenViewToggle prefer3d={prefer3d} onPrefer3d={setPrefer3d} overlay />
+        {stacked && showToggle && togglePrimary && (
+          <SpecimenViewToggle primary={togglePrimary} view={view} onView={setView} overlay />
         )}
       </div>
 
-      {showPhoto && modelUrl && specimens3d && !stacked && (
-        <SpecimenViewToggle prefer3d={prefer3d} onPrefer3d={setPrefer3d} />
+      {showToggle && togglePrimary && !stacked && (
+        <SpecimenViewToggle primary={togglePrimary} view={view} onView={setView} />
       )}
 
       {eyebrow && (

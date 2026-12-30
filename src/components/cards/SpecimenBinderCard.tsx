@@ -1,10 +1,12 @@
 "use client";
 
 import { PassportSeal } from "@/components/cards/PassportSeal";
+import { SpecimenCutoutPlate } from "@/components/specimen/SpecimenCutoutPlate";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import type { Species } from "@/domain/types";
 import { stampYear, type LifeListEntry } from "@/lib/lifeList";
 import { specimenCardModel, type CardStage } from "@/lib/specimenCards";
+import { specimenCutoutUrl } from "@/lib/specimenMedia";
 
 type Props = {
   species: Species;
@@ -23,8 +25,10 @@ function rarityClass(rarity: string): string {
 export function SpecimenBinderCard({ species, stage, lifeEntry, onOpen }: Props) {
   const card = specimenCardModel(species);
   const year = stampYear(lifeEntry);
+  const cutoutUrl = specimenCutoutUrl(species);
   const collected = Boolean(lifeEntry);
   const undiscovered = stage === 1 && !collected;
+  const showCutout = Boolean(cutoutUrl && !species.media.model3dUrl && !undiscovered);
 
   return (
     <button
@@ -42,14 +46,18 @@ export function SpecimenBinderCard({ species, stage, lifeEntry, onOpen }: Props)
         className={`specimen-plate-stage specimen-binder-media relative h-36 ${undiscovered ? "is-undiscovered" : ""}`}
         data-testid={`binder-media-${species.id}`}
       >
-        <SpecimenPhoto
-          speciesId={species.id}
-          src={species.media.photoThumbUrl || species.media.photoUrl}
-          alt=""
-          variant="cover"
-          className="h-full w-full"
-        />
-        <span className="specimen-media-vignette" aria-hidden="true" />
+        {showCutout && cutoutUrl ? (
+          <SpecimenCutoutPlate src={cutoutUrl} alt="" speciesId={species.id} className="h-full w-full" />
+        ) : (
+          <SpecimenPhoto
+            speciesId={species.id}
+            src={species.media.photoThumbUrl || species.media.photoUrl}
+            alt=""
+            variant="cover"
+            className="h-full w-full"
+          />
+        )}
+        {showCutout ? null : <span className="specimen-media-vignette" aria-hidden="true" />}
         {lifeEntry ? (
           <PassportSeal
             kind={lifeEntry.sightingType === "zoo" ? "zoo" : "wild"}
@@ -79,7 +87,7 @@ export function SpecimenBinderCard({ species, stage, lifeEntry, onOpen }: Props)
         <p className="font-serif text-lg leading-tight text-[var(--ink-primary)]">{species.commonName}</p>
         <p className="text-xs italic leading-snug text-[var(--ink-secondary)]">{species.binomial}</p>
         <p className="text-[length:var(--text-xs)] text-[var(--accent-emerald)]">
-          {species.media.model3dUrl ? "3D model" : "2D plate"}
+          {species.media.model3dUrl ? "3D model" : cutoutUrl ? "Cutout plate" : "2D plate"}
           {collected ? " · Collected" : stage === 3 ? " · Foil" : undiscovered ? " · Undiscovered" : ""}
         </p>
       </div>

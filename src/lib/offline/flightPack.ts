@@ -1,4 +1,5 @@
 import { SPECIES_CATALOG } from "@/data";
+import { SPECIMEN_CUTOUTS } from "@/data/specimenCutouts";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import {
   APP_ROUTES,
@@ -22,6 +23,7 @@ type Manifest = {
   tiles?: string[];
   models?: string[];
   modelsAvailable?: string[];
+  cutoutsAvailable?: string[];
   audio?: string[];
   photos?: string[];
   nextStatic?: string[];
@@ -125,7 +127,7 @@ async function loadManifest(): Promise<Manifest> {
   return {};
 }
 
-function localFallbackUrls(): { tiles: string[]; models: string[]; photos: string[] } {
+function localFallbackUrls(): { tiles: string[]; models: string[]; cutouts: string[]; photos: string[] } {
   const tiles: string[] = [];
   for (let z = 0; z <= 4; z += 1) {
     const n = 2 ** z;
@@ -136,6 +138,7 @@ function localFallbackUrls(): { tiles: string[]; models: string[]; photos: strin
   return {
     tiles,
     models: Object.values(SPECIMEN_MODELS).map((model) => `/models/${model.file}`),
+    cutouts: Object.values(SPECIMEN_CUTOUTS).map((cutout) => `/cutouts/${cutout.file}`),
     photos: SPECIES_CATALOG.map((species) => species.media.photoThumbUrl),
   };
 }
@@ -204,13 +207,14 @@ export async function downloadFlightPack(onProgress?: (progress: FlightPackProgr
   const models = [
     ...new Set([...(manifest.modelsAvailable ?? []), ...(manifest.models ?? []), ...fallback.models]),
   ];
+  const cutouts = [...new Set([...(manifest.cutoutsAvailable ?? []), ...fallback.cutouts])];
   const audio = manifest.audio ?? [];
   const photos = manifest.photos?.length ? manifest.photos : fallback.photos;
 
   const groups: Array<{ urls: string[]; cache: string }> = [
     { urls: shell, cache: SHELL_CACHE },
     { urls: assets, cache: ASSETS_CACHE },
-    { urls: [...models, ...audio], cache: MEDIA_CACHE },
+    { urls: [...models, ...cutouts, ...audio], cache: MEDIA_CACHE },
     { urls: tiles, cache: TILES_CACHE },
     { urls: photos, cache: MEDIA_CACHE },
   ];

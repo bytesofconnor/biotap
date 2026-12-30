@@ -116,6 +116,36 @@ describe("mobile play specimen card", () => {
     expect(photoButton).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("defaults a cutout species to the field plate and keeps Plate/Photo segments equal", async () => {
+    const user = userEvent.setup();
+    const species = getSpecies("kagu");
+    expect(species.media.model3dUrl).toBeUndefined();
+    expect(species.media.cutoutUrl).toBe("/cutouts/kagu.webp");
+    render(
+      <FieldSpecimenCard
+        species={species}
+        showPhoto
+        playingSong={false}
+        onInspectPhoto={() => undefined}
+        variant="dock"
+        hideTitle
+        layout="dossier"
+      />,
+    );
+    expect(screen.getByTestId("specimen-cutout-plate")).toBeInTheDocument();
+    const toggle = screen.getByTestId("specimen-view-toggle");
+    const plateButton = screen.getByRole("button", { name: "Plate" });
+    const photoButton = screen.getByRole("button", { name: "Photo" });
+    expect(plateButton).toHaveAttribute("aria-pressed", "true");
+    expect(photoButton).toHaveAttribute("aria-pressed", "false");
+    expect(toggle.className).toMatch(/grid-cols-2/);
+    expect(plateButton.className).toMatch(/w-full/);
+    expect(photoButton.className).toMatch(/w-full/);
+    await user.click(photoButton);
+    expect(screen.queryByTestId("specimen-cutout-plate")).not.toBeInTheDocument();
+    expect(photoButton).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("resets to 3D when the species changes after Photo was selected", async () => {
     const user = userEvent.setup();
     const parrot = getSpecies("african-grey-parrot");

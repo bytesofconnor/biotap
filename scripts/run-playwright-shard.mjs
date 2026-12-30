@@ -79,7 +79,7 @@ const TEST_WEIGHTS = {
   "Atlas field guide and globe jump \u203a jump pill appears only past the globe on a phone and frames once": 9,
   "Atlas binder and life list \u203a binder view, card flip, and wild stamp stay usable on a phone": 12,
   "Atlas binder and life list \u203a binder view, card flip, and wild stamp stay usable on desktop": 10,
-  "Birds Mode visuals \u203a 360px /birds stays proportional and can open a photo-only bird": 33,
+  "Birds Mode visuals \u203a 360px /birds stays proportional and can open a cutout-plate bird": 33,
   "Birds Mode visuals \u203a 390px /birds shows toucan 3D, Play Call, and no photo hint": 28,
   "Birds Mode visuals \u203a desktop /birds shows the specimen panel beside the globe": 16,
   "Google sign-in and guest play \u203a groups stay usable without a Google blocker at 1280": 1,

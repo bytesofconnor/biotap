@@ -95,7 +95,7 @@ Verified 2026-12-23. 47 models sourced from Mint.gg free CC0 releases and 1 (Ame
 
 Includes previously held heroes Giant River Otter, Komodo Dragon, and Platypus.
 
-## Separate Non-CC0 / AI-Generated models (6)
+## Separate Non-CC0 / AI-Generated models (14)
 
 These assets are **not** CC0 1.0. Keep them labeled separately from the CC0 roster.
 
@@ -107,6 +107,14 @@ These assets are **not** CC0 1.0. Keep them labeled separately from the CC0 rost
 | Maned Wolf (`Chrysocyon brachyurus`) | `maned-wolf.91f342f2.glb` | 256304 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
 | Fennec Fox (`Vulpes zerda`) | `fennec-fox.3c825b77.glb` | 342512 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
 | Keel-billed Toucan (`Ramphastos sulfuratus`) | `keel-billed-toucan.b3678a5a.glb` | 443076 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Andean Condor (`Vultur gryphus`) | `andean-condor.add434a5.glb` | 386916 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Blue-footed Booby (`Sula nebouxii`) | `blue-footed-booby.7c48d96e.glb` | 449380 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Indian Peafowl (`Pavo cristatus`) | `indian-peafowl.243747c4.glb` | 582996 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Kea (`Nestor notabilis`) | `kea.b425f5b3.glb` | 368476 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Resplendent Quetzal (`Pharomachrus mocinno`) | `resplendent-quetzal.372573dc.glb` | 413196 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Rhinoceros Hornbill (`Buceros rhinoceros`) | `rhinoceros-hornbill.177369bd.glb` | 325288 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Secretarybird (`Sagittarius serpentarius`) | `secretarybird.19122c14.glb` | 355688 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Superb Lyrebird (`Menura novaehollandiae`) | `superb-lyrebird.3f5a3eb0.glb` | 429956 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
 
 Shared TRELLIS.2 provenance:
 
@@ -124,4 +132,4 @@ Reference photos:
 - Fennec Fox: [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) — Daderot — [https://commons.wikimedia.org/wiki/File:Vulpes_zerda_(Fennecus_zerda)_-_Museo_Civico_di_Storia_Naturale_Giacomo_Doria_-_Genoa,_Italy_-_DSC02615.JPG](https://commons.wikimedia.org/wiki/File:Vulpes_zerda_(Fennecus_zerda)_-_Museo_Civico_di_Storia_Naturale_Giacomo_Doria_-_Genoa,_Italy_-_DSC02615.JPG).
 - Keel-billed Toucan: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) — Nicolás Díez Cruz — [https://commons.wikimedia.org/wiki/File:Colores_en_Tuchín.jpg](https://commons.wikimedia.org/wiki/File:Colores_en_Tuchín.jpg).
 
-`european-bison.glb` was generated in the same Wave 24 batch and is intentionally unwired: the reference photo is black-and-white, so the texture is grayscale pending a color regeneration. Wave 25 holds remaining: `blue-whale` (flat back slice), `hyacinth-macaw` (cropped tail), `rhinoceros-hornbill` (photo re-pick).
+`european-bison.glb` was generated in the same Wave 24 batch and is intentionally unwired: the reference photo is black-and-white, so the texture is grayscale pending a color regeneration. Wave 25 holds remaining: `blue-whale` (flat back slice), `hyacinth-macaw` (cropped tail). The December 2026 eight-bird batch wires Andean Condor, Blue-footed Booby, Indian Peafowl, Kea, Resplendent Quetzal, Rhinoceros Hornbill, Secretarybird, and Superb Lyrebird.

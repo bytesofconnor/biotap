@@ -22,7 +22,6 @@ export function CertificationCard({ tier, cert, exam, trailPercent }: Props) {
       href={model.href}
       data-testid={`cert-${tier}`}
       data-status={model.status}
-      aria-label={`${meta.badge}: ${model.actionLabel.replace(" →", "")}`}
       className={`topo-card flex h-full min-h-[148px] cursor-pointer flex-col justify-between rounded-[20px] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)] ${
         earned ? "border-[var(--accent-emerald)]/35" : "card-interactive"
       }`}
@@ -34,11 +33,13 @@ export function CertificationCard({ tier, cert, exam, trailPercent }: Props) {
           </p>
           <h3 className="font-serif mt-1 text-lg text-[var(--ink-primary)]">{meta.badge}</h3>
         </div>
-        <CertificationSeal
-          tier={tier}
-          earned={earned}
-          className={`h-10 w-10 shrink-0 ${earned ? "text-[var(--accent-emerald)]" : "text-[var(--accent-brass)]"}`}
-        />
+        <span aria-hidden="true">
+          <CertificationSeal
+            tier={tier}
+            earned={earned}
+            className={`h-10 w-10 shrink-0 ${earned ? "text-[var(--accent-emerald)]" : "text-[var(--accent-brass)]"}`}
+          />
+        </span>
       </div>
       <p className="mt-2 text-sm text-[var(--ink-secondary)]">{model.detail}</p>
       <p className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-[var(--accent-brass)]">

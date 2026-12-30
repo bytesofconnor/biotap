@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import { FieldPhotoPicker } from "@/components/cards/FieldPhotoPicker";
 import { PassportSeal } from "@/components/cards/PassportSeal";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
+import { SpecimenCutoutPlate } from "@/components/specimen/SpecimenCutoutPlate";
+import { SpecimenViewToggle } from "@/components/specimen/SpecimenViewToggle";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import type { Species } from "@/domain/types";
 import { prefersReducedMotion } from "@/lib/atlas/fieldGuideCopy";
@@ -19,6 +21,12 @@ import {
   specimenCardModel,
   type GameMasteryRecord,
 } from "@/lib/specimenCards";
+import {
+  defaultSpecimenView,
+  specimenCutoutUrl,
+  specimenTogglePrimary,
+  type SpecimenStageView,
+} from "@/lib/specimenMedia";
 
 type Props = {
   species: Species;
@@ -64,6 +72,14 @@ export function SpecimenFlipCard({
   const [photoBusy, setPhotoBusy] = useState(false);
   const [animating, setAnimating] = useState(false);
   const [pressedKind, setPressedKind] = useState<"wild" | "zoo" | null>(null);
+  const [specimenView, setSpecimenView] = useState<SpecimenStageView>(() => defaultSpecimenView(species));
+  const [specimenViewId, setSpecimenViewId] = useState(species.id);
+  if (specimenViewId !== species.id) {
+    setSpecimenViewId(species.id);
+    setSpecimenView(defaultSpecimenView(species));
+  }
+  const cutoutUrl = specimenCutoutUrl(species);
+  const togglePrimary = specimenTogglePrimary(species);
   const year = stampYear(lifeEntry);
   const collected = Boolean(lifeEntry);
   const undiscovered = stage === 1 && !collected;
@@ -180,7 +196,7 @@ export function SpecimenFlipCard({
             }`}
             data-testid="specimen-plate-stage"
           >
-            {show3d && modelUrl ? (
+            {show3d && modelUrl && specimenView === "3d" ? (
               <div className="relative h-[13.5rem] w-full">
                 <LazySpecimenViewer3D
                   speciesId={species.id}
@@ -204,19 +220,41 @@ export function SpecimenFlipCard({
               </div>
             ) : (
               <div className="relative h-[13.5rem] w-full">
-                <SpecimenPhoto
-                  speciesId={species.id}
-                  src={species.media.photoUrl || species.media.photoThumbUrl}
-                  alt={undiscovered ? `${species.commonName} undiscovered field plate` : species.commonName}
-                  variant="cover"
-                  className="h-full w-full"
-                />
-                <span className="specimen-media-vignette" aria-hidden="true" />
+                {cutoutUrl && specimenView === "plate" && !undiscovered ? (
+                  <SpecimenCutoutPlate
+                    src={cutoutUrl}
+                    alt={species.commonName}
+                    speciesId={species.id}
+                    className="h-full w-full"
+                  />
+                ) : (
+                  <SpecimenPhoto
+                    speciesId={species.id}
+                    src={species.media.photoUrl || species.media.photoThumbUrl}
+                    alt={undiscovered ? `${species.commonName} undiscovered field plate` : species.commonName}
+                    variant="cover"
+                    className="h-full w-full"
+                  />
+                )}
+                {cutoutUrl && specimenView === "plate" && !undiscovered ? null : (
+                  <span className="specimen-media-vignette" aria-hidden="true" />
+                )}
                 <span className="specimen-stage-badge pointer-events-none absolute bottom-3 left-3">
-                  {undiscovered ? "UNDISCOVERED" : species.media.model3dUrl ? "3D SPECIMEN" : "2D FIELD PLATE"}
+                  {undiscovered
+                    ? "UNDISCOVERED"
+                    : specimenView === "plate"
+                      ? "CUTOUT PLATE"
+                      : species.media.model3dUrl
+                        ? "3D SPECIMEN"
+                        : "2D FIELD PLATE"}
                 </span>
               </div>
             )}
+            {togglePrimary && !flipped && !undiscovered ? (
+              <div className="px-3 pb-2">
+                <SpecimenViewToggle primary={togglePrimary} view={specimenView} onView={setSpecimenView} />
+              </div>
+            ) : null}
             {lifeEntry ? (
               <PassportSeal
                 kind={lifeEntry.sightingType === "zoo" ? "zoo" : "wild"}

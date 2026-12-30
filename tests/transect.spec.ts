@@ -204,7 +204,7 @@ test.describe("Vertical Transect", () => {
     await expect(page.getByTestId("transect-toggle-photo")).toHaveAttribute("aria-pressed", "false");
   });
 
-  test("practice non-3D specimens render an uncropped photo with inspect off the animal", async ({ page }) => {
+  test("practice non-3D specimens render an uncropped cutout plate with inspect off the animal", async ({ page }) => {
     await seedFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/transect?mode=practice");
@@ -212,19 +212,28 @@ test.describe("Vertical Transect", () => {
 
     for (let round = 0; round < 5; round++) {
       const view = await page.getByTestId("transect-species-card").getAttribute("data-specimen-view");
-      if (view === "photo") break;
+      if (view === "plate") break;
       await page.getByTestId("transect-lock").click();
       if (round < 4) await page.getByTestId("transect-next").click();
     }
 
+    await expect(page.getByTestId("transect-species-card")).toHaveAttribute("data-specimen-view", "plate");
+    await expect(page.getByTestId("transect-view-toggle")).toBeVisible();
+    await expect(page.getByTestId("transect-toggle-plate")).toHaveAttribute("aria-pressed", "true");
+    const plate = page.getByTestId("transect-cutout-plate");
+    await expect(plate).toBeVisible();
+    await expect(plate).toHaveCSS("object-fit", "contain");
+    await expect(plate).toHaveAttribute("data-photo-fit", "contain");
+    await assertInspectClearOfSpecimen(page);
+    await expect(page.locator("[data-testid='transect-species-card'] img")).toHaveCSS("object-fit", "contain");
+
+    await page.getByTestId("transect-toggle-photo").click();
     await expect(page.getByTestId("transect-species-card")).toHaveAttribute("data-specimen-view", "photo");
-    await expect(page.getByTestId("transect-view-toggle")).toHaveCount(0);
     const photo = page.getByTestId("transect-photo-plate");
     await expect(photo).toBeVisible();
     await expect(photo).toHaveCSS("object-fit", "contain");
     await expect(photo).toHaveAttribute("data-photo-fit", "contain");
     await assertInspectClearOfSpecimen(page);
-    await expect(page.locator("[data-testid='transect-species-card'] img")).toHaveCSS("object-fit", "contain");
   });
 
   test("daily and practice rounds keep a live 3D specimen after every advance", async ({ page }) => {

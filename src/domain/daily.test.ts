@@ -5,6 +5,7 @@ import {
   applyStreak,
   buildDailyPuzzle,
   daily3dSpeciesPool,
+  dailyIllustratedSpeciesPool,
   formatShareCard,
   priorDates,
   puzzleNumberForDate,
@@ -26,6 +27,13 @@ describe("daily selection", () => {
     expect(puzzle.rounds.map((round) => round.multiplier)).toEqual([1, 1, 2, 3, 3]);
   });
 
+  it("keeps illustrated Daily 5 rounds sorted by difficulty", () => {
+    const puzzle = buildDailyPuzzle(SPECIES_CATALOG, "2026-12-27", "daily");
+    const difficulties = puzzle.rounds.map((round) => round.difficulty);
+    expect(difficulties.every((tier, index) => index === 0 || tier >= difficulties[index - 1]!)).toBe(true);
+    expect(puzzle.rounds.map((round) => round.multiplier)).toEqual([1, 1, 2, 3, 3]);
+  });
+
   it("builds a birds puzzle from bird species only", () => {
     const birds = selectDailySpecies(SPECIES_CATALOG, "2026-12-22", "birds");
     expect(birds).toHaveLength(5);
@@ -34,32 +42,28 @@ describe("daily selection", () => {
   });
 
   it("changes with the date seed", () => {
-    const a = selectDailySpecies(SPECIES_CATALOG, "2026-12-22", "daily").map((s) => s.id);
-    const b = selectDailySpecies(SPECIES_CATALOG, "2026-12-21", "daily").map((s) => s.id);
+    const a = selectDailySpecies(SPECIES_CATALOG, "2026-12-28", "daily").map((s) => s.id);
+    const b = selectDailySpecies(SPECIES_CATALOG, "2026-12-27", "daily").map((s) => s.id);
     expect(a).not.toEqual(b);
   });
 
-  it("limits Daily 5 to catalog species with a registered 3D model", () => {
-    const pool = daily3dSpeciesPool(SPECIES_CATALOG);
-    expect(pool.length).toBe(Object.keys(SPECIMEN_MODELS).length);
-    expect(pool.every((species) => Boolean(SPECIMEN_MODELS[species.id]))).toBe(true);
+  it("draws live Daily 5 from the full illustrated catalog", () => {
+    const models = daily3dSpeciesPool(SPECIES_CATALOG);
+    const pool = dailyIllustratedSpeciesPool(SPECIES_CATALOG);
+    expect(models.length).toBe(Object.keys(SPECIMEN_MODELS).length);
+    expect(models).toHaveLength(80);
+    expect(pool).toHaveLength(150);
     expect(SPECIES_CATALOG).toHaveLength(150);
-    expect(SPECIES_CATALOG.some((species) => species.id === "whale-shark")).toBe(true);
-    expect(pool.some((species) => species.id === "whale-shark")).toBe(true);
-    expect(pool.some((species) => species.id === "african-grey-parrot")).toBe(true);
-    expect(pool.some((species) => species.id === "clouded-leopard")).toBe(true);
-    expect(pool.some((species) => species.id === "maned-wolf")).toBe(true);
-    expect(pool.some((species) => species.id === "fennec-fox")).toBe(true);
-    expect(pool.some((species) => species.id === "keel-billed-toucan")).toBe(true);
-    expect(pool.some((species) => species.id === "european-bison")).toBe(false);
-    expect(SPECIES_CATALOG.some((species) => species.id === "california-condor")).toBe(true);
-    expect(pool.some((species) => species.id === "california-condor")).toBe(false);
+    expect(pool.some((species) => species.id === "andean-condor")).toBe(true);
+    expect(pool.some((species) => species.id === "california-condor")).toBe(true);
+    expect(pool.some((species) => species.id === "european-bison")).toBe(true);
+    expect(models.some((species) => species.id === "california-condor")).toBe(false);
 
-    for (const date of ["2026-12-21", "2026-12-22", "2026-12-23"]) {
+    for (const date of ["2026-12-27", "2026-12-28", "2026-12-29"]) {
       const daily = selectDailySpecies(SPECIES_CATALOG, date, "daily");
       expect(daily).toHaveLength(5);
       expect(new Set(daily.map((species) => species.id)).size).toBe(5);
-      expect(daily.every((species) => Boolean(SPECIMEN_MODELS[species.id]))).toBe(true);
+      expect(daily.every((species) => Boolean(species.media.model3dUrl || species.media.cutoutUrl))).toBe(true);
     }
   });
 
@@ -68,8 +72,8 @@ describe("daily selection", () => {
     expect(birds.some((species) => !SPECIMEN_MODELS[species.id])).toBe(true);
   });
 
-  it("still builds a Daily 5 when the 3D pool is only five species", () => {
-    const tiny = daily3dSpeciesPool(SPECIES_CATALOG).slice(0, 5);
+  it("still builds a Daily 5 when the illustrated pool is only five species", () => {
+    const tiny = dailyIllustratedSpeciesPool(SPECIES_CATALOG).slice(0, 5);
     expect(() => selectDailySpecies(tiny, "2026-12-23", "daily")).not.toThrow();
     const chosen = selectDailySpecies(tiny, "2026-12-23", "daily");
     expect(chosen).toHaveLength(5);

@@ -1,7 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeHub } from "@/components/HomeHub";
+import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { todayIso } from "@/domain/daily";
+import { selectDailyFieldStories } from "@/domain/stories";
 import { notifyPlayerStore } from "@/lib/player-store";
 
 vi.mock("next/navigation", () => ({
@@ -30,10 +32,13 @@ vi.mock("@/components/art/LazyHeroGlobe", () => ({
   LazyHeroGlobe: () => <div>hero globe</div>,
 }));
 
-const TODAY_SPECIES = ["northern-cardinal", "gelada", "muskox", "addax", "emperor-penguin"] as const;
+function todayStorySpecies() {
+  return selectDailyFieldStories(SPECIES_CATALOG, todayIso());
+}
 
 function seedCompletedDaily() {
   const date = todayIso();
+  const storySpecies = todayStorySpecies();
   window.localStorage.setItem(
     "biotap:v1:runs",
     JSON.stringify([
@@ -42,8 +47,8 @@ function seedCompletedDaily() {
         date,
         mode: "daily",
         puzzleNumber: 361,
-        guesses: TODAY_SPECIES.map((speciesId) => ({
-          speciesId,
+        guesses: storySpecies.map((species) => ({
+          speciesId: species.id,
           tap: { lng: 0, lat: 0 },
           usedPhotoHint: false,
           distanceKm: 120,
@@ -100,16 +105,20 @@ describe("Today's Field Stories", () => {
     seedCompletedDaily();
     render(<HomeHub />);
 
-    const featured = screen.getByRole("link", { name: /Open Northern Cardinal field story/ });
-    const gelada = screen.getByRole("link", { name: /Open Gelada field story/ });
-    const penguin = screen.getByRole("link", { name: /Open Emperor Penguin field story/ });
+    const stories = todayStorySpecies();
+    const featuredSpecies = getSpecies(stories[0]!.id);
+    const secondSpecies = getSpecies(stories[1]!.id);
+    const lastSpecies = getSpecies(stories[4]!.id);
+    const featured = screen.getByRole("link", { name: new RegExp(`Open ${featuredSpecies.commonName} field story`) });
+    const second = screen.getByRole("link", { name: new RegExp(`Open ${secondSpecies.commonName} field story`) });
+    const last = screen.getByRole("link", { name: new RegExp(`Open ${lastSpecies.commonName} field story`) });
     const photos = screen.getByTestId("field-stories").querySelectorAll("img[data-photo-fit]");
 
     expect(featured.className).toMatch(/cursor-pointer/);
     expect(featured.className).toMatch(/col-span-2/);
-    expect(featured).toHaveAttribute("href", "/atlas?species=northern-cardinal");
-    expect(gelada.className).toMatch(/cursor-pointer/);
-    expect(penguin).toHaveAttribute("href", "/atlas?species=emperor-penguin");
+    expect(featured).toHaveAttribute("href", `/atlas?species=${featuredSpecies.id}`);
+    expect(second.className).toMatch(/cursor-pointer/);
+    expect(last).toHaveAttribute("href", `/atlas?species=${lastSpecies.id}`);
     expect(photos).toHaveLength(5);
     for (const photo of photos) {
       expect(photo).toHaveAttribute("data-photo-fit", "cover");

@@ -11,6 +11,7 @@ import { PriorDaysModal } from "@/components/PriorDaysModal";
 import { AppShell } from "@/components/AppShell";
 import { FieldStories } from "@/components/FieldStories";
 import { SPECIES_CATALOG } from "@/data";
+import { selectDailyFieldStories } from "@/domain/stories";
 import { overallMasteryPercent, rankForProgress, realmMastery } from "@/domain/atlas";
 import { rankForScore } from "@/domain/ranks";
 import {
@@ -97,11 +98,14 @@ export function HomeHub() {
 
   const puzzle = useMemo(() => buildDailyPuzzle(SPECIES_CATALOG, today, "daily"), [today]);
   const todayRun = findRunSafe(runs, today, "daily");
-  // Completed Daily summaries keep the species the player actually guessed,
-  // even if today's 3D-only puzzle was rebuilt after that run.
-  const storyRounds = todayRun
-    ? todayRun.guesses.map((guess, index) => ({ index, speciesId: guess.speciesId }))
-    : puzzle.rounds;
+  const storyRounds = useMemo(
+    () =>
+      selectDailyFieldStories(SPECIES_CATALOG, today).map((species, index) => ({
+        index,
+        speciesId: species.id,
+      })),
+    [today],
+  );
   const streak = visibleStreak(stats.streak, today);
   const mastery = overallMasteryPercent(SPECIES_CATALOG, atlas);
   const rank = rankForProgress(atlas.length, mastery);

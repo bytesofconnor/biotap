@@ -10,6 +10,8 @@ import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { GlobeCanvas } from "@/components/LazyGlobeCanvas";
 import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import { RealmMasteryCard } from "@/components/MasteryDashboard";
+import { SpecimenCutoutPlate } from "@/components/specimen/SpecimenCutoutPlate";
+import { SpecimenViewToggle } from "@/components/specimen/SpecimenViewToggle";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { AppShell } from "@/components/AppShell";
@@ -48,38 +50,16 @@ import { atlasChipForStats, fetchSpeciesStats } from "@/lib/convexSpeciesStats";
 import { useGameHistory } from "@/lib/useGameHistory";
 import { useLifeList } from "@/lib/useLifeList";
 import { usePlayerStore } from "@/lib/player-store";
+import {
+  defaultSpecimenView,
+  specimenCutoutUrl,
+  specimenTogglePrimary,
+  type SpecimenStageView,
+} from "@/lib/specimenMedia";
 
 const FILTER_CHIP =
   "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)]";
 
-function AtlasSpecimenViewToggle({
-  prefer3d,
-  onPrefer3d,
-}: {
-  prefer3d: boolean;
-  onPrefer3d: (next: boolean) => void;
-}) {
-  const segmentClass = (active: boolean) =>
-    `inline-flex h-11 min-h-11 w-full min-w-0 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-medium tracking-[0.02em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-card)] ${
-      active ? "bg-[var(--accent-brass)] text-[var(--ink-on-brass)]" : "text-[var(--ink-secondary)]"
-    }`;
-
-  return (
-    <div
-      className="mt-3 grid w-[12.5rem] max-w-full grid-cols-2 rounded-full border border-[var(--border-default)] bg-[var(--surface-elevated)] p-1"
-      data-testid="atlas-specimen-view-toggle"
-      role="group"
-      aria-label="Specimen view"
-    >
-      <button type="button" aria-pressed={prefer3d} onClick={() => onPrefer3d(true)} className={segmentClass(prefer3d)}>
-        3D
-      </button>
-      <button type="button" aria-pressed={!prefer3d} onClick={() => onPrefer3d(false)} className={segmentClass(!prefer3d)}>
-        Photo
-      </button>
-    </div>
-  );
-}
 
 const DRIVER_SESSION_KEY = "biotap.atlas.driver";
 
@@ -141,12 +121,12 @@ export function AtlasView() {
       return null;
     }
   });
-  const [prefer3d, setPrefer3d] = useState(true);
-  const [prefer3dSpeciesId, setPrefer3dSpeciesId] = useState<string | null>(null);
+  const [specimenView, setSpecimenView] = useState<SpecimenStageView>("3d");
+  const [specimenViewSpeciesId, setSpecimenViewSpeciesId] = useState<string | null>(null);
   const [clusterIds, setClusterIds] = useState<string[] | null>(null);
-  if (selected && prefer3dSpeciesId !== selected.id) {
-    setPrefer3dSpeciesId(selected.id);
-    setPrefer3d(true);
+  if (selected && specimenViewSpeciesId !== selected.id) {
+    setSpecimenViewSpeciesId(selected.id);
+    setSpecimenView(defaultSpecimenView(selected));
   }
 
   const closeSelected = () => {
@@ -657,7 +637,9 @@ export function AtlasView() {
                     aria-label={
                       species.media.model3dUrl
                         ? `${species.commonName} ${species.binomial} 3D Preview`
-                        : `${species.commonName} ${species.binomial}`
+                        : species.media.cutoutUrl
+                          ? `${species.commonName} ${species.binomial} field plate`
+                          : `${species.commonName} ${species.binomial}`
                     }
                     className="mb-2 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl bg-black/20 p-2 text-left hover:bg-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)]"
                   >
@@ -759,10 +741,13 @@ export function AtlasView() {
                   {communityChip}
                 </p>
               ) : null}
-              {selected.media.model3dUrl ? (
-                <div data-testid="atlas-species-3d" className="mt-3 overflow-hidden rounded-xl">
+              {specimenTogglePrimary(selected) ? (
+                <div
+                  data-testid={selected.media.model3dUrl ? "atlas-species-3d" : "atlas-species-plate"}
+                  className="mt-3 overflow-hidden rounded-xl"
+                >
                   <div className="relative h-[min(36dvh,18.75rem)] w-full overflow-hidden rounded-xl sm:h-[min(40dvh,22rem)]">
-                    {prefer3d ? (
+                    {selected.media.model3dUrl && specimenView === "3d" ? (
                       <LazySpecimenViewer3D
                         speciesId={selected.id}
                         modelUrl={selected.media.model3dUrl}
@@ -773,8 +758,15 @@ export function AtlasView() {
                         hideInspectBadge
                         fill
                         pageScroll
-                        onInspect={() => setPrefer3d(false)}
-                        onUnavailable={() => setPrefer3d(false)}
+                        onInspect={() => setSpecimenView("photo")}
+                        onUnavailable={() => setSpecimenView("photo")}
+                      />
+                    ) : specimenView === "plate" && specimenCutoutUrl(selected) ? (
+                      <SpecimenCutoutPlate
+                        src={specimenCutoutUrl(selected)!}
+                        alt={selected.commonName}
+                        speciesId={selected.id}
+                        className="h-full w-full rounded-xl"
                       />
                     ) : (
                       <SpecimenPhoto
@@ -786,7 +778,13 @@ export function AtlasView() {
                       />
                     )}
                   </div>
-                  <AtlasSpecimenViewToggle prefer3d={prefer3d} onPrefer3d={setPrefer3d} />
+                  <SpecimenViewToggle
+                    primary={specimenTogglePrimary(selected)!}
+                    view={specimenView}
+                    onView={setSpecimenView}
+                    wide
+                    testId="atlas-specimen-view-toggle"
+                  />
                 </div>
               ) : (
                 <SpecimenPhoto

@@ -53,7 +53,7 @@ describe("species photo framing", () => {
   });
 
   it("keeps tall portrait birds and wide landscape outliers fully in frame on the mobile dossier", () => {
-    for (const id of ["emperor-penguin", "philippine-eagle", "indian-peafowl", "hoatzin", "giant-sequoia", "pygmy-hippopotamus", "olm", "weddell-seal"]) {
+    for (const id of ["emperor-penguin", "philippine-eagle", "indian-peafowl", "hoatzin", "stellers-sea-eagle", "pygmy-hippopotamus", "olm", "weddell-seal"]) {
       expect(photoFitForPlate(id, 362, 445), id).toBe("contain");
     }
   });

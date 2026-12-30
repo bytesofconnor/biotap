@@ -13,7 +13,6 @@ import { ArchiveDateNotice } from "@/components/ArchiveDateNotice";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
 import { useFieldToast } from "@/components/field/fieldToast";
 import { FieldSpecimenCard } from "@/components/FieldSpecimenCard";
-import { LazySpecimenViewer3D } from "@/components/LazySpecimenViewer3D";
 import { specimenPreviewQueue } from "@/data/specimenModels";
 import { prefetchSpecimenViewer } from "@/lib/prefetchSpecimenViewer";
 import { prefetchSpecimenModel, prefetchUpcomingSpecimenModels } from "@/lib/specimenModelCache";
@@ -37,6 +36,7 @@ import {
 } from "@/components/fieldNoteSheet.machine";
 import { getPack, isPackSlug, type PackSlug } from "@/content/practicePacks";
 import { RevealOutcome } from "@/components/RevealOutcome";
+import { SpecimenInspectStage } from "@/components/specimen/SpecimenInspectStage";
 import { SpecimenImage } from "@/components/SpecimenImage";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { safeExternalHref } from "@/lib/safeUrl";
@@ -2182,19 +2182,15 @@ function PlayGameReady(props: Props) {
         className="relative z-10 flex max-h-[100dvh] w-full max-w-5xl flex-col items-center"
       >
           <figure className="flex max-h-[100dvh] w-full max-w-5xl flex-col items-center">
-            <h2 id="photo-lightbox-title" className="sr-only">{species.commonName} photo</h2>
-            {species.media.model3dUrl && settings.specimens3d !== false && specimenVisualsVisible ? (
-              <div className="w-full max-w-3xl overflow-hidden rounded-2xl">
-                <LazySpecimenViewer3D
-                  speciesId={species.id}
-                  modelUrl={species.media.model3dUrl}
-                  photoUrl={species.media.photoUrl}
-                  commonName={species.commonName}
-                  inspect
-                  enabled
-                  onInspect={() => setLightbox(false)}
-                />
-              </div>
+            <h2 id="photo-lightbox-title" className="sr-only">{species.commonName} specimen</h2>
+            {species.media.model3dUrl || species.media.cutoutUrl ? (
+              <SpecimenInspectStage
+                species={species}
+                className="w-full max-w-3xl"
+                stageClassName="h-[min(82dvh,36rem)] overflow-hidden rounded-2xl"
+                allow3d={settings.specimens3d !== false && specimenVisualsVisible}
+                onInspect3d={() => setLightbox(false)}
+              />
             ) : (
             <SpecimenImage
               src={species.media.photoUrl}

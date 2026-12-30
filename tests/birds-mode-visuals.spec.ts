@@ -47,7 +47,7 @@ async function assertTapTargets(page: Page) {
     const box = await button.boundingBox();
     if (!box) continue;
     const label = ((await button.getAttribute("aria-label")) || (await button.innerText()) || "").trim();
-    if (label === "3D" || label === "Photo" || label === "Play Call" || label.startsWith("Place Pin")) {
+    if (label === "3D" || label === "Plate" || label === "Photo" || label === "Play Call" || label.startsWith("Place Pin")) {
       expect(box.height, `${label} tap target`).toBeGreaterThanOrEqual(44);
     }
   }
@@ -83,7 +83,7 @@ test.describe("Birds Mode visuals", () => {
     await saveShot(page, "birds-toucan-390-reveal");
   });
 
-  test("360px /birds stays proportional and can open a photo-only bird", async ({ page }) => {
+  test("360px /birds stays proportional and can open a cutout-plate bird", async ({ page }) => {
     await seedPlay(page);
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/birds?date=2026-12-24");
@@ -106,12 +106,19 @@ test.describe("Birds Mode visuals", () => {
     await guessAndAdvance();
     await guessAndAdvance();
     await expect(page.getByRole("heading", { name: "Himalayan Monal" })).toBeVisible();
-    await expect(page.getByTestId("specimen-view-toggle")).toHaveCount(0);
+    await expect(page.getByTestId("specimen-view-toggle")).toBeVisible();
+    await expect(page.getByTestId("specimen-view-toggle").getByRole("button", { name: "Plate" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByTestId("specimen-cutout-plate")).toBeVisible();
+    await expect(page.getByRole("button", { name: /inspect.*Himalayan Monal field plate/i })).toBeVisible();
+    await page.getByTestId("specimen-view-toggle").getByRole("button", { name: "Photo" }).click();
     await expect(page.getByRole("button", { name: /inspect.*Himalayan Monal photo/i })).toBeVisible();
     await expect(page.getByTestId("play-call-button")).toBeVisible();
     await expect(page.getByText("Listen, then place the singer")).toHaveCount(0);
     await assertNoOverflow(page);
-    await saveShot(page, "birds-monal-360-photo-only");
+    await saveShot(page, "birds-monal-360-cutout-plate");
   });
 
   test("desktop /birds shows the specimen panel beside the globe", async ({ page }) => {

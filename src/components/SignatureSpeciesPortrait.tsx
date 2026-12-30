@@ -155,8 +155,9 @@ export function SignatureSpeciesPortrait({ speciesId, modelUrl, photoUrl, common
 
         if (!reducedMotion) {
           let last = performance.now();
+          let leaving = false;
           const tick = (now: number) => {
-            if (cancelled || !renderer || !scene || !camera || document.hidden) {
+            if (cancelled || leaving || !renderer || !scene || !camera || document.hidden) {
               raf = 0;
               return;
             }
@@ -167,16 +168,32 @@ export function SignatureSpeciesPortrait({ speciesId, modelUrl, photoUrl, common
             raf = requestAnimationFrame(tick);
             void dt;
           };
+          const resume = () => {
+            if (cancelled || leaving || document.hidden || raf !== 0) return;
+            last = performance.now();
+            raf = requestAnimationFrame(tick);
+          };
           const onVisibility = () => {
-            if (!document.hidden && !cancelled && raf === 0) {
-              last = performance.now();
-              raf = requestAnimationFrame(tick);
-            }
+            resume();
+          };
+          // Stop the portrait loop before a full navigation tears the page down.
+          // Leaving the SwiftShader frame loop running can stall the next load.
+          const onLeave = () => {
+            leaving = true;
+            stop();
+          };
+          const onShow = () => {
+            leaving = false;
+            resume();
           };
           document.addEventListener("visibilitychange", onVisibility);
+          window.addEventListener("beforeunload", onLeave);
+          window.addEventListener("pageshow", onShow);
           raf = requestAnimationFrame(tick);
           return () => {
             document.removeEventListener("visibilitychange", onVisibility);
+            window.removeEventListener("beforeunload", onLeave);
+            window.removeEventListener("pageshow", onShow);
             observer.disconnect();
           };
         }
