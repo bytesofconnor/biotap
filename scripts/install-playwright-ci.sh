@@ -12,7 +12,20 @@ chmod -R u+rwX "${apt_cache}"
 printf 'Dir::Cache::archives "%s";\nAPT::Sandbox::User "root";\n' "${apt_cache}" \
   | sudo tee /etc/apt/apt.conf.d/99playwright-cache >/dev/null
 
-if [ "${PLAYWRIGHT_BROWSER_CACHE_HIT:-false}" = "true" ]; then
+chromium_launches() {
+  node --input-type=module -e "
+    import { chromium } from 'playwright';
+    const browser = await chromium.launch({
+      headless: true,
+      args: ['--disable-dev-shm-usage'],
+    });
+    await browser.close();
+  "
+}
+
+if [ "${PLAYWRIGHT_BROWSER_CACHE_HIT:-false}" = "true" ] && chromium_launches; then
+  echo "Playwright Chromium cache hit; browser launched without reinstalling OS packages."
+elif [ "${PLAYWRIGHT_BROWSER_CACHE_HIT:-false}" = "true" ]; then
   npx playwright install-deps chromium
   npx playwright install chromium
 else

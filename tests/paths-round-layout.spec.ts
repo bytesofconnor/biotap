@@ -158,7 +158,12 @@ test.describe("Paths round layout (BIO-66)", () => {
 
       const canvas = page.locator('[data-testid="path-globe-frame"] canvas').first();
       await expect(canvas).toBeVisible({ timeout: 30_000 });
-      await page.waitForTimeout(3500);
+      await expect
+        .poll(async () => {
+          const box = await canvas.boundingBox();
+          return Boolean(box && box.width > 8 && box.height > 8);
+        })
+        .toBe(true);
 
       const globe = page.getByTestId("path-globe-frame");
       const hintBar = page.getByTestId("path-hint-bar");

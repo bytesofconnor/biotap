@@ -50,7 +50,13 @@ test.describe("security headers and CSP", () => {
       if (path === "/" || path === "/play/daily" || path === "/atlas" || path === "/birds") {
         await page.locator(".maplibregl-canvas, canvas").first().waitFor({ state: "visible", timeout: 30_000 }).catch(() => undefined);
       }
-      await page.waitForTimeout(2500);
+      await page.waitForLoadState("load");
+      await page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)));
+          }),
+      );
       expect(violations, violations.join("\n")).toEqual([]);
     });
   }

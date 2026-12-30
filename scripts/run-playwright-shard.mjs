@@ -202,7 +202,12 @@ const TEST_WEIGHTS = {
 };
 
 function testWeight(file, title) {
-  return TEST_WEIGHTS[title] ?? 20;
+  if (TEST_WEIGHTS[title] != null) return TEST_WEIGHTS[title];
+  if (/Paths round layout/.test(title)) return 55;
+  if (/daily persistence/.test(title)) return 60;
+  if (/Download for Flight/.test(title)) return 35;
+  if (/security headers|CSP console/.test(title)) return 4;
+  return 8;
 }
 
 function assignShards(tests, total) {

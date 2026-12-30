@@ -777,7 +777,7 @@ async function inspectDailyScorecardClose(browser, viewport) {
     }
     if (viewport.width < 768) await close.tap();
     else await close.click();
-    await delay(1500);
+    await page.getByTestId("completed-run-bar").waitFor({ timeout: 10000 });
     if (await page.getByText("DAILY SCORE CARD").isVisible().catch(() => false)) {
       errors.push("Daily scorecard reopened after close");
     }
