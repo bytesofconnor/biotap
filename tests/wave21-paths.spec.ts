@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./biotap-test";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -79,7 +79,7 @@ async function shot(page: import("@playwright/test").Page, name: string) {
       return;
     } catch (error) {
       lastError = error;
-      await page.waitForTimeout(250);
+      await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
     }
   }
   throw lastError;
@@ -264,7 +264,7 @@ test.describe("Wave 21 Learning Paths", () => {
     if (await page.getByTestId("path-field-rule").count()) {
       await page.getByRole("button", { name: /Skip lesson card/i }).click();
     }
-    await page.waitForTimeout(500);
+    await expect(page.getByTestId("path-session")).toBeVisible();
     const after = await page.evaluate(() => ({
       runs: window.localStorage.getItem("biotap:v1:runs"),
       stats: window.localStorage.getItem("biotap:v1:stats"),

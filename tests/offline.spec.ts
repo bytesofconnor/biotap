@@ -1,7 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./biotap-test";
 
 async function seedStorage(page: import("@playwright/test").Page) {
   await page.addInitScript(() => {
+    window.localStorage.setItem("biotap:e2e:specimens3d", "1");
     window.localStorage.setItem("biotap:v1:tutorialDone", "1");
     window.localStorage.setItem(
       "biotap:v1:settings",

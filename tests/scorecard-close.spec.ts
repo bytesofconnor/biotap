@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 
 const SPECIES_IDS = [
   "snow-leopard",
@@ -76,7 +76,7 @@ async function assertScorecardStayClosed(page: Page) {
 
   await close.tap();
   await expect(page.getByText("DAILY SCORE CARD")).toHaveCount(0);
-  await page.waitForTimeout(1500);
+  await expect(page.getByTestId("completed-run-bar")).toBeVisible();
   await expect(page.getByText("DAILY SCORE CARD")).toHaveCount(0);
   await expect(page).toHaveURL(/\/play\/daily\/?$/);
   await expect(page.getByTestId("completed-run-bar")).toBeVisible();
@@ -115,15 +115,14 @@ test.describe("daily scorecard close", () => {
     await expect(page.getByText("DAILY SCORE CARD")).toBeVisible();
     await page.getByRole("button", { name: "Close Daily Score Card" }).click();
     await expect(page.getByText("DAILY SCORE CARD")).toHaveCount(0);
-    await page.waitForTimeout(1500);
-    await expect(page.getByText("DAILY SCORE CARD")).toHaveCount(0);
     await expect(page.getByTestId("completed-run-bar")).toBeVisible();
+    await expect(page.getByText("DAILY SCORE CARD")).toHaveCount(0);
     await page.keyboard.press("Escape");
     await page.getByTestId("view-score-card").click();
     await expect(page.getByText("DAILY SCORE CARD")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByText("DAILY SCORE CARD")).toHaveCount(0);
-    await page.waitForTimeout(1500);
+    await expect(page.getByTestId("completed-run-bar")).toBeVisible();
     await expect(page.getByText("DAILY SCORE CARD")).toHaveCount(0);
   });
 });

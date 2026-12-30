@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -14,6 +14,7 @@ const VIEWPORTS = [
 
 async function seedBase(page: Page) {
   await page.addInitScript(() => {
+    window.localStorage.setItem("biotap:e2e:specimens3d", "1");
     window.localStorage.setItem("biotap:v1:tutorialDone", "1");
     window.localStorage.setItem(
       "biotap:v1:settings",
@@ -32,6 +33,7 @@ async function seedBase(page: Page) {
 }
 
 async function shot(page: Page, name: string) {
+  if (process.env.CI) return;
   fs.mkdirSync(ARTIFACTS, { recursive: true });
   const target = path.join(ARTIFACTS, name);
   let lastError: unknown;
@@ -42,7 +44,7 @@ async function shot(page: Page, name: string) {
       return;
     } catch (error) {
       lastError = error;
-      await page.waitForTimeout(250);
+      await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
     }
   }
   throw lastError;
@@ -158,7 +160,12 @@ test.describe("Paths round layout (BIO-66)", () => {
 
       const canvas = page.locator('[data-testid="path-globe-frame"] canvas').first();
       await expect(canvas).toBeVisible({ timeout: 30_000 });
-      await page.waitForTimeout(3500);
+      await expect
+        .poll(async () => {
+          const box = await canvas.boundingBox();
+          return Boolean(box && box.width > 8 && box.height > 8);
+        })
+        .toBe(true);
 
       const globe = page.getByTestId("path-globe-frame");
       const hintBar = page.getByTestId("path-hint-bar");

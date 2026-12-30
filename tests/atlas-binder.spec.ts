@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 
 async function seed(page: Page) {
   await page.addInitScript(() => {
@@ -241,6 +241,9 @@ test.describe("Atlas binder and life list", () => {
   });
 
   test("jaguar 3D card keeps a single inset rotate badge", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("biotap:e2e:specimens3d", "1");
+    });
     await seed(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/atlas?view=species");

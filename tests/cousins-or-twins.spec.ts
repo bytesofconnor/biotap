@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 import { buildCousinsDaily } from "../src/domain/cousinsOrTwins";
 import { todayIso } from "../src/domain/daily";
 

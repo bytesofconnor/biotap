@@ -5,6 +5,22 @@
 # actions/cache tries to tar it.
 set -euo pipefail
 
+chromium_launches() {
+  node --input-type=module -e "
+    import { chromium } from 'playwright';
+    const browser = await chromium.launch({
+      headless: true,
+      args: ['--disable-dev-shm-usage'],
+    });
+    await browser.close();
+  "
+}
+
+if [ "${PLAYWRIGHT_BROWSER_CACHE_HIT:-false}" = "true" ] && chromium_launches; then
+  echo "Playwright Chromium cache hit; browser launched without reinstalling OS packages."
+  exit 0
+fi
+
 apt_cache="${HOME}/.cache/playwright-apt"
 mkdir -p "${apt_cache}/partial"
 sudo chown -R "$(id -u):$(id -g)" "${apt_cache}"

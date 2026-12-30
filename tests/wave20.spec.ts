@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./biotap-test";
 
 async function seedFresh(page: import("@playwright/test").Page) {
   await page.addInitScript(() => {

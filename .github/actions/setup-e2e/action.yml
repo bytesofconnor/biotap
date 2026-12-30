@@ -1,0 +1,44 @@
+name: Setup BioTap e2e
+description: Install Node deps, restore the production build, and launch Playwright Chromium.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 22
+        cache: npm
+    - uses: actions/cache@v4
+      id: node-modules
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+    - run: npm ci --no-audit --no-fund --prefer-offline
+      if: steps.node-modules.outputs.cache-hit != 'true'
+      shell: bash
+    - uses: actions/download-artifact@v4
+      with:
+        name: next-build
+        path: .next
+    - uses: actions/cache@v4
+      id: playwright-cache
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+    - uses: actions/cache@v4
+      id: playwright-apt-cache
+      if: steps.playwright-cache.outputs.cache-hit != 'true'
+      with:
+        path: ~/.cache/playwright-apt
+        key: playwright-apt-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+    - name: Install Playwright Chromium
+      shell: bash
+      env:
+        PLAYWRIGHT_BROWSER_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+      run: bash scripts/install-playwright-ci.sh
+    - run: test -f .next/BUILD_ID
+      shell: bash
+    # The downloaded production build has new chunk hashes; refresh the SW
+    # precache list so offline install can finish.
+    - run: node scripts/generate-offline-manifest.mjs
+      shell: bash

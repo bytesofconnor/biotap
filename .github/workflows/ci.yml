@@ -13,9 +13,9 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
-  quality:
+  lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v5
         with:
@@ -24,9 +24,53 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - uses: actions/cache@v4
+        id: node-modules
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci --no-audit --no-fund --prefer-offline
+        if: steps.node-modules.outputs.cache-hit != 'true'
       - run: npm run lint
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        id: node-modules
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci --no-audit --no-fund --prefer-offline
+        if: steps.node-modules.outputs.cache-hit != 'true'
       - run: npm run typecheck
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        id: node-modules
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci --no-audit --no-fund --prefer-offline
+        if: steps.node-modules.outputs.cache-hit != 'true'
       - run: npm test
 
   build:
@@ -40,7 +84,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - uses: actions/cache@v4
+        id: node-modules
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci --no-audit --no-fund --prefer-offline
+        if: steps.node-modules.outputs.cache-hit != 'true'
       - uses: actions/cache@v4
         with:
           path: .next/cache
@@ -70,41 +120,21 @@ jobs:
         shard: [1, 2, 3, 4, 5, 6]
     env:
       E2E_SHARD: ${{ matrix.shard }}/6
-      # Globe checks are SwiftShader/CPU bound; extra Chromium contexts on one
-      # runner slow each other down. Shard across jobs instead.
-      E2E_CONCURRENCY: "1"
+      # Two contexts keep UI work inside the 20-job Free concurrency cap.
+      E2E_CONCURRENCY: "2"
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: next-build
-          path: .next
-      - uses: actions/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - uses: actions/cache@v4
-        id: playwright-apt-cache
-        with:
-          path: ~/.cache/playwright-apt
-          key: playwright-apt-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium
-        env:
-          PLAYWRIGHT_BROWSER_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
-        run: bash scripts/install-playwright-ci.sh
-      - run: test -f .next/BUILD_ID
-      # The downloaded production build has new chunk hashes; refresh the SW
-      # precache list so offline install can finish.
-      - run: node scripts/generate-offline-manifest.mjs
+      - uses: ./.github/actions/setup-e2e
       - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-durations-${{ matrix.shard }}
+          path: test-results/ui-invariants-*.json
+          if-no-files-found: ignore
+          retention-days: 1
 
   playwright:
     needs: build
@@ -113,102 +143,79 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: next-build
-          path: .next
-      - uses: actions/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - uses: actions/cache@v4
-        id: playwright-apt-cache
-        with:
-          path: ~/.cache/playwright-apt
-          key: playwright-apt-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium
-        env:
-          PLAYWRIGHT_BROWSER_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
-        run: bash scripts/install-playwright-ci.sh
-      - run: test -f .next/BUILD_ID
-      # The downloaded production build has new chunk hashes; refresh the SW
-      # precache list so offline install can finish.
-      - run: node scripts/generate-offline-manifest.mjs
+      - uses: ./.github/actions/setup-e2e
       # Duration-balanced shards keep the slow globe specs from clustering.
-      # Six Playwright shards plus six UI-invariant shards leave room for
-      # tests that run slower than their recent samples. Five shards packed
-      # evenly by weight, then one Playwright shard still spent 214s on tests.
-      # One worker avoids SwiftShader/CPU contention on the 4-vCPU runner.
-      - run: npm run test:playwright:shard -- --shard=${{ matrix.shard }}/6 --workers=1 --reporter=list
+      # Twelve Playwright jobs, six UI jobs, and two a11y jobs fill the
+      # 20-job Free concurrency cap. Two workers is the most this runner
+      # can take before SwiftShader tests start failing.
+      - run: npm run test:playwright:shard -- --shard=${{ matrix.shard }}/12 --workers=2
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-durations-${{ matrix.shard }}
+          path: test-results/playwright-${{ matrix.shard }}.json
+          if-no-files-found: ignore
+          retention-days: 1
 
   a11y:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: next-build
-          path: .next
-      - uses: actions/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - uses: actions/cache@v4
-        id: playwright-apt-cache
-        with:
-          path: ~/.cache/playwright-apt
-          key: playwright-apt-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium
+      - uses: ./.github/actions/setup-e2e
+      - run: npm run test:a11y -- --shard=${{ matrix.shard }}/2 --workers=2
         env:
-          PLAYWRIGHT_BROWSER_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
-        run: bash scripts/install-playwright-ci.sh
-      - run: test -f .next/BUILD_ID
-      - run: node scripts/generate-offline-manifest.mjs
-      - run: npm run test:a11y -- --workers=1 --reporter=list
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/a11y-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a11y-durations-${{ matrix.shard }}
+          path: test-results/a11y-${{ matrix.shard }}.json
+          if-no-files-found: ignore
+          retention-days: 1
 
   # Keep the required status check name `check` so existing branch protection
   # and auto-merge rules continue to wait on a single aggregator job.
   check:
     if: always()
-    needs: [quality, build, ui-invariants, playwright, a11y]
+    needs: [lint, typecheck, unit, build, ui-invariants, playwright, a11y]
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
       - name: Require every CI job to succeed
         env:
-          QUALITY: ${{ needs.quality.result }}
+          LINT: ${{ needs.lint.result }}
+          TYPECHECK: ${{ needs.typecheck.result }}
+          UNIT: ${{ needs.unit.result }}
           BUILD: ${{ needs.build.result }}
           UI_INVARIANTS: ${{ needs.ui-invariants.result }}
           PLAYWRIGHT: ${{ needs.playwright.result }}
           A11Y: ${{ needs.a11y.result }}
         run: |
-          echo "quality=$QUALITY"
+          echo "lint=$LINT"
+          echo "typecheck=$TYPECHECK"
+          echo "unit=$UNIT"
           echo "build=$BUILD"
           echo "ui-invariants=$UI_INVARIANTS"
           echo "playwright=$PLAYWRIGHT"
           echo "a11y=$A11Y"
-          test "$QUALITY" = success
+          test "$LINT" = success
+          test "$TYPECHECK" = success
+          test "$UNIT" = success
           test "$BUILD" = success
           test "$UI_INVARIANTS" = success
           test "$PLAYWRIGHT" = success

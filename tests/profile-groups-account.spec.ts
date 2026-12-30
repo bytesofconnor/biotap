@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./biotap-test";
 
 test.describe("profile customization and group management", () => {
   test("edits the Field Dossier and keeps Account and Data usable at 390px", async ({ page }) => {

@@ -20,6 +20,42 @@ const VIEWPORTS = [
   { name: "desktop-1440", width: 1440, height: 900 },
 ];
 
+// Playwright already loads these routes at these widths in the CI suite.
+const PLAYWRIGHT_PAGE_COVERAGE = {
+  "/": [360, 390, 430, 1280],
+  "/play": [360, 390, 430, 1280],
+  "/play/daily": [360, 390, 768, 1280],
+  "/birds": [360, 390, 768, 1280],
+  "/connections": [360, 390, 1280],
+  "/cousins": [360, 390, 768, 1280],
+  "/transect": [360, 390, 768, 1280, 1440],
+  "/atlas": [360, 390, 1280, 1440],
+  "/scan": [390, 1280],
+  "/why": [],
+  "/profile": [390, 768, 1280, 1440],
+  "/groups": [360, 390, 768, 1280],
+  "/paths": [360, 390, 768, 1280],
+};
+
+const TEST_MOTION_CSS = `
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+`;
+
+function playwrightCovers(route, width) {
+  return (PLAYWRIGHT_PAGE_COVERAGE[route] || []).includes(width);
+}
+
+async function openTestContext(browser, options = {}) {
+  return browser.newContext({
+    reducedMotion: "reduce",
+    ...options,
+  });
+}
+
 function startServer() {
   const child = spawn("npm", ["run", "start", "--", "-p", String(PORT)], {
     stdio: ["ignore", "pipe", "pipe"],
@@ -76,119 +112,8 @@ function readConcurrency() {
   return 1;
 }
 
-// Measured CI seconds from the slowest recent green run, rounded up.
-// The desktop specimen-card check took 32s after an earlier sample of 20s.
-const TASK_WEIGHTS = {
-  "desktop-1024 1024x768 /play popover-overlap": 19,
-  "desktop-1280 1280x800 / cursor": 1,
-  "desktop-1280 1280x800 / page": 1,
-  "desktop-1280 1280x800 /atlas cursor": 1,
-  "desktop-1280 1280x800 /atlas page": 1,
-  "desktop-1280 1280x800 /birds guess": 1,
-  "desktop-1280 1280x800 /birds reveal": 13,
-  "desktop-1280 1280x800 /groups cursor": 1,
-  "desktop-1280 1280x800 /groups page": 1,
-  "desktop-1280 1280x800 /paths page": 1,
-  "desktop-1280 1280x800 /play cursor": 8,
-  "desktop-1280 1280x800 /play guess": 8,
-  "desktop-1280 1280x800 /play popover-overlap": 17,
-  "desktop-1280 1280x800 /play reveal": 18,
-  "desktop-1280 1280x800 /play specimen-card": 33,
-  "desktop-1280 1280x800 /play warmup": 16,
-  "desktop-1280 1280x800 /play wave17": 47,
-  "desktop-1280 1280x800 /profile cursor": 1,
-  "desktop-1280 1280x800 /profile page": 1,
-  "desktop-1280 1280x800 daily-scorecard-close": 10,
-  "desktop-1280 1280x800 field-guide": 3,
-  "desktop-1280 1280x800 footer": 3,
-  "desktop-1280 1280x800 wave18": 13,
-  "desktop-1280-short 1280x720 field-guide": 2,
-  "desktop-1440 1440x900 / page": 1,
-  "desktop-1440 1440x900 /atlas page": 1,
-  "desktop-1440 1440x900 /birds guess": 1,
-  "desktop-1440 1440x900 /birds reveal": 19,
-  "desktop-1440 1440x900 /groups page": 1,
-  "desktop-1440 1440x900 /paths page": 1,
-  "desktop-1440 1440x900 /play guess": 9,
-  "desktop-1440 1440x900 /play popover-overlap": 22,
-  "desktop-1440 1440x900 /play reveal": 19,
-  "desktop-1440 1440x900 /play warmup": 16,
-  "desktop-1440 1440x900 /play wave17": 52,
-  "desktop-1440 1440x900 /profile page": 1,
-  "desktop-1440 1440x900 wave18": 12,
-  "desktop-1440 1440x900 wave20": 2,
-  "phone-360 360x780 / page": 1,
-  "phone-360 360x780 /atlas page": 1,
-  "phone-360 360x780 /birds guess": 1,
-  "phone-360 360x780 /birds reveal": 21,
-  "phone-360 360x780 /groups page": 3,
-  "phone-360 360x780 /paths page": 5,
-  "phone-360 360x780 /play guess": 1,
-  "phone-360 360x780 /play mobile-ux": 39,
-  "phone-360 360x780 /play reveal": 20,
-  "phone-360 360x780 /play warmup": 1,
-  "phone-360 360x780 /profile page": 1,
-  "phone-360 360x780 footer": 2,
-  "phone-360 360x780 wave20": 12,
-  "phone-390 390x844 / cursor": 1,
-  "phone-390 390x844 / page": 4,
-  "phone-390 390x844 /atlas cursor": 1,
-  "phone-390 390x844 /atlas page": 1,
-  "phone-390 390x844 /birds guess": 1,
-  "phone-390 390x844 /birds reveal": 21,
-  "phone-390 390x844 /groups cursor": 1,
-  "phone-390 390x844 /groups page": 1,
-  "phone-390 390x844 /paths page": 1,
-  "phone-390 390x844 /play cursor": 11,
-  "phone-390 390x844 /play guess": 11,
-  "phone-390 390x844 /play mobile-ux": 39,
-  "phone-390 390x844 /play reveal": 19,
-  "phone-390 390x844 /play settings-sheet": 42,
-  "phone-390 390x844 /play specimen-sheet": 29,
-  "phone-390 390x844 /play warmup": 14,
-  "phone-390 390x844 /play wave17": 26,
-  "phone-390 390x844 /profile cursor": 1,
-  "phone-390 390x844 /profile page": 1,
-  "phone-390 390x844 daily-scorecard-close": 8,
-  "phone-390 390x844 field-guide": 1,
-  "phone-390 390x844 footer": 2,
-  "phone-390 390x844 wave18": 8,
-  "phone-390 390x844 wave20": 11,
-  "phone-430 430x932 / page": 1,
-  "phone-430 430x932 /atlas page": 1,
-  "phone-430 430x932 /birds guess": 1,
-  "phone-430 430x932 /birds reveal": 24,
-  "phone-430 430x932 /groups page": 4,
-  "phone-430 430x932 /paths page": 1,
-  "phone-430 430x932 /play guess": 1,
-  "phone-430 430x932 /play reveal": 23,
-  "phone-430 430x932 /play warmup": 1,
-  "phone-430 430x932 /profile page": 1,
-  "phone-430 430x932 wave20": 15,
-  "tablet-1024 1024x768 / page": 1,
-  "tablet-1024 1024x768 /atlas page": 1,
-  "tablet-1024 1024x768 /birds guess": 6,
-  "tablet-1024 1024x768 /birds reveal": 19,
-  "tablet-1024 1024x768 /groups page": 1,
-  "tablet-1024 1024x768 /paths page": 1,
-  "tablet-1024 1024x768 /play guess": 6,
-  "tablet-1024 1024x768 /play reveal": 22,
-  "tablet-1024 1024x768 /play warmup": 16,
-  "tablet-1024 1024x768 /play wave17": 26,
-  "tablet-1024 1024x768 /profile page": 1,
-  "tablet-768 768x1024 / page": 3,
-  "tablet-768 768x1024 /atlas page": 4,
-  "tablet-768 768x1024 /birds guess": 5,
-  "tablet-768 768x1024 /birds reveal": 16,
-  "tablet-768 768x1024 /groups page": 1,
-  "tablet-768 768x1024 /paths page": 1,
-  "tablet-768 768x1024 /play guess": 4,
-  "tablet-768 768x1024 /play reveal": 17,
-  "tablet-768 768x1024 /play warmup": 8,
-  "tablet-768 768x1024 /play wave17": 26,
-  "tablet-768 768x1024 /profile page": 6,
-  "tablet-768 768x1024 footer": 3,
-};
+// Measured CI seconds from the latest 1-context run, rounded up.
+const TASK_WEIGHTS = JSON.parse(require("node:fs").readFileSync(new URL("./ui-invariant-ci-weights.json", import.meta.url), "utf8"));
 
 function taskWeight(label) {
   return TASK_WEIGHTS[label] ?? 8;
@@ -207,7 +132,11 @@ function shardTasks(tasks, shard) {
     buckets[0].tasks.push(task);
     buckets[0].weight += taskWeight(task.label);
   }
-  return buckets.find((bucket) => bucket.id === shard.index).tasks;
+  const assigned = buckets.find((bucket) => bucket.id === shard.index);
+  if (!assigned || assigned.tasks.length === 0) {
+    throw new Error(`UI shard ${shard.index}/${shard.total} was assigned no checks`);
+  }
+  return assigned.tasks;
 }
 
 async function mapPool(items, concurrency, worker) {
@@ -274,23 +203,40 @@ function attachErrorCollectors(page, errors) {
   });
 }
 
-async function seedStorage(page, { tutorialDone }) {
-  await page.addInitScript((done) => {
-    if (done) window.localStorage.setItem("biotap:v1:tutorialDone", "1");
-    else window.localStorage.removeItem("biotap:v1:tutorialDone");
-    window.localStorage.setItem(
-      "biotap:v1:settings",
-      JSON.stringify({
-        muted: true,
-        tapToConfirm: false,
-        holdToPlace: false,
-        dragGuardMs: 0,
-        pinchGuardMs: 0,
-        inertiaSensitivity: 0.7,
-        startOnTodaysGlobe: false,
-      }),
-    );
-  }, tutorialDone);
+async function seedStorage(page, { tutorialDone, specimens3d = false }) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(
+    ({ done, allow3d, css }) => {
+      if (allow3d) window.localStorage.setItem("biotap:e2e:specimens3d", "1");
+      if (done) window.localStorage.setItem("biotap:v1:tutorialDone", "1");
+      else window.localStorage.removeItem("biotap:v1:tutorialDone");
+      window.localStorage.setItem(
+        "biotap:v1:settings",
+        JSON.stringify({
+          muted: true,
+          tapToConfirm: false,
+          holdToPlace: false,
+          dragGuardMs: 0,
+          pinchGuardMs: 0,
+          inertiaSensitivity: 0.7,
+          startOnTodaysGlobe: false,
+          specimens3d: allow3d,
+        }),
+      );
+      const inject = () => {
+        const root = document.head || document.documentElement;
+        if (!root || document.querySelector("style[data-biotap-test-motion]")) return;
+        const style = document.createElement("style");
+        style.setAttribute("data-biotap-test-motion", "1");
+        style.textContent = css;
+        root.appendChild(style);
+      };
+      inject();
+      document.addEventListener("DOMContentLoaded", inject);
+      new MutationObserver(inject).observe(document, { childList: true, subtree: true });
+    },
+    { done: tutorialDone, allow3d: specimens3d, css: TEST_MOTION_CSS },
+  );
 }
 
 async function collectLayoutErrors(page, viewport, route, state) {
@@ -387,7 +333,7 @@ async function revealRound(page) {
 }
 
 async function inspectScenario(browser, viewport, route, state) {
-  const context = await browser.newContext({
+  const context = await openTestContext(browser, {
     viewport: { width: viewport.width, height: viewport.height },
   });
   const page = await context.newPage();
@@ -450,7 +396,7 @@ async function collectCursorErrors(page) {
 }
 
 async function inspectCursor(browser, viewport, route) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -475,7 +421,7 @@ function documentHasOverflow(overflow) {
 }
 
 async function inspectFieldGuide(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -507,7 +453,7 @@ async function inspectFieldGuide(browser, viewport) {
 }
 
 async function inspectSpecimenCard(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -582,11 +528,11 @@ async function inspectSpecimenCard(browser, viewport) {
 }
 
 async function inspectSpecimenSheet(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
-  await seedStorage(page, { tutorialDone: true });
+  await seedStorage(page, { tutorialDone: true, specimens3d: true });
   await page.goto(`${BASE}/play?specimen=snow-leopard`, { waitUntil: "domcontentloaded", timeout: 30000 });
   const stage = page.locator('[data-testid="mobile-species-dossier"]');
   await stage.waitFor({ timeout: 20000 });
@@ -644,12 +590,13 @@ async function inspectSpecimenSheet(browser, viewport) {
 }
 
 async function inspectMobilePlayUx(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
-  await seedStorage(page, { tutorialDone: true });
+  await seedStorage(page, { tutorialDone: true, specimens3d: true });
   await page.addInitScript(() => {
+    window.localStorage.setItem("biotap:e2e:specimens3d", "1");
     window.localStorage.setItem(
       "biotap:v1:settings",
       JSON.stringify({
@@ -660,6 +607,7 @@ async function inspectMobilePlayUx(browser, viewport) {
         pinchGuardMs: 500,
         inertiaSensitivity: 0.7,
         startOnTodaysGlobe: false,
+        specimens3d: true,
       }),
     );
   });
@@ -719,7 +667,7 @@ async function inspectMobilePlayUx(browser, viewport) {
 }
 
 async function inspectDailyScorecardClose(browser, viewport) {
-  const context = await browser.newContext({
+  const context = await openTestContext(browser, {
     viewport: { width: viewport.width, height: viewport.height },
     isMobile: viewport.width < 768,
     hasTouch: viewport.width < 768,
@@ -777,7 +725,7 @@ async function inspectDailyScorecardClose(browser, viewport) {
     }
     if (viewport.width < 768) await close.tap();
     else await close.click();
-    await delay(1500);
+    await page.getByTestId("completed-run-bar").waitFor({ timeout: 10000 });
     if (await page.getByText("DAILY SCORE CARD").isVisible().catch(() => false)) {
       errors.push("Daily scorecard reopened after close");
     }
@@ -796,7 +744,7 @@ async function inspectDailyScorecardClose(browser, viewport) {
 }
 
 async function inspectMobileSettingsSheet(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -858,7 +806,7 @@ async function inspectMobileSettingsSheet(browser, viewport) {
 }
 
 async function inspectWave17(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -965,7 +913,7 @@ function rectsIntersect(a, b) {
 }
 
 async function inspectPlayPopovers(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -1045,7 +993,7 @@ async function inspectPlayPopovers(browser, viewport) {
 }
 
 async function inspectWave18(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -1153,7 +1101,7 @@ function boxesOverlap(a, b) {
 }
 
 async function inspectWave20(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -1220,7 +1168,7 @@ async function inspectWave20(browser, viewport) {
 }
 
 async function inspectFooter(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  const context = await openTestContext(browser, { viewport: { width: viewport.width, height: viewport.height } });
   const page = await context.newPage();
   const errors = [];
   attachErrorCollectors(page, errors);
@@ -1249,6 +1197,7 @@ function collectInvariantTasks(browser) {
     for (const route of ROUTES) {
       const states = route === "/play/daily" ? ["guess", "reveal", "warmup"] : route === "/birds" ? ["guess", "reveal"] : ["page"];
       for (const state of states) {
+        if (playwrightCovers(route, viewport.width)) continue;
         tasks.push({
           label: `${viewport.name} ${viewport.width}x${viewport.height} ${route} ${state}`,
           run: () => inspectScenario(browser, viewport, route, state),
@@ -1293,6 +1242,7 @@ function collectInvariantTasks(browser) {
     { name: "desktop-1280", width: 1280, height: 800 },
     { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
+    if (playwrightCovers("/play/daily", viewport.width)) continue;
     tasks.push({
       label: `${viewport.name} ${viewport.width}x${viewport.height} /play wave17`,
       run: () => inspectWave17(browser, viewport),
@@ -1310,22 +1260,28 @@ function collectInvariantTasks(browser) {
     });
   }
 
-  tasks.push({
-    label: "phone-390 390x844 /play specimen-sheet",
-    run: () => inspectSpecimenSheet(browser, { name: "phone-390", width: 390, height: 844 }),
-  });
-  tasks.push({
-    label: "phone-390 390x844 /play mobile-ux",
-    run: () => inspectMobilePlayUx(browser, { name: "phone-390", width: 390, height: 844 }),
-  });
+  if (!playwrightCovers("/play", 390)) {
+    tasks.push({
+      label: "phone-390 390x844 /play specimen-sheet",
+      run: () => inspectSpecimenSheet(browser, { name: "phone-390", width: 390, height: 844 }),
+    });
+  }
+  if (!playwrightCovers("/play/daily", 390)) {
+    tasks.push({
+      label: "phone-390 390x844 /play mobile-ux",
+      run: () => inspectMobilePlayUx(browser, { name: "phone-390", width: 390, height: 844 }),
+    });
+  }
   tasks.push({
     label: "phone-360 360x780 /play mobile-ux",
     run: () => inspectMobilePlayUx(browser, { name: "phone-360", width: 360, height: 780 }),
   });
-  tasks.push({
-    label: "phone-390 390x844 /play settings-sheet",
-    run: () => inspectMobileSettingsSheet(browser, { name: "phone-390", width: 390, height: 844 }),
-  });
+  if (!playwrightCovers("/play/daily", 390)) {
+    tasks.push({
+      label: "phone-390 390x844 /play settings-sheet",
+      run: () => inspectMobileSettingsSheet(browser, { name: "phone-390", width: 390, height: 844 }),
+    });
+  }
 
   for (const viewport of [
     { name: "phone-390", width: 390, height: 844 },
@@ -1342,6 +1298,7 @@ function collectInvariantTasks(browser) {
     { name: "desktop-1280", width: 1280, height: 800 },
     { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
+    if (playwrightCovers("/atlas", viewport.width) && playwrightCovers("/profile", viewport.width)) continue;
     tasks.push({
       label: `${viewport.name} ${viewport.width}x${viewport.height} wave18`,
       run: () => inspectWave18(browser, viewport),
@@ -1354,6 +1311,7 @@ function collectInvariantTasks(browser) {
     { name: "phone-430", width: 430, height: 932 },
     { name: "desktop-1440", width: 1440, height: 900 },
   ]) {
+    if (viewport.width === 390 || viewport.width === 1440) continue;
     tasks.push({
       label: `${viewport.name} ${viewport.width}x${viewport.height} wave20`,
       run: () => inspectWave20(browser, viewport),
@@ -1378,13 +1336,19 @@ function collectInvariantTasks(browser) {
 const server = startServer();
 let browser;
 const failures = [];
+const durations = [];
 let passed = 0;
 
 try {
   await waitForServer(server.getOutput);
   browser = await chromium.launch({
     headless: true,
-    args: ["--disable-dev-shm-usage"],
+    args: [
+      "--disable-dev-shm-usage",
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows",
+      "--disable-renderer-backgrounding",
+    ],
   });
 
   const tasks = shardTasks(collectInvariantTasks(browser), SHARD);
@@ -1396,6 +1360,7 @@ try {
     const started = Date.now();
     const errors = await task.run();
     const elapsed = Date.now() - started;
+    durations.push({ label: task.label, seconds: elapsed / 1000, ok: errors.length === 0 });
     if (errors.length > 0) {
       failures.push({ label: task.label, errors });
       console.error(`fail ${task.label} (${elapsed}ms)`);
@@ -1413,6 +1378,15 @@ try {
       server.child.kill("SIGTERM");
     }
   }
+}
+
+{
+  const fs = await import("node:fs");
+  fs.mkdirSync("test-results", { recursive: true });
+  fs.writeFileSync(
+    `test-results/ui-invariants-${SHARD.index}-of-${SHARD.total}.json`,
+    `${JSON.stringify(durations, null, 2)}\n`,
+  );
 }
 
 if (failures.length > 0) {

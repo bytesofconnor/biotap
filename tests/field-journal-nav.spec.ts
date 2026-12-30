@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 import fs from "node:fs";
 
 const ARTIFACTS = "/opt/cursor/artifacts";
@@ -42,11 +42,15 @@ async function waitForDrawerSettled(page: Page, testId: string) {
   const drawer = page.getByTestId(testId);
   await expect(drawer).toBeVisible();
   await expect
-    .poll(async () => {
-      const box = await drawer.boundingBox();
-      return box?.x ?? -999;
-    })
-    .toBeGreaterThanOrEqual(0);
+    .poll(async () =>
+      drawer.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const transform = getComputedStyle(el).transform;
+        const settled = transform === "none" || transform === "matrix(1, 0, 0, 1, 0, 0)";
+        return settled && box.x >= -0.5;
+      }),
+    )
+    .toBe(true);
 }
 
 async function openSiteMenu(page: Page) {

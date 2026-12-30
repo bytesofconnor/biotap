@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 
 const VIEWPORTS = [
   { name: "360", width: 360, height: 800 },
@@ -11,6 +11,7 @@ const VIEWPORTS = [
 
 async function seedFresh(page: Page) {
   await page.addInitScript(() => {
+    window.localStorage.setItem("biotap:e2e:specimens3d", "1");
     window.localStorage.setItem("biotap:v1:tutorialDone", "1");
     if (!window.sessionStorage.getItem("biotap:transect-seeded")) {
       window.localStorage.removeItem("biotap:v1:transect");

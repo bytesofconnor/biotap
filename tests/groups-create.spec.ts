@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 
 async function dismissGooglePrompt(page: Page) {
   const notNow = page.getByRole("button", { name: "Not now" });

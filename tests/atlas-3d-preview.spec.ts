@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./biotap-test";
 
 const MODEL_SPECIES = [
   { speciesId: "snowy-owl", discoveredAt: "2026-12-22T12:00:00.000Z", bestPercent: 90, bestPoints: 90, timesSeen: 1, lastMode: "daily" },
@@ -9,6 +9,7 @@ const MODEL_SPECIES = [
 
 async function seedAtlas(page: Page) {
   await page.addInitScript((atlas) => {
+    window.localStorage.setItem("biotap:e2e:specimens3d", "1");
     window.localStorage.setItem("biotap:v1:tutorialDone", "1");
     window.localStorage.setItem("biotap:v1:atlas", JSON.stringify(atlas));
     window.localStorage.setItem(
