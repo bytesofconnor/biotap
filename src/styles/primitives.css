@@ -322,6 +322,12 @@
   white-space: nowrap;
 }
 
+.field-slate-header {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
 .home-hero {
   display: grid;
   min-width: 0;

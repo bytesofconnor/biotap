@@ -56,8 +56,31 @@ test.describe("Field Atlas design system", () => {
     await assertNoHorizontalOverflow(page);
   });
 
-  test("home stat labels stay fully visible at 320px", async ({ page }) => {
+  test("guest home collapses empty stats into one compact line", async ({ page }) => {
     await seedFresh(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.getByTestId("home-guest-progress")).toBeVisible();
+    await expect(page.locator(".ds-stat-label", { hasText: "BEST DAILY" })).toHaveCount(0);
+    await expect(page.getByText("TODAY'S 5 ROUNDS")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Play Today's 5/ })).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+  });
+
+  test("home stat labels stay fully visible at 320px once scores exist", async ({ page }) => {
+    await seedFresh(page);
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        "biotap:v1:stats",
+        JSON.stringify({
+          streak: { current: 2, best: 2, lastCompletedDate: null },
+          totalRuns: 2,
+          totalPerfects: 0,
+          bestDailyScore: 640,
+          birdsRuns: 0,
+        }),
+      );
+    });
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto("/");
     const label = page.locator(".ds-stat-label", { hasText: "BEST DAILY" });

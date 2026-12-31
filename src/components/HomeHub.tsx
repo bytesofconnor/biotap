@@ -113,6 +113,8 @@ export function HomeHub() {
   const realms = realmMastery(SPECIES_CATALOG, atlas);
   const avgMastery = Math.round(realms.reduce((sum, row) => sum + row.percent, 0) / realms.length);
   const puzzleNumber = puzzleNumberForDate(today);
+  const hasFieldStats =
+    streak > 0 || Boolean(todayRun) || stats.bestDailyScore > 0 || Boolean(liveStats) || atlas.length > 0;
 
   return (
     <AppShell>
@@ -137,48 +139,59 @@ export function HomeHub() {
             </div>
           </div>
 
-          <Link href="/profile" className="ds-progress">
-            <StatTile label="STREAK" value={ready ? String(streak) : "—"} />
-            <StatTile
-              label={scoreRank ? scoreRank.title.toUpperCase() : "SCORE"}
-              value={todayRun ? String(todayRun.totalScore) : "—"}
-              tone="sage"
-            />
-            {liveStats ? (
-              <StatTile label="GLOBAL AVG" value={String(liveStats.avgScore)} />
-            ) : (
-              <StatTile
-                label="BEST DAILY"
-                value={ready && stats.bestDailyScore > 0 ? String(stats.bestDailyScore) : "—"}
-              />
-            )}
-          </Link>
-          <p className="ds-chip w-fit" data-tone="sage">
-            <span>SPECIES FOUND</span>
-            <span className="tnum">{ready ? atlas.length : "—"}</span>
-          </p>
-          {liveStats && todayRun && liveStats.percentile != null && (
-            <p className="text-sm text-[var(--accent-emerald)]">
-              Better than {liveStats.percentile}% of naturalists today
+          {hasFieldStats ? (
+            <>
+              <Link href="/profile" className="ds-progress">
+                <StatTile label="STREAK" value={ready ? String(streak) : "—"} />
+                <StatTile
+                  label={scoreRank ? scoreRank.title.toUpperCase() : "SCORE"}
+                  value={todayRun ? String(todayRun.totalScore) : "—"}
+                  tone="sage"
+                />
+                {liveStats ? (
+                  <StatTile label="GLOBAL AVG" value={String(liveStats.avgScore)} />
+                ) : (
+                  <StatTile
+                    label="BEST DAILY"
+                    value={ready && stats.bestDailyScore > 0 ? String(stats.bestDailyScore) : "—"}
+                  />
+                )}
+              </Link>
+              {atlas.length > 0 ? (
+                <p className="ds-chip w-fit" data-tone="sage">
+                  <span>SPECIES FOUND</span>
+                  <span className="tnum">{atlas.length}</span>
+                </p>
+              ) : null}
+              {liveStats && todayRun && liveStats.percentile != null && (
+                <p className="text-sm text-[var(--accent-emerald)]">
+                  Better than {liveStats.percentile}% of naturalists today
+                </p>
+              )}
+              {todayRun ? (
+                <div>
+                  <p className="mb-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">TODAY&apos;S 5 ROUNDS</p>
+                  <div className="ds-round-pips">
+                    {puzzle.rounds.map((round) => {
+                      const guess = todayRun.guesses[round.index];
+                      return (
+                        <div key={round.speciesId} className="ds-round-pip">
+                          <p className="tnum text-base text-[var(--accent-emerald)]">{guess ? guess.percent : "—"}</p>
+                          <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.02em] text-[var(--ink-muted)]">
+                            ROUND {round.index + 1}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <p className="ds-copy" data-testid="home-guest-progress">
+              No scores yet. Play today&apos;s Daily 5 to start a field log.
             </p>
           )}
-
-          <div>
-            <p className="mb-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">TODAY&apos;S 5 ROUNDS</p>
-            <div className="ds-round-pips">
-              {puzzle.rounds.map((round) => {
-                const guess = todayRun?.guesses[round.index];
-                return (
-                  <div key={round.speciesId} className="ds-round-pip">
-                    <p className="tnum text-base text-[var(--accent-emerald)]">{guess ? guess.percent : "—"}</p>
-                    <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.02em] text-[var(--ink-muted)]">
-                      ROUND {round.index + 1}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
 
           <div className="home-hero-actions">
             {todayRun ? (
