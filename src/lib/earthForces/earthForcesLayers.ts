@@ -1,4 +1,4 @@
-// BioTap Wave 5 — Earth Forces layer ids + pure visibility state (Upgrade #22).
+// Wallacea Wave 5 — Earth Forces layer ids + pure visibility state (Upgrade #22).
 // Suggested path: src/lib/earthForces/earthForcesLayers.ts
 import type { ForceCategory, ForceType } from "./drivers";
 

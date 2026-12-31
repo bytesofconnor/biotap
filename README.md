@@ -1,6 +1,8 @@
-# BioTap
+# Wallacea
 
 Daily 3D globe natural-science game. Read a bare physical planet, place a pin, and learn why a species lives where it does.
+
+Named for Wallacea, the island region between Asia and Australia, and for Alfred Russel Wallace, who founded biogeography.
 
 ## Play
 

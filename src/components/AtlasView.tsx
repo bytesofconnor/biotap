@@ -298,7 +298,7 @@ export function AtlasView() {
 
   return (
     <AppShell>
-      <div className="sticky top-[calc(var(--header-h)+0.35rem)] z-20 mb-3 flex min-w-0 justify-end bg-[color-mix(in_srgb,var(--bg-space)_88%,transparent)] py-1 backdrop-blur-md lg:top-[calc(var(--header-h-lg)+0.35rem)]">
+      <div className="sticky top-[calc(var(--site-header-offset)+0.35rem)] z-20 mb-3 flex min-w-0 justify-end bg-[color-mix(in_srgb,var(--bg-space)_88%,transparent)] py-1 backdrop-blur-md lg:top-[calc(var(--header-h-lg)+env(safe-area-inset-top,0px)+0.35rem)]">
         <AtlasViewSwitcher view={archiveView} onView={chooseArchiveView} />
       </div>
       {archiveView !== "map" ? (

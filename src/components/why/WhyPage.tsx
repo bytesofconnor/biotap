@@ -274,7 +274,7 @@ export function WhyPage() {
         <blockquote>
           <p>
             I started sitting with how living systems work, and how we protect them. Online, the information often felt
-            overwhelming and broken into fragments. I built BioTap with a simple goal: not to lecture anyone on how to
+            overwhelming and broken into fragments. I built Wallacea with a simple goal: not to lecture anyone on how to
             think, but to spark genuine appreciation and intuition for the living world.
           </p>
         </blockquote>

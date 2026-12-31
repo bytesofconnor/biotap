@@ -342,8 +342,8 @@ export function ScoreCard({ result, onInspect, onToast, onClose, practiceReplay 
           open={shareOpen}
           onClose={() => setShareOpen(false)}
           imageUrl={shareImageUrl}
-          filename={`biotap-daily-${result.puzzleNumber}.png`}
-          shareTitle={`BioTap Daily #${result.puzzleNumber}`}
+          filename={`wallacea-daily-${result.puzzleNumber}.png`}
+          shareTitle={`Wallacea Daily #${result.puzzleNumber}`}
           shareText={shareText}
           heading="Share expedition dispatch"
         />

@@ -20,7 +20,7 @@ export function parseOgSearchParams(searchParams: URLSearchParams): OgPreview {
   if (kind === "versus") {
     return {
       kind,
-      title: "BioTap Versus",
+      title: "Wallacea Versus",
       subtitle: "Same five species. Whose field sense holds?",
       badge: "VERSUS",
       scoreLabel: score ? `${score}` : null,
@@ -30,7 +30,7 @@ export function parseOgSearchParams(searchParams: URLSearchParams): OgPreview {
   if (kind === "daily" || puzzle) {
     return {
       kind: "daily",
-      title: puzzle ? `BioTap Daily #${puzzle}` : "BioTap Daily 5",
+      title: puzzle ? `Wallacea Daily #${puzzle}` : "Wallacea Daily 5",
       subtitle: "Five species. One living globe.",
       badge: "DAILY 5",
       scoreLabel: score ? `${score}` : null,
@@ -39,7 +39,7 @@ export function parseOgSearchParams(searchParams: URLSearchParams): OgPreview {
 
   return {
     kind: "home",
-    title: "BioTap",
+    title: "Wallacea",
     subtitle: "Daily natural science on a living globe.",
     badge: "FIELD ATLAS",
     scoreLabel: null,
@@ -69,7 +69,7 @@ export function biotapShareMetadata(options: {
       title: options.title,
       description: options.description,
       url: options.path,
-      siteName: "BioTap",
+      siteName: "Wallacea",
       type: "website" as const,
       images: [{ url: image, width: 1200, height: 630, alt: options.title }],
     },

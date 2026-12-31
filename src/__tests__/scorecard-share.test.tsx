@@ -74,14 +74,14 @@ describe("scorecard text share", () => {
     );
 
     const preview = await screen.findByTestId("share-text-preview");
-    expect(preview).toHaveTextContent("BIOTAP · DAILY #358");
+    expect(preview).toHaveTextContent("WALLACEA · DAILY #358");
     expect(preview).toHaveTextContent("364 / 1,000");
     expect(preview).toHaveTextContent("100 km");
     expect(preview.textContent).not.toContain(SPECIES_CATALOG[0]!.commonName);
 
     await user.click(screen.getByTestId("copy-score"));
     await waitFor(() => expect(writeText).toHaveBeenCalled());
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("BIOTAP · DAILY #358"));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("WALLACEA · DAILY #358"));
     expect(screen.getByTestId("copy-score")).toHaveTextContent("Copied!");
     expect(onToast).toHaveBeenCalledWith("Copied!");
   });

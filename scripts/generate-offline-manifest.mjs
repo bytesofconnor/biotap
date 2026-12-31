@@ -60,7 +60,7 @@ const allCutouts = publicFiles
 const models = allModels.filter((url) => INSTALL_MODEL_FILES.has(url.slice("/models/".length)));
 const audio = publicFiles.filter((file) => file.includes(`${join("audio")}`) && file.endsWith(".mp3")).map(toPublicUrl);
 const icons = publicFiles
-  .filter((file) => /(?:^|\/)(?:icons\/|icon-|apple-touch-icon|biotap-mark|favicon)/.test(toPublicUrl(file)))
+  .filter((file) => /(?:^|\/)(?:icons\/|icon-|apple-touch-icon|biotap-mark|wallacea-mark|favicon)/.test(toPublicUrl(file)))
   .map(toPublicUrl);
 function collectNextStaticUrls() {
   const urls = new Set();

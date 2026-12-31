@@ -38,7 +38,7 @@ function run(partial: Partial<RunResult> & Pick<RunResult, "mode" | "guesses" | 
 }
 
 describe("share squares", () => {
-  it("maps BioTap score tones onto Wordle-style squares", () => {
+  it("maps Wallacea score tones onto Wordle-style squares", () => {
     expect(shareSquareForPercent(100)).toBe("🟩");
     expect(shareSquareForPercent(95)).toBe("🟩");
     expect(shareSquareForPercent(94)).toBe("🟨");
@@ -62,7 +62,7 @@ describe("run share text", () => {
     );
     expect(text).toBe(
       [
-        "BIOTAP · DAILY #358",
+        "WALLACEA · DAILY #358",
         "364 / 1,000",
         "🟢 0.0 km  🟢 0.0 km  🟢 0.0 km",
         "🟢 0.0 km  🟢 0.0 km",
@@ -78,7 +78,7 @@ describe("run share text", () => {
       run({ mode: "birds", guesses, totalScore: 720, puzzleNumber: 358 }),
       { streak: 4, origin: LIVE_SITE_ORIGIN },
     );
-    expect(text).toContain("BIOTAP · BIRDS #358");
+    expect(text).toContain("WALLACEA · BIRDS #358");
     expect(text).toContain("720 / 1,000");
     expect(text).toContain("Habitat Reader · 4-day streak");
     expect(text).toContain(`${LIVE_SITE_ORIGIN}/birds`);
@@ -97,7 +97,7 @@ describe("run share text", () => {
     );
     expect(text).toBe(
       [
-        "BIOTAP · ARCHIVE #353",
+        "WALLACEA · ARCHIVE #353",
         "510 / 1,000",
         "🟢 0.0 km  🟢 0.0 km  🟢 0.0 km",
         "🟢 0.0 km  🟢 0.0 km",
@@ -173,7 +173,7 @@ describe("profile share text", () => {
       strongestRealm: "None yet",
       origin: LIVE_SITE_ORIGIN,
     });
-    expect(text).toContain("BIOTAP · FIELD DOSSIER");
+    expect(text).toContain("WALLACEA · FIELD DOSSIER");
     expect(text).toContain("Ridge");
     expect(text).toContain("Rank: Trail Scribe");
     expect(text).toContain("Species: 0 / 347");
@@ -187,11 +187,11 @@ describe("sharePlainText", () => {
   it("shares text only and never attaches files", async () => {
     const share = vi.fn(async (data?: ShareData) => data);
     Object.defineProperty(navigator, "share", { configurable: true, value: share });
-    await expect(sharePlainText("BioTap #1 · 100/1000")).resolves.toBe("shared");
+    await expect(sharePlainText("Wallacea #1 · 100/1000")).resolves.toBe("shared");
     expect(share).toHaveBeenCalledTimes(1);
-    expect(share).toHaveBeenCalledWith({ text: "BioTap #1 · 100/1000" });
+    expect(share).toHaveBeenCalledWith({ text: "Wallacea #1 · 100/1000" });
     const payload = share.mock.calls[0]?.[0];
-    expect(payload).toEqual({ text: "BioTap #1 · 100/1000" });
+    expect(payload).toEqual({ text: "Wallacea #1 · 100/1000" });
     expect(payload).not.toHaveProperty("files");
     expect(payload).not.toHaveProperty("url");
   });

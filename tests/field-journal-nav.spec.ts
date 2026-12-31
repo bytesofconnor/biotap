@@ -32,10 +32,29 @@ async function assertNoHorizontalOverflow(page: Page) {
 
 async function assertUniqueMarkIds(page: Page) {
   const ids = await page.evaluate(() =>
-    [...document.querySelectorAll("linearGradient, radialGradient")].map((node) => node.id).filter(Boolean),
+    [...document.querySelectorAll("[id]")].map((node) => node.id).filter(Boolean),
   );
-  expect(ids.length).toBeGreaterThan(0);
   expect(new Set(ids).size).toBe(ids.length);
+}
+
+async function assertDockedDrawer(page: Page, testId: string, width: number) {
+  const metrics = await page.getByTestId(testId).evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    return {
+      x: box.x,
+      right: box.right,
+      borderLeft: style.borderLeftWidth,
+      borderRight: style.borderRightWidth,
+      radius: style.borderRadius,
+    };
+  });
+  expect(metrics.x).toBeGreaterThanOrEqual(-0.5);
+  expect(metrics.x).toBeLessThanOrEqual(0.5);
+  expect(metrics.right).toBeLessThanOrEqual(width + 1);
+  expect(metrics.borderLeft).toBe("0px");
+  expect(metrics.borderRight).toBe("1px");
+  expect(metrics.radius).toBe("0px");
 }
 
 async function waitForDrawerSettled(page: Page, testId: string) {
@@ -55,7 +74,7 @@ async function waitForDrawerSettled(page: Page, testId: string) {
 
 async function openSiteMenu(page: Page) {
   await page.getByTestId("header-menu").click();
-  await expect(page.getByRole("dialog", { name: "BioTap" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Wallacea" })).toBeVisible();
   await waitForDrawerSettled(page, "site-nav-drawer");
 }
 
@@ -73,8 +92,9 @@ test.describe("Field Journal mobile drawer", () => {
 
       await page.goto("/atlas");
       await openSiteMenu(page);
-      const atlasDrawer = page.getByRole("dialog", { name: "BioTap" });
-      await expect(atlasDrawer.getByText("FIELD EDITION")).toBeVisible();
+      const atlasDrawer = page.getByRole("dialog", { name: "Wallacea" });
+      await expect(atlasDrawer.getByText("FIELD EDITION")).toHaveCount(0);
+      await expect(atlasDrawer.getByTestId("field-status-strip")).toBeVisible();
       await expect(atlasDrawer.getByTestId("field-status-strip")).toContainText("0 day streak");
       await expect(atlasDrawer.getByTestId("field-status-strip")).toContainText("Trail Scribe");
       await expect(atlasDrawer.getByText(/0\/\d+ discovered · Start today's 5/)).toBeVisible();
@@ -83,13 +103,10 @@ test.describe("Field Journal mobile drawer", () => {
       await expect(page.getByTestId("download-for-flight")).toBeVisible();
       await assertNoHorizontalOverflow(page);
       await assertUniqueMarkIds(page);
-      const atlasBox = await atlasDrawer.boundingBox();
-      expect(atlasBox).toBeTruthy();
-      expect(atlasBox!.x).toBeGreaterThanOrEqual(0);
-      expect(atlasBox!.x + atlasBox!.width).toBeLessThanOrEqual(width + 1);
+      await assertDockedDrawer(page, "site-nav-drawer", width);
       await captureArtifact(page, `field-journal-atlas-${width}.png`);
       await page.keyboard.press("Escape");
-      await expect(page.getByRole("dialog", { name: "BioTap" })).toHaveCount(0);
+      await expect(page.getByRole("dialog", { name: "Wallacea" })).toHaveCount(0);
 
       await page.goto("/birds");
       await expect(page.getByTestId("play-menu-button")).toBeVisible();
@@ -100,7 +117,9 @@ test.describe("Field Journal mobile drawer", () => {
       await expect(birdsDrawer.getByRole("link", { name: /Birds/ })).toHaveAttribute("aria-current", "page");
       await expect(birdsDrawer.getByRole("link", { name: /Birds/ })).toContainText("HERE");
       await expect(birdsDrawer.getByRole("button", { name: "Field Guide" })).toBeVisible();
-      await expect(birdsDrawer.getByText("FIELD EDITION")).toBeVisible();
+      await expect(birdsDrawer.getByText("FIELD EDITION")).toHaveCount(0);
+      await expect(birdsDrawer.getByTestId("field-status-strip")).toBeVisible();
+      await assertDockedDrawer(page, "play-nav-drawer", width);
       await assertNoHorizontalOverflow(page);
       await assertUniqueMarkIds(page);
       await captureArtifact(page, `field-journal-birds-${width}.png`);
@@ -117,7 +136,7 @@ test.describe("Field Journal mobile drawer", () => {
     await page.goto("/atlas");
     await expect(page.getByTestId("header-menu")).toBeHidden();
     await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Play" })).toBeVisible();
-    await expect(page.getByRole("dialog", { name: "BioTap" })).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Wallacea" })).toHaveCount(0);
     await captureArtifact(page, "field-journal-desktop-atlas.png");
   });
 });

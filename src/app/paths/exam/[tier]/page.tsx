@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props) {
   const { tier } = await params;
   if (!isPathTier(tier)) {
     return biotapShareMetadata({
-      title: "Exam not found · BioTap",
+      title: "Exam not found · Wallacea",
       description: "That field exam does not exist.",
       path: "/paths",
     });

@@ -14,7 +14,7 @@ export async function generateMetadata({
     const puzzleNumber = puzzleNumberForDate(todayIso());
     return biotapShareMetadata({
       title: `Today's Field Slate · Daily #${puzzleNumber}`,
-      description: "Four daily BioTap expeditions: Daily 5, BioConnections, Relatives or Lookalikes, and Vertical Transect.",
+      description: "Four daily Wallacea expeditions: Daily 5, BioConnections, Relatives or Lookalikes, and Vertical Transect.",
       path: "/play",
     });
   }
@@ -22,14 +22,14 @@ export async function generateMetadata({
   const puzzleNumber = puzzleNumberForDate(date);
   if (params.challenge) {
     return biotapShareMetadata({
-      title: "BioTap Versus",
+      title: "Wallacea Versus",
       description: "Challenge a friend on the same five species.",
       path: "/play",
       imagePath: "/api/og?kind=versus",
     });
   }
   return biotapShareMetadata({
-    title: `BioTap Daily #${puzzleNumber}`,
+    title: `Wallacea Daily #${puzzleNumber}`,
     description: "Play today's five species on the living globe.",
     path: "/play",
     imagePath: `/api/og?kind=daily&n=${puzzleNumber}`,

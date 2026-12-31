@@ -1003,7 +1003,7 @@ async function inspectWave18(browser, viewport) {
   await page.getByRole("heading", { name: "Field Atlas" }).waitFor({ timeout: 15000 });
   await page.getByText("No discoveries here yet.").waitFor({ timeout: 15000 });
   const atlasTitle = await page.title();
-  if (atlasTitle !== "Field Atlas · BioTap") errors.push(`/atlas title ${atlasTitle}`);
+  if (atlasTitle !== "Field Atlas · Wallacea") errors.push(`/atlas title ${atlasTitle}`);
   const emptyCta = page.getByRole("link", { name: "Play Today's 5 →" });
   if (!(await emptyCta.count())) errors.push("/atlas empty state missing Play Today's 5 CTA");
   else if ((await emptyCta.first().getAttribute("href")) !== "/play/daily") errors.push("/atlas empty CTA does not link to /play/daily");
@@ -1042,7 +1042,7 @@ async function inspectWave18(browser, viewport) {
   await page.goto(`${BASE}/groups`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.getByRole("heading", { name: "Groups", exact: true }).waitFor({ timeout: 15000 });
   const groupsTitle = await page.title();
-  if (groupsTitle !== "Groups · BioTap") errors.push(`/groups title ${groupsTitle}`);
+  if (groupsTitle !== "Groups · Wallacea") errors.push(`/groups title ${groupsTitle}`);
   if (!(await page.getByText("Groups are saved on this device for now.").count())) {
     errors.push("/groups missing player-facing save copy");
   }
@@ -1061,14 +1061,14 @@ async function inspectWave18(browser, viewport) {
   await page.waitForURL((url) => url.pathname === "/profile", { timeout: 15000 });
   await page.getByText("Career rank progress").waitFor({ timeout: 15000 });
   const statsTitle = await page.title();
-  if (statsTitle !== "Naturalist Profile · BioTap") errors.push(`/profile title ${statsTitle}`);
+  if (statsTitle !== "Naturalist Profile · Wallacea") errors.push(`/profile title ${statsTitle}`);
   if (!(await page.getByText("No plays yet").count())) errors.push("/profile missing No plays yet");
   if (await page.getByText("avg —").count()) errors.push("/profile still shows avg —");
   if (!(await page.getByRole("link", { name: "Play Today's 5" }).count())) errors.push("/profile missing Play Today's 5");
 
   await page.goto(`${BASE}/archive`, { waitUntil: "domcontentloaded", timeout: 30000 });
   const archiveTitle = await page.title();
-  if (archiveTitle !== "Archive · BioTap") errors.push(`/archive title ${archiveTitle}`);
+  if (archiveTitle !== "Archive · Wallacea") errors.push(`/archive title ${archiveTitle}`);
 
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
   if (!(await page.getByRole("link", { name: /Play Today's 5/ }).count())) errors.push("home missing Play Today's 5");

@@ -115,9 +115,9 @@ export function TopNav() {
           {menuOpen ? <CloseGlyph /> : <HamburgerGlyph />}
         </button>
 
-        <Link href="/" className="ds-brand">
-          <BioTapMark size={26} title="BioTap" />
-          <span>BioTap</span>
+        <Link href="/" className="ds-brand" aria-label="Wallacea home">
+          <BioTapMark size={26} />
+          <span>Wallacea</span>
         </Link>
 
         <Suspense fallback={<DesktopNavLinks birdsMode={false} />}>

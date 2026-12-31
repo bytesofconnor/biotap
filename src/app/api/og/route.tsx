@@ -41,7 +41,7 @@ export async function GET(request: Request) {
               ✦
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ fontSize: "28px", letterSpacing: "0.18em", color: "#f0b35a" }}>BIOTAP</div>
+              <div style={{ fontSize: "28px", letterSpacing: "0.14em", color: "#f0b35a" }}>WALLACEA</div>
               <div style={{ fontSize: "22px", color: "#c5d2cb" }}>Modern Field Atlas</div>
             </div>
           </div>

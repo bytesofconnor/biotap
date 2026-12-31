@@ -332,8 +332,8 @@ function TransectGameReady({ dateParam, modeParam }: Props) {
               deltas: finishedRun.guesses.map((guess) => guess.distanceMeters),
               origin: typeof window === "undefined" ? undefined : window.location.origin,
             })}
-            filename={`biotap-transect-${finishedRun.puzzleNumber || "practice"}.png`}
-            shareTitle={mode === "practice" ? "BioTap Transect Practice" : `BioTap Transect #${finishedRun.puzzleNumber}`}
+            filename={`wallacea-transect-${finishedRun.puzzleNumber || "practice"}.png`}
+            shareTitle={mode === "practice" ? "Wallacea Transect Practice" : `Wallacea Transect #${finishedRun.puzzleNumber}`}
             shareText={formatTransectShareText(finishedRun, typeof window === "undefined" ? undefined : window.location.origin)}
             heading="Share Transect dispatch"
           />

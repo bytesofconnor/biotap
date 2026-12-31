@@ -256,7 +256,7 @@ export function formatShareCard(
 ): ShareCard {
   const modeLabel = result.mode === "birds" ? "Birds" : result.mode === "archive" ? "Archive" : "Daily Globe";
   const grid = shareGridForPercents(result.guesses.map((guess) => guess.percent));
-  const title = `BioTap ${modeLabel} #${result.puzzleNumber}`;
+  const title = `Wallacea ${modeLabel} #${result.puzzleNumber}`;
   return { title, grid, text: formatRunShareText(result, options) };
 }
 

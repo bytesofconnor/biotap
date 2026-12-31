@@ -47,7 +47,7 @@ export function DossierPassportCard({ card }: { card: DossierShareCard }) {
             fontFamily: "sans-serif",
           }}
         >
-          BIOTAP
+          WALLACEA
         </div>
       </div>
 
@@ -134,7 +134,7 @@ export function DossierPassportCard({ card }: { card: DossierShareCard }) {
         </div>
       </div>
 
-      <CardFooter host={card.host} stamp="BIOTAP · FIELD ATLAS" />
+      <CardFooter host={card.host} stamp="WALLACEA · FIELD ATLAS" />
     </CardShell>
   );
 }

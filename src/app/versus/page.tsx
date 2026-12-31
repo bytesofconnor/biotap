@@ -9,7 +9,7 @@ type Props = {
 export async function generateMetadata({ searchParams }: Props) {
   const params = await searchParams;
   return biotapShareMetadata({
-    title: "BioTap Versus",
+    title: "Wallacea Versus",
     description: "Challenge a friend on the same five species.",
     path: "/versus",
     imagePath: params.score ? `/api/og?kind=versus&score=${encodeURIComponent(params.score)}` : "/api/og?kind=versus",

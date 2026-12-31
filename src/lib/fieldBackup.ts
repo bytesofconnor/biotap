@@ -70,8 +70,8 @@ export function exportFieldBackup(now = new Date()): FieldBackup {
 
 export function parseFieldBackup(raw: unknown): FieldBackup {
   const value = typeof raw === "string" ? (JSON.parse(raw) as unknown) : raw;
-  if (!isRecord(value)) throw new Error("That file is not a BioTap field backup.");
-  if (value.kind !== BACKUP_KIND) throw new Error("That file is not a BioTap field backup.");
+  if (!isRecord(value)) throw new Error("That file is not a Wallacea field backup.");
+  if (value.kind !== BACKUP_KIND) throw new Error("That file is not a Wallacea field backup.");
   if (value.version !== BACKUP_VERSION) throw new Error("This backup version is not supported.");
   if (!Array.isArray(value.runs) || !Array.isArray(value.atlas) || !Array.isArray(value.groups)) {
     throw new Error("This backup is missing scores, atlas finds, or groups.");
@@ -124,7 +124,7 @@ export function downloadFieldBackup(): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `biotap-field-backup-${backup.exportedAt.slice(0, 10)}.json`;
+  link.download = `wallacea-field-backup-${backup.exportedAt.slice(0, 10)}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();

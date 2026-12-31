@@ -16,13 +16,13 @@ export async function generateMetadata({ params }: Props) {
   const path = getPath(slug);
   if (!path) {
     return biotapShareMetadata({
-      title: "Path not found · BioTap",
+      title: "Path not found · Wallacea",
       description: "That learning path does not exist.",
       path: "/paths",
     });
   }
   return biotapShareMetadata({
-    title: `${path.title} · BioTap Paths`,
+    title: `${path.title} · Wallacea Paths`,
     description: path.outcome,
     path: `/paths/${path.slug}`,
   });

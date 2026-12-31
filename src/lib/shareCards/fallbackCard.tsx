@@ -5,14 +5,14 @@ export function FallbackShareCard({ host, title }: { host: string; title: string
     <CardShell>
       <div style={{ display: "flex", flexDirection: "column", marginTop: "180px", alignItems: "center" }}>
         <div style={{ display: "flex", fontSize: "18px", letterSpacing: "0.24em", color: CARD.brass, fontFamily: "sans-serif" }}>
-          BIOTAP
+          WALLACEA
         </div>
         <div style={{ display: "flex", marginTop: "18px", fontSize: "48px", color: CARD.ink }}>{title}</div>
         <div style={{ display: "flex", marginTop: "16px", fontSize: "22px", color: CARD.secondary, fontFamily: "sans-serif" }}>
           Read the planet. Find the life.
         </div>
       </div>
-      <CardFooter host={host} stamp="BIOTAP · FIELD ATLAS" />
+      <CardFooter host={host} stamp="WALLACEA · FIELD ATLAS" />
     </CardShell>
   );
 }

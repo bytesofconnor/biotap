@@ -84,7 +84,7 @@ test.describe("scorecard text share", () => {
     await expect(page.getByText("DAILY SCORE CARD")).toBeVisible();
     const preview = page.getByTestId("share-text-preview");
     await expect(preview).toBeVisible();
-    await expect(preview).toContainText("BIOTAP · DAILY #358");
+    await expect(preview).toContainText("WALLACEA · DAILY #358");
     await expect(preview).toContainText("364 / 1,000");
     await expect(preview).toContainText("100 km");
     await expect(preview).toContainText("Trail Scribe · 1-day streak");
@@ -104,7 +104,7 @@ test.describe("scorecard text share", () => {
     await copy.click();
     await expect(copy).toHaveText("Copied!");
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-    expect(clipboard).toContain("BIOTAP · DAILY #358");
+    expect(clipboard).toContain("WALLACEA · DAILY #358");
     expect(clipboard).not.toContain("Snow Leopard");
 
     await share.click();

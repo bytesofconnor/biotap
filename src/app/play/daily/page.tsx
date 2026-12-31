@@ -13,14 +13,14 @@ export async function generateMetadata({
   const puzzleNumber = puzzleNumberForDate(date);
   if (params.challenge) {
     return biotapShareMetadata({
-      title: "BioTap Versus",
+      title: "Wallacea Versus",
       description: "Challenge a friend on the same five species.",
       path: "/play/daily",
       imagePath: "/api/og?kind=versus",
     });
   }
   return biotapShareMetadata({
-    title: `BioTap Daily #${puzzleNumber}`,
+    title: `Wallacea Daily #${puzzleNumber}`,
     description: "Play today's five species on the living globe.",
     path: "/play/daily",
     imagePath: `/api/og?kind=daily&n=${puzzleNumber}`,

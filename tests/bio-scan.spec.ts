@@ -154,7 +154,7 @@ test.describe("Bio-Scanner HUD", () => {
     await page.goto("/scan");
     await uploadScanPhoto(page);
     await expect(page.getByTestId("bio-scan-result-lock")).toBeVisible();
-    await expect(page.getByText("In BioTap Atlas (#001)", { exact: false })).toBeVisible();
+    await expect(page.getByText("In Wallacea Atlas (#001)", { exact: false })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Emperor Penguin" })).toBeVisible();
     await page.getByTestId("bio-scan-stamp").click();
     await expect(page.getByTestId("bio-scan-stamped")).toBeVisible();

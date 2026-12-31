@@ -101,7 +101,7 @@ describe("BioConnections puzzle library", () => {
     });
     expect(text).toBe(
       [
-        "BioTap Connections #12 · 3/3",
+        "Wallacea Connections #12 · 3/3",
         "🟨🟨🟨",
         "🟩🟩🟦",
         "🟩🟩🟩",

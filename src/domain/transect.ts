@@ -863,8 +863,8 @@ export function formatTransectShareText(
 ): string {
   const header =
     run.mode === "practice"
-      ? `BioTap Transect Practice · ${run.totalScore}/${TRANSECT_RUN_MAX}`
-      : `BioTap Transect #${run.puzzleNumber} · ${run.totalScore}/${TRANSECT_RUN_MAX}`;
+      ? `Wallacea Transect Practice · ${run.totalScore}/${TRANSECT_RUN_MAX}`
+      : `Wallacea Transect #${run.puzzleNumber} · ${run.totalScore}/${TRANSECT_RUN_MAX}`;
   const grid = run.guesses.map((guess) => shareSquareForPercent(guess.score)).join("");
   const base = (origin ?? "").replace(/\/$/, "") || "https://biotap-zeta.vercel.app";
   return [header, grid, `${base}/transect`].join("\n");

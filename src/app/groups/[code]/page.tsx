@@ -9,8 +9,8 @@ type Props = {
 export async function generateMetadata({ params }: Props) {
   const { code } = await params;
   return biotapShareMetadata({
-    title: "Group · BioTap",
-    description: "A free private BioTap group saved on this device.",
+    title: "Group · Wallacea",
+    description: "A free private Wallacea group saved on this device.",
     path: `/groups/${code}`,
   });
 }

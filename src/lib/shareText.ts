@@ -30,7 +30,7 @@ export function playShareUrl(mode: GameMode, date?: string, origin?: string): st
 }
 
 /**
- * Wordle-style squares mapped to BioTap's actual round tones:
+ * Wordle-style squares mapped to Wallacea's actual round tones:
  * perfect ≥95, strong ≥70, fair ≥35, miss otherwise.
  */
 export function shareSquareForPercent(percent: number): string {
@@ -87,7 +87,7 @@ export function formatRunShareText(
     ? `${formatScorePair(result.totalScore, result.maxScore)} · ${instinct}`
     : formatScorePair(result.totalScore, result.maxScore);
   return [
-    `BIOTAP · ${runShareModeLabel(result.mode)} #${result.puzzleNumber}`,
+    `WALLACEA · ${runShareModeLabel(result.mode)} #${result.puzzleNumber}`,
     scoreLine,
     ...distanceTelemetryRows(result.guesses),
     streakRankLine(options.streak, rankTitle),
@@ -108,7 +108,7 @@ export function formatProfileShareText(input: {
   origin?: string;
 }): string {
   return [
-    "BIOTAP · FIELD DOSSIER",
+    "WALLACEA · FIELD DOSSIER",
     input.displayName,
     `Rank: ${input.rankTitle}`,
     `Streak: ${input.currentStreak} (best ${input.longestStreak})`,

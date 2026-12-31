@@ -31,9 +31,9 @@ export function SiteFooter() {
     <footer className="border-t border-[var(--border-subtle)] bg-[#070d0a]">
       <div className="mx-auto grid max-w-[var(--container-max)] gap-6 px-[var(--pad-page-x)] py-8 md:grid-cols-3">
         <div>
-          <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-serif text-2xl tracking-tight text-[var(--ink-primary)]">
-            <BioTapMark size={32} title="BioTap" />
-            <span>BioTap</span>
+          <Link href="/" aria-label="Wallacea home" className="inline-flex min-h-11 items-center gap-2 font-serif text-2xl tracking-tight text-[var(--ink-primary)]">
+            <BioTapMark size={32} />
+            <span>Wallacea</span>
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
             Build an intuition for why life lives where it does on Earth.
@@ -81,7 +81,7 @@ export function SiteFooter() {
 
       <div className="border-t border-[#e8e3d5]/10">
         <div className="mx-auto flex max-w-[var(--container-max)] flex-col gap-1 px-4 py-4 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between md:px-8">
-          <p>© 2026 BioTap · Modern Field Atlas</p>
+          <p>© 2026 Wallacea · Modern Field Atlas</p>
           <p>No political borders. Pure biogeography.</p>
         </div>
       </div>

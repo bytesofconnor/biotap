@@ -609,8 +609,8 @@ export function ProfileView() {
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         imageUrl={dossierImageUrl}
-        filename={`biotap-dossier-${passportFromName(displayName)}.png`}
-        shareTitle="BioTap Field Dossier"
+        filename={`wallacea-dossier-${passportFromName(displayName)}.png`}
+        shareTitle="Wallacea Field Dossier"
         shareText={profileShareText()}
         heading="Share Field Dossier"
       />

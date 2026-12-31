@@ -556,7 +556,7 @@ export function BioScanner() {
             >
               <p className="bio-scan-kicker">
                 {chosen?.catalog
-                  ? `In BioTap Atlas (#${chosen.catalog.catalogNumber})`
+                  ? `In Wallacea Atlas (#${chosen.catalog.catalogNumber})`
                   : "Field Discovery"}
               </p>
               <h2 className="mt-1 font-serif text-2xl text-[var(--ink-primary)]">{stampTarget?.commonName}</h2>
@@ -571,7 +571,7 @@ export function BioScanner() {
                 </p>
               ) : (
                 <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-                  This animal is real wildlife, and it is not yet in the 150-species BioTap catalog. You can still stamp
+                  This animal is real wildlife, and it is not yet in the Wallacea catalog. You can still stamp
                   it as a Field Discovery.
                 </p>
               )}

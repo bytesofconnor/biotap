@@ -160,7 +160,7 @@ describe("Cousins or Twins share text and persistence", () => {
         guesses,
       }),
     ).toBe(
-      "BIOTAP · RELATIVES #12\n4 / 5 field calls\n🟩🟩⬛🟩🟩\nClose family or distant lookalikes\nhttps://biotap-zeta.vercel.app/cousins",
+      "WALLACEA · RELATIVES #12\n4 / 5 field calls\n🟩🟩⬛🟩🟩\nClose family or distant lookalikes\nhttps://biotap-zeta.vercel.app/cousins",
     );
   });
 

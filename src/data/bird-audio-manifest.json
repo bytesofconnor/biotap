@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-22",
-  "purpose": "iOS-safe MP3 clips for BioTap Birds Mode. Play these local files instead of remote .ogg/.wav/.m4a and remove the Web Audio synth fallback; exclude any bird listed in excludedFromBirdsMode.",
+  "purpose": "iOS-safe MP3 clips for Wallacea Birds Mode. Play these local files instead of remote .ogg/.wav/.m4a and remove the Web Audio synth fallback; exclude any bird listed in excludedFromBirdsMode.",
   "encoding": {
     "container": "mp3",
     "codec": "libmp3lame",

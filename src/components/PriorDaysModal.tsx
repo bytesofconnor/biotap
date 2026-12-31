@@ -47,7 +47,7 @@ export function PriorDaysModal({ open, onClose }: Props) {
             <span>
               <span className="block font-serif text-lg text-white">{formatDisplayDate(day.date)}</span>
               <span className="tnum text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">
-                BIOTAP #{day.puzzleNumber}
+                WALLACEA #{day.puzzleNumber}
               </span>
             </span>
             <span className="text-right text-sm">

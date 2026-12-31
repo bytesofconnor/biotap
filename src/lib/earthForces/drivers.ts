@@ -1,4 +1,4 @@
-// BioTap Wave 5 — Earth Forces drivers (Upgrade #21 / #23)
+// Wallacea Wave 5 — Earth Forces drivers (Upgrade #21 / #23)
 // Suggested path: src/lib/earthForces/drivers.ts
 // Pure, deterministic, no DOM / MapLibre imports.
 

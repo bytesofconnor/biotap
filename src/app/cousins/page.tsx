@@ -4,7 +4,7 @@ import { CousinsGame } from "@/components/cousins/CousinsGame";
 import { biotapShareMetadata } from "@/lib/og";
 
 export const metadata = biotapShareMetadata({
-  title: "BioTap Relatives or Lookalikes",
+  title: "Wallacea Relatives or Lookalikes",
   description: "Swivel two 3D lookalikes and make a snap field call: close family with an inherited trait, or distant branches that evolved separately?",
   path: "/cousins",
 });

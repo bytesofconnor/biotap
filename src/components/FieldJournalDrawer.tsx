@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { BioTapMark } from "@/components/art/BioTapIcons";
 import { useSignedIn } from "@/components/auth/AuthState";
 import { useSignOut } from "@/components/auth/SignOutProvider";
 import { FlightDownload } from "@/components/FlightDownload";
@@ -112,9 +111,11 @@ function TransectIcon() {
 function CousinsIcon() {
   return (
     <NavIcon>
-      <circle cx="7" cy="10" r="3.1" stroke="currentColor" strokeWidth="1.4" />
-      <circle cx="13" cy="10" r="3.1" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M9.4 10h1.2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+      <circle cx="10" cy="4.4" r="1.55" stroke="currentColor" strokeWidth="1.35" />
+      <path d="M10 6v3.1" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+      <path d="M5.4 12.1V9.1h9.2v3" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="5.4" cy="14.6" r="1.55" stroke="currentColor" strokeWidth="1.35" />
+      <circle cx="14.6" cy="14.6" r="1.55" stroke="currentColor" strokeWidth="1.35" />
     </NavIcon>
   );
 }
@@ -123,11 +124,12 @@ function PracticeIcon() {
   return (
     <NavIcon>
       <path
-        d="M6.2 10c0-1.8 1.4-3.2 3.1-3.2 1.2 0 2 .6 2.7 1.6.7-1 1.5-1.6 2.7-1.6 1.7 0 3.1 1.4 3.1 3.2s-1.4 3.2-3.1 3.2c-1.2 0-2-.6-2.7-1.6-.7 1-1.5 1.6-2.7 1.6C7.6 13.2 6.2 11.8 6.2 10Z"
+        d="M15.4 8.1A5.5 5.5 0 1 1 10 4.5"
         stroke="currentColor"
         strokeWidth="1.45"
-        strokeLinejoin="round"
+        strokeLinecap="round"
       />
+      <path d="M10 2.6v3.8l2.7-1.9" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" />
     </NavIcon>
   );
 }
@@ -353,7 +355,7 @@ export function FieldJournalDrawer({
   const topClass =
     chrome === "play"
       ? "top-[var(--play-header-offset,calc(3.5rem+env(safe-area-inset-top)))]"
-      : "top-[var(--header-h)]";
+      : "top-[var(--site-header-offset,calc(var(--header-h)+env(safe-area-inset-top,0px)))]";
 
   return createPortal(
     <div
@@ -378,21 +380,13 @@ export function FieldJournalDrawer({
         role="dialog"
         data-testid={drawerTestId}
         tabIndex={-1}
-        className="field-journal-drawer topo-card absolute bottom-0 left-0 top-0 z-[91] flex w-[min(92vw,340px)] max-w-full flex-col overflow-hidden border-r border-[var(--border-default)] bg-[var(--surface-card)] shadow-[18px_0_40px_rgba(0,0,0,0.45)]"
+        className="field-journal-drawer topo-card absolute bottom-0 left-0 top-0 z-[91] flex w-[min(92vw,340px)] max-w-full flex-col overflow-hidden bg-[var(--surface-card)] shadow-[18px_0_40px_rgba(0,0,0,0.45)]"
       >
-        <header className="flex shrink-0 items-start justify-between gap-3 px-4 pb-3 pt-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <BioTapMark size={32} />
-            <div className="min-w-0">
-              <p id={titleId} className="font-serif text-[1.35rem] leading-none tracking-tight text-[var(--ink-primary)]">
-                BioTap
-              </p>
-              <p className="mt-1 text-[length:var(--text-2xs)] font-semibold tracking-[0.16em] text-[var(--accent-brass)]">
-                FIELD EDITION
-              </p>
-            </div>
-          </div>
-          {chrome === "play" ? (
+        <h2 id={titleId} className="sr-only">
+          Wallacea
+        </h2>
+        {chrome === "play" ? (
+          <div className="flex shrink-0 justify-end px-3 pt-2 pl-[max(0.75rem,env(safe-area-inset-left))]">
             <button
               ref={closeRef}
               type="button"
@@ -402,12 +396,10 @@ export function FieldJournalDrawer({
             >
               ×
             </button>
-          ) : (
-            <span className="h-11 w-11 shrink-0" aria-hidden="true" />
-          )}
-        </header>
+          </div>
+        ) : null}
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 pt-3 pr-3 pl-[max(0.75rem,env(safe-area-inset-left))]">
           <section
             data-testid="field-status-strip"
             className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-2.5"
@@ -453,7 +445,7 @@ export function FieldJournalDrawer({
           </nav>
         </div>
 
-        <footer className="shrink-0 border-t border-[var(--border-subtle)] px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
+        <footer className="shrink-0 border-t border-[var(--border-subtle)] pb-[max(16px,calc(env(safe-area-inset-bottom)+8px))] pt-3 pr-3 pl-[max(0.75rem,env(safe-area-inset-left))]">
           <FlightDownload variant="drawer" />
           {signedIn ? (
             <button
@@ -493,7 +485,7 @@ export function FieldJournalDrawer({
               </button>
             ) : null}
           </div>
-          <p className="mt-2 px-1 text-center font-serif text-[length:var(--text-xs)] italic leading-snug text-[var(--ink-muted)]">
+          <p className="mt-2.5 px-1 pb-0.5 text-center font-serif text-[length:var(--text-xs)] italic leading-snug text-[var(--ink-muted)]">
             Every guess reveals why life lives where it does.
           </p>
         </footer>

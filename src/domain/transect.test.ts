@@ -179,7 +179,7 @@ describe("transect share text", () => {
       "https://biotap-zeta.vercel.app",
     );
     expect(text).toBe(
-      ["BioTap Transect #12 · 462/500", "🟩🟨🟩🟧🟩", "https://biotap-zeta.vercel.app/transect"].join("\n"),
+      ["Wallacea Transect #12 · 462/500", "🟩🟨🟩🟧🟩", "https://biotap-zeta.vercel.app/transect"].join("\n"),
     );
     expect(text).not.toMatch(/snow-leopard|Blue Whale|3,000/i);
   });
