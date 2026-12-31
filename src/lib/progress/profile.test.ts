@@ -71,7 +71,7 @@ describe("naturalist profile metrics", () => {
     expect(profile.toughestSpecies).toBeNull();
     expect(profile.strongestRealm).toBeNull();
     expect(profile.speciesFound).toBe(0);
-    expect(profile.speciesTotal).toBe(150);
+    expect(profile.speciesTotal).toBe(SPECIES_CATALOG.length);
     expect(profile.career.current.title).toBe("Trail Scribe");
   });
 
@@ -116,7 +116,7 @@ describe("naturalist profile metrics", () => {
     const text = formatProfileShare({ displayName: "Ridge", profile });
     expect(text).toContain("Ridge");
     expect(text).toContain("Rank: Trail Scribe");
-    expect(text).toContain("Species: 0 / 150");
+    expect(text).toContain(`Species: 0 / ${SPECIES_CATALOG.length}`);
     expect(text).toContain("Best Daily: —");
     expect(text).toContain("/play");
   });

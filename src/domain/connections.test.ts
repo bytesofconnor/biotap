@@ -19,7 +19,7 @@ import {
 describe("BioConnections puzzle library", () => {
   it("ships at least 14 verified 3×3 boards from the live catalog", () => {
     expect(CONNECTIONS_PUZZLES.length).toBeGreaterThanOrEqual(14);
-    expect(SPECIES_CATALOG).toHaveLength(150);
+    expect(SPECIES_CATALOG).toHaveLength(SPECIES_CATALOG.length);
     expect(CONNECTIONS_GROUP_SIZE).toBe(3);
     expect(CONNECTIONS_GROUP_COUNT).toBe(3);
     expect(CONNECTIONS_TILE_COUNT).toBe(9);

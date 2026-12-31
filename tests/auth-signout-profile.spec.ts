@@ -186,7 +186,7 @@ test.describe("auth sign-out, silent sync copy, and profile avatar", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/profile");
     await expect(page.getByText("812").first()).toBeVisible();
-    await expect(page.getByTestId("profile-species-kpi")).toHaveText("1/150");
+    await expect(page.getByTestId("profile-species-kpi")).toHaveText("1/347");
 
     await page.evaluate(() => window.dispatchEvent(new Event("biotap:sign-out")));
     await expect(page.getByTestId("sign-out-transition")).toBeVisible();
@@ -198,7 +198,7 @@ test.describe("auth sign-out, silent sync copy, and profile avatar", () => {
     await page.goto("/profile");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Naturalist");
     await expect(page.getByText("812")).toHaveCount(0);
-    await expect(page.getByTestId("profile-species-kpi")).toHaveText("0/150");
+    await expect(page.getByTestId("profile-species-kpi")).toHaveText("0/347");
     await expect(page.getByText("No field-mode finishes yet")).toBeVisible();
     await expect(page.getByTestId("account-strip")).toHaveCount(0);
     await waitForSignaturePortrait(page);

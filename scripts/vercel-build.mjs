@@ -132,6 +132,7 @@ export function runVercelBuild(env = process.env) {
   }
 
   console.log("Vercel production: deploying Convex functions before the Next.js build.");
+  console.log("After deploy, the catalog seed upserts species and refreshes the puzzle window without rewriting pinned past days.");
   if (preservedUrl) {
     console.log(`Keeping NEXT_PUBLIC_CONVEX_URL=${preservedUrl}`);
   } else {
@@ -141,6 +142,9 @@ export function runVercelBuild(env = process.env) {
   // Deploy functions first. `convex deploy --cmd` runs the frontend command
   // *before* pushing functions, which is the opposite of the required order.
   run("npx", CONVEX_DEPLOY_ARGS, envWithCleanDeployKey(env, plan.deployKey ?? ""));
+  // Idempotent: upserts every catalog species and the seed puzzle window.
+  // Published days before the Wave 350 schedule start stay on the prior pool.
+  run("npm", ["run", "convex:seed"], envWithCleanDeployKey(env, plan.deployKey ?? ""));
   run(PLAIN_BUILD_COMMAND, PLAIN_BUILD_ARGS, restoreProdConvexUrl(env, preservedUrl));
   return plan;
 }

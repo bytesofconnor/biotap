@@ -56,7 +56,7 @@ describe("specimen card rarity pyramid", () => {
       if (pip === "CR") expect(rarity).toBe("Apex");
       if (pip === "VU") expect(rarity).toBe("Rare");
     }
-    expect(counts.Apex + counts.Rare + counts.Uncommon + counts.Common).toBe(150);
+    expect(counts.Apex + counts.Rare + counts.Uncommon + counts.Common).toBe(SPECIES_CATALOG.length);
     expect(counts.Apex).toBeGreaterThan(0);
     expect(counts.Common).toBeGreaterThan(0);
   });
@@ -68,7 +68,9 @@ describe("specimen card rarity pyramid", () => {
     expect(stats.rangeKm2).toBeGreaterThan(0);
     expect(stats.rangeFootprint).toMatch(/km²/);
     expect(stats.trophicRole).toMatch(/Mammal/);
-    expect(catalogLabelForSpecies("snow-leopard")).toMatch(/^#\d{3} \/ 150$/);
+    expect(catalogLabelForSpecies("snow-leopard")).toMatch(
+      new RegExp(`^#\\d{3} \\/ ${SPECIES_CATALOG.length}$`),
+    );
     expect(formatRangeKm2(12400)).toBe("12,400 km²");
   });
 });
