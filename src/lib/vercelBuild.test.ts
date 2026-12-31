@@ -31,7 +31,22 @@ describe("Vercel Convex deploy plan", () => {
     });
     expect(plan.action).toBe("invalid-deploy-key");
     expect(plan.diagnostics).toContain("containsPipe=false");
+    expect(plan.diagnostics).toContain("decodedPercentPipe=false");
     expect(plan.diagnostics).not.toContain("unit-test-secret");
+  });
+
+  it("deploys Convex when Vercel injects a percent-encoded pipe", () => {
+    const encoded = "prod:flexible-alligator-399%7Cunit-test-secret";
+    expect(
+      planVercelBuild({
+        VERCEL_ENV: "production",
+        CONVEX_DEPLOY_KEY: encoded,
+        NEXT_PUBLIC_CONVEX_URL: "https://flexible-alligator-399.convex.cloud",
+      }),
+    ).toMatchObject({
+      action: "deploy-convex-then-build",
+      deployKey: VALID_KEY,
+    });
   });
 
   it("never deploys Convex from preview, development, or local builds", () => {
