@@ -1,6 +1,9 @@
 import { ImageResponse } from "next/og";
+import { STRAIT_MARK_SVG } from "@/components/art/straitMark";
 import { parseOgSearchParams } from "@/lib/og";
 import { originFromRequest, resolvePublicSiteHost } from "@/lib/siteUrl";
+
+const STRAIT_MARK_SRC = `data:image/svg+xml;base64,${Buffer.from(STRAIT_MARK_SVG).toString("base64")}`;
 
 export const runtime = "nodejs";
 
@@ -25,21 +28,8 @@ export async function GET(request: Request) {
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
-            <div
-              style={{
-                width: "72px",
-                height: "72px",
-                borderRadius: "999px",
-                border: "3px solid #f0b35a",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#4ade80",
-                fontSize: "34px",
-              }}
-            >
-              ✦
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={STRAIT_MARK_SRC} width={72} height={72} alt="" />
             <div style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ fontSize: "28px", letterSpacing: "0.14em", color: "#f0b35a" }}>WALLACEA</div>
               <div style={{ fontSize: "22px", color: "#c5d2cb" }}>Modern Field Atlas</div>
