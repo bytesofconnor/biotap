@@ -208,7 +208,9 @@ test.describe("Vertical Transect", () => {
   test("practice non-3D specimens render an uncropped cutout plate with inspect off the animal", async ({ page }) => {
     await seedFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/transect?mode=practice");
+    // Date pins the practice seed (`${date}-practice`) so the run always includes
+    // a cutout-only species. 2026-12-31's five practice rounds were all 3D.
+    await page.goto("/transect?mode=practice&date=2026-12-27");
     await expect(page.getByTestId("transect-game")).toBeVisible();
 
     for (let round = 0; round < 5; round++) {
