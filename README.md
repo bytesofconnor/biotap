@@ -11,6 +11,20 @@ npm run dev
 
 The app works offline with localStorage. Set `NEXT_PUBLIC_CONVEX_URL` to sync runs and atlas entries to Convex. Seed species and daily puzzles with `CONVEX_DEPLOY_KEY` because those writes are internal Convex mutations.
 
+## Production deploys
+
+Vercel production builds run `scripts/vercel-build.mjs` (`vercel.json` `buildCommand`). That script deploys Convex functions first, then runs `npm run build` (Next.js plus the offline manifest). Preview and local builds skip Convex deploy and never touch production.
+
+One-time setup: add `CONVEX_DEPLOY_KEY` to Vercel **Production** environment variables.
+
+1. Open the Convex dashboard for production deployment `flexible-alligator-399`.
+2. Go to Deployment Settings → Generate Production Deploy Key. Enable the `deployment:deploy` permission.
+3. In Vercel, open the `biotap` project → Settings → Environment Variables. Create `CONVEX_DEPLOY_KEY`, paste the production deploy key, and enable **Production** only.
+
+Until that key is present, production Vercel builds print a loud warning and still run the plain Next.js build so deploys are not blocked. After the key is added, a Convex deploy failure fails the Vercel build.
+
+Keep `NEXT_PUBLIC_CONVEX_URL` pointed at `https://flexible-alligator-399.convex.cloud`.
+
 ## Scripts
 
 - `npm run dev` — local Next.js
@@ -18,3 +32,4 @@ The app works offline with localStorage. Set `NEXT_PUBLIC_CONVEX_URL` to sync ru
 - `npm run typecheck` — app + Convex TypeScript
 - `npm run lint` — ESLint
 - `npm run build` — production build
+- `npm run build:vercel` — Vercel build entry (Convex deploy on production when the key is set)

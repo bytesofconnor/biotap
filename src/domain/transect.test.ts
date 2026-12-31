@@ -127,6 +127,13 @@ describe("daily transect selection", () => {
     }
     expect([...seen].some((id) => !transectHas3dModel(id))).toBe(true);
   });
+
+  it("pins a practice date whose rounds include a cutout-only species", () => {
+    const puzzle = selectPracticeTransect("2026-12-27-practice");
+    expect(puzzle.rounds[0]?.speciesId).toBe("hawaiian-monk-seal");
+    expect(puzzle.rounds.some((round) => !transectHas3dModel(round.speciesId))).toBe(true);
+    expect(transectHas3dModel("hawaiian-monk-seal")).toBe(false);
+  });
 });
 
 describe("transect scoring", () => {
