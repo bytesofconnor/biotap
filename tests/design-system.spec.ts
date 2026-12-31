@@ -56,6 +56,17 @@ test.describe("Field Atlas design system", () => {
     await assertNoHorizontalOverflow(page);
   });
 
+  test("home stat labels stay fully visible at 320px", async ({ page }) => {
+    await seedFresh(page);
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto("/");
+    const label = page.locator(".ds-stat-label", { hasText: "BEST DAILY" });
+    await expect(label).toBeVisible();
+    const clipped = await label.evaluate((node) => node.scrollWidth > node.clientWidth + 1);
+    expect(clipped).toBeFalsy();
+    await assertNoHorizontalOverflow(page);
+  });
+
   test("mobile menu sits on the top-left and opens the field journal", async ({ page }) => {
     await seedFresh(page);
     await page.setViewportSize({ width: 390, height: 844 });

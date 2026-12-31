@@ -230,21 +230,21 @@ export function HomeHub() {
               kicker="Daily grid"
               title="BioConnections"
               detail="Sort nine species into three nature groups."
-              cta={dailyModeCta(parsedModeStatus.connections, "Play →", "Continue →", "Review →")}
+              cta={dailyModeCta(parsedModeStatus.connections, "Play today’s grid →", "Continue today’s grid →", "Review today’s grid →")}
             />
             <ModeRow
               href="/cousins"
               kicker="3D face-off"
               title="Relatives or Lookalikes?"
               detail="Call close family or distant lookalikes."
-              cta={dailyModeCta(parsedModeStatus.cousins, "Play →", "Continue →", "Review →")}
+              cta={dailyModeCta(parsedModeStatus.cousins, "Play today's 5 →", "Continue face-off →", "Review face-off →")}
             />
             <ModeRow
               href="/transect"
               kicker="Vertical transect"
               title="Depth to peaks"
               detail="Place five species from abyss to alpine."
-              cta={dailyModeCta(parsedModeStatus.transect, "Play →", "Continue →", "Review →")}
+              cta={dailyModeCta(parsedModeStatus.transect, "Play Transect →", "Continue Transect →", "Review Transect →")}
               testId="home-transect-card"
             />
             <ModeRow
@@ -252,14 +252,14 @@ export function HomeHub() {
               kicker="Birds mode"
               title="Birdsong"
               detail="Identify five birds by song, specimen, and range."
-              cta="Listen →"
+              cta="Play birds →"
             />
             <ModeRow
               href="/play/daily?mode=endless"
               kicker="Practice"
               title="Endless Field Run"
               detail="Keep reading climate, elevation, and coastlines."
-              cta="Start →"
+              cta="Start Run →"
             />
             <ModeRow
               href="/profile"
