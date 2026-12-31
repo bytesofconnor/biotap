@@ -532,7 +532,7 @@ export function PathSession(props: PathSessionProps) {
           {revealed && currentGuess && reveal ? (
             <div
               data-testid="path-reveal-sheet"
-              className="pointer-events-auto absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex max-h-[min(62dvh,calc(100dvh-10.5rem))] flex-col overflow-hidden rounded-[20px] border border-[var(--border-default)] bg-[var(--surface-elevated)] shadow-[0_18px_50px_rgba(0,0,0,0.45)] md:inset-x-auto md:bottom-6 md:left-6 md:w-[min(92vw,380px)] md:max-h-[min(70dvh,520px)]"
+              className="pointer-events-auto absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex max-h-[min(62dvh,calc(100dvh-10.5rem))] flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-elevated)] shadow-[0_18px_50px_rgba(0,0,0,0.45)] md:inset-x-auto md:bottom-6 md:left-6 md:w-[min(92vw,380px)] md:max-h-[min(70dvh,520px)]"
             >
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2 pt-4">
                 <p className="text-[length:var(--text-2xs)] tracking-[0.08em] text-[var(--accent-brass)]">
@@ -630,7 +630,7 @@ export function PathSession(props: PathSessionProps) {
           onClose={() => setHintsOpen(false)}
           labelledBy="path-hint-title"
           closeOnBackdrop
-          className="relative z-10 w-full max-w-lg max-h-[85dvh] overflow-auto rounded-t-[24px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[24px]"
+          className="relative z-10 w-full max-w-lg max-h-[85dvh] overflow-auto rounded-t-[24px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[var(--radius-card)]"
         >
           <div id="path-hint-sheet" data-testid="path-hint-sheet">
             <div className="mb-3 flex items-start justify-between gap-3">
@@ -682,7 +682,7 @@ export function PathSession(props: PathSessionProps) {
           open={lightbox}
           onClose={() => setLightbox(false)}
           labelledBy="path-lightbox-title"
-          className="topo-card relative z-10 w-full max-w-lg rounded-[24px] p-4"
+          className="topo-card relative z-10 w-full max-w-lg rounded-[var(--radius-card)] p-4"
         >
           <div className="mb-2 flex items-center justify-between gap-2">
             <h2 id="path-lightbox-title" className="font-serif text-xl">

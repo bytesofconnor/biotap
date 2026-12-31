@@ -27,7 +27,7 @@ export function RealmMasteryCard({ atlas }: { atlas: AtlasEntry[] }) {
   const rows = aggregateRealmMastery(SPECIES_CATALOG, atlas);
   const blind = blindSpotRealm(rows);
   return (
-    <section className="topo-card rounded-[24px] p-4">
+    <section className="topo-card rounded-[var(--radius-card)] p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">REALM MASTERY</h2>
         {blind && <p className="text-xs text-[var(--accent-brass)]">Blind spot: {blind.label}</p>}
@@ -86,7 +86,7 @@ export function FieldLogStrip({ runs }: { runs: RunResult[] }) {
   const best = Math.max(0, ...days.map((day) => day.score ?? 0));
 
   return (
-    <section className="topo-card mt-5 rounded-[24px] p-4">
+    <section className="topo-card mt-5 rounded-[var(--radius-card)] p-4">
       <h2 className="font-serif text-[length:var(--text-lg)]">30-Day Field Log</h2>
       <div className="mt-3 grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5 md:grid-cols-[repeat(30,minmax(0,1fr))]">
         {days.map((day) => (

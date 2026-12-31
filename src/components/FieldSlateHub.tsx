@@ -82,22 +82,22 @@ export function FieldSlateHub() {
 
   return (
     <AppShell>
-      <div className="field-slate relative flex flex-col gap-[var(--space-section)]">
-        <section className="topo-card overflow-hidden rounded-[28px] p-[var(--pad-card)]" data-testid="field-slate-header">
-          <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">
+      <div className="field-slate ds-stack relative">
+        <section className="topo-card ds-card overflow-hidden" data-testid="field-slate-header">
+          <p className="ds-kicker">
             TODAY&apos;S FIELD SLATE · DAILY #{puzzleNumber}
           </p>
-          <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-            <h1 className="font-serif text-[length:var(--text-2xl)] leading-tight text-[var(--ink-primary)]">
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
+            <h1 className="ds-title">
               Today&apos;s Field Slate
             </h1>
-            <p className="font-serif text-lg text-[var(--ink-secondary)]">{formatDisplayDate(today)}</p>
+            <p className="font-serif text-sm text-[var(--ink-secondary)]">{formatDisplayDate(today)}</p>
           </div>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="ds-copy mt-1">
             Four daily expeditions, each teaching a different reason life lives where it does.
           </p>
 
-          <div className="mt-5">
+          <div className="mt-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">DAILY EXPEDITION PROGRESS</p>
               <p className="tnum text-sm text-[var(--ink-secondary)]" data-testid="field-slate-progress-copy">
@@ -136,11 +136,11 @@ export function FieldSlateHub() {
             </div>
           </div>
 
-          <div className="mt-5">
+          <div className="mt-3">
             <Link
               href={slate.continueHref}
               data-testid="field-slate-continue"
-              className="btn-primary inline-flex min-h-11 max-w-full cursor-pointer items-center rounded-full px-5 py-2.5 text-sm shadow-[0_8px_24px_rgba(230,168,76,0.28)]"
+              className="ds-btn-primary max-w-full"
             >
               <span className="truncate">{slate.continueLabel}</span>
             </Link>
@@ -148,7 +148,7 @@ export function FieldSlateHub() {
         </section>
 
         <section
-          className="grid grid-cols-1 gap-3 md:grid-cols-2"
+          className="grid grid-cols-1 gap-2 md:grid-cols-2"
           aria-label="Today's daily games"
           data-testid="field-slate-grid"
         >
@@ -157,7 +157,7 @@ export function FieldSlateHub() {
           ))}
         </section>
 
-        <section className="topo-card rounded-[24px] p-[var(--pad-card)]" data-testid="field-slate-explore">
+        <section className="topo-card ds-card" data-testid="field-slate-explore">
           <h2 className="font-serif text-[length:var(--text-lg)] text-[var(--ink-primary)]">More field explorations</h2>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">Birds, archive days, atlas notes, and groups stay one tap away.</p>
           <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -193,12 +193,12 @@ function FieldSlateCard({ card }: { card: FieldSlateCardState }) {
     <article
       data-testid={`field-slate-card-${card.id}`}
       data-status={card.status}
-      className={`topo-card relative flex min-h-[220px] flex-col rounded-[24px] p-4 ${done ? "border-[var(--accent-emerald)]/35" : ""}`}
+      className={`topo-card ds-card relative flex min-h-[148px] flex-col ${done ? "border-[var(--accent-emerald)]/35" : ""}`}
     >
       <Link
         href={card.href}
         data-testid={`field-slate-cta-${card.id}`}
-        className="card-interactive absolute inset-0 z-0 cursor-pointer rounded-[24px]"
+        className="card-interactive absolute inset-0 z-0 cursor-pointer rounded-[var(--radius-card)]"
         aria-label={`${card.cta} ${copy.title}`}
       />
       <div className="relative z-10 flex items-start justify-between gap-3 pointer-events-none">

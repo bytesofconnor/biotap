@@ -83,9 +83,9 @@ export function GroupsView() {
 
   return (
     <AppShell>
-      <div className="flex min-w-0 flex-col gap-5">
-        <section className="topo-card rounded-[28px] p-[var(--pad-card)]">
-          <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
+      <div className="ds-stack">
+        <section className="topo-card ds-card">
+          <p className="ds-kicker">
             FREE PRIVATE GROUPS
           </p>
           <h1 className="font-serif mt-1 text-[length:var(--text-2xl)]">Groups</h1>
@@ -98,7 +98,7 @@ export function GroupsView() {
 
         <section className="grid gap-4 md:grid-cols-2">
           <form
-            className="topo-card rounded-[24px] p-5"
+            className="topo-card rounded-[var(--radius-card)] p-5"
             onSubmit={(event) => {
               event.preventDefault();
               if (creatingRef.current) return;
@@ -201,7 +201,7 @@ export function GroupsView() {
           </form>
 
           <form
-            className="topo-card rounded-[24px] p-5"
+            className="topo-card rounded-[var(--radius-card)] p-5"
             onSubmit={(event) => {
               event.preventDefault();
               if (joiningRef.current) return;
@@ -258,7 +258,7 @@ export function GroupsView() {
           </form>
         </section>
 
-        <section className="topo-card rounded-[24px] p-5">
+        <section className="topo-card rounded-[var(--radius-card)] p-5">
           <h2 className="font-serif text-xl">Your groups</h2>
           {groups.length === 0 ? (
             <p className="mt-2 text-sm text-[var(--ink-muted)]">No groups yet. Create one to generate an invite link.</p>

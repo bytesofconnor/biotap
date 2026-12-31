@@ -34,7 +34,7 @@ export function PathTrail({ tier, progress }: Props) {
                 href={`/paths/${path.slug}`}
                 data-testid={`path-node-${path.slug}`}
                 aria-label={`Open ${path.title}`}
-                className="card-interactive topo-card flex min-h-11 cursor-pointer flex-col gap-3 rounded-[20px] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)] sm:flex-row sm:items-start sm:gap-4"
+                className="card-interactive topo-card flex min-h-11 cursor-pointer flex-col gap-3 rounded-[var(--radius-lg)] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)] sm:flex-row sm:items-start sm:gap-4"
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <div className="flex items-center justify-between gap-3">
@@ -87,7 +87,7 @@ export function PathTrail({ tier, progress }: Props) {
             href={exam.examHref}
             data-testid={`exam-seal-${tier}`}
             aria-label={examPassed ? `Review ${exam.badge} exam` : `Take ${exam.badge} exam`}
-            className={`topo-card flex min-h-11 cursor-pointer flex-col gap-2 rounded-[20px] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)] ${
+            className={`topo-card flex min-h-11 cursor-pointer flex-col gap-2 rounded-[var(--radius-lg)] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)] ${
               examPassed ? "border-[var(--accent-emerald)]/40" : "card-interactive"
             }`}
           >

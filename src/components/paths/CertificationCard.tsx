@@ -22,7 +22,7 @@ export function CertificationCard({ tier, cert, exam, trailPercent }: Props) {
       href={model.href}
       data-testid={`cert-${tier}`}
       data-status={model.status}
-      className={`topo-card flex h-full min-h-[148px] cursor-pointer flex-col justify-between rounded-[20px] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)] ${
+      className={`topo-card flex h-full min-h-[148px] cursor-pointer flex-col justify-between rounded-[var(--radius-lg)] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)] ${
         earned ? "border-[var(--accent-emerald)]/35" : "card-interactive"
       }`}
     >

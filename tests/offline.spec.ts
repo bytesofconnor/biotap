@@ -42,6 +42,7 @@ test("plays Daily 5 offline after Download for Flight", async ({ page, context }
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.getByTestId("header-menu").click();
   await page.getByTestId("download-for-flight").click();
   await expect(page.getByTestId("download-for-flight")).toContainText("Flight Ready", { timeout: 120_000 });
 
@@ -66,7 +67,22 @@ test("plays Daily 5 offline after Download for Flight", async ({ page, context }
 
   await context.setOffline(true);
 
-  for (const path of ["/play", "/play?specimen=snow-leopard", "/atlas", "/profile", "/stats", "/archive"]) {
+  for (const path of [
+    "/play",
+    "/play?specimen=snow-leopard",
+    "/play/daily",
+    "/atlas",
+    "/profile",
+    "/stats",
+    "/archive",
+    "/connections",
+    "/cousins",
+    "/transect",
+    "/birds",
+    "/paths",
+    "/scan",
+    "/rankings",
+  ]) {
     const response = await page.goto(path, { waitUntil: "domcontentloaded" });
     expect(response, path).toBeTruthy();
     expect(response?.ok() || response?.status() === 200 || response?.fromServiceWorker()).toBeTruthy();
@@ -132,6 +148,7 @@ test("opens /play?specimen=snow-leopard offline from a cached /play shell", asyn
   await waitForServiceWorker(page);
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await page.getByTestId("header-menu").click();
   await page.getByTestId("download-for-flight").click();
   await expect(page.getByTestId("download-for-flight")).toContainText("Flight Ready", { timeout: 120_000 });
 

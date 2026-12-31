@@ -48,7 +48,7 @@ export function FieldConfirmDialog({
       describedBy={descriptionId}
       closeOnBackdrop={!pending}
       overlayClassName="field-confirm-backdrop bg-[var(--surface-backdrop)]"
-      className="field-confirm-panel relative z-10 w-full max-w-md rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-card)] p-5"
+      className="field-confirm-panel relative z-10 w-full max-w-md rounded-[var(--radius-card)] border border-[var(--border-default)] bg-[var(--surface-card)] p-5"
     >
       <h2 id={titleId} className="font-serif text-xl">
         {title}

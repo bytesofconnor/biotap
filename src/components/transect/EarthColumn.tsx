@@ -151,7 +151,7 @@ export function EarthColumn({ meters, onChange, locked, reveal, guessMeters }: P
         aria-valuetext={formatMeters(activeMeters)}
         aria-disabled={locked}
         data-testid="earth-column"
-        className={`relative h-full min-h-[264px] w-[68px] shrink-0 touch-none overflow-hidden rounded-[28px] border border-white/15 shadow-[0_18px_40px_rgba(0,0,0,0.35)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:w-[76px] md:w-[92px] ${
+        className={`relative h-full min-h-[264px] w-[68px] shrink-0 touch-none overflow-hidden rounded-[var(--radius-card)] border border-white/15 shadow-[0_18px_40px_rgba(0,0,0,0.35)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:w-[76px] md:w-[92px] ${
           locked ? "cursor-default" : "cursor-pointer"
         }`}
         style={{ touchAction: "none" }}

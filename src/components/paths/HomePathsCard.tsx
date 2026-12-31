@@ -20,7 +20,7 @@ export function HomePathsCard() {
     <section data-testid="home-paths-card" aria-labelledby="home-paths-heading">
       <Link
         href={target?.href ?? "/paths"}
-        className="card-interactive topo-card flex min-h-[148px] cursor-pointer flex-col justify-between rounded-[24px] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)]"
+        className="card-interactive topo-card ds-card flex min-h-[112px] cursor-pointer flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)]"
       >
         <div>
           <div className="flex items-center gap-2">
@@ -34,7 +34,7 @@ export function HomePathsCard() {
           <h2
             id="home-paths-heading"
             data-testid="home-paths-heading"
-            className="font-serif mt-2 text-[clamp(1.25rem,5.4vw,1.5rem)] leading-tight tracking-[-0.02em] text-[var(--ink-primary)] text-nowrap"
+            className="font-serif mt-2 text-[clamp(1.15rem,5.4vw,1.5rem)] leading-tight tracking-[-0.02em] text-[var(--ink-primary)]"
           >
             Easy · Medium · Hard
           </h2>

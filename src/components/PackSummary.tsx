@@ -57,7 +57,7 @@ export function PackSummary({ result, slug, stats, completedToday, onToast, onCl
       open
       onClose={onClose}
       labelledBy="pack-summary-title"
-      className="topo-card relative z-10 flex max-h-[min(100dvh-1.5rem,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.5rem))] w-full max-w-[480px] flex-col overflow-hidden rounded-[28px]"
+      className="topo-card relative z-10 flex max-h-[min(100dvh-1.5rem,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.5rem))] w-full max-w-[480px] flex-col overflow-hidden rounded-[var(--radius-card)]"
     >
         <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5">
         <div>

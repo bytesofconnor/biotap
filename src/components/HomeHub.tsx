@@ -13,6 +13,7 @@ import { FieldStories } from "@/components/FieldStories";
 import { SPECIES_CATALOG } from "@/data";
 import { selectDailyFieldStories } from "@/domain/stories";
 import { overallMasteryPercent, rankForProgress, realmMastery } from "@/domain/atlas";
+import { puzzleNumberForDate } from "@/domain/daily";
 import { rankForScore } from "@/domain/ranks";
 import {
   buildDailyPuzzle,
@@ -26,7 +27,6 @@ import { flushModeRunRetryQueue } from "@/lib/convexModeRuns";
 import { flushAtlasRetryQueue, flushRunRetryQueue } from "@/lib/storage";
 import { usePlayerStore } from "@/lib/player-store";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
-import { FlightDownload } from "@/components/FlightDownload";
 import { dailyModeCta, readDailyModeStatus } from "@/lib/dailyModeStatus";
 
 function subscribeDailyModeStatus(listener: () => void) {
@@ -112,221 +112,176 @@ export function HomeHub() {
   const scoreRank = todayRun ? rankForScore(todayRun.totalScore) : null;
   const realms = realmMastery(SPECIES_CATALOG, atlas);
   const avgMastery = Math.round(realms.reduce((sum, row) => sum + row.percent, 0) / realms.length);
+  const puzzleNumber = puzzleNumberForDate(today);
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-[var(--space-section)]">
-        <section className="topo-card overflow-hidden rounded-[28px] p-[var(--pad-card)]">
-          <div className="grid items-center gap-5 md:grid-cols-[280px_1fr]">
-            <div className="relative mx-auto h-[240px] w-[240px] overflow-hidden rounded-full border border-[var(--border-default)] shadow-[0_0_40px_rgba(74,214,145,0.12)] md:h-[270px] md:w-[270px]">
+      <div className="ds-stack">
+        <section className="home-hero" data-testid="home-daily-hero" aria-labelledby="home-daily-title">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <p className="ds-kicker">Daily #{puzzleNumber} · Living Earth</p>
+            <p className="font-serif text-sm text-[var(--ink-secondary)]">{formatDisplayDate(today)}</p>
+          </div>
+
+          <div className="home-hero-main">
+            <div className="home-hero-globe">
               <GlobeErrorBoundary>
                 <LazyHeroGlobe className="h-full w-full" />
               </GlobeErrorBoundary>
             </div>
-            <div>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
-                    BIOTAP · DAILY NATURAL SCIENCE
-                  </p>
-                  <h1 className="font-serif mt-1 text-[length:var(--text-2xl)] text-[var(--ink-primary)]">Living Earth</h1>
-                </div>
-                <p className="font-serif text-lg text-[var(--ink-secondary)]">{formatDisplayDate(today)}</p>
-              </div>
-              <Link href="/profile" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <StatTile label="STREAK" value={ready ? String(streak) : "—"} tone="brass" />
-                <StatTile
-                  label={scoreRank ? scoreRank.title.toUpperCase() : "SCORE"}
-                  value={todayRun ? String(todayRun.totalScore) : "—"}
-                  tone="sage"
-                />
-                {liveStats ? (
-                  <StatTile label="GLOBAL AVG" value={String(liveStats.avgScore)} tone="brass" />
-                ) : (
-                  <StatTile
-                    label="BEST DAILY"
-                    value={ready && stats.bestDailyScore > 0 ? String(stats.bestDailyScore) : "—"}
-                    tone="brass"
-                  />
-                )}
-                <StatTile
-                  label="SPECIES FOUND"
-                  value={ready ? String(atlas.length) : "—"}
-                  tone="sage"
-                />
-              </Link>
-              {liveStats && todayRun && liveStats.percentile != null && (
-                <p className="mt-3 text-sm text-[var(--accent-emerald)]">
-                  Better than {liveStats.percentile}% of naturalists today
-                </p>
-              )}
-              <div className="mt-4">
-                <p className="mb-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">TODAY&apos;S 5 ROUNDS</p>
-                <div className="grid grid-cols-5 gap-2">
-                  {puzzle.rounds.map((round) => {
-                    const guess = todayRun?.guesses[round.index];
-                    return (
-                      <div
-                        key={round.speciesId}
-                        className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-1 py-2 text-center sm:px-2"
-                      >
-                        <p className="tnum text-lg text-[var(--accent-emerald)]">{guess ? guess.percent : "—"}</p>
-                        <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.02em] text-[var(--ink-muted)]">
-                          ROUND {round.index + 1}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                {todayRun ? (
-                  <>
-                    <p className="inline-flex min-h-11 items-center text-sm font-semibold tracking-[0.04em] text-[var(--accent-emerald)]">
-                      Completed Today
+            <div className="min-w-0">
+              <h1 id="home-daily-title" className="ds-title">
+                Today&apos;s Daily 5
+              </h1>
+              <p className="ds-copy mt-1">Read the bare planet, drop five pins, and learn why each species lives there.</p>
+            </div>
+          </div>
+
+          <Link href="/profile" className="ds-progress">
+            <StatTile label="STREAK" value={ready ? String(streak) : "—"} />
+            <StatTile
+              label={scoreRank ? scoreRank.title.toUpperCase() : "SCORE"}
+              value={todayRun ? String(todayRun.totalScore) : "—"}
+              tone="sage"
+            />
+            {liveStats ? (
+              <StatTile label="GLOBAL AVG" value={String(liveStats.avgScore)} />
+            ) : (
+              <StatTile
+                label="BEST DAILY"
+                value={ready && stats.bestDailyScore > 0 ? String(stats.bestDailyScore) : "—"}
+              />
+            )}
+          </Link>
+          <p className="ds-chip w-fit" data-tone="sage">
+            <span>SPECIES FOUND</span>
+            <span className="tnum">{ready ? atlas.length : "—"}</span>
+          </p>
+          {liveStats && todayRun && liveStats.percentile != null && (
+            <p className="text-sm text-[var(--accent-emerald)]">
+              Better than {liveStats.percentile}% of naturalists today
+            </p>
+          )}
+
+          <div>
+            <p className="mb-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">TODAY&apos;S 5 ROUNDS</p>
+            <div className="ds-round-pips">
+              {puzzle.rounds.map((round) => {
+                const guess = todayRun?.guesses[round.index];
+                return (
+                  <div key={round.speciesId} className="ds-round-pip">
+                    <p className="tnum text-base text-[var(--accent-emerald)]">{guess ? guess.percent : "—"}</p>
+                    <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.02em] text-[var(--ink-muted)]">
+                      ROUND {round.index + 1}
                     </p>
-                    <Link
-                      href="/play/daily"
-                      onPointerEnter={warmPlay}
-                      onTouchStart={warmPlay}
-                      className="btn-primary inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2.5 text-sm shadow-[0_8px_24px_rgba(230,168,76,0.28)] md:px-5"
-                    >
-                      View Summary
-                    </Link>
-                    <Link
-                      href="/play/daily?mode=endless"
-                      className="btn-ghost inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm"
-                    >
-                      Practice
-                    </Link>
-                  </>
-                ) : (
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="home-hero-actions">
+            {todayRun ? (
+              <>
+                <p className="inline-flex min-h-11 items-center text-sm font-semibold tracking-[0.04em] text-[var(--accent-emerald)]">
+                  Completed Today
+                </p>
                 <Link
                   href="/play/daily"
                   onPointerEnter={warmPlay}
                   onTouchStart={warmPlay}
-                  className="btn-primary inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2.5 text-sm shadow-[0_8px_24px_rgba(230,168,76,0.28)] md:px-5"
+                  className="ds-btn-primary"
                 >
-                  Play Today&apos;s 5 →
+                  View Summary
                 </Link>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setPriorOpen(true)}
-                  className="btn-ghost inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm"
-                >
-                  Prior Days
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGuideOpen(true)}
-                  className="btn-ghost inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm"
-                >
-                  Field Guide
-                </button>
-              </div>
-            </div>
+                <Link href="/play/daily?mode=endless" className="ds-btn-ghost">
+                  Practice
+                </Link>
+              </>
+            ) : (
+              <Link
+                href="/play/daily"
+                onPointerEnter={warmPlay}
+                onTouchStart={warmPlay}
+                className="ds-btn-primary"
+              >
+                Play Today&apos;s 5 →
+              </Link>
+            )}
+            <button type="button" onClick={() => setPriorOpen(true)} className="ds-btn-quiet">
+              Prior Days
+            </button>
+            <button type="button" onClick={() => setGuideOpen(true)} className="ds-btn-quiet">
+              Field Guide
+            </button>
           </div>
         </section>
 
-        <FlightDownload />
+        <section className="ds-section" aria-labelledby="home-slate-heading">
+          <div className="ds-section-head">
+            <h2 id="home-slate-heading">Today&apos;s other expeditions</h2>
+            <Link href="/play" className="ds-btn-quiet">
+              Field Slate
+            </Link>
+          </div>
+          <div className="flex flex-col gap-2">
+            <ModeRow
+              href="/connections"
+              kicker="Daily grid"
+              title="BioConnections"
+              detail="Sort nine species into three nature groups."
+              cta={dailyModeCta(parsedModeStatus.connections, "Play →", "Continue →", "Review →")}
+            />
+            <ModeRow
+              href="/cousins"
+              kicker="3D face-off"
+              title="Relatives or Lookalikes?"
+              detail="Call close family or distant lookalikes."
+              cta={dailyModeCta(parsedModeStatus.cousins, "Play →", "Continue →", "Review →")}
+            />
+            <ModeRow
+              href="/transect"
+              kicker="Vertical transect"
+              title="Depth to peaks"
+              detail="Place five species from abyss to alpine."
+              cta={dailyModeCta(parsedModeStatus.transect, "Play →", "Continue →", "Review →")}
+              testId="home-transect-card"
+            />
+            <ModeRow
+              href="/birds"
+              kicker="Birds mode"
+              title="Birdsong"
+              detail="Identify five birds by song, specimen, and range."
+              cta="Listen →"
+            />
+            <ModeRow
+              href="/play/daily?mode=endless"
+              kicker="Practice"
+              title="Endless Field Run"
+              detail="Keep reading climate, elevation, and coastlines."
+              cta="Start →"
+            />
+            <ModeRow
+              href="/profile"
+              kicker="Naturalist rank"
+              title={rank.title}
+              detail={`${atlas.length} species · ${avgMastery}% realm mastery · ${atlas.length} SPECIES FOUND`}
+              cta="Profile →"
+            />
+          </div>
+        </section>
 
-        <Link href="/why" className="why-home-invite card-interactive topo-card" data-testid="home-why-invite">
-          <span>
-            <strong>Why does life live where it does?</strong>
-            <em>A short field-atlas invitation to islands, ranges, and the living puzzle of Earth.</em>
+        <Link href="/why" className="ds-row" data-testid="home-why-invite">
+          <span className="ds-row-copy">
+            <span className="ds-row-title">Why does life live where it does?</span>
+            <span className="ds-row-detail">Islands, ranges, and the living puzzle of Earth.</span>
           </span>
-          <span aria-hidden="true" className="shrink-0 text-[var(--accent-brass)]">
+          <span aria-hidden="true" className="ds-row-cta">
             →
           </span>
         </Link>
 
         <FieldStories rounds={storyRounds} todayRun={todayRun} />
-
-        <section className="grid gap-3 sm:grid-cols-2">
-          <Link href="/connections" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
-            <div>
-              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">DAILY GRID</p>
-              <h3 className="font-serif mt-1 text-2xl leading-tight">BioConnections</h3>
-              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Sort nine species into three nature groups. A new field puzzle every day.
-              </p>
-            </div>
-            <p className="mt-4 text-sm text-[var(--accent-brass)]">
-              {dailyModeCta(parsedModeStatus.connections, "Play today’s grid →", "Continue today’s grid →", "Review today’s grid →")}
-            </p>
-          </Link>
-          <Link href="/cousins" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
-            <div>
-              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">3D FACE-OFF</p>
-              <h3 className="font-serif mt-1 text-2xl">Relatives or Lookalikes?</h3>
-              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Swivel two lookalike animals and call close family or distant lookalikes.
-              </p>
-            </div>
-            <p className="mt-4 text-sm text-[var(--accent-brass)]">
-              {dailyModeCta(parsedModeStatus.cousins, "Play today's 5 →", "Continue face-off →", "Review face-off →")}
-            </p>
-          </Link>
-          <Link href="/birds" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
-            <div>
-              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">BIRDS MODE</p>
-              <h3 className="font-serif mt-1 text-2xl">Birdsong</h3>
-              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Identify 5 birds by song, specimen, and native range — field recordings with the 3D model or photo.
-              </p>
-            </div>
-            <div className="mt-4 flex h-10 items-end gap-1">
-              {[8, 16, 10, 22, 14, 26, 12, 18, 9, 20, 11, 15].map((h, i) => (
-                <span
-                  key={i}
-                  className="w-1.5 rounded-full bg-[#e6a84c]"
-                  style={{ height: `${h}px`, opacity: 0.45 + (i % 4) * 0.12 }}
-                />
-              ))}
-            </div>
-          </Link>
-          <Link href="/profile" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
-            <div>
-              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-emerald)]">NATURALIST RANK</p>
-              <h3 className="font-serif mt-1 text-2xl">{rank.title}</h3>
-              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                {atlas.length} species discovered · {avgMastery}% realm mastery
-              </p>
-            </div>
-            <div className="mt-4 h-2 overflow-hidden rounded-full border border-[var(--track-border)] bg-[var(--track-bg)]">
-              <div className="h-full bg-[var(--accent-emerald)]" style={{ width: `${mastery}%` }} />
-            </div>
-          </Link>
-          <Link href="/play/daily?mode=endless" className="card-interactive topo-card flex h-full min-h-[156px] flex-col justify-between rounded-[24px] p-4">
-            <div>
-              <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-secondary)]">PRACTICE</p>
-              <h3 className="font-serif mt-1 text-2xl">Endless Field Run</h3>
-              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Read the bare planet until climate, elevation, and coastlines feel familiar.
-              </p>
-            </div>
-            <p className="mt-4 text-sm text-[var(--accent-brass)]">Start Run →</p>
-          </Link>
-        </section>
-
-        <Link
-          href="/transect"
-          className="card-interactive topo-card flex min-h-[132px] flex-col justify-between rounded-[24px] p-4"
-          data-testid="home-transect-card"
-        >
-          <div>
-            <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">VERTICAL TRANSECT</p>
-            <h3 className="font-serif mt-1 text-2xl">Depth to peaks</h3>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Place five species on Earth’s vertical slice, from deep ocean water to high alpine ridges.
-            </p>
-          </div>
-          <p className="mt-4 text-sm text-[var(--accent-brass)]">
-            {dailyModeCta(parsedModeStatus.transect, "Play Transect →", "Continue Transect →", "Review Transect →")}
-          </p>
-        </Link>
-
         <HomePathsCard />
         <PracticePacksSection />
       </div>
@@ -336,19 +291,48 @@ export function HomeHub() {
   );
 }
 
+function ModeRow({
+  href,
+  kicker,
+  title,
+  detail,
+  cta,
+  testId,
+}: {
+  href: string;
+  kicker: string;
+  title: string;
+  detail: string;
+  cta: string;
+  testId?: string;
+}) {
+  return (
+    <Link href={href} className="ds-row" data-testid={testId}>
+      <span className="ds-row-copy">
+        <span className="ds-kicker">{kicker}</span>
+        <span className="ds-row-title">{title}</span>
+        <span className="ds-row-detail">{detail}</span>
+      </span>
+      <span className="ds-row-cta">{cta}</span>
+    </Link>
+  );
+}
+
 function StatTile({
   label,
   value,
-  tone,
+  tone = "brass",
 }: {
   label: string;
   value: string;
-  tone: "brass" | "sage";
+  tone?: "brass" | "sage";
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-3">
-      <p className={`tnum text-2xl ${tone === "brass" ? "text-[var(--accent-brass)]" : "text-[var(--accent-emerald)]"}`}>{value}</p>
-      <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">{label}</p>
+    <div className="ds-stat">
+      <p className="ds-stat-value" data-tone={tone}>
+        {value}
+      </p>
+      <p className="ds-stat-label">{label}</p>
     </div>
   );
 }

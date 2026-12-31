@@ -68,7 +68,7 @@ export function SpecimenCardModal({ species, history, lifeEntry, onClose }: Prop
       open={Boolean(species)}
       onClose={onClose}
       labelledBy="specimen-card-dialog-title"
-      className="topo-card relative z-10 flex h-[min(96dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-0.5rem))] max-h-[min(96dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-0.5rem))] w-full max-w-lg flex-col overflow-hidden rounded-[24px]"
+      className="topo-card relative z-10 flex h-[min(96dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-0.5rem))] max-h-[min(96dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-0.5rem))] w-full max-w-lg flex-col overflow-hidden rounded-[var(--radius-card)]"
     >
       {species && mastery ? (
         <>

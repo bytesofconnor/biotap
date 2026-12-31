@@ -102,12 +102,12 @@ export function TransectSpecimenCard({ species, habitatClue }: Props) {
 
   return (
     <article
-      className={`${styles.card} topo-card flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[24px] p-2`}
+      className={`${styles.card} topo-card flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] p-2`}
       data-testid="transect-species-card"
       data-specimen-view={view}
     >
       <div
-        className={`${styles.plateStage} relative min-h-0 flex-1 overflow-hidden rounded-[18px]`}
+        className={`${styles.plateStage} relative min-h-0 flex-1 overflow-hidden rounded-[var(--radius-lg)]`}
         data-testid="transect-specimen-stage"
       >
         <div

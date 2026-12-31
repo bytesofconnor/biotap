@@ -27,7 +27,7 @@ export function PracticeDrillsShelf() {
             <Link
               href={`/play/daily?pack=${pack.slug}`}
               prefetch={false}
-              className="card-interactive topo-card flex h-full min-h-[148px] w-full min-w-0 cursor-pointer flex-col rounded-[18px] p-4"
+              className="card-interactive topo-card flex h-full min-h-[148px] w-full min-w-0 cursor-pointer flex-col rounded-[var(--radius-lg)] p-4"
             >
               <div className="min-w-0">
                 <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">

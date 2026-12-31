@@ -103,7 +103,7 @@ export function AtlasBinderView({
 
   return (
     <section className="min-w-0" data-testid="atlas-binder-view">
-      <div className="topo-card rounded-[24px] p-4" data-testid="atlas-species-view">
+      <div className="topo-card rounded-[var(--radius-card)] p-4" data-testid="atlas-species-view">
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-serif text-[length:var(--text-xl)]">Species</h2>
@@ -207,7 +207,7 @@ export function AtlasBinderView({
         {visible.length + discoveries.length} species
       </p>
       {visible.length === 0 && discoveries.length === 0 ? (
-        <div className="topo-card mt-3 rounded-[24px] p-4">
+        <div className="topo-card mt-3 rounded-[var(--radius-card)] p-4">
           <p className="font-serif text-xl">
             {filter === "seen" ? "No real-life stamps yet." : "No species match these filters."}
           </p>

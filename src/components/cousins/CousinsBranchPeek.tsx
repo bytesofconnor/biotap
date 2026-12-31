@@ -18,7 +18,7 @@ export function CousinsBranchPeek({ speciesId, onClose }: Props) {
       open={Boolean(species)}
       onClose={onClose}
       labelledBy={titleId}
-      className="topo-card relative z-[1] w-full max-w-md rounded-[24px] p-4"
+      className="topo-card relative z-[1] w-full max-w-md rounded-[var(--radius-card)] p-4"
     >
       {species ? (
         <div data-testid="cousins-branch-peek">

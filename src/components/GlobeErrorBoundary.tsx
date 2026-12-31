@@ -15,7 +15,7 @@ type State = {
 export function GlobeFallbackCard({ onReload }: { onReload?: () => void }) {
   return (
     <div className="grid h-full min-h-[240px] w-full place-items-center bg-[#00000f] p-6 text-center">
-      <div className="topo-card max-w-md rounded-[24px] p-6">
+      <div className="topo-card max-w-md rounded-[var(--radius-card)] p-6">
         <p className="font-serif text-2xl text-[var(--ink-primary)]">{WEBGL_UNAVAILABLE_COPY}</p>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
           BioTap needs WebGL to draw the living globe. Reload after enabling graphics acceleration, or try another browser.

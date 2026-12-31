@@ -353,7 +353,7 @@ export function FieldJournalDrawer({
   const topClass =
     chrome === "play"
       ? "top-[var(--play-header-offset,calc(3.5rem+env(safe-area-inset-top)))]"
-      : "top-16";
+      : "top-[var(--header-h)]";
 
   return createPortal(
     <div

@@ -2351,7 +2351,7 @@ function PlayGameReady(props: Props) {
         }}
         labelledBy="tutorial-offer-title"
         describedBy="tutorial-offer-desc"
-        className="topo-card relative z-10 w-full max-w-md rounded-[28px] p-5"
+        className="topo-card relative z-10 w-full max-w-md rounded-[var(--radius-card)] p-5"
       >
         <p className="text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--accent-brass)]">WARM-UP · 1/1</p>
         <h2 id="tutorial-offer-title" className="play-species-name font-serif mt-1 text-white">

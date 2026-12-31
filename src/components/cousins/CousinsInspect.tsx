@@ -19,7 +19,7 @@ export function CousinsInspect({ species, preferPhoto, revealed, onClose }: Prop
       open={Boolean(species)}
       onClose={onClose}
       labelledBy={titleId}
-      className="topo-card relative z-[1] w-full max-w-lg rounded-[24px] p-4"
+      className="topo-card relative z-[1] w-full max-w-lg rounded-[var(--radius-card)] p-4"
     >
       {species ? (
         <div data-testid="cousins-inspect-sheet">
@@ -45,7 +45,7 @@ export function CousinsInspect({ species, preferPhoto, revealed, onClose }: Prop
               ×
             </button>
           </div>
-          <div className="relative mt-3 h-[min(52vh,360px)] overflow-hidden rounded-[20px] bg-[#0c1611]">
+          <div className="relative mt-3 h-[min(52vh,360px)] overflow-hidden rounded-[var(--radius-lg)] bg-[#0c1611]">
             {species.media.model3dUrl && !preferPhoto ? (
               <SpecimenTurntable
                 speciesId={species.id}

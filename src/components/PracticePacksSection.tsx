@@ -61,7 +61,7 @@ export function PracticePacksSection() {
             <article
               data-pack-card
               data-testid={`practice-pack-card-${pack.slug}`}
-              className={`${playable ? "card-interactive" : "card-locked"} topo-card flex h-full min-h-[168px] w-full min-w-0 flex-col rounded-[18px] p-4 ${
+              className={`${playable ? "card-interactive" : "card-locked"} topo-card ds-card flex h-full min-h-[132px] w-full min-w-0 flex-col ${
                 playable ? "" : "opacity-50"
               }`}
             >
@@ -71,7 +71,7 @@ export function PracticePacksSection() {
               </div>
               <h3
                 data-testid={`practice-pack-title-${pack.slug}`}
-                className="font-serif mt-3 min-w-0 break-words text-[22px] leading-tight text-white"
+                className="font-serif mt-2 min-w-0 break-words text-[length:var(--text-lg)] leading-tight text-[var(--ink-primary)]"
               >
                 {pack.title}
               </h3>

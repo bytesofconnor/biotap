@@ -62,7 +62,7 @@ export function FieldDossierEditor({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] border border-[var(--border-default)] bg-[var(--surface-card)] sm:rounded-[28px]"
+        className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] border border-[var(--border-default)] bg-[var(--surface-card)] sm:rounded-[var(--radius-card)]"
       >
         <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
           <h2 id={titleId} className="font-serif text-xl">

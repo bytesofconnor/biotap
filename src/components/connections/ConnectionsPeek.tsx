@@ -18,7 +18,7 @@ export function ConnectionsPeek({ species, detailed = false, onClose }: Props) {
   return (
     <aside
       data-testid="connections-peek"
-      className="connections-peek mb-2 overflow-hidden rounded-[20px] border border-[var(--border-accent)] bg-[#101a14]"
+      className="connections-peek mb-2 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-accent)] bg-[#101a14]"
       aria-live="polite"
     >
       <div className="flex items-start justify-between gap-3 px-3 pt-3">

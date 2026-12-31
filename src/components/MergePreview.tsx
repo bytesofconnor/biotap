@@ -51,7 +51,7 @@ function LiveMergePreview() {
 
   return (
     <section
-      className="topo-card rounded-[24px] p-4"
+      className="topo-card rounded-[var(--radius-card)] p-4"
       data-testid="merge-preview"
       aria-labelledby="merge-preview-title"
     >
