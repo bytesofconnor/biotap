@@ -11,7 +11,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
-    "convex:seed": "vite-node -c vitest.config.mts scripts/seed-convex.ts",
+    "convex:seed": "tsx scripts/seed-convex.ts",
     "test:e2e": "node scripts/verify-ui-invariants.mjs",
     "test:offline": "playwright test tests/offline.spec.ts",
     "test:wave20": "playwright test tests/wave20.spec.ts",
@@ -28,7 +28,8 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "tsx": "^4.23.18"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

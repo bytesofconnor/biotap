@@ -7,6 +7,7 @@ import {
   buildConvexSeedPlan,
   parseConvexSeedArgs,
   seedDateWindow,
+  shouldKeepPublishedPuzzle,
   summarizeSeedPlan,
 } from "./convexSeed";
 
@@ -39,7 +40,13 @@ describe("convex seed builder", () => {
 
     const again = buildConvexSeedPlan(today, SPECIES_CATALOG);
     expect(again).toEqual(plan);
-    expect(summarizeSeedPlan(plan)).toContain("species=150");
+    expect(summarizeSeedPlan(plan)).toContain(`species=${SPECIES_CATALOG.length}`);
+  });
+
+  it("keeps already published puzzle rows from before the expanded schedule", () => {
+    expect(shouldKeepPublishedPuzzle("2026-12-31", true)).toBe(true);
+    expect(shouldKeepPublishedPuzzle("2026-12-31", false)).toBe(false);
+    expect(shouldKeepPublishedPuzzle("2027-01-01", true)).toBe(false);
   });
 
   it("parses dry-run CLI flags without requiring a Convex URL", () => {

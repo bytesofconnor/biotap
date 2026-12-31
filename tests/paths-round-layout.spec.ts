@@ -53,7 +53,11 @@ async function shot(page: Page, name: string) {
 async function openUnit(page: Page) {
   await page.goto("/paths/reading-the-planets-belts/unit-1", { waitUntil: "domcontentloaded" });
   const skip = page.getByRole("button", { name: /Skip lesson card/i });
-  if (await skip.count()) await skip.click();
+  const exit = page.getByTestId("path-exit-button");
+  await expect(async () => {
+    if (await skip.isVisible()) await skip.click();
+    await expect(exit).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   await expect(page.getByTestId("path-session")).toBeVisible();
 }
 

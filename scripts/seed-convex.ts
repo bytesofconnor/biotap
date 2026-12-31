@@ -3,6 +3,7 @@ import { makeFunctionReference } from "convex/server";
 import {
   buildConvexSeedPlan,
   parseConvexSeedArgs,
+  shouldKeepPublishedPuzzle,
   summarizeSeedPlan,
   type DailyPuzzleSeedRow,
   type SpeciesSeedRow,
@@ -55,6 +56,10 @@ async function seedPuzzles(
   let updated = 0;
   for (const row of rows) {
     const existing = await client.query(getPuzzle, { date: row.date, mode: row.mode });
+    if (shouldKeepPublishedPuzzle(row.date, Boolean(existing))) {
+      updated += 1;
+      continue;
+    }
     await client.mutation(upsertPuzzle, row);
     if (existing) updated += 1;
     else created += 1;

@@ -1,5 +1,6 @@
 import { SPECIMEN_CUTOUTS } from "@/data/specimenCutouts";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
+import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
 import type { Species } from "./types";
 
 function parseIsoDate(date: string): Date {
@@ -41,6 +42,12 @@ function mulberry32(seed: number): () => number {
 /** First live day of the illustrated Daily 5 / Field Stories schedule. Earlier archive days stay pinned. */
 export const ILLUSTRATED_SCHEDULE_START = "2026-12-27";
 
+/**
+ * Wave 350 species join Daily 5 and Field Stories on this date.
+ * Illustrated days already published from 2026-12-27 through 2026-12-31 stay on the prior 150-species pool.
+ */
+export const EXPANDED_SCHEDULE_START = "2027-01-01";
+
 export const DAILY_PICKS = 5;
 
 export function isIllustratedSpecies(species: Species): boolean {
@@ -49,6 +56,19 @@ export function isIllustratedSpecies(species: Species): boolean {
 
 export function illustratedSpeciesPool(catalog: Species[]): Species[] {
   return catalog.filter(isIllustratedSpecies);
+}
+
+/** Pool used for a calendar day. Days before the expansion keep the published 150-species schedule. */
+export function illustratedSpeciesPoolForDate(catalog: Species[], date: string): Species[] {
+  const pool = illustratedSpeciesPool(catalog);
+  if (date < EXPANDED_SCHEDULE_START) {
+    return pool.filter((species) => !WAVE350_SPECIES_IDS.has(species.id));
+  }
+  return pool;
+}
+
+function scheduleStartForDate(date: string): string {
+  return date < EXPANDED_SCHEDULE_START ? ILLUSTRATED_SCHEDULE_START : EXPANDED_SCHEDULE_START;
 }
 
 /** Days before a species may reappear. Scales as the catalog grows: 150 → 30, 350 → 70, 750 → 150. */
@@ -200,14 +220,14 @@ export function buildIllustratedCycle(
 
 export function illustratedCyclePosition(date: string, poolSize: number): { cycleIndex: number; slot: number; windowDays: number } {
   const windowDays = noRepeatWindowDays(poolSize);
-  const offset = daysBetween(ILLUSTRATED_SCHEDULE_START, date);
+  const offset = daysBetween(scheduleStartForDate(date), date);
   const cycleIndex = Math.floor(offset / windowDays);
   const slot = ((offset % windowDays) + windowDays) % windowDays;
   return { cycleIndex, slot, windowDays };
 }
 
 export function selectIllustratedDailySpecies(catalog: Species[], date: string): Species[] {
-  const pool = illustratedSpeciesPool(catalog);
+  const pool = illustratedSpeciesPoolForDate(catalog, date);
   if (pool.length < DAILY_PICKS) {
     throw new Error(`Not enough illustrated species to build a Daily 5 for ${date}`);
   }
@@ -221,7 +241,7 @@ export function selectIllustratedDailySpecies(catalog: Species[], date: string):
 }
 
 export function selectIllustratedFieldStories(catalog: Species[], date: string): Species[] {
-  const pool = illustratedSpeciesPool(catalog);
+  const pool = illustratedSpeciesPoolForDate(catalog, date);
   if (pool.length < DAILY_PICKS) {
     throw new Error(`Not enough illustrated species to build Field Stories for ${date}`);
   }

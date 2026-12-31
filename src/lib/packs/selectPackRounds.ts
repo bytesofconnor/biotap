@@ -119,11 +119,28 @@ function applyDiversity(slug: PackSlug, chosen: Species[], pool: Species[], rng:
         .map((species) => packMetaFor(species.id, species.difficulty, species.taxon).rainforestBlock)
         .filter(Boolean),
     );
-    if (blocks.size < 3) {
-      swapIn((species) => {
+    while (blocks.size < 3) {
+      const candidate = unused().find((species) => {
         const block = packMetaFor(species.id, species.difficulty, species.taxon).rainforestBlock;
         return Boolean(block && !blocks.has(block));
       });
+      if (!candidate) break;
+      const counts = new Map<string, number>();
+      for (const species of next) {
+        const block = packMetaFor(species.id, species.difficulty, species.taxon).rainforestBlock;
+        if (block) counts.set(block, (counts.get(block) ?? 0) + 1);
+      }
+      const replaceAt = next.findIndex((species) => {
+        const block = packMetaFor(species.id, species.difficulty, species.taxon).rainforestBlock;
+        return !block || (counts.get(block) ?? 0) > 1;
+      });
+      if (replaceAt < 0) break;
+      next[replaceAt] = candidate;
+      blocks.clear();
+      for (const species of next) {
+        const block = packMetaFor(species.id, species.difficulty, species.taxon).rainforestBlock;
+        if (block) blocks.add(block);
+      }
     }
   }
 

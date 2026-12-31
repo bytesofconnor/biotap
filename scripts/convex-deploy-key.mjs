@@ -8,6 +8,7 @@ const EDGE_WHITESPACE_RE = /^[\s\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205
 const DEPLOYMENT_KEY_RE = /^(prod|dev):[a-z0-9-]+\|.+/;
 const PROJECT_KEY_RE = /^project:[a-z0-9:-]+\|.+/;
 const SAFE_PREFIX_RE = /^(prod|dev|preview|project):[a-z0-9:-]+$/;
+const PERCENT_ENCODED_PIPE_RE = /%7[Cc]/g;
 
 /**
  * @param {string} value
@@ -56,11 +57,21 @@ export function normalizeConvexDeployKey(raw) {
     quoted.stripped = quoted.stripped || requoted.stripped;
   }
 
+  // Vercel can inject `|` as `%7C`. Decode only that sequence, and only when
+  // the cleaned value has no pipe, so a secret that happens to contain `%7C`
+  // or other percent-escapes is left alone.
+  let decodedPercentPipe = false;
+  if (!value.includes("|") && /%7[Cc]/.test(value)) {
+    value = value.replace(PERCENT_ENCODED_PIPE_RE, "|");
+    decodedPercentPipe = true;
+  }
+
   return {
     key: value,
     strippedWhitespace: strippedWhitespace || original.replace(ZERO_WIDTH_RE, "") !== original,
     strippedQuotes: quoted.stripped,
     strippedKeyPrefix,
+    decodedPercentPipe,
   };
 }
 
@@ -102,6 +113,7 @@ export function safeConvexDeployKeyDiagnostics(raw) {
     strippedWhitespace: normalized.strippedWhitespace,
     strippedQuotes: normalized.strippedQuotes,
     strippedKeyPrefix: normalized.strippedKeyPrefix,
+    decodedPercentPipe: normalized.decodedPercentPipe,
     firstCharClass: charClass(key[0] ?? ""),
     lastCharClass: charClass(key[key.length - 1] ?? ""),
   };
@@ -121,6 +133,7 @@ export function formatSafeConvexDeployKeyDiagnostics(raw) {
     `strippedWhitespace=${info.strippedWhitespace}`,
     `strippedQuotes=${info.strippedQuotes}`,
     `strippedKeyPrefix=${info.strippedKeyPrefix}`,
+    `decodedPercentPipe=${info.decodedPercentPipe}`,
     `firstCharClass=${info.firstCharClass}`,
     `lastCharClass=${info.lastCharClass}`,
     "Expected prod:<deployment>|…, dev:<deployment>|…, or project:<team>:<project>|….",

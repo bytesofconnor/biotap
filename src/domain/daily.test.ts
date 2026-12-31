@@ -52,8 +52,8 @@ describe("daily selection", () => {
     const pool = dailyIllustratedSpeciesPool(SPECIES_CATALOG);
     expect(models.length).toBe(Object.keys(SPECIMEN_MODELS).length);
     expect(models).toHaveLength(80);
-    expect(pool).toHaveLength(150);
-    expect(SPECIES_CATALOG).toHaveLength(150);
+    expect(pool.length).toBeGreaterThanOrEqual(150);
+    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(150);
     expect(pool.some((species) => species.id === "andean-condor")).toBe(true);
     expect(pool.some((species) => species.id === "california-condor")).toBe(true);
     expect(pool.some((species) => species.id === "european-bison")).toBe(true);
@@ -70,6 +70,23 @@ describe("daily selection", () => {
   it("keeps Birds Mode on recorded birds even when they lack a 3D model", () => {
     const birds = selectDailySpecies(SPECIES_CATALOG, "2026-12-22", "birds");
     expect(birds.some((species) => !SPECIMEN_MODELS[species.id])).toBe(true);
+  });
+
+  it("keeps published Birds Mode days on the prior recorded-bird pool", () => {
+    expect(selectDailySpecies(SPECIES_CATALOG, "2026-12-24", "birds").map((species) => species.id)).toEqual([
+      "keel-billed-toucan",
+      "atlantic-puffin",
+      "himalayan-monal",
+      "kagu",
+      "new-caledonian-crow",
+    ]);
+    expect(
+      selectDailySpecies(SPECIES_CATALOG, "2026-12-31", "birds").some((species) =>
+        ["common-loon", "eurasian-hoopoe", "great-horned-owl", "laughing-kookaburra", "sandhill-crane"].includes(
+          species.id,
+        ),
+      ),
+    ).toBe(false);
   });
 
   it("still builds a Daily 5 when the illustrated pool is only five species", () => {

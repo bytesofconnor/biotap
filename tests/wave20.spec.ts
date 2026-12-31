@@ -95,7 +95,7 @@ test.describe("Wave 20 profile, header, and atlas UX", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Naturalist");
     await expect(page.getByRole("button", { name: "Edit Field Dossier" })).toBeVisible();
     await expect(page.getByText("No plays yet").first()).toBeVisible();
-    await expect(page.getByText("0/150").first()).toBeVisible();
+    await expect(page.getByText("0/347").first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy Summary" })).toBeVisible();
   });
 
@@ -105,7 +105,7 @@ test.describe("Wave 20 profile, header, and atlas UX", () => {
     await page.goto("/profile");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Canopy Reader");
     await expect(page.getByText("812").first()).toBeVisible();
-    await expect(page.getByText("1/150").first()).toBeVisible();
+    await expect(page.getByText("1/347").first()).toBeVisible();
     await expect(page.getByRole("img", { name: /Recent daily scores/ })).toBeVisible();
   });
 

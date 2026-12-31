@@ -38,7 +38,10 @@ describe("atlas collection", () => {
     expect(mastery).toHaveLength(8);
     const palearctic = mastery.find((row) => row.realm === "Palearctic");
     expect(palearctic?.discovered).toBe(1);
-    expect(overallMasteryPercent(SPECIES_CATALOG, atlas)).toBeGreaterThan(0);
+    expect(atlas).toHaveLength(1);
+    expect(overallMasteryPercent(SPECIES_CATALOG, atlas)).toBe(
+      Math.round((1 / SPECIES_CATALOG.length) * 100),
+    );
   });
 
   it("filters by realm and taxon", () => {

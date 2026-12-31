@@ -103,6 +103,12 @@ test.describe("Atlas 3D preview spacing and modal", () => {
     await expect(page.getByTestId("specimen-3d-host")).toBeVisible({ timeout: 20_000 });
 
     const viewer = page.getByTestId("specimen-3d-host");
+    await expect
+      .poll(async () => {
+        const box = await viewer.boundingBox();
+        return Boolean(box && box.width > 0 && box.height > 0);
+      })
+      .toBe(true);
     const viewerBox = await viewer.boundingBox();
     expect(viewerBox).toBeTruthy();
     await page.mouse.move(viewerBox!.x + viewerBox!.width / 2, viewerBox!.y + 24);
@@ -112,6 +118,12 @@ test.describe("Atlas 3D preview spacing and modal", () => {
     await expect(dialog).toBeVisible();
 
     const header = page.getByTestId("atlas-species-dismiss");
+    await expect
+      .poll(async () => {
+        const next = await header.boundingBox();
+        return Boolean(next && next.width > 0 && next.height > 0);
+      })
+      .toBe(true);
     const box = await header.boundingBox();
     expect(box).toBeTruthy();
     const startX = box!.x + box!.width / 2;

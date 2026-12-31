@@ -30,8 +30,9 @@ describe("bio-scan catalog matching", () => {
     expect(match?.conservation).toBe("Vulnerable");
   });
 
-  it("returns null for wildlife that is not in the 150-species catalog", () => {
-    expect(matchCatalogSpecies("Alces alces", "Moose")).toBeNull();
+  it("returns null for wildlife that is not in the catalog", () => {
+    expect(matchCatalogSpecies("Alces alces", "Moose")?.slug).toBe("moose");
+    expect(matchCatalogSpecies("Gorilla gorilla", "Western Gorilla")).toBeNull();
   });
 });
 

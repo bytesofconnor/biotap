@@ -21,7 +21,7 @@ test.describe("share card PNG routes", () => {
     await expectPng(await request.get("/api/share-card/dossier"));
     await expectPng(
       await request.get(
-        "/api/share-card/dossier?name=Naturalist%20%238F13&rank=Canopy%20Reader&realm=Nearctic&focus=Mammals&found=32&total=150&best=570&expeditions=3&streak=2&emblem=owl&pips=1,1,0,1,1,0,1",
+        "/api/share-card/dossier?name=Naturalist%20%238F13&rank=Canopy%20Reader&realm=Nearctic&focus=Mammals&found=32&total=347&best=570&expeditions=3&streak=2&emblem=owl&pips=1,1,0,1,1,0,1",
       ),
     );
     await expectPng(await request.get("/api/share-card/dossier?found=nope&emblem=dragon&name="));

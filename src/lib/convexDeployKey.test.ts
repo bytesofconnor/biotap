@@ -32,6 +32,36 @@ describe("CONVEX_DEPLOY_KEY normalization", () => {
     expect(isValidConvexDeployKey(`project:acme:biotap|${SECRET}`)).toBe(true);
     expect(prepareConvexDeployKey(`\n"${VALID}"\n`).ok).toBe(true);
   });
+
+  it("replaces a percent-encoded pipe only when the cleaned key has no pipe", () => {
+    const encodedUpper = `prod:flexible-alligator-399%7C${SECRET}`;
+    const encodedLower = `prod:flexible-alligator-399%7c${SECRET}`;
+    expect(encodedUpper.length).toBe(VALID.length + 2);
+    expect(normalizeConvexDeployKey(encodedUpper)).toMatchObject({
+      key: VALID,
+      decodedPercentPipe: true,
+    });
+    expect(normalizeConvexDeployKey(`  "${encodedLower}"  `).key).toBe(VALID);
+    expect(prepareConvexDeployKey(encodedUpper).ok).toBe(true);
+    expect(prepareConvexDeployKey(encodedUpper).key).toBe(VALID);
+  });
+
+  it("does not decode percent-escapes when a pipe is already present", () => {
+    const secretWithEscapes = `${SECRET}%7C%2F%20`;
+    const raw = `prod:flexible-alligator-399|${secretWithEscapes}`;
+    expect(normalizeConvexDeployKey(raw)).toMatchObject({
+      key: raw,
+      decodedPercentPipe: false,
+    });
+  });
+
+  it("does not run a general URI decode on the secret", () => {
+    const secretWithEscapes = `${SECRET}%2F%20`;
+    const encoded = `prod:flexible-alligator-399%7C${secretWithEscapes}`;
+    expect(normalizeConvexDeployKey(encoded).key).toBe(
+      `prod:flexible-alligator-399|${secretWithEscapes}`,
+    );
+  });
 });
 
 describe("CONVEX_DEPLOY_KEY safe diagnostics", () => {
@@ -56,9 +86,25 @@ describe("CONVEX_DEPLOY_KEY safe diagnostics", () => {
     const diagnostics = formatSafeConvexDeployKeyDiagnostics(raw);
     expect(diagnostics).toContain("prefix=(redacted)");
     expect(diagnostics).toContain("containsPipe=false");
+    expect(diagnostics).toContain("decodedPercentPipe=false");
     expect(diagnostics).toContain("firstCharClass=letter");
     expect(diagnostics).not.toContain(SECRET);
     expect(diagnostics).not.toContain("not-a-key");
+  });
+
+  it("reports decodedPercentPipe without leaking the secret", () => {
+    const raw = `preview:acme:biotap%7C${SECRET}`;
+    const diagnostics = formatSafeConvexDeployKeyDiagnostics(raw);
+    const info = safeConvexDeployKeyDiagnostics(raw);
+
+    expect(info.decodedPercentPipe).toBe(true);
+    expect(info.containsPipe).toBe(true);
+    expect(info.prefix).toBe("preview:acme:biotap");
+    expect(diagnostics).toContain("decodedPercentPipe=true");
+    expect(diagnostics).toContain("prefix=preview:acme:biotap");
+    expect(diagnostics).not.toContain(SECRET);
+    expect(diagnostics).not.toContain("%7C");
+    expect(diagnostics).not.toContain(raw);
   });
 
   it("does not treat a preview key as valid for production deploys", () => {

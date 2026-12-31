@@ -13,7 +13,7 @@ The app works offline with localStorage. Set `NEXT_PUBLIC_CONVEX_URL` to sync ru
 
 ## Production deploys
 
-Vercel production builds run `scripts/vercel-build.mjs` (`vercel.json` `buildCommand`). That script deploys Convex functions first, then runs `npm run build` (Next.js plus the offline manifest). Preview and local builds skip Convex deploy and never touch production.
+Vercel production builds run `scripts/vercel-build.mjs` (`vercel.json` `buildCommand`). That script deploys Convex functions first, then runs the idempotent catalog seed (`tsx scripts/seed-convex.ts`), then `npm run build` (Next.js plus the offline manifest). The seed upserts every catalog species and refreshes the daily-puzzle window. Days before 2027-01-01 stay on the previously published illustrated schedule, and the seed leaves an existing puzzle row for those dates unchanged. Preview and local builds skip Convex deploy and never touch production.
 
 One-time setup: add `CONVEX_DEPLOY_KEY` to Vercel **Production** environment variables.
 
@@ -32,4 +32,5 @@ Keep `NEXT_PUBLIC_CONVEX_URL` pointed at `https://flexible-alligator-399.convex.
 - `npm run typecheck` — app + Convex TypeScript
 - `npm run lint` — ESLint
 - `npm run build` — production build
-- `npm run build:vercel` — Vercel build entry (Convex deploy on production when the key is set)
+- `npm run build:vercel` — Vercel build entry (Convex deploy and catalog seed on production when the key is set)
+- `npm run convex:seed` — idempotent upsert of catalog species and the daily-puzzle window via `tsx`; requires `CONVEX_DEPLOY_KEY`

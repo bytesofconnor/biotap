@@ -1,3 +1,4 @@
+import { WAVE350_WHY_HERE } from "@/data/species-wave350";
 import { hashString, mulberry32 } from "./daily";
 import type { GameMode, RoundGuess, Species } from "./types";
 
@@ -257,6 +258,7 @@ export const SPECIES_WHY_HERE_DRIVER: Record<string, WhyHereDriverId> = {
   "greater-roadrunner": "desert-rain-shadow",
   "hyacinth-macaw": "wetlands-river-basins",
   "humboldt-penguin": "cold-ocean-upwelling",
+  ...WAVE350_WHY_HERE,
 };
 
 /** Drivers that can feel like the same story, so they never share a 3-choice set. */

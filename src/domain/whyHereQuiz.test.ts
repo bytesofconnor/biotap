@@ -15,9 +15,9 @@ import {
 
 describe("Why Here nature drivers", () => {
   it("maps all 150 catalog species onto the 12 plain-English drivers", () => {
-    expect(SPECIES_CATALOG).toHaveLength(150);
+    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(150);
     expect(WHY_HERE_DRIVER_IDS).toHaveLength(12);
-    expect(Object.keys(SPECIES_WHY_HERE_DRIVER)).toHaveLength(150);
+    expect(Object.keys(SPECIES_WHY_HERE_DRIVER)).toHaveLength(SPECIES_CATALOG.length);
 
     const used = new Set<string>();
     for (const species of SPECIES_CATALOG) {

@@ -1,3 +1,5 @@
+import { WAVE350_PHOTO_FRAMING } from "./species-wave350";
+
 /** Auto-audited card-thumb dimensions and focal points for species photos. */
 export type PhotoFramingRecord = {
   width: number;
@@ -6,7 +8,7 @@ export type PhotoFramingRecord = {
   focusY: number;
 };
 
-export const PHOTO_FRAMING: Record<string, PhotoFramingRecord> = {
+const BASE_PHOTO_FRAMING: Record<string, PhotoFramingRecord> = {
   addax: { width: 960, height: 640, focusX: 50, focusY: 45 },
   "african-baobab": { width: 960, height: 640, focusX: 50, focusY: 45 },
   "african-bush-elephant": { width: 960, height: 640, focusX: 50, focusY: 45 },
@@ -157,5 +159,10 @@ export const PHOTO_FRAMING: Record<string, PhotoFramingRecord> = {
   "wild-bactrian-camel": { width: 960, height: 720, focusX: 50, focusY: 45 },
   wolverine: { width: 500, height: 333, focusX: 50, focusY: 45 },
   wrybill: { width: 960, height: 960, focusX: 50, focusY: 45 },
+};
+
+export const PHOTO_FRAMING: Record<string, PhotoFramingRecord> = {
+  ...BASE_PHOTO_FRAMING,
+  ...WAVE350_PHOTO_FRAMING,
 };
 
