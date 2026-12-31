@@ -66,7 +66,14 @@ function DesktopNavWithSearch() {
   return <DesktopNavLinks birdsMode={birdsMode} />;
 }
 
-function HeaderPlayLink({ onDailyGame }: { onDailyGame: boolean }) {
+function HeaderPlayLabel() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const onDailyGame = pathname === "/play/daily" || (pathname === "/play" && isPlayGameDeepLink(searchParams));
+  return <>{onDailyGame ? "Playing" : "Play"}</>;
+}
+
+function HeaderPlayLink() {
   return (
     <Link
       href="/play"
@@ -74,16 +81,13 @@ function HeaderPlayLink({ onDailyGame }: { onDailyGame: boolean }) {
       className="ds-btn-primary ml-auto shrink-0 px-3.5 lg:px-4"
     >
       <span className="lg:hidden">Play</span>
-      <span className="hidden lg:inline">{onDailyGame ? "Playing" : "Play"}</span>
+      <span className="hidden lg:inline">
+        <Suspense fallback="Play">
+          <HeaderPlayLabel />
+        </Suspense>
+      </span>
     </Link>
   );
-}
-
-function HeaderPlayWithSearch() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const onDailyGame = pathname === "/play/daily" || (pathname === "/play" && isPlayGameDeepLink(searchParams));
-  return <HeaderPlayLink onDailyGame={onDailyGame} />;
 }
 
 export function TopNav() {
@@ -124,9 +128,7 @@ export function TopNav() {
           <DesktopNavWithSearch />
         </Suspense>
 
-        <Suspense fallback={<HeaderPlayLink onDailyGame={false} />}>
-          <HeaderPlayWithSearch />
-        </Suspense>
+        <HeaderPlayLink />
       </div>
 
       <Suspense fallback={null}>

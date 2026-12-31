@@ -1109,7 +1109,12 @@ async function inspectWave20(browser, viewport) {
 
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
   const play = page.getByTestId("header-play");
-  const playBox = await play.boundingBox();
+  await play.waitFor({ state: "visible", timeout: 10000 }).catch(() => undefined);
+  let playBox = await play.boundingBox();
+  for (let attempt = 0; attempt < 10 && !playBox; attempt += 1) {
+    await page.waitForTimeout(50);
+    playBox = await play.boundingBox();
+  }
   if (!playBox) errors.push("header Play missing");
   else if (viewport.width < 768 && (playBox.height < 44 || playBox.width < 44)) {
     errors.push(`mobile Play target ${Math.round(playBox.width)}x${Math.round(playBox.height)} < 44`);

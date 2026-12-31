@@ -28,6 +28,13 @@ async function assertNoHorizontalOverflow(page: Page) {
 }
 
 async function boxOf(page: Page, locator: ReturnType<Page["getByTestId"]>) {
+  await expect(locator).toBeVisible();
+  await expect
+    .poll(async () => {
+      const next = await locator.boundingBox();
+      return Boolean(next && next.width > 0 && next.height > 0);
+    })
+    .toBe(true);
   const box = await locator.boundingBox();
   expect(box).toBeTruthy();
   return box!;
