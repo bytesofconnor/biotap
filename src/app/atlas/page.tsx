@@ -3,7 +3,7 @@ import { AtlasView } from "@/components/AtlasView";
 import { biotapShareMetadata } from "@/lib/og";
 
 export const metadata = biotapShareMetadata({
-  title: "Field Atlas · BioTap",
+  title: "Field Atlas · Wallacea",
   description: "Browse discovered species, ranges, and biogeographic realms.",
   path: "/atlas",
 });

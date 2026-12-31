@@ -65,8 +65,8 @@ describe("field backup", () => {
     });
   });
 
-  it("rejects files that are not BioTap backups", () => {
-    expect(() => parseFieldBackup({ kind: "other" })).toThrow(/BioTap field backup/);
+  it("rejects files that are not Wallacea backups", () => {
+    expect(() => parseFieldBackup({ kind: "other" })).toThrow(/Wallacea field backup/);
     expect(() => parseFieldBackup("not-json")).toThrow();
   });
 });

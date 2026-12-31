@@ -27,9 +27,9 @@ describe("ShareArtifactSheet", () => {
         open
         onClose={() => undefined}
         imageUrl="/api/share-card/dossier?name=Naturalist"
-        filename="biotap-dossier.png"
-        shareTitle="BioTap Field Dossier"
-        shareText={"BIOTAP · FIELD DOSSIER\nNaturalist"}
+        filename="wallacea-dossier.png"
+        shareTitle="Wallacea Field Dossier"
+        shareText={"WALLACEA · FIELD DOSSIER\nNaturalist"}
       />,
     );
 
@@ -57,9 +57,9 @@ describe("ShareArtifactSheet", () => {
         open
         onClose={() => undefined}
         imageUrl="/api/share-card/result?mode=daily"
-        filename="biotap-daily.png"
-        shareTitle="BioTap Daily"
-        shareText={"BIOTAP · DAILY #18"}
+        filename="wallacea-daily.png"
+        shareTitle="Wallacea Daily"
+        shareText={"WALLACEA · DAILY #18"}
       />,
     );
 
@@ -68,7 +68,7 @@ describe("ShareArtifactSheet", () => {
     expect(share).toHaveBeenCalledTimes(1);
     const payload = share.mock.calls[0]?.[0];
     expect(payload?.files).toHaveLength(1);
-    expect(payload?.files?.[0]?.name).toBe("biotap-daily.png");
+    expect(payload?.files?.[0]?.name).toBe("wallacea-daily.png");
     expect(payload?.files?.[0]?.type).toBe("image/png");
   });
 });

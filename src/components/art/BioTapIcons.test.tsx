@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
+  BioTapMark,
   DriverIcon,
   FieldGuideDiagram,
   NaturalistRankCrest,
@@ -57,6 +58,14 @@ describe("BioTapIcons", () => {
       expect(container.querySelector("svg")).toBeTruthy();
       unmount();
     }
+  });
+
+  it("renders the Wallacea island-and-line mark", () => {
+    const { container } = render(<BioTapMark title="Wallacea" />);
+    const svg = container.querySelector("svg");
+    expect(svg).toBeTruthy();
+    expect(svg?.querySelectorAll("path").length).toBeGreaterThanOrEqual(3);
+    expect(container.innerHTML).not.toContain("BioTap");
   });
 
   it("renders all 3 Field Guide diagrams", () => {

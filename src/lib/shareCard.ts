@@ -74,7 +74,7 @@ export async function renderShareCardPng(
   const portrait = format === "portrait";
   ctx.fillStyle = "#e6a84c";
   ctx.font = "600 28px 'IBM Plex Sans', sans-serif";
-  ctx.fillText(`BIOTAP DAILY #${summary.puzzleNumber}`, portrait ? 72 : 64, portrait ? 96 : 78);
+  ctx.fillText(`WALLACEA DAILY #${summary.puzzleNumber}`, portrait ? 72 : 64, portrait ? 96 : 78);
 
   ctx.fillStyle = "#f4efe4";
   ctx.font = `600 ${portrait ? 92 : 78}px Fraunces, serif`;
@@ -148,7 +148,7 @@ function roundRect(
   ctx.closePath();
 }
 
-export function downloadShareCard(blob: Blob, filename = "biotap-score-card.png"): void {
+export function downloadShareCard(blob: Blob, filename = "wallacea-score-card.png"): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

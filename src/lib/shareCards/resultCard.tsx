@@ -17,9 +17,9 @@ export function ResultDispatchCard({ card }: { card: ResultShareCard }) {
 }
 
 function modeTitle(card: DailyResultShareCard): string {
-  if (card.mode === "birds") return `BIOTAP · BIRDS #${card.puzzleNumber}`;
-  if (card.mode === "archive") return `BIOTAP · ARCHIVE #${card.puzzleNumber}`;
-  return `BIOTAP · DAILY #${card.puzzleNumber}`;
+  if (card.mode === "birds") return `WALLACEA · BIRDS #${card.puzzleNumber}`;
+  if (card.mode === "archive") return `WALLACEA · ARCHIVE #${card.puzzleNumber}`;
+  return `WALLACEA · DAILY #${card.puzzleNumber}`;
 }
 
 function DailyDispatch({ card }: { card: DailyResultShareCard }) {
@@ -98,7 +98,7 @@ function DailyDispatch({ card }: { card: DailyResultShareCard }) {
         <SummaryCell label="Median Miss" value={formatShareKm(card.medianKm)} />
         <SummaryCell label="Close Rounds" value={`${card.closeRounds} / 5`} />
       </div>
-      <CardFooter host={card.host} stamp="BIOTAP · FIELD ATLAS · Read the planet. Find the life." />
+      <CardFooter host={card.host} stamp="WALLACEA · FIELD ATLAS · Read the planet. Find the life." />
     </CardShell>
   );
 }
@@ -106,7 +106,7 @@ function DailyDispatch({ card }: { card: DailyResultShareCard }) {
 function ConnectionsDispatch({ card }: { card: ConnectionsResultShareCard }) {
   return (
     <CardShell>
-      <HeaderRow kicker={`BIOTAP · CONNECTIONS #${card.puzzleNumber}`} stamp="EXPEDITION DISPATCH" />
+      <HeaderRow kicker={`WALLACEA · CONNECTIONS #${card.puzzleNumber}`} stamp="EXPEDITION DISPATCH" />
       <div style={{ display: "flex", alignItems: "flex-end", marginTop: "28px" }}>
         <div style={{ display: "flex", fontSize: "92px", color: CARD.brassSoft, lineHeight: 0.9 }}>{card.solved}</div>
         <div style={{ display: "flex", fontSize: "32px", color: CARD.muted, marginLeft: "12px", marginBottom: "10px" }}>/ 3</div>
@@ -139,7 +139,7 @@ function ConnectionsDispatch({ card }: { card: ConnectionsResultShareCard }) {
       <div style={{ display: "flex", marginTop: "28px", color: CARD.secondary, fontSize: "18px", fontFamily: "sans-serif" }}>
         Color tiles only · species stay off the card
       </div>
-      <CardFooter host={card.host} stamp="BIOTAP · FIELD ATLAS · Read the planet. Find the life." />
+      <CardFooter host={card.host} stamp="WALLACEA · FIELD ATLAS · Read the planet. Find the life." />
     </CardShell>
   );
 }
@@ -147,7 +147,7 @@ function ConnectionsDispatch({ card }: { card: ConnectionsResultShareCard }) {
 function CousinsDispatch({ card }: { card: CousinsResultShareCard }) {
   return (
     <CardShell>
-      <HeaderRow kicker={`BIOTAP · RELATIVES #${card.puzzleNumber}`} stamp="EXPEDITION DISPATCH" />
+      <HeaderRow kicker={`WALLACEA · RELATIVES #${card.puzzleNumber}`} stamp="EXPEDITION DISPATCH" />
       <div style={{ display: "flex", alignItems: "flex-end", marginTop: "28px" }}>
         <div style={{ display: "flex", fontSize: "92px", color: CARD.brassSoft, lineHeight: 0.9 }}>{card.score}</div>
         <div style={{ display: "flex", fontSize: "32px", color: CARD.muted, marginLeft: "12px", marginBottom: "10px" }}>
@@ -187,7 +187,7 @@ function CousinsDispatch({ card }: { card: CousinsResultShareCard }) {
       <div style={{ display: "flex", marginTop: "40px", color: CARD.secondary, fontSize: "18px", fontFamily: "sans-serif" }}>
         Close family or distant lookalikes · answers stay hidden
       </div>
-      <CardFooter host={card.host} stamp="BIOTAP · FIELD ATLAS · Read the planet. Find the life." />
+      <CardFooter host={card.host} stamp="WALLACEA · FIELD ATLAS · Read the planet. Find the life." />
     </CardShell>
   );
 }
@@ -196,7 +196,7 @@ function TransectDispatch({ card }: { card: TransectResultShareCard }) {
   return (
     <CardShell>
       <HeaderRow
-        kicker={card.practice ? "BIOTAP · TRANSECT PRACTICE" : `BIOTAP · TRANSECT #${card.puzzleNumber}`}
+        kicker={card.practice ? "WALLACEA · TRANSECT PRACTICE" : `WALLACEA · TRANSECT #${card.puzzleNumber}`}
         stamp="EXPEDITION DISPATCH"
       />
       <div style={{ display: "flex", alignItems: "flex-end", marginTop: "28px" }}>
@@ -244,7 +244,7 @@ function TransectDispatch({ card }: { card: TransectResultShareCard }) {
           );
         })}
       </div>
-      <CardFooter host={card.host} stamp="BIOTAP · FIELD ATLAS · Read the planet. Find the life." />
+      <CardFooter host={card.host} stamp="WALLACEA · FIELD ATLAS · Read the planet. Find the life." />
     </CardShell>
   );
 }

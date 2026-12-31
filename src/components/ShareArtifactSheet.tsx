@@ -160,7 +160,7 @@ export function ShareArtifactSheet({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageUrl}
-            alt="Spoiler-free BioTap share card"
+            alt="Spoiler-free Wallacea share card"
             data-testid="share-artifact-preview"
             className={`mx-auto aspect-[4/5] h-auto max-h-[min(52dvh,560px)] w-full object-contain ${previewState === "ready" ? "relative" : "absolute inset-0 opacity-0"}`}
             onLoad={() => setPreview({ url: imageUrl, state: "ready" })}

@@ -1,4 +1,4 @@
-/* BioTap flight-mode service worker. Keep cache names in sync with src/lib/offline/caches.ts */
+/* Wallacea flight-mode service worker. Keep cache names in sync with src/lib/offline/caches.ts */
 importScripts("/sw-range.js");
 const SHELL_CACHE = "biotap-shell-v1";
 const ASSETS_CACHE = "biotap-assets-v1";
@@ -329,7 +329,7 @@ async function networkFirstNavigation(request) {
     }
     const cached = await matchNavigation(cache, request);
     if (cached) return cached;
-    return new Response("BioTap is offline. Reconnect once to refresh the flight pack.", {
+    return new Response("Wallacea is offline. Reconnect once to refresh the flight pack.", {
       status: 503,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });

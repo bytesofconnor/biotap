@@ -12,7 +12,7 @@ export async function generateMetadata({
   const date = params.date && isIsoDate(params.date) ? params.date : todayIso();
   const puzzleNumber = puzzleNumberForDate(date);
   return biotapShareMetadata({
-    title: `BioTap Birds #${puzzleNumber}`,
+    title: `Wallacea Birds #${puzzleNumber}`,
     description: "Play today's five birds by song and specimen on the living globe.",
     path: "/birds",
     imagePath: `/api/og?kind=daily&n=${puzzleNumber}`,

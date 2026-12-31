@@ -162,4 +162,21 @@ test.describe("WCAG 2.1 AA axe-core", () => {
     await skip.press("Enter");
     await expect(page.locator("main#main-content")).toBeFocused();
   });
+
+  test("Home, Play, Profile, and the manifest never render the BioTap working name", async ({ page, request }) => {
+    for (const route of ["/", "/play", "/profile"] as const) {
+      const response = await page.goto(route, { waitUntil: "load" });
+      const initialHtml = await response!.text();
+      expect(initialHtml, `${route} response HTML`).not.toContain("BioTap");
+      const renderedHtml = await page.content();
+      expect(renderedHtml, `${route} rendered HTML`).not.toContain("BioTap");
+      await expect(page.getByRole("link", { name: "Wallacea home" }).first()).toBeVisible();
+    }
+
+    const manifestResponse = await request.get("/manifest.webmanifest");
+    expect(manifestResponse.ok()).toBe(true);
+    const manifestText = await manifestResponse.text();
+    expect(manifestText).not.toContain("BioTap");
+    expect(manifestText).toContain("Wallacea");
+  });
 });

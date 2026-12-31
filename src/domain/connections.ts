@@ -605,7 +605,7 @@ export function formatConnectionsShareText(input: {
       .join(""),
   );
   const origin = (input.origin ?? "https://biotap-zeta.vercel.app").replace(/\/$/, "");
-  return [`BioTap Connections #${input.puzzleNumber} · ${score}`, ...rows, `${origin}/connections`].join("\n");
+  return [`Wallacea Connections #${input.puzzleNumber} · ${score}`, ...rows, `${origin}/connections`].join("\n");
 }
 
 export function connectionsShareEmoji(tier: ConnectionsTier): string {

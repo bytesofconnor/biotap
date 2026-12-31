@@ -14,7 +14,7 @@ export async function generateMetadata({
   const puzzleNumber = puzzleNumberForDate(date);
   const practice = params.mode === "practice";
   return biotapShareMetadata({
-    title: practice ? "BioTap Transect Practice" : `BioTap Transect #${puzzleNumber}`,
+    title: practice ? "Wallacea Transect Practice" : `Wallacea Transect #${puzzleNumber}`,
     description: "Place five species on Earth's vertical slice, from deep ocean to high peaks.",
     path: "/transect",
   });

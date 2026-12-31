@@ -3,7 +3,7 @@ import { PathsHub } from "@/components/paths/PathsHub";
 import { biotapShareMetadata } from "@/lib/og";
 
 export const metadata = biotapShareMetadata({
-  title: "BioTap Learning Paths",
+  title: "Wallacea Learning Paths",
   description: "Easy, Medium, and Hard field trails — free guided practice that never touches your Daily streak.",
   path: "/paths",
 });

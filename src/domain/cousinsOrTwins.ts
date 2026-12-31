@@ -428,7 +428,7 @@ export function formatCousinsShareText(input: {
   const maxScore = input.maxScore ?? COUSINS_DAILY_SIZE;
   const origin = (input.origin ?? "https://biotap-zeta.vercel.app").replace(/\/$/, "");
   return [
-    `BIOTAP · RELATIVES #${input.puzzleNumber}`,
+    `WALLACEA · RELATIVES #${input.puzzleNumber}`,
     `${input.score} / ${maxScore} field calls`,
     cousinsShareEmojiRow(input.guesses),
     "Close family or distant lookalikes",

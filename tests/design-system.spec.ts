@@ -79,7 +79,7 @@ test.describe("Field Atlas design system", () => {
     expect(html).toContain("ds-brand");
     expect(html).not.toContain('<header class="ds-header" style="height:var(--header-h)"></header>');
     await expect(page.getByTestId("header-menu")).toBeVisible();
-    await expect(page.getByRole("link", { name: /BioTap/ }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Wallacea/ }).first()).toBeVisible();
     await expect(page.getByTestId("header-play")).toBeVisible();
   });
 
@@ -159,7 +159,7 @@ test.describe("Field Atlas design system", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     const menu = page.getByTestId("header-menu");
-    const brand = page.getByRole("link", { name: /BioTap/ }).first();
+    const brand = page.getByRole("link", { name: /Wallacea/ }).first();
     const menuBox = await menu.boundingBox();
     const brandBox = await brand.boundingBox();
     expect(menuBox).toBeTruthy();
@@ -168,7 +168,7 @@ test.describe("Field Atlas design system", () => {
     expect(menuBox!.width).toBeGreaterThanOrEqual(44);
     expect(menuBox!.height).toBeGreaterThanOrEqual(44);
     await menu.click();
-    await expect(page.getByRole("dialog", { name: "BioTap" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Wallacea" })).toBeVisible();
     await expect(page.getByTestId("download-for-flight")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(menu).toBeFocused();

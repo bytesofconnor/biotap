@@ -204,7 +204,7 @@ test.describe("Atlas field guide and globe jump", () => {
 
     await pill.click();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(2);
-    await expect(page.getByTestId("top-nav-pills").getByRole("link", { name: "BioTap BioTap" })).toBeVisible();
+    await expect(page.getByTestId("top-nav-pills").getByRole("link", { name: "Wallacea home" })).toBeVisible();
     await expect(page.getByTestId("header-play")).toBeVisible();
     await expect(page.getByTestId("header-menu")).toBeVisible();
     const headerBox = await page.locator("header").first().boundingBox();

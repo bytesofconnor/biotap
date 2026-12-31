@@ -257,7 +257,7 @@ function ArchiveDaySheet({
       <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
         <div className="min-w-0">
           <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
-            BIOTAP #{puzzleNumber}
+            WALLACEA #{puzzleNumber}
           </p>
           <h2 id="archive-day-title" className="font-serif mt-1 text-2xl text-white">
             {formatDisplayDate(date)}

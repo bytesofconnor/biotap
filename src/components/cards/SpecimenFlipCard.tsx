@@ -292,7 +292,7 @@ export function SpecimenFlipCard({
             </div>
           </div>
           <footer className="mt-auto flex items-center justify-between gap-2 px-3.5 py-3">
-            <p className="text-[length:var(--text-2xs)] tracking-[0.12em] text-[var(--ink-muted)]">BIOTAP · FIELD PLATE</p>
+            <p className="text-[length:var(--text-2xs)] tracking-[0.12em] text-[var(--ink-muted)]">WALLACEA · FIELD PLATE</p>
           </footer>
         </article>
 

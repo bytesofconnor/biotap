@@ -18,7 +18,7 @@ export function GlobeFallbackCard({ onReload }: { onReload?: () => void }) {
       <div className="topo-card max-w-md rounded-[var(--radius-card)] p-6">
         <p className="font-serif text-2xl text-[var(--ink-primary)]">{WEBGL_UNAVAILABLE_COPY}</p>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-          BioTap needs WebGL to draw the living globe. Reload after enabling graphics acceleration, or try another browser.
+          Wallacea needs WebGL to draw the living globe. Reload after enabling graphics acceleration, or try another browser.
         </p>
         <button
           type="button"

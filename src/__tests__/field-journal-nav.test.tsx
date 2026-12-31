@@ -67,13 +67,18 @@ describe("unified Field Journal drawer", () => {
     const user = userEvent.setup();
     render(<TopNav />);
     await user.click(screen.getByRole("button", { name: "Open menu" }));
-    const drawer = await screen.findByRole("dialog", { name: "BioTap" });
-    expect(within(drawer).getByText("FIELD EDITION")).toBeInTheDocument();
+    const drawer = await screen.findByRole("dialog", { name: "Wallacea" });
+    expect(within(drawer).queryByText("FIELD EDITION")).not.toBeInTheDocument();
     expect(within(drawer).getByTestId("field-status-strip")).toHaveTextContent("0 day streak");
     expect(within(drawer).getByTestId("field-status-strip")).toHaveTextContent("Trail Scribe");
     expect(within(drawer).getByText(`0/${SPECIES_CATALOG.length} discovered · Start today's 5`)).toBeInTheDocument();
     expect(within(drawer).getByRole("link", { name: /Daily 5/ })).toHaveAttribute("href", "/play/daily");
     expect(within(drawer).getByRole("link", { name: /Birds/ })).toHaveAttribute("href", "/birds");
+    const relativesIcon = within(drawer).getByRole("link", { name: /Relatives/ }).querySelector("svg")?.innerHTML;
+    const practiceIcon = within(drawer).getByRole("link", { name: /Practice/ }).querySelector("svg")?.innerHTML;
+    expect(relativesIcon).toBeTruthy();
+    expect(practiceIcon).toBeTruthy();
+    expect(relativesIcon).not.toBe(practiceIcon);
     expect(within(drawer).getByRole("link", { name: /Rankings/ })).toHaveAttribute("href", "/rankings");
     expect(within(drawer).queryByRole("button", { name: "Field Guide" })).not.toBeInTheDocument();
     expect(within(drawer).queryByRole("button", { name: "Close menu" })).not.toBeInTheDocument();
@@ -124,7 +129,7 @@ describe("unified Field Journal drawer", () => {
     const atlas = await screen.findByRole("link", { name: /Field Atlas/ });
     expect(atlas).toHaveAttribute("aria-current", "page");
     expect(atlas).toHaveTextContent("HERE");
-    expect(within(screen.getByRole("dialog", { name: "BioTap" })).getByRole("link", { name: /Daily 5/ })).not.toHaveAttribute(
+    expect(within(screen.getByRole("dialog", { name: "Wallacea" })).getByRole("link", { name: /Daily 5/ })).not.toHaveAttribute(
       "aria-current",
     );
   });
@@ -137,13 +142,15 @@ describe("unified Field Journal drawer", () => {
     expect(screen.getByRole("button", { name: "Field Guide" })).toBeInTheDocument();
   });
 
-  it("gives each BioTapMark unique SVG gradient ids when the drawer is open", async () => {
+  it("keeps the Wallacea mark in the header and starts the drawer on the status card", async () => {
     const user = userEvent.setup();
     render(<TopNav />);
     await user.click(screen.getByRole("button", { name: "Open menu" }));
-    await screen.findByRole("dialog", { name: "BioTap" });
-    const ids = [...document.querySelectorAll("linearGradient, radialGradient")].map((node) => node.id);
-    expect(ids.length).toBeGreaterThan(3);
+    const drawer = await screen.findByRole("dialog", { name: "Wallacea" });
+    expect(document.querySelectorAll("svg").length).toBeGreaterThan(1);
+    expect(within(drawer).getByTestId("field-status-strip")).toBeInTheDocument();
+    expect(within(drawer).queryByText("FIELD EDITION")).not.toBeInTheDocument();
+    const ids = [...document.querySelectorAll("[id]")].map((node) => node.id).filter(Boolean);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -152,7 +159,7 @@ describe("unified Field Journal drawer", () => {
     render(<TopNav />);
     const menu = screen.getByRole("button", { name: "Open menu" });
     await user.click(menu);
-    expect(await screen.findByRole("dialog", { name: "BioTap" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Wallacea" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(document.getElementById("mobile-primary-nav")).toBeNull();
     expect(menu).toHaveFocus();

@@ -114,6 +114,13 @@ test.describe("Wave 20 profile, header, and atlas UX", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     const play = page.getByTestId("header-play");
+    await expect(play).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = await play.boundingBox();
+        return Boolean(box && box.width >= 44 && box.height >= 44);
+      })
+      .toBe(true);
     const playBox = await play.boundingBox();
     expect(playBox).toBeTruthy();
     expect(playBox!.height).toBeGreaterThanOrEqual(44);

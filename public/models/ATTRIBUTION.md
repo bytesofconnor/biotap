@@ -1,6 +1,6 @@
 # 3D Specimen Model Attribution
 
-Most BioTap specimen GLBs under `/public/models/` are **CC0 1.0 Universal** (Public Domain Dedication). The Whale Shark model and the Wave 24–25 TRELLIS.2 models are **not** CC0 1.0; see the separate non-CC0 section below.
+Most Wallacea specimen GLBs under `/public/models/` are **CC0 1.0 Universal** (Public Domain Dedication). The Whale Shark model and the Wave 24–25 TRELLIS.2 models are **not** CC0 1.0; see the separate non-CC0 section below.
 
 ## Wave 22 — Grab3D CC0 batch (14 models)
 

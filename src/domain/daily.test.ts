@@ -197,7 +197,7 @@ describe("share card", () => {
     expect(card.grid).toBe("🟩🟨🟧⬛🟩");
     expect(card.text).toBe(
       [
-        "BIOTAP · DAILY #356",
+        "WALLACEA · DAILY #356",
         "582 / 1,000",
         "🟢 0.0 km  🟡 400 km  🟠 900 km",
         "🟠 2,000 km  🟢 0.0 km",

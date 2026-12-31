@@ -168,8 +168,8 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         imageUrl={shareImageUrl}
-        filename={`biotap-cousins-${puzzleNumber}.png`}
-        shareTitle={`BioTap Relatives or Lookalikes #${puzzleNumber}`}
+        filename={`wallacea-cousins-${puzzleNumber}.png`}
+        shareTitle={`Wallacea Relatives or Lookalikes #${puzzleNumber}`}
         shareText={shareText}
         heading="Share Relatives dispatch"
       />

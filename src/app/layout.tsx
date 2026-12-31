@@ -25,15 +25,15 @@ const plex = IBM_Plex_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  applicationName: "BioTap",
+  applicationName: "Wallacea",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "BioTap" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Wallacea" },
   icons: {
-    icon: "/biotap-mark.svg",
+    icon: "/wallacea-mark.svg",
     apple: "/icons/apple-touch-icon.png",
   },
   ...biotapShareMetadata({
-    title: "BioTap · Daily Natural Science",
+    title: "Wallacea · Daily Natural Science",
     description: "A daily 3D globe game that trains field-naturalist intuition: where life lives, and why.",
     path: "/",
   }),

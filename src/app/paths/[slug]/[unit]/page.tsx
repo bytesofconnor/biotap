@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props) {
   const unitDef = path ? getUnit(path, unit) : undefined;
   if (!path || !unitDef) {
     return biotapShareMetadata({
-      title: "Lesson not found · BioTap",
+      title: "Lesson not found · Wallacea",
       description: "That path lesson does not exist.",
       path: "/paths",
     });

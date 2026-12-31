@@ -8,7 +8,7 @@ export async function shareChallengeLink(token: string): Promise<"shared" | "cop
   const mobile = typeof window !== "undefined" && window.innerWidth < 768;
   if (mobile && typeof navigator.share === "function") {
     try {
-      await navigator.share({ title: "BioTap Challenge", text: "Beat my BioTap score", url });
+      await navigator.share({ title: "Wallacea Challenge", text: "Beat my Wallacea score", url });
       return "shared";
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return "aborted";

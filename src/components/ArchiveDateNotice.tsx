@@ -9,7 +9,7 @@ const COPY: Record<DailyDateIssue, { title: string; body: string }> = {
     body: "Use a calendar day in YYYY-MM-DD form, or jump back to today's puzzle.",
   },
   "before-start": {
-    title: "That day is before the BioTap archive",
+    title: "That day is before the Wallacea archive",
     body: "The free Daily 5 archive starts on September 1, 2026. Earlier dates are not playable.",
   },
   future: {

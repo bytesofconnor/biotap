@@ -444,6 +444,15 @@ body {
   box-shadow: var(--elev-card);
 }
 
+.field-journal-drawer.topo-card {
+  /* Edge-docked chrome: square to the viewport, outline only on the inner edge. */
+  border-radius: 0;
+  border-top: 0;
+  border-right: 1px solid var(--border-default);
+  border-bottom: 0;
+  border-left: 0;
+}
+
 .maplibregl-ctrl-attrib,
 .maplibregl-ctrl-logo {
   display: none !important;

@@ -28,6 +28,13 @@ async function assertNoHorizontalOverflow(page: Page) {
 }
 
 async function boxOf(page: Page, locator: ReturnType<Page["getByTestId"]>) {
+  await expect(locator).toBeVisible();
+  await expect
+    .poll(async () => {
+      const next = await locator.boundingBox();
+      return Boolean(next && next.width > 0 && next.height > 0);
+    })
+    .toBe(true);
   const box = await locator.boundingBox();
   expect(box).toBeTruthy();
   return box!;
@@ -42,27 +49,25 @@ test.describe("QA UI/UX regressions", () => {
       await seedFresh(page);
       await page.setViewportSize(viewport);
       await page.goto("/");
+      await expect(page.getByTestId("header-play")).toBeVisible();
       const play = await boxOf(page, page.getByTestId("header-play"));
       expect(play.height).toBeGreaterThanOrEqual(44);
       expect(play.width).toBeGreaterThanOrEqual(44);
 
-      const roundLabels = page.locator("text=/^ROUND [1-5]$/");
-      await expect(roundLabels).toHaveCount(5);
-      for (const label of await roundLabels.all()) {
-        const clip = await label.evaluate((el) => ({
-          text: (el.textContent || "").trim(),
-          overflow: el.scrollWidth > el.clientWidth + 1,
-        }));
-        expect(clip.overflow, `${clip.text} clipped at ${viewport.width}px`).toBeFalsy();
-      }
+      await expect(page.getByTestId("home-guest-progress")).toBeVisible();
+      const dailyCta = page.getByRole("link", { name: /Play Today's 5/ });
+      await expect(dailyCta).toBeVisible();
+      const dailyBox = await dailyCta.boundingBox();
+      expect(dailyBox).toBeTruthy();
+      expect(dailyBox!.height).toBeGreaterThanOrEqual(44);
 
       await page.getByTestId("header-menu").click();
-      const drawer = page.getByRole("dialog", { name: "BioTap" });
+      const drawer = page.getByRole("dialog", { name: "Wallacea" });
       await expect(drawer).toBeVisible();
       await expect(drawer.getByRole("link", { name: /Rankings/ })).toBeVisible();
       await expect(drawer.getByRole("button", { name: "Close menu" })).toHaveCount(0);
       await page.keyboard.press("Escape");
-      await expect(page.getByRole("dialog", { name: "BioTap" })).toHaveCount(0);
+      await expect(page.getByRole("dialog", { name: "Wallacea" })).toHaveCount(0);
       await assertNoHorizontalOverflow(page);
     });
   }

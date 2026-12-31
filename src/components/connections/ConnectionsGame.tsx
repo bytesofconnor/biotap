@@ -526,8 +526,8 @@ export function ConnectionsGame() {
               open={shareOpen}
               onClose={() => setShareOpen(false)}
               imageUrl={connectionsShareImage}
-              filename={`biotap-connections-${puzzleNumber}.png`}
-              shareTitle={`BioTap Connections #${puzzleNumber}`}
+              filename={`wallacea-connections-${puzzleNumber}.png`}
+              shareTitle={`Wallacea Connections #${puzzleNumber}`}
               shareText={connectionsShareText}
               heading="Share BioConnections dispatch"
             />

@@ -3,7 +3,7 @@ import { ConnectionsGame } from "@/components/connections/ConnectionsGame";
 import { biotapShareMetadata } from "@/lib/og";
 
 export const metadata = biotapShareMetadata({
-  title: "BioConnections · BioTap",
+  title: "BioConnections · Wallacea",
   description: "A daily 3×3 nature puzzle. Group nine species by habitat, lifestyle, and evolutionary twists.",
   path: "/connections",
 });
