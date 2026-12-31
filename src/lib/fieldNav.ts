@@ -43,6 +43,6 @@ export function discoveredCopy(discovered: number, total: number): string {
 }
 
 export function atlasSubtitle(discovered: number, total: number): string {
-  if (discovered <= 0) return "Start today's 5";
+  if (discovered <= 0) return "Ranges, realms, and life list";
   return `${discovered}/${total} discovered`;
 }
