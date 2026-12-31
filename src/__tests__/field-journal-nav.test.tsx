@@ -50,7 +50,8 @@ describe("field nav helpers", () => {
 
   it("uses honest empty discovery copy from the live catalog size", () => {
     expect(discoveredCopy(0, SPECIES_CATALOG.length)).toBe(`0/${SPECIES_CATALOG.length} discovered · Start today's 5`);
-    expect(atlasSubtitle(0, SPECIES_CATALOG.length)).toBe("Start today's 5");
+    expect(atlasSubtitle(0, SPECIES_CATALOG.length)).toBe("Ranges, realms, and life list");
+    expect(atlasSubtitle(0, SPECIES_CATALOG.length)).not.toBe("Start today's 5");
     expect(discoveredCopy(12, SPECIES_CATALOG.length)).toBe(`12/${SPECIES_CATALOG.length} discovered`);
   });
 });
@@ -72,6 +73,7 @@ describe("unified Field Journal drawer", () => {
     expect(within(drawer).getByTestId("field-status-strip")).toHaveTextContent("0 day streak");
     expect(within(drawer).getByTestId("field-status-strip")).toHaveTextContent("Trail Scribe");
     expect(within(drawer).getByText(`0/${SPECIES_CATALOG.length} discovered · Start today's 5`)).toBeInTheDocument();
+    expect(within(drawer).getByRole("link", { name: /Field Atlas/ })).toHaveTextContent("Ranges, realms, and life list");
     expect(within(drawer).getByRole("link", { name: /Daily 5/ })).toHaveAttribute("href", "/play/daily");
     expect(within(drawer).getByRole("link", { name: /Birds/ })).toHaveAttribute("href", "/birds");
     const relativesIcon = within(drawer).getByRole("link", { name: /Relatives/ }).querySelector("svg")?.innerHTML;

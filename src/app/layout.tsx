@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Wallacea" },
   icons: {
-    icon: "/wallacea-mark.svg",
+    icon: "/favicon.svg",
     apple: "/icons/apple-touch-icon.png",
   },
   ...biotapShareMetadata({
