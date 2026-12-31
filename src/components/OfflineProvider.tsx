@@ -7,12 +7,25 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
   const offline = useSyncExternalStore(subscribeOnline, readOfflineSnapshot, readOnlineServerSnapshot);
 
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      void navigator.serviceWorker
-        .register("/sw.js", { scope: "/", updateViaCache: "none" })
-        .then((registration) => registration.update())
-        .catch(() => undefined);
-    }
+    if (!("serviceWorker" in navigator)) return;
+
+    const activateWaitingWorker = (registration: ServiceWorkerRegistration) => {
+      registration.waiting?.postMessage("SKIP_WAITING");
+    };
+
+    void navigator.serviceWorker
+      .register("/sw.js", { scope: "/", updateViaCache: "none" })
+      .then((registration) => {
+        activateWaitingWorker(registration);
+        registration.addEventListener("updatefound", () => {
+          const installing = registration.installing;
+          installing?.addEventListener("statechange", () => {
+            if (installing.state === "installed") activateWaitingWorker(registration);
+          });
+        });
+        return registration.update().then(() => activateWaitingWorker(registration));
+      })
+      .catch(() => undefined);
   }, []);
 
   return (

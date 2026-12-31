@@ -32,10 +32,12 @@ const TILE_HOSTS = ["arcgisonline.com", "tiles.maps.eox.at"];
 const MAX_OFFLINE_ZOOM = 4;
 
 self.addEventListener("install", (event) => {
+  // Activate immediately so a previous worker cannot keep intercepting the
+  // Google OAuth callback while this version is still precaching.
   event.waitUntil(
     (async () => {
-      await precache();
       await self.skipWaiting();
+      await precache();
     })(),
   );
 });
@@ -226,7 +228,7 @@ async function cacheHtmlAssets(response) {
 async function putIfOk(cache, url) {
   const hit = await cache.match(url, MATCH_OPTS);
   if (hit) return;
-  const response = await fetch(url, { credentials: "same-origin", redirect: "follow" });
+  const response = await fetchWithTimeout(url, 8000, { credentials: "same-origin", redirect: "follow" });
   if (!cacheable(response)) return;
   await cache.put(url, response);
 }
@@ -274,14 +276,30 @@ function navigationRedirect(response, url) {
   return null;
 }
 
+function navigationFetchInit(request) {
+  const headers = new Headers();
+  const accept = request.headers.get("Accept");
+  headers.set("Accept", accept || "text/html");
+  return { credentials: "same-origin", redirect: "follow", headers };
+}
+
+async function fetchNavigation(request, timeoutMs) {
+  // Navigate requests are redirect:"manual". fetch(request) then returns an
+  // opaque redirect (status 0) and hides the OAuth 307 plus Set-Cookie.
+  // Fetching the URL with redirect:"follow" keeps the callback exchange visible
+  // so we can hand the browser a real redirect instead of the guest shell.
+  return fetchWithTimeout(request.url, timeoutMs, navigationFetchInit(request));
+}
+
 async function networkFirstNavigation(request) {
   const cache = await caches.open(SHELL_CACHE);
   const url = new URL(request.url);
   if (isAuthCallbackRequest(url)) {
-    return fetch(request);
+    const response = await fetchNavigation(request, 8000);
+    return navigationRedirect(response, url) ?? response;
   }
   try {
-    const response = await fetchWithTimeout(request, 2500);
+    const response = await fetchNavigation(request, 2500);
     const redirected = navigationRedirect(response, url);
     if (redirected) return redirected;
     if (cacheable(response)) {
@@ -509,8 +527,8 @@ async function networkOnlyApi(request) {
   }
 }
 
-function fetchWithTimeout(request, timeoutMs) {
+function fetchWithTimeout(request, timeoutMs, init) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
+  return fetch(request, { ...(init || {}), signal: controller.signal }).finally(() => clearTimeout(timer));
 }
