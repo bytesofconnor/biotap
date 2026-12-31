@@ -15,11 +15,13 @@ export function SpecimenCutoutPlate({ src, alt, speciesId, className }: Props) {
   const safeSrc = safeImageSrc(src);
 
   if (failed || !safeSrc) {
+    const decorative = alt.trim().length === 0;
     return (
       <div
         className={`flex h-full w-full items-center justify-center bg-[#0b1210] px-3 text-center text-sm text-[var(--ink-secondary)] ${className ?? ""}`}
-        role="img"
-        aria-label={alt}
+        role={decorative ? undefined : "img"}
+        aria-label={decorative ? undefined : alt}
+        aria-hidden={decorative ? true : undefined}
       >
         Field plate unavailable
       </div>

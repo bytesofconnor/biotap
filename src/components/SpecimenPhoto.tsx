@@ -18,11 +18,13 @@ type Props = {
 };
 
 function PhotoUnavailable({ alt, className }: { alt: string; className?: string }) {
+  const decorative = alt.trim().length === 0;
   return (
     <div
       className={`flex items-center justify-center bg-[#0c1412] px-3 text-center text-sm text-[#c5d2cb] ${className ?? ""}`}
-      role="img"
-      aria-label={alt}
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : alt}
+      aria-hidden={decorative ? true : undefined}
     >
       Photo unavailable
     </div>
@@ -110,7 +112,7 @@ function SpecimenPhotoInner({ speciesId, src, alt, variant, className }: Props) 
           data-photo-species={speciesId}
           onLoad={() => setLoaded(true)}
           onError={onError}
-          loading="eager"
+          loading="lazy"
           referrerPolicy="no-referrer"
         />
       </span>
