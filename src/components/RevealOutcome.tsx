@@ -24,7 +24,7 @@ export function RevealOutcome({ percent, points, reveal, hook, compact = false, 
     <div
       data-testid="reveal-outcome"
       data-reveal-tier={reveal.tier}
-      className={`reveal-outcome min-w-0 max-w-full ${reveal.accentClass}`}
+      className={`reveal-outcome reveal-outcome-panel min-w-0 max-w-full ${reveal.accentClass}`}
     >
       <div className="flex flex-wrap items-center gap-2">
         <span

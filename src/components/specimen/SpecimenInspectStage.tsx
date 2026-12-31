@@ -7,7 +7,10 @@ import { SpecimenViewToggle } from "@/components/specimen/SpecimenViewToggle";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import type { Species } from "@/domain/types";
 import {
+  defaultSpecimenView,
   specimenCutoutUrl,
+  specimenPhotoCreditLine,
+  specimenTogglePrimary,
   type SpecimenStageView,
 } from "@/lib/specimenMedia";
 
@@ -23,7 +26,7 @@ type Props = {
 export function SpecimenInspectStage({ species, className, stageClassName, photoSrc, allow3d = true, onInspect3d }: Props) {
   const modelUrl = allow3d ? species.media.model3dUrl : undefined;
   const cutoutUrl = specimenCutoutUrl(species);
-  const fallbackView: SpecimenStageView = modelUrl ? "3d" : cutoutUrl ? "plate" : "photo";
+  const fallbackView: SpecimenStageView = modelUrl ? "3d" : defaultSpecimenView(species);
   const [view, setView] = useState<SpecimenStageView>(fallbackView);
   const [viewSpeciesId, setViewSpeciesId] = useState(species.id);
   if (viewSpeciesId !== species.id) {
@@ -31,7 +34,7 @@ export function SpecimenInspectStage({ species, className, stageClassName, photo
     setView(fallbackView);
   }
 
-  const togglePrimary = modelUrl ? "3d" : cutoutUrl ? "plate" : null;
+  const togglePrimary = modelUrl ? "3d" : specimenTogglePrimary(species);
   const photo = photoSrc || species.media.photoUrl;
 
   return (
@@ -66,6 +69,12 @@ export function SpecimenInspectStage({ species, className, stageClassName, photo
       {togglePrimary ? (
         <SpecimenViewToggle primary={togglePrimary} view={view} onView={setView} wide />
       ) : null}
+      <p
+        data-testid="specimen-photo-credit"
+        className="mt-2 text-center text-[11px] leading-snug tracking-[0.02em] text-[var(--ink-muted)]"
+      >
+        {specimenPhotoCreditLine(species)}
+      </p>
     </div>
   );
 }

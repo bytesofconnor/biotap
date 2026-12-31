@@ -24,7 +24,7 @@ describe("transect specimen media priority", () => {
     expect(monk.media.model3dUrl).toBeUndefined();
     expect(transectCutoutUrl(monk)).toBe("/cutouts/hawaiian-monk-seal.webp");
     expect(defaultTransectView(monk)).toBe("plate");
-    expect(transectTogglePrimary(monk)).toBe("plate");
+    expect(transectTogglePrimary(monk)).toBeNull();
     const plated = withCutout(monk, "/cutouts/hawaiian-monk-seal.webp");
     expect(transectCutoutUrl(plated)).toBe("/cutouts/hawaiian-monk-seal.webp");
   });

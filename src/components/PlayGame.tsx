@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePlayerStore } from "@/lib/player-store";
 import { AcousticBadge } from "@/components/AcousticBadge";
 import { ChallengeError } from "@/components/ChallengeError";
@@ -530,6 +530,14 @@ function PlayGameReady(props: Props) {
   );
   const sheetHeightRef = useRef(158);
   const [sheetHeight, setSheetHeight] = useState(158);
+  const sheetNodeRef = useRef<HTMLDivElement | null>(null);
+  const [contentPeekHeight, setContentPeekHeight] = useState<number | null>(null);
+  const contentPeekRef = useRef<number | null>(null);
+  const [peekOverflow, setPeekOverflow] = useState(false);
+  const peekDetentHeight = useCallback(
+    (viewport = viewportHeight) => contentPeekRef.current ?? sheetDetentHeights(viewport).peek,
+    [viewportHeight],
+  );
   const [sheetDragging, setSheetDragging] = useState(false);
   /** Mobile dock clearance under mini/peek sheets (px). */
   const MOBILE_DOCK_CLEARANCE = 72;
@@ -579,14 +587,18 @@ function PlayGameReady(props: Props) {
   }, [date, livePeerKey, mode, revealed, roundIndex]);
 
   const cycleForcesRef = useRef<() => void>(() => {});
-  const sheetDetents = sheetDetentHeights(viewportHeight);
+  const baseSheetDetents = sheetDetentHeights(viewportHeight);
+  const sheetDetents = {
+    peek: contentPeekHeight ?? baseSheetDetents.peek,
+    expanded: baseSheetDetents.expanded,
+  };
   const applySheet = (event: Parameters<typeof reduceSheet>[1]) => {
     const next = reduceSheet(sheetRef.current, event);
     sheetRef.current = next;
     setSheet(next);
     if (isSheetDetent(next.state)) {
       lastSheetRef.current = next.state;
-      const nextHeight = sheetDetentHeights(viewportHeight)[next.state];
+      const nextHeight = next.state === "peek" ? peekDetentHeight() : sheetDetentHeights(viewportHeight).expanded;
       sheetHeightRef.current = nextHeight;
       setSheetHeight(nextHeight);
     }
@@ -627,7 +639,8 @@ function PlayGameReady(props: Props) {
       const nextHeight = Math.round(window.visualViewport?.height ?? window.innerHeight);
       setViewportHeight(nextHeight);
       if (isSheetDetent(sheetRef.current.state)) {
-        const snapped = sheetDetentHeights(nextHeight)[sheetRef.current.state];
+        const snapped =
+          sheetRef.current.state === "peek" ? peekDetentHeight(nextHeight) : sheetDetentHeights(nextHeight).expanded;
         sheetHeightRef.current = snapped;
         setSheetHeight(snapped);
       }
@@ -639,7 +652,7 @@ function PlayGameReady(props: Props) {
       window.removeEventListener("resize", sync);
       window.visualViewport?.removeEventListener("resize", sync);
     };
-  }, []);
+  }, [peekDetentHeight]);
 
   useEffect(() => {
     if (finished || tutorialActive || tutorialPhase === "offer") return;
@@ -803,9 +816,8 @@ function PlayGameReady(props: Props) {
           setSheet(next);
           if (isSheetDetent(next.state)) {
             lastSheetRef.current = next.state;
-            const nextHeight = sheetDetentHeights(
-              Math.round(window.visualViewport?.height ?? window.innerHeight),
-            )[next.state];
+            const liveViewport = Math.round(window.visualViewport?.height ?? window.innerHeight);
+            const nextHeight = next.state === "peek" ? peekDetentHeight(liveViewport) : sheetDetentHeights(liveViewport).expanded;
             sheetHeightRef.current = nextHeight;
             setSheetHeight(nextHeight);
           }
@@ -828,7 +840,7 @@ function PlayGameReady(props: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, finished, mode, lightbox, specimenSheet, noteOpen, guideOpen, settingsOpen, hintsOpen, listenFirst, isMobile, latLines, earthForcesPref, forcesFocus, species, beat2Open]);
+  }, [revealed, finished, mode, lightbox, specimenSheet, noteOpen, guideOpen, settingsOpen, hintsOpen, listenFirst, isMobile, latLines, earthForcesPref, forcesFocus, species, beat2Open, peekDetentHeight]);
 
   useEffect(() => {
     return () => {
@@ -869,7 +881,8 @@ function PlayGameReady(props: Props) {
     setSheet(nextSheet);
     if (isSheetDetent(nextSheet.state)) {
       lastSheetRef.current = nextSheet.state;
-      const nextHeight = sheetDetentHeights(viewportHeight)[nextSheet.state];
+      const nextHeight =
+        nextSheet.state === "peek" ? peekDetentHeight() : sheetDetentHeights(viewportHeight).expanded;
       sheetHeightRef.current = nextHeight;
       setSheetHeight(nextHeight);
     }
@@ -1118,10 +1131,48 @@ function PlayGameReady(props: Props) {
           : 0;
   const attribBottom =
     isMobile && revealed && !finished && beat2Open
-      ? whyHereGlobePad + 6
+      ? Math.max(whyHerePad, 12) + 10
       : isMobile && revealed && !finished && settledSheetDetent === "peek"
-        ? sheetDetents.peek + MOBILE_DOCK_CLEARANCE + 18
+        ? sheetHeight + 18
         : null;
+
+  useLayoutEffect(() => {
+    if (!sheetPeek) return;
+    const sheet = sheetNodeRef.current;
+    if (!sheet) return;
+    const handle = sheet.querySelector<HTMLElement>("[data-sheet-handle]");
+    const scroll = sheet.querySelector<HTMLElement>("[data-testid='field-note-peek-scroll']");
+    const footer = sheet.querySelector<HTMLElement>("[data-testid='field-note-peek-footer']");
+    if (!handle || !scroll || !footer) return;
+
+    const measure = () => {
+      const styles = getComputedStyle(sheet);
+      const padY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+      const body = scroll.querySelector<HTMLElement>("[data-testid='reveal-outcome']");
+      const bodyHeight = Math.ceil(body?.getBoundingClientRect().height ?? scroll.scrollHeight);
+      const natural = Math.ceil(handle.offsetHeight + bodyHeight + footer.offsetHeight + padY + 8);
+      const maxPeek = Math.round(
+        Math.min(viewportHeight * 0.58, viewportHeight - 56 - MOBILE_DOCK_CLEARANCE - 12),
+      );
+      const nextPeek = Math.max(220, Math.min(natural, maxPeek));
+      contentPeekRef.current = nextPeek;
+      setContentPeekHeight((current) => (current === nextPeek ? current : nextPeek));
+      if (sheetRef.current.state === "peek" && Math.abs(sheetHeightRef.current - nextPeek) >= 1) {
+        sheetHeightRef.current = nextPeek;
+        setSheetHeight(nextPeek);
+      }
+      setPeekOverflow(bodyHeight > scroll.clientHeight + 1 || natural > maxPeek);
+    };
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(sheet);
+    observer.observe(scroll);
+    observer.observe(handle);
+    observer.observe(footer);
+    const body = scroll.querySelector<HTMLElement>("[data-testid='reveal-outcome']");
+    if (body) observer.observe(body);
+    return () => observer.disconnect();
+  }, [sheetPeek, currentGuess, communityCopy, viewportHeight, viewportWidth, species?.id]);
 
   const onSheetPointerDown = (
     zone: "handle" | "peek" | "body",
@@ -1360,9 +1411,14 @@ function PlayGameReady(props: Props) {
           {promptName}
         </span>
         {!reviewingComplete && (
-          <span className="hidden shrink-0 items-center gap-0.5 text-[length:var(--text-2xs)] text-[var(--accent-brass)] min-[400px]:inline-flex">
-            Card
-            <span aria-hidden>‹</span>
+          <span
+            data-testid="mobile-species-card-affordance"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] text-[var(--accent-brass)]"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none">
+              <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </span>
         )}
       </button>
@@ -1990,9 +2046,10 @@ function PlayGameReady(props: Props) {
       {isMobile && revealed && !finished && currentGuess && reveal && !beat2Open && (
         <div
           id="field-note-panel"
+          ref={sheetNodeRef}
           data-testid="field-note-sheet"
           data-sheet-detent={liveSheetDetent}
-          className={`field-note-sheet fixed z-40 flex flex-col border border-white/12 bg-[var(--surface-card)] p-3 shadow-[0_-18px_50px_rgba(0,0,0,0.45)] pointer-events-auto ${
+          className={`field-note-sheet fixed z-40 flex flex-col border border-white/12 bg-[var(--surface-card)] shadow-[0_-18px_50px_rgba(0,0,0,0.45)] pointer-events-auto ${
             sheetDragging ? "is-dragging" : "is-open"
           }`}
           style={
@@ -2007,6 +2064,7 @@ function PlayGameReady(props: Props) {
           aria-hidden={!revealed}
         >
           <div
+            data-sheet-handle=""
             className="flex shrink-0 cursor-grab flex-col items-center justify-center touch-none"
             style={{ touchAction: "none" }}
             onPointerDown={(event) => onSheetPointerDown(sheetPeek ? "peek" : "handle", event)}
@@ -2038,10 +2096,11 @@ function PlayGameReady(props: Props) {
           </div>
 
           {sheetPeek ? (
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-1">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
               <div
                 data-testid="field-note-peek-scroll"
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2"
+                data-overflow={peekOverflow ? "true" : "false"}
+                className="field-note-peek-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3"
               >
                 <RevealOutcome
                   compact
@@ -2054,7 +2113,7 @@ function PlayGameReady(props: Props) {
               </div>
               <div
                 data-testid="field-note-peek-footer"
-                className="relative z-[1] shrink-0 bg-[var(--surface-card)] pt-2 pb-1"
+                className="relative z-[1] mt-3 shrink-0 bg-[var(--surface-card)] pt-1 pb-1"
               >
                 <button
                   type="button"
@@ -2071,7 +2130,7 @@ function PlayGameReady(props: Props) {
             </div>
           ) : (
             <>
-              <div className="flex shrink-0 items-center justify-between gap-3 px-1 pb-2">
+              <div className="flex shrink-0 items-center justify-between gap-3 pb-2">
                 <p id="mobile-field-note-title" className="font-serif text-xl text-white">
                   Field Note
                 </p>
@@ -2084,7 +2143,7 @@ function PlayGameReady(props: Props) {
                 tabIndex={0}
                 role="region"
                 aria-label="Field note"
-                className="field-note-sheet-scroll min-h-0 flex-1 overflow-y-auto px-1 pb-5 text-left text-sm text-[var(--ink-secondary)]"
+                className="field-note-sheet-scroll min-h-0 flex-1 overflow-y-auto pb-6 text-left text-sm text-[var(--ink-secondary)]"
                 onPointerDown={(event) => event.stopPropagation()}
                 onWheel={(event) => event.stopPropagation()}
                 onTouchMove={(event) => event.stopPropagation()}
@@ -2114,7 +2173,7 @@ function PlayGameReady(props: Props) {
                   omitDriver={forcesOnReveal}
                 />
               </div>
-              <div className="relative z-[1] flex shrink-0 gap-2 border-t border-white/15 bg-[var(--surface-card)] px-1 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+              <div className="relative z-[1] mt-3 flex shrink-0 gap-2 border-t border-white/15 bg-[var(--surface-card)] pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
                 <button
                   type="button"
                   onClick={nextRound}
@@ -2179,37 +2238,45 @@ function PlayGameReady(props: Props) {
         open={lightbox}
         onClose={() => setLightbox(false)}
         labelledBy="photo-lightbox-title"
-        className="relative z-10 flex max-h-[100dvh] w-full max-w-5xl flex-col items-center"
+        overlayClassName="bg-[rgba(7,13,11,0.96)]"
+        className="relative z-10 flex max-h-[min(100dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] w-full max-w-5xl flex-col items-stretch"
       >
-          <figure className="flex max-h-[100dvh] w-full max-w-5xl flex-col items-center">
-            <h2 id="photo-lightbox-title" className="sr-only">{species.commonName} specimen</h2>
+          <figure className="flex max-h-[min(100dvh-1.5rem,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.5rem))] w-full max-w-5xl flex-col items-center overflow-hidden rounded-2xl border border-[var(--border-control)] bg-[#070d0b] px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
+            <div className="mb-2 flex w-full items-center justify-between gap-3">
+              <h2 id="photo-lightbox-title" className="min-w-0 truncate font-serif text-lg text-[var(--ink-primary)]">
+                {species.commonName}
+              </h2>
+              <button
+                type="button"
+                data-testid="play-lightbox-close"
+                aria-label="Close"
+                onClick={() => setLightbox(false)}
+                className="play-lightbox-close btn-icon h-11 w-11 shrink-0 cursor-pointer rounded-full text-xl leading-none"
+              >
+                ×
+              </button>
+            </div>
             {species.media.model3dUrl || species.media.cutoutUrl ? (
               <SpecimenInspectStage
                 species={species}
                 className="w-full max-w-3xl"
-                stageClassName="h-[min(82dvh,36rem)] overflow-hidden rounded-2xl"
+                stageClassName="h-[min(68dvh,32rem)] overflow-hidden rounded-2xl"
                 allow3d={settings.specimens3d !== false && specimenVisualsVisible}
                 onInspect3d={() => setLightbox(false)}
               />
             ) : (
+            <>
             <SpecimenImage
               src={species.media.photoUrl}
               alt={species.commonName}
-              className="max-h-[82dvh] w-full rounded-2xl object-contain"
+              className="max-h-[68dvh] w-full rounded-2xl object-contain"
             />
-            )}
             <figcaption className="mt-3 max-w-2xl text-center text-xs tracking-[0.04em] text-[var(--ink-secondary)]">
               {species.commonName} · {species.media.photoCredit}
               {species.media.photoLicense ? ` · ${species.media.photoLicense}` : ""}
             </figcaption>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={() => setLightbox(false)}
-              className="btn-ghost mt-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-4 text-sm"
-            >
-              Close
-            </button>
+            </>
+            )}
           </figure>
       </AccessibleDialog>
 

@@ -78,6 +78,40 @@ export function clampLatitudeLabelOffsetX(input: {
   return 0;
 }
 
+export type ScreenRect = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};
+
+export function screenRectsOverlap(a: ScreenRect, b: ScreenRect, pad = 8): boolean {
+  return !(a.right + pad < b.left || a.left - pad > b.right || a.bottom + pad < b.top || a.top - pad > b.bottom);
+}
+
+/** Prefer sliding the label above or below the pin; hide it when neither slot stays on-canvas. */
+export function latitudeLabelPinAvoidance(input: {
+  label: ScreenRect;
+  pin: ScreenRect;
+  boundTop: number;
+  boundBottom: number;
+  gap?: number;
+}): { hide: boolean; dy: number } {
+  if (!screenRectsOverlap(input.label, input.pin)) return { hide: false, dy: 0 };
+  const gap = input.gap ?? 8;
+  const height = input.label.bottom - input.label.top;
+  const aboveDy = input.pin.top - gap - input.label.bottom;
+  const belowDy = input.pin.bottom + gap - input.label.top;
+  const aboveTop = input.label.top + aboveDy;
+  const belowBottom = input.label.bottom + belowDy;
+  if (aboveTop >= input.boundTop + 4) return { hide: false, dy: aboveDy };
+  if (belowBottom <= input.boundBottom - 4) return { hide: false, dy: belowDy };
+  if (height > 0 && input.pin.top - input.boundTop > input.boundBottom - input.pin.bottom) {
+    return { hide: false, dy: aboveDy };
+  }
+  return { hide: true, dy: 0 };
+}
+
 export function readLatLinesPreference(storage?: Pick<Storage, "getItem"> | null): boolean {
   try {
     const store = storage ?? (typeof localStorage === "undefined" ? null : localStorage);

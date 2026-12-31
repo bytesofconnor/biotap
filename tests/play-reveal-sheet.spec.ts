@@ -186,6 +186,54 @@ test.describe("play reveal and field note sheet", () => {
     });
   }
 
+  test("reveal sheet at 390 keeps the hook readable and shares the sheet inset", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seedPlay(page);
+    await page.goto("/play?specimen=whale-shark");
+    await openGlobe(page);
+    await revealGuess(page);
+
+    const sheet = page.getByTestId("field-note-sheet");
+    await expect(sheet).toHaveAttribute("data-sheet-detent", "peek");
+    const metrics = await page.evaluate(() => {
+      const sheetEl = document.querySelector("[data-testid='field-note-sheet']") as HTMLElement | null;
+      const panel = document.querySelector("[data-testid='reveal-outcome']") as HTMLElement | null;
+      const hook = document.querySelector("[data-testid='reveal-hook']") as HTMLElement | null;
+      const scroll = document.querySelector("[data-testid='field-note-peek-scroll']") as HTMLElement | null;
+      const next = [...document.querySelectorAll("button")].find((el) =>
+        /Next Round|See Score/.test(el.textContent || ""),
+      ) as HTMLElement | undefined;
+      if (!sheetEl || !panel || !hook || !scroll || !next) return null;
+      const sheetBox = sheetEl.getBoundingClientRect();
+      const panelBox = panel.getBoundingClientRect();
+      const nextBox = next.getBoundingClientRect();
+      const hookFits = hook.scrollHeight <= hook.clientHeight + 1;
+      const scrollable = scroll.scrollHeight > scroll.clientHeight + 1;
+      return {
+        hookFits,
+        scrollable,
+        hookScrollHeight: hook.scrollHeight,
+        hookClientHeight: hook.clientHeight,
+        panelLeft: panelBox.left,
+        panelRight: panelBox.right,
+        nextLeft: nextBox.left,
+        nextRight: nextBox.right,
+        sheetLeft: sheetBox.left,
+        sheetRight: sheetBox.right,
+        sheetPadLeft: parseFloat(getComputedStyle(sheetEl).paddingLeft),
+        sheetPadRight: parseFloat(getComputedStyle(sheetEl).paddingRight),
+        gapAboveNext: nextBox.top - panelBox.bottom,
+      };
+    });
+    expect(metrics).toBeTruthy();
+    expect(metrics!.hookFits || metrics!.scrollable).toBeTruthy();
+    expect(Math.abs(metrics!.panelLeft - metrics!.nextLeft)).toBeLessThanOrEqual(2);
+    expect(Math.abs(metrics!.panelRight - metrics!.nextRight)).toBeLessThanOrEqual(2);
+    expect(metrics!.panelLeft).toBeGreaterThanOrEqual(metrics!.sheetLeft + metrics!.sheetPadLeft - 1);
+    expect(metrics!.panelRight).toBeLessThanOrEqual(metrics!.sheetRight - metrics!.sheetPadRight + 1);
+    expect(metrics!.gapAboveNext).toBeGreaterThanOrEqual(8);
+  });
+
   test("peek hit and miss reveals stay readable at 390x844", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedPlay(page);

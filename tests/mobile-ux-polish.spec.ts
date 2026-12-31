@@ -74,8 +74,8 @@ test.describe("mobile UX polish", () => {
         attribClears: Boolean(ar && ar.bottom <= rect.top - 2),
       };
     });
-    expect(peek.height).toBeGreaterThanOrEqual(248);
-    expect(peek.height).toBeLessThanOrEqual(320);
+    expect(peek.height).toBeGreaterThanOrEqual(220);
+    expect(peek.height).toBeLessThanOrEqual(Math.round(844 * 0.58));
     expect(peek.attribClears).toBeTruthy();
     await expect(page.getByTestId("reveal-outcome")).toBeVisible();
     await expect(page.getByTestId("reveal-hook")).toContainText(/tropical and warm temperate seas/i);

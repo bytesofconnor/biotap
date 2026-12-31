@@ -4,6 +4,8 @@ import {
   buildLatitudeGuidesGeoJSON,
   clampLatitudeLabelOffsetX,
   latitudeGuideLabel,
+  latitudeLabelPinAvoidance,
+  screenRectsOverlap,
   readLatLinesPreference,
   writeLatLinesPreference,
 } from "./latitudeGuides";
@@ -82,6 +84,31 @@ describe("latitude guides", () => {
         boundRight: 374,
       }),
     ).toBe(0);
+  });
+
+  it("hides or offsets a latitude label that collides with the guess pin", () => {
+    expect(
+      screenRectsOverlap(
+        { left: 220, right: 300, top: 108, bottom: 130 },
+        { left: 240, right: 256, top: 107, bottom: 123 },
+      ),
+    ).toBe(true);
+    expect(
+      latitudeLabelPinAvoidance({
+        label: { left: 220, right: 300, top: 108, bottom: 130 },
+        pin: { left: 240, right: 256, top: 107, bottom: 123 },
+        boundTop: 56,
+        boundBottom: 700,
+      }),
+    ).toEqual({ hide: false, dy: 107 - 8 - 130 });
+    expect(
+      latitudeLabelPinAvoidance({
+        label: { left: 40, right: 120, top: 200, bottom: 222 },
+        pin: { left: 240, right: 256, top: 107, bottom: 123 },
+        boundTop: 56,
+        boundBottom: 700,
+      }),
+    ).toEqual({ hide: false, dy: 0 });
   });
 
   it("T17-5 persists the latitude-lines preference", () => {

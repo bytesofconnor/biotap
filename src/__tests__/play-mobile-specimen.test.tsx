@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FieldSpecimenCard } from "@/components/FieldSpecimenCard";
 import { PlayGame } from "@/components/PlayGame";
+import { SpecimenInspectStage } from "@/components/specimen/SpecimenInspectStage";
 import { getSpecies } from "@/data";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { notifyPlayerStore } from "@/lib/player-store";
@@ -116,8 +117,7 @@ describe("mobile play specimen card", () => {
     expect(photoButton).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("defaults a cutout species to the field plate and keeps Plate/Photo segments equal", async () => {
-    const user = userEvent.setup();
+  it("defaults a cutout species to the field plate and hides the redundant Photo toggle", () => {
     const species = getSpecies("kagu");
     expect(species.media.model3dUrl).toBeUndefined();
     expect(species.media.cutoutUrl).toBe("/cutouts/kagu.webp");
@@ -133,17 +133,20 @@ describe("mobile play specimen card", () => {
       />,
     );
     expect(screen.getByTestId("specimen-cutout-plate")).toBeInTheDocument();
-    const toggle = screen.getByTestId("specimen-view-toggle");
-    const plateButton = screen.getByRole("button", { name: "Plate" });
-    const photoButton = screen.getByRole("button", { name: "Photo" });
-    expect(plateButton).toHaveAttribute("aria-pressed", "true");
-    expect(photoButton).toHaveAttribute("aria-pressed", "false");
-    expect(toggle.className).toMatch(/grid-cols-2/);
-    expect(plateButton.className).toMatch(/w-full/);
-    expect(photoButton.className).toMatch(/w-full/);
-    await user.click(photoButton);
-    expect(screen.queryByTestId("specimen-cutout-plate")).not.toBeInTheDocument();
-    expect(photoButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByTestId("specimen-view-toggle")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Plate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Photo" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("specimen-photo-credit")).toHaveTextContent(species.media.photoCredit);
+  });
+
+  it("keeps the expanded cutout inspect stage plate-only with a visible photo credit", () => {
+    const species = getSpecies("hoatzin");
+    render(<SpecimenInspectStage species={species} />);
+    expect(screen.getByTestId("specimen-cutout-plate")).toBeInTheDocument();
+    expect(screen.queryByTestId("specimen-view-toggle")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Plate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Photo" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("specimen-photo-credit")).toHaveTextContent(species.media.photoCredit);
   });
 
   it("resets to 3D when the species changes after Photo was selected", async () => {

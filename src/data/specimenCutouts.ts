@@ -1,5 +1,12 @@
-/** Transparent 2D Cutout Field Plates for catalog species without a shipped GLB. */
-export const SPECIMEN_CUTOUTS: Record<string, { speciesId: string; file: string }> = {
+/**
+ * Transparent 2D Cutout Field Plates for catalog species without a shipped GLB.
+ * Plates are traced from the catalog photo unless a record sets derivedFromPhoto: false
+ * or names a different sourcePhotoUrl.
+ */
+export const SPECIMEN_CUTOUTS: Record<
+  string,
+  { speciesId: string; file: string; sourcePhotoUrl?: string; derivedFromPhoto?: boolean }
+> = {
   "african-baobab": { speciesId: "african-baobab", file: "african-baobab.webp" },
   "african-manatee": { speciesId: "african-manatee", file: "african-manatee.webp" },
   "aldabra-giant-tortoise": { speciesId: "aldabra-giant-tortoise", file: "aldabra-giant-tortoise.webp" },

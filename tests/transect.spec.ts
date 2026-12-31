@@ -221,22 +221,14 @@ test.describe("Vertical Transect", () => {
     }
 
     await expect(page.getByTestId("transect-species-card")).toHaveAttribute("data-specimen-view", "plate");
-    await expect(page.getByTestId("transect-view-toggle")).toBeVisible();
-    await expect(page.getByTestId("transect-toggle-plate")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("transect-view-toggle")).toHaveCount(0);
     const plate = page.getByTestId("transect-cutout-plate");
     await expect(plate).toBeVisible();
     await expect(plate).toHaveCSS("object-fit", "contain");
     await expect(plate).toHaveAttribute("data-photo-fit", "contain");
+    await expect(page.getByTestId("transect-photo-credit")).toBeVisible();
     await assertInspectClearOfSpecimen(page);
     await expect(page.locator("[data-testid='transect-species-card'] img")).toHaveCSS("object-fit", "contain");
-
-    await page.getByTestId("transect-toggle-photo").click();
-    await expect(page.getByTestId("transect-species-card")).toHaveAttribute("data-specimen-view", "photo");
-    const photo = page.getByTestId("transect-photo-plate");
-    await expect(photo).toBeVisible();
-    await expect(photo).toHaveCSS("object-fit", "contain");
-    await expect(photo).toHaveAttribute("data-photo-fit", "contain");
-    await assertInspectClearOfSpecimen(page);
   });
 
   test("daily and practice rounds keep a live 3D specimen after every advance", async ({ page }) => {
