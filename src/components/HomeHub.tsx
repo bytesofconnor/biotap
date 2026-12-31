@@ -250,7 +250,7 @@ export function HomeHub() {
               kicker="3D face-off"
               title="Relatives or Lookalikes?"
               detail="Call close family or distant lookalikes."
-              cta={dailyModeCta(parsedModeStatus.cousins, "Play today's 5 →", "Continue face-off →", "Review face-off →")}
+              cta={dailyModeCta(parsedModeStatus.cousins, "Play face-off →", "Continue face-off →", "Review face-off →")}
             />
             <ModeRow
               href="/transect"
@@ -279,18 +279,18 @@ export function HomeHub() {
               kicker="Naturalist rank"
               title={rank.title}
               detail={`${atlas.length} species · ${avgMastery}% realm mastery · ${atlas.length} SPECIES FOUND`}
-              cta="Profile →"
+              cta="Open profile →"
             />
           </div>
         </section>
 
-        <Link href="/why" className="ds-row" data-testid="home-why-invite">
+        <Link href="/why" className="ds-row" data-testid="home-why-invite" data-cta-route="/why">
           <span className="ds-row-copy">
             <span className="ds-row-title">Why does life live where it does?</span>
             <span className="ds-row-detail">Islands, ranges, and the living puzzle of Earth.</span>
           </span>
           <span aria-hidden="true" className="ds-row-cta">
-            →
+            Read why →
           </span>
         </Link>
 
@@ -320,7 +320,7 @@ function ModeRow({
   testId?: string;
 }) {
   return (
-    <Link href={href} className="ds-row" data-testid={testId}>
+    <Link href={href} className="ds-row" data-testid={testId} data-cta-route={href}>
       <span className="ds-row-copy">
         <span className="ds-kicker">{kicker}</span>
         <span className="ds-row-title">{title}</span>

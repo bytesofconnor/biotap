@@ -151,7 +151,7 @@ test.describe("Today's Field Slate hub", () => {
     await page.getByTestId("header-play").click();
     await expect(page).toHaveURL(/\/play\/?$/);
     await expect(page.getByRole("heading", { name: "Today's Field Slate" })).toBeVisible();
-    await tapVisibleControl(page, page.getByTestId("field-slate-card-daily").getByText("Play", { exact: true }));
+    await tapVisibleControl(page, page.getByTestId("field-slate-card-daily").getByText("Play Daily 5", { exact: true }));
     await expect(page).toHaveURL(/\/play\/daily/);
     await expect(page.getByTestId("mobile-species-dossier")).toBeVisible({ timeout: 20_000 });
   });
@@ -199,7 +199,7 @@ test.describe("Today's Field Slate hub", () => {
     await tapVisibleControl(page, page.getByTestId("field-slate-card-daily").getByText("Replay", { exact: true }));
     await expect(page).toHaveURL(/\/play\/daily\?replay=1/);
     await page.goto("/play");
-    await tapVisibleControl(page, page.getByTestId("field-slate-card-daily").getByText("View Results", { exact: true }));
+    await tapVisibleControl(page, page.getByTestId("field-slate-card-daily").getByText("Review Daily 5", { exact: true }));
     await expect(page).toHaveURL(/\/play\/daily/);
     await expect(page.getByText("DAILY SCORE CARD")).toBeVisible({ timeout: 20_000 });
   });

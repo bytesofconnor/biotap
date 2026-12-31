@@ -25,6 +25,19 @@ async function assertNoHorizontalOverflow(page: Page) {
   expect(overflow).toBeFalsy();
 }
 
+async function assertUniqueRowCtas(page: Page, expected: Record<string, string>) {
+  const rows = page.locator(".ds-row[data-cta-route]");
+  await expect(rows).toHaveCount(Object.keys(expected).length);
+  const seen = new Map<string, string>();
+  for (const [route, label] of Object.entries(expected)) {
+    const row = page.locator(`.ds-row[data-cta-route="${route}"]`);
+    await expect(row).toHaveAttribute("href", route);
+    await expect(row.locator(".ds-row-cta")).toHaveText(label);
+    expect(seen.has(label), `duplicate CTA "${label}" on ${route} and ${seen.get(label)}`).toBeFalsy();
+    seen.set(label, route);
+  }
+}
+
 async function assertButtonsHavePointer(page: Page) {
   const bad = await page.evaluate(() => {
     const nodes = [...document.querySelectorAll("button, a[href], [role='button']")];
@@ -54,6 +67,57 @@ test.describe("Field Atlas design system", () => {
     await expect(page.getByTestId("home-daily-hero")).toBeVisible();
     await expect(page.getByTestId("flight-download-card")).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
+  });
+
+  test("guest home header renders immediately without waiting for hydration", async ({ page }) => {
+    await seedFresh(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const response = await page.goto("/", { waitUntil: "domcontentloaded" });
+    const html = await response!.text();
+    expect(html).toContain('data-testid="header-menu"');
+    expect(html).toContain('data-testid="header-play"');
+    expect(html).toContain("ds-brand");
+    expect(html).not.toContain('<header class="ds-header" style="height:var(--header-h)"></header>');
+    await expect(page.getByTestId("header-menu")).toBeVisible();
+    await expect(page.getByRole("link", { name: /BioTap/ }).first()).toBeVisible();
+    await expect(page.getByTestId("header-play")).toBeVisible();
+  });
+
+  test("Home and Play row CTAs are unique and match their destinations", async ({ page }) => {
+    await seedFresh(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    const homeCtas: Record<string, string> = {
+      "/connections": "Play today’s grid →",
+      "/cousins": "Play face-off →",
+      "/transect": "Play Transect →",
+      "/birds": "Play birds →",
+      "/play/daily?mode=endless": "Start Run →",
+      "/profile": "Open profile →",
+      "/why": "Read why →",
+    };
+    const playCtas: Record<string, string> = {
+      "/play/daily": "Play Daily 5",
+      "/connections": "Play grid",
+      "/cousins": "Play face-off",
+      "/transect": "Play Transect",
+      "/birds": "Open Birds Mode →",
+      "/archive": "Open archive →",
+      "/atlas": "Open atlas →",
+      "/why": "Why life lives here →",
+      "/scan": "Open scanner →",
+      "/groups": "Open groups →",
+    };
+
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /Play Today's 5/ })).toBeVisible();
+    await assertUniqueRowCtas(page, homeCtas);
+    await expect(page.locator('.ds-row[data-cta-route="/cousins"] .ds-row-cta')).toHaveText("Play face-off →");
+    await expect(page.locator('.ds-row[data-cta-route="/cousins"]')).not.toContainText("Play today's 5");
+
+    await page.goto("/play");
+    await expect(page.getByTestId("field-slate-grid")).toBeVisible();
+    await assertUniqueRowCtas(page, playCtas);
   });
 
   test("guest home collapses empty stats into one compact line", async ({ page }) => {

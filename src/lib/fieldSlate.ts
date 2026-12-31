@@ -38,6 +38,13 @@ const GAME_NAMES: Record<FieldSlateGameId, string> = {
   transect: "Vertical Transect",
 };
 
+const GAME_CTA: Record<FieldSlateGameId, { idle: string; playing: string; done: string }> = {
+  daily: { idle: "Play Daily 5", playing: "Resume Daily 5", done: "Review Daily 5" },
+  connections: { idle: "Play grid", playing: "Resume grid", done: "Review grid" },
+  cousins: { idle: "Play face-off", playing: "Resume face-off", done: "Review face-off" },
+  transect: { idle: "Play Transect", playing: "Resume Transect", done: "Review Transect" },
+};
+
 function formatScore(score: number, max: number): string {
   return `${score.toLocaleString("en-US")} / ${max.toLocaleString("en-US")}`;
 }
@@ -52,7 +59,7 @@ function dailyCard(today: string): FieldSlateCardState {
       replayHref: "/play/daily?replay=1",
       progressLabel: null,
       resultLabel: formatScore(run.totalScore, run.maxScore || 1000),
-      cta: "View Results",
+      cta: GAME_CTA.daily.done,
     };
   }
   const session = loadPlaySession();
@@ -73,7 +80,7 @@ function dailyCard(today: string): FieldSlateCardState {
       href: "/play/daily",
       progressLabel: `Round ${round} of 5`,
       resultLabel: null,
-      cta: "Resume",
+      cta: GAME_CTA.daily.playing,
     };
   }
   return {
@@ -82,7 +89,7 @@ function dailyCard(today: string): FieldSlateCardState {
     href: "/play/daily",
     progressLabel: null,
     resultLabel: null,
-    cta: "Play",
+    cta: GAME_CTA.daily.idle,
   };
 }
 
@@ -95,7 +102,7 @@ function connectionsCard(today: string): FieldSlateCardState {
       href: "/connections",
       progressLabel: null,
       resultLabel: `${run.solvedGroupIds.length}/3 solved`,
-      cta: "View Results",
+      cta: GAME_CTA.connections.done,
     };
   }
   if (run?.status === "playing") {
@@ -106,7 +113,7 @@ function connectionsCard(today: string): FieldSlateCardState {
       href: "/connections",
       progressLabel: solved > 0 ? `${solved}/3 groups found` : "Grid in progress",
       resultLabel: null,
-      cta: "Resume",
+      cta: GAME_CTA.connections.playing,
     };
   }
   return {
@@ -115,7 +122,7 @@ function connectionsCard(today: string): FieldSlateCardState {
     href: "/connections",
     progressLabel: null,
     resultLabel: null,
-    cta: "Play",
+    cta: GAME_CTA.connections.idle,
   };
 }
 
@@ -129,7 +136,7 @@ function cousinsCard(today: string): FieldSlateCardState {
       href: "/cousins",
       progressLabel: null,
       resultLabel: `${run.score}/5 correct`,
-      cta: "View Results",
+      cta: GAME_CTA.cousins.done,
     };
   }
   const progress = readCousinsProgress(storage);
@@ -141,7 +148,7 @@ function cousinsCard(today: string): FieldSlateCardState {
       href: "/cousins",
       progressLabel: `Matchup ${round} of 5`,
       resultLabel: null,
-      cta: "Resume",
+      cta: GAME_CTA.cousins.playing,
     };
   }
   return {
@@ -150,7 +157,7 @@ function cousinsCard(today: string): FieldSlateCardState {
     href: "/cousins",
     progressLabel: null,
     resultLabel: null,
-    cta: "Play",
+    cta: GAME_CTA.cousins.idle,
   };
 }
 
@@ -163,7 +170,7 @@ function transectCard(today: string): FieldSlateCardState {
       href: "/transect",
       progressLabel: null,
       resultLabel: formatScore(run.totalScore, TRANSECT_RUN_MAX),
-      cta: "View Results",
+      cta: GAME_CTA.transect.done,
     };
   }
   const progress = readTransectProgress();
@@ -175,7 +182,7 @@ function transectCard(today: string): FieldSlateCardState {
       href: "/transect",
       progressLabel: `Round ${round} of 5`,
       resultLabel: null,
-      cta: "Resume",
+      cta: GAME_CTA.transect.playing,
     };
   }
   return {
@@ -184,7 +191,7 @@ function transectCard(today: string): FieldSlateCardState {
     href: "/transect",
     progressLabel: null,
     resultLabel: null,
-    cta: "Play",
+    cta: GAME_CTA.transect.idle,
   };
 }
 
@@ -196,7 +203,7 @@ export function readFieldSlate(today = todayIso()): FieldSlateSnapshot {
       href: id === "daily" ? "/play/daily" : `/${id === "cousins" ? "cousins" : id}`,
       progressLabel: null,
       resultLabel: null,
-      cta: "Play",
+      cta: GAME_CTA[id].idle,
     }));
     return {
       today,
