@@ -8,6 +8,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { prepareConvexDeployKey } from "./convex-deploy-key.mjs";
 
 export const PLAIN_BUILD_COMMAND = "npm";
 export const PLAIN_BUILD_ARGS = ["run", "build"];
@@ -18,7 +19,7 @@ export const CONVEX_DEPLOY_ARGS = ["convex", "deploy"];
  */
 export function planVercelBuild(env = process.env) {
   const vercelEnv = env.VERCEL_ENV ?? "";
-  const deployKey = env.CONVEX_DEPLOY_KEY?.trim() ?? "";
+  const prepared = prepareConvexDeployKey(env.CONVEX_DEPLOY_KEY);
   const convexUrl = env.NEXT_PUBLIC_CONVEX_URL?.trim() ?? "";
 
   if (vercelEnv !== "production") {
@@ -29,7 +30,7 @@ export function planVercelBuild(env = process.env) {
     };
   }
 
-  if (!deployKey) {
+  if (prepared.missing) {
     return {
       action: "plain-build-missing-key",
       reason: "production build is missing CONVEX_DEPLOY_KEY",
@@ -37,10 +38,20 @@ export function planVercelBuild(env = process.env) {
     };
   }
 
+  if (!prepared.ok) {
+    return {
+      action: "invalid-deploy-key",
+      reason: "production CONVEX_DEPLOY_KEY failed format checks",
+      convexUrl,
+      diagnostics: prepared.diagnostics,
+    };
+  }
+
   return {
     action: "deploy-convex-then-build",
     reason: "production build with CONVEX_DEPLOY_KEY",
     convexUrl,
+    deployKey: prepared.key,
   };
 }
 
@@ -89,6 +100,14 @@ function restoreProdConvexUrl(env, preservedUrl) {
 }
 
 /**
+ * @param {Record<string, string | undefined>} env
+ * @param {string} deployKey
+ */
+function envWithCleanDeployKey(env, deployKey) {
+  return { ...env, CONVEX_DEPLOY_KEY: deployKey };
+}
+
+/**
  * @param {Record<string, string | undefined>} [env]
  */
 export function runVercelBuild(env = process.env) {
@@ -107,6 +126,11 @@ export function runVercelBuild(env = process.env) {
     return plan;
   }
 
+  if (plan.action === "invalid-deploy-key") {
+    console.error(plan.diagnostics);
+    process.exit(1);
+  }
+
   console.log("Vercel production: deploying Convex functions before the Next.js build.");
   if (preservedUrl) {
     console.log(`Keeping NEXT_PUBLIC_CONVEX_URL=${preservedUrl}`);
@@ -116,7 +140,7 @@ export function runVercelBuild(env = process.env) {
 
   // Deploy functions first. `convex deploy --cmd` runs the frontend command
   // *before* pushing functions, which is the opposite of the required order.
-  run("npx", CONVEX_DEPLOY_ARGS, env);
+  run("npx", CONVEX_DEPLOY_ARGS, envWithCleanDeployKey(env, plan.deployKey ?? ""));
   run(PLAIN_BUILD_COMMAND, PLAIN_BUILD_ARGS, restoreProdConvexUrl(env, preservedUrl));
   return plan;
 }
