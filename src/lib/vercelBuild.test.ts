@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { planVercelBuild } from "../../scripts/vercel-build.mjs";
+import {
+  CONVEX_SEED_COMMAND,
+  assertInstalledBinaries,
+  planVercelBuild,
+  resolveInstalledBinary,
+  vercelBuildSpawnCommands,
+} from "../../scripts/vercel-build.mjs";
 
 const VALID_KEY = "prod:flexible-alligator-399|unit-test-secret";
 
@@ -60,5 +66,31 @@ describe("Vercel Convex deploy plan", () => {
       buildCommand?: string;
     };
     expect(vercel.buildCommand).toBe("node scripts/vercel-build.mjs");
+  });
+
+  it("resolves every production spawn command to an installed binary", () => {
+    const commands = vercelBuildSpawnCommands("deploy-convex-then-build");
+    expect(commands).toEqual(["npx", "convex", "tsx", "npm"]);
+    expect(commands).toContain(CONVEX_SEED_COMMAND);
+    const resolved = assertInstalledBinaries(commands);
+    expect(resolved).toHaveLength(commands.length);
+    for (const binary of resolved) {
+      expect(binary.length).toBeGreaterThan(0);
+    }
+    expect(resolveInstalledBinary("tsx")).toContain(`${path.sep}node_modules${path.sep}.bin${path.sep}tsx`);
+  });
+
+  it("fails closed when a spawn command is not installed", () => {
+    expect(() => resolveInstalledBinary("vite-node")).toThrow(/vite-node/);
+  });
+
+  it("seeds with tsx rather than a missing vite-node binary", () => {
+    const pkg = JSON.parse(readFileSync(path.resolve(__dirname, "../../package.json"), "utf8")) as {
+      scripts?: { "convex:seed"?: string };
+      dependencies?: { tsx?: string };
+    };
+    expect(pkg.scripts?.["convex:seed"]).toBe("tsx scripts/seed-convex.ts");
+    expect(pkg.scripts?.["convex:seed"]).not.toContain("vite-node");
+    expect(pkg.dependencies?.tsx).toBeTruthy();
   });
 });
