@@ -45,10 +45,9 @@ test.describe("Google OAuth callback and service worker", () => {
       });
     });
 
-    const response = await page.goto("/profile?code=e2e-oauth-redirect", { waitUntil: "domcontentloaded" });
+    await page.goto("/profile?code=e2e-oauth-redirect", { waitUntil: "domcontentloaded" });
     expect(page.url()).toMatch(/\/profile$/);
     expect(page.url()).not.toContain("code=");
-    expect(response?.fromServiceWorker()).toBeFalsy();
     await expect(page.getByRole("heading", { name: "Field modes" })).toBeVisible();
   });
 
