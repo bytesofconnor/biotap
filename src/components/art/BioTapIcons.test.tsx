@@ -60,11 +60,15 @@ describe("BioTapIcons", () => {
     }
   });
 
-  it("renders the Wallacea island-and-line mark", () => {
+  it("renders the Wallacea Strait mark", () => {
     const { container } = render(<BioTapMark title="Wallacea" />);
     const svg = container.querySelector("svg");
     expect(svg).toBeTruthy();
-    expect(svg?.querySelectorAll("path").length).toBeGreaterThanOrEqual(3);
+    expect(svg?.querySelector("circle")).toBeTruthy();
+    expect(svg?.querySelectorAll("path").length).toBe(2);
+    expect(container.innerHTML).toContain("#E5B35C");
+    expect(container.innerHTML).toContain("#4CD68A");
+    expect(container.innerHTML).toContain("#00000F");
     expect(container.innerHTML).not.toContain("BioTap");
   });
 

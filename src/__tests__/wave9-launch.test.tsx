@@ -81,6 +81,7 @@ describe("Wave 9 launch polish", () => {
     expect(manifest.shortcuts?.[0]?.url).toBe("/play");
     expect(manifest.icons.some((icon) => icon.src === "/icons/icon-192.png")).toBe(true);
     expect(manifest.icons.some((icon) => icon.src === "/icons/icon-512.png")).toBe(true);
+    expect(manifest.icons.some((icon) => icon.src === "/icons/icon-512-maskable.png" && icon.purpose === "maskable")).toBe(true);
     expect(manifest.icons.some((icon) => icon.src === "/wallacea-mark.svg")).toBe(true);
 
     const preview = parseOgSearchParams(new URLSearchParams("kind=daily&n=356"));

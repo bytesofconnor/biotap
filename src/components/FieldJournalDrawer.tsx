@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useSignedIn } from "@/components/auth/AuthState";
 import { useSignOut } from "@/components/auth/SignOutProvider";
+import { BioTapMark } from "@/components/art/BioTapIcons";
 import { FlightDownload } from "@/components/FlightDownload";
 import { SPECIES_CATALOG } from "@/data";
 import { overallMasteryPercent, rankProgress } from "@/domain/atlas";
@@ -400,6 +401,15 @@ export function FieldJournalDrawer({
         ) : null}
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 pt-3 pr-3 pl-[max(0.75rem,env(safe-area-inset-left))]">
+          <Link
+            href="/"
+            onClick={onClose}
+            className="mb-3 flex min-h-11 items-center gap-2.5 px-1 text-[var(--ink-primary)] no-underline"
+            aria-label="Wallacea home"
+          >
+            <BioTapMark size={28} />
+            <span className="font-serif text-[1.15rem] tracking-[-0.02em]">Wallacea</span>
+          </Link>
           <section
             data-testid="field-status-strip"
             className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-2.5"

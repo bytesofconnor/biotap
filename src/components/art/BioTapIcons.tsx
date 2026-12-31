@@ -4,6 +4,13 @@
 // Direction B: Modern Field Atlas (#00000f space, #111917 slate, #f0b35a brass, #4ade80 emerald, #f5f0e6 ivory)
 
 import * as React from "react";
+import {
+  STRAIT_BRASS,
+  STRAIT_CHANNEL_PATH,
+  STRAIT_EMERALD,
+  STRAIT_EMERALD_PATH,
+  STRAIT_OBSIDIAN,
+} from "./straitMark";
 
 export interface BioTapIconProps extends React.SVGProps<SVGSVGElement> {
   size?: number | string;
@@ -42,10 +49,11 @@ export type NaturalistRankId =
 export type FieldGuideRuleNumber = 1 | 2 | 3;
 
 export function BioTapMark({ size = 32, title, className, ...props }: BioTapIconProps) {
+  const clipId = React.useId().replace(/:/g, "");
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 32 32"
+      viewBox="0 0 100 100"
       width={size} height={size}
       fill="none"
       role={title ? "img" : undefined}
@@ -55,14 +63,16 @@ export function BioTapMark({ size = 32, title, className, ...props }: BioTapIcon
       {...props}
     >
       {title ? <title>{title}</title> : null}
-      <circle cx="16" cy="16" r="15.4" fill="#00000F" />
-      <circle cx="16" cy="16" r="13.62" stroke="#E5B35C" strokeWidth="1.02" />
-      <path d="M7.35 9.05C7.46 9.00 8.67 8.56 8.85 8.55C9.03 8.54 10.37 8.79 10.55 8.85C10.73 8.91 11.92 9.45 12.05 9.55C12.18 9.65 12.83 10.56 12.85 10.70C12.87 10.84 12.33 11.89 12.35 12.05C12.37 12.21 13.14 13.37 13.15 13.55C13.16 13.73 12.61 14.98 12.55 15.15C12.49 15.32 12.16 16.41 12.05 16.55C11.94 16.69 10.74 17.61 10.55 17.70C10.36 17.79 8.90 18.06 8.70 18.05C8.50 18.04 7.11 17.56 6.95 17.45C6.79 17.34 5.98 16.31 5.95 16.15C5.92 15.99 6.46 14.73 6.45 14.55C6.44 14.37 5.84 13.13 5.85 12.95C5.86 12.77 6.53 11.51 6.55 11.35C6.57 11.19 6.23 10.16 6.25 10.05C6.27 9.94 6.79 9.41 6.85 9.35C6.91 9.29 7.24 9.10 7.35 9.05Z" fill="#C98832" stroke="#E5B35C" strokeWidth="0.62" strokeLinejoin="round" />
-      <path d="M22.85 8.55C22.92 8.49 23.45 8.16 23.55 8.15C23.65 8.14 24.44 8.39 24.55 8.45C24.66 8.51 25.29 9.05 25.35 9.15C25.41 9.25 25.59 9.97 25.55 10.05C25.51 10.13 24.86 10.51 24.75 10.55C24.64 10.59 23.84 10.69 23.75 10.75C23.66 10.81 23.27 11.45 23.25 11.55C23.23 11.65 23.38 12.37 23.45 12.45C23.52 12.53 24.32 12.89 24.45 12.95C24.58 13.01 25.50 13.38 25.65 13.45C25.80 13.52 26.89 14.06 26.95 14.15C27.01 14.24 26.79 14.89 26.70 14.95C26.61 15.01 25.60 15.13 25.45 15.15C25.30 15.17 24.37 15.30 24.25 15.35C24.13 15.40 23.44 15.87 23.45 15.95C23.46 16.03 24.24 16.56 24.35 16.65C24.46 16.74 25.25 17.34 25.35 17.45C25.45 17.56 26.04 18.35 26.05 18.45C26.06 18.55 25.55 19.13 25.45 19.15C25.35 19.17 24.47 18.90 24.35 18.85C24.23 18.80 23.55 18.30 23.45 18.25C23.35 18.20 22.81 17.91 22.75 17.95C22.69 17.99 22.49 18.82 22.45 18.95C22.41 19.08 22.12 20.00 22.05 20.15C21.98 20.30 21.44 21.40 21.35 21.45C21.26 21.50 20.59 21.15 20.55 21.05C20.51 20.95 20.72 20.00 20.75 19.85C20.78 19.70 21.05 18.71 21.05 18.55C21.05 18.39 20.73 17.41 20.70 17.25C20.67 17.09 20.54 16.02 20.55 15.85C20.56 15.68 20.81 14.62 20.85 14.45C20.89 14.28 21.11 13.22 21.15 13.05C21.19 12.88 21.50 11.72 21.55 11.55C21.60 11.38 22.00 10.29 22.05 10.15C22.10 10.01 22.40 9.25 22.45 9.15C22.50 9.05 22.78 8.61 22.85 8.55Z" fill="#1F8A52" stroke="#4CD68A" strokeWidth="0.62" strokeLinejoin="round" />
-      <ellipse cx="5.15" cy="16.55" rx="0.48" ry="0.30" fill="#C98832" stroke="#E5B35C" strokeWidth="0.36" />
-      <circle cx="27.15" cy="11.55" r="0.38" fill="#1F8A52" stroke="#4CD68A" strokeWidth="0.32" />
-      <ellipse cx="26.55" cy="20.15" rx="0.44" ry="0.28" fill="#1F8A52" stroke="#4CD68A" strokeWidth="0.32" />
-      <path d="M16.08 8.05c.16 1.7-.22 3.25-.06 4.95.18 1.85.52 3.55.22 5.4-.24 1.55-.06 3.1.2 4.65" stroke="#F0C36D" strokeWidth="0.68" strokeLinecap="round" strokeDasharray="1.05 0.95" />
+      <defs>
+        <clipPath id={clipId}>
+          <circle cx="50" cy="50" r="50" />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        <circle cx="50" cy="50" r="50" fill={STRAIT_BRASS} />
+        <path d={STRAIT_EMERALD_PATH} fill={STRAIT_EMERALD} />
+        <path d={STRAIT_CHANNEL_PATH} fill={STRAIT_OBSIDIAN} />
+      </g>
     </svg>
   );
 }
