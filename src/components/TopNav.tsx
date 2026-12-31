@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { BioTapMark } from "@/components/art/BioTapIcons";
 import { FieldJournalDrawer } from "@/components/FieldJournalDrawer";
 import { isPlayGameDeepLink } from "@/lib/playDeepLink";
@@ -26,15 +26,69 @@ function linkIsActive(href: string, pathname: string, birdsMode: boolean) {
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
-export function TopNav() {
+function DesktopNavLinks({ birdsMode }: { birdsMode: boolean }) {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Primary" className="hidden min-w-0 items-center gap-0.5 lg:flex">
+      {LINKS.map((link) => {
+        const active = linkIsActive(link.href, pathname, birdsMode);
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={active ? "page" : undefined}
+            className={`relative inline-flex min-h-11 items-center px-2.5 text-sm tracking-[0.01em] transition-colors ${
+              active
+                ? "text-[var(--accent-brass)]"
+                : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            }`}
+          >
+            {link.label}
+            {active ? (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-2.5 bottom-1.5 h-px bg-[var(--accent-brass)]"
+              />
+            ) : null}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function DesktopNavWithSearch() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const birdsMode =
     pathname === "/birds" ||
     ((pathname === "/play" || pathname === "/play/daily") && searchParams.get("mode") === "birds");
+  return <DesktopNavLinks birdsMode={birdsMode} />;
+}
+
+function HeaderPlayLink({ onDailyGame }: { onDailyGame: boolean }) {
+  return (
+    <Link
+      href="/play"
+      data-testid="header-play"
+      className="ds-btn-primary ml-auto shrink-0 px-3.5 lg:px-4"
+    >
+      <span className="lg:hidden">Play</span>
+      <span className="hidden lg:inline">{onDailyGame ? "Playing" : "Play"}</span>
+    </Link>
+  );
+}
+
+function HeaderPlayWithSearch() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const onDailyGame = pathname === "/play/daily" || (pathname === "/play" && isPlayGameDeepLink(searchParams));
+  return <HeaderPlayLink onDailyGame={onDailyGame} />;
+}
+
+export function TopNav() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const onDailyGame = pathname === "/play/daily" || (pathname === "/play" && isPlayGameDeepLink(searchParams));
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
@@ -66,50 +120,25 @@ export function TopNav() {
           <span>BioTap</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden min-w-0 items-center gap-0.5 lg:flex">
-          {LINKS.map((link) => {
-            const active = linkIsActive(link.href, pathname, birdsMode);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={`relative inline-flex min-h-11 items-center px-2.5 text-sm tracking-[0.01em] transition-colors ${
-                  active
-                    ? "text-[var(--accent-brass)]"
-                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                }`}
-              >
-                {link.label}
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-2.5 bottom-1.5 h-px bg-[var(--accent-brass)]"
-                  />
-                ) : null}
-              </Link>
-            );
-          })}
-        </nav>
+        <Suspense fallback={<DesktopNavLinks birdsMode={false} />}>
+          <DesktopNavWithSearch />
+        </Suspense>
 
-        <Link
-          href="/play"
-          data-testid="header-play"
-          className="ds-btn-primary ml-auto shrink-0 px-3.5 lg:px-4"
-        >
-          <span className="lg:hidden">Play</span>
-          <span className="hidden lg:inline">{onDailyGame ? "Playing" : "Play"}</span>
-        </Link>
+        <Suspense fallback={<HeaderPlayLink onDailyGame={false} />}>
+          <HeaderPlayWithSearch />
+        </Suspense>
       </div>
 
-      <FieldJournalDrawer
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        chrome="site"
-        rootId="mobile-primary-nav"
-        drawerTestId="site-nav-drawer"
-        navLabel="Primary mobile"
-      />
+      <Suspense fallback={null}>
+        <FieldJournalDrawer
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          chrome="site"
+          rootId="mobile-primary-nav"
+          drawerTestId="site-nav-drawer"
+          navLabel="Primary mobile"
+        />
+      </Suspense>
     </header>
   );
 }

@@ -17,6 +17,14 @@ describe("field slate live card state", () => {
     expect(slate.continueHref).toBe("/play/daily");
     expect(slate.continueLabel).toBe("Continue Today's Slate");
     expect(slate.cards.map((card) => card.status)).toEqual(["idle", "idle", "idle", "idle"]);
+    expect(slate.cards.map((card) => card.cta)).toEqual([
+      "Play Daily 5",
+      "Play grid",
+      "Play face-off",
+      "Play Transect",
+    ]);
+    expect(new Set(slate.cards.map((card) => card.cta)).size).toBe(slate.cards.length);
+    expect(slate.cards.map((card) => card.href)).toEqual(["/play/daily", "/connections", "/cousins", "/transect"]);
   });
 
   it("reads in-progress and completed scores from local stores", () => {
@@ -87,7 +95,7 @@ describe("field slate live card state", () => {
     expect(slate.cards.find((card) => card.id === "daily")).toMatchObject({
       status: "playing",
       progressLabel: "Round 3 of 5",
-      cta: "Resume",
+      cta: "Resume Daily 5",
     });
     expect(slate.cards.find((card) => card.id === "connections")).toMatchObject({
       status: "done",

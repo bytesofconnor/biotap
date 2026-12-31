@@ -37,12 +37,12 @@ const GAME_COPY: Record<FieldSlateGameId, { eyebrow: string; title: string; hook
 };
 
 const EXPLORE_LINKS = [
-  { href: "/birds", label: "Birds Mode", detail: "Song, specimen, and range" },
-  { href: "/archive", label: "Daily Archive", detail: "Catch up on past Daily 5s" },
-  { href: "/atlas", label: "Field Atlas", detail: "Ranges you have discovered" },
-  { href: "/why", label: "Why Life Lives Here", detail: "The living puzzle of ranges and islands" },
-  { href: "/scan", label: "Bio-Scanner", detail: "Identify a wildlife photo" },
-  { href: "/groups", label: "Field Groups", detail: "Play with friends" },
+  { href: "/birds", label: "Birds Mode", detail: "Song, specimen, and range", cta: "Open Birds Mode →" },
+  { href: "/archive", label: "Daily Archive", detail: "Catch up on past Daily 5s", cta: "Open archive →" },
+  { href: "/atlas", label: "Field Atlas", detail: "Ranges you have discovered", cta: "Open atlas →" },
+  { href: "/why", label: "Why Life Lives Here", detail: "The living puzzle of ranges and islands", cta: "Why life lives here →" },
+  { href: "/scan", label: "Bio-Scanner", detail: "Identify a wildlife photo", cta: "Open scanner →" },
+  { href: "/groups", label: "Field Groups", detail: "Play with friends", cta: "Open groups →" },
 ] as const;
 
 function subscribeFieldSlate(listener: () => void) {
@@ -127,14 +127,12 @@ export function FieldSlateHub() {
           </div>
           <div className="flex flex-col gap-2">
             {EXPLORE_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="ds-row">
+              <Link key={link.href} href={link.href} className="ds-row" data-cta-route={link.href}>
                 <span className="ds-row-copy">
                   <span className="ds-row-title">{link.label}</span>
                   <span className="ds-row-detail">{link.detail}</span>
                 </span>
-                <span aria-hidden="true" className="ds-row-cta">
-                  →
-                </span>
+                <span className="ds-row-cta">{link.cta}</span>
               </Link>
             ))}
           </div>
@@ -154,7 +152,7 @@ function FieldSlateRow({ card }: { card: FieldSlateCardState }) {
       data-status={card.status}
       className="flex min-w-0 flex-col gap-1"
     >
-      <Link href={card.href} data-testid={`field-slate-cta-${card.id}`} className="ds-row">
+      <Link href={card.href} data-testid={`field-slate-cta-${card.id}`} data-cta-route={card.href} className="ds-row">
         <span className="ds-row-copy">
           <span className="ds-kicker">{copy.eyebrow}</span>
           <span className="ds-row-title">{copy.title}</span>
