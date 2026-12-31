@@ -206,6 +206,12 @@ export function TransectSpecimenCard({ species, habitatClue }: Props) {
             {inspectCopy}
           </button>
         )}
+        <p
+          data-testid="transect-photo-credit"
+          className="mt-2 text-[11px] leading-snug tracking-[0.02em] text-[var(--ink-muted)]"
+        >
+          {species.media.photoCredit}
+        </p>
         {togglePrimary ? (
           <div
             className="mt-2 grid w-full grid-cols-2 rounded-full border border-white/10 bg-white/5 p-0.5"

@@ -44,7 +44,13 @@ import {
 } from "@/lib/globeQuality";
 import { GLOBE_SKY, GLOBE_STYLE } from "@/lib/globe-style";
 import { arcDurationFor, easeOutCubic, sliceArcByProgress } from "@/lib/geo/arcAnimation";
-import { LATITUDE_GUIDES, buildLatitudeGuidesGeoJSON, clampLatitudeLabelOffsetX, latitudeGuideLabel } from "@/lib/geo/latitudeGuides";
+import {
+  LATITUDE_GUIDES,
+  buildLatitudeGuidesGeoJSON,
+  clampLatitudeLabelOffsetX,
+  latitudeGuideLabel,
+  latitudeLabelPinAvoidance,
+} from "@/lib/geo/latitudeGuides";
 import { ATLAS_HIT_SLOP_PX, resolveAtlasTap, type AtlasHitCandidate } from "@/lib/geo/atlasHit";
 import { isGlobeLocationVisible, maplibreGlobeCameraDistanceRadii } from "@/lib/geo/globeHorizon";
 import {
@@ -231,9 +237,12 @@ function resolveAtlasPick(map: MapLibreMap, overlays: AtlasOverlay[], point: { x
   return resolveAtlasTap(pool, point);
 }
 
-function clampLatLabelMarkers(map: MapLibreMap, markers: Marker[]) {
+function clampLatLabelMarkers(map: MapLibreMap, markers: Marker[], pinMarker?: Marker | null) {
   const bound = map.getCanvas().getBoundingClientRect();
+  const pinRect = pinMarker?.getElement().getBoundingClientRect() ?? null;
   for (const marker of markers) {
+    const el = marker.getElement();
+    el.style.visibility = "";
     marker.setOffset([0, 0]);
     const rect = marker.getElement().getBoundingClientRect();
     const dx = clampLatitudeLabelOffsetX({
@@ -243,6 +252,19 @@ function clampLatLabelMarkers(map: MapLibreMap, markers: Marker[]) {
       boundRight: bound.right,
     });
     if (dx !== 0) marker.setOffset([dx, 0]);
+    if (!pinRect) continue;
+    const placed = marker.getElement().getBoundingClientRect();
+    const avoid = latitudeLabelPinAvoidance({
+      label: placed,
+      pin: pinRect,
+      boundTop: bound.top,
+      boundBottom: bound.bottom,
+    });
+    if (avoid.hide) {
+      el.style.visibility = "hidden";
+    } else if (avoid.dy !== 0) {
+      marker.setOffset([dx, avoid.dy]);
+    }
   }
 }
 
@@ -1129,6 +1151,7 @@ export function GlobeCanvas({
     const el = document.createElement("div");
     el.className = pinPending ? "globe-pin globe-pin-pending" : "globe-pin";
     pinMarkerRef.current = new Marker({ element: el, ...GLOBE_MARKER_OPTIONS }).setLngLat([pin.lng, pin.lat]).addTo(map);
+    clampLatLabelMarkers(map, latLabelMarkersRef.current, pinMarkerRef.current);
   }, [pin, pinPending]);
 
   useEffect(() => {
@@ -1551,7 +1574,7 @@ export function GlobeCanvas({
         el.textContent = latitudeGuideLabel(guide.id, compact);
         return new Marker({ element: el, anchor: "left", ...GLOBE_MARKER_OPTIONS }).setLngLat([lng + 18, guide.lat]).addTo(map);
       });
-      clampLatLabelMarkers(map, latLabelMarkersRef.current);
+      clampLatLabelMarkers(map, latLabelMarkersRef.current, pinMarkerRef.current);
     };
     apply();
     const onMove = () => {
@@ -1564,7 +1587,7 @@ export function GlobeCanvas({
         marker.setLngLat([lng + 18, guide.lat]);
         marker.getElement().textContent = latitudeGuideLabel(guide.id, compact);
       });
-      clampLatLabelMarkers(mapRef.current, latLabelMarkersRef.current);
+      clampLatLabelMarkers(mapRef.current, latLabelMarkersRef.current, pinMarkerRef.current);
     };
     map.on("move", onMove);
     map.on("resize", onMove);

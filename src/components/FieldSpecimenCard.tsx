@@ -19,6 +19,7 @@ import { safeExternalHref } from "@/lib/safeUrl";
 import {
   defaultSpecimenView,
   specimenCutoutUrl,
+  specimenPhotoCreditLine,
   specimenTogglePrimary,
   type SpecimenStageView,
 } from "@/lib/specimenMedia";
@@ -271,6 +272,14 @@ export function FieldSpecimenCard({
         </a>
       ) : songCredit ? (
         <p className="mt-2 text-[11px] tracking-[0.04em] text-[#c5d2cb]">{songCredit}</p>
+      ) : null}
+      {showPhoto ? (
+        <p
+          data-testid="specimen-photo-credit"
+          className="mt-1.5 shrink-0 text-[11px] leading-snug tracking-[0.02em] text-[var(--ink-muted)]"
+        >
+          {specimenPhotoCreditLine(species)}
+        </p>
       ) : null}
       {dossier ? (
         <div className="shrink-0">

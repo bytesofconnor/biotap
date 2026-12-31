@@ -172,6 +172,23 @@ describe("Atlas 3D preview list + modal", () => {
     expect(screen.getByTestId("specimen-3d-host")).toBeInTheDocument();
   });
 
+  it("shows a cutout plate without a Plate/Photo toggle and keeps the photo credit", async () => {
+    const user = userEvent.setup();
+    const hoatzin = getSpecies("hoatzin");
+    expect(hoatzin.media.cutoutUrl).toBe("/cutouts/hoatzin.webp");
+    seedAtlas(["hoatzin"]);
+    render(<AtlasView />);
+
+    await user.click(screen.getByTestId("atlas-species-row-hoatzin"));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByTestId("atlas-species-plate")).toBeInTheDocument();
+    expect(screen.getByTestId("specimen-cutout-plate")).toBeInTheDocument();
+    expect(screen.queryByTestId("atlas-specimen-view-toggle")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Plate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Photo" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("atlas-species-photo-credit")).toHaveTextContent(hoatzin.media.photoCredit);
+  });
+
   it("lets the species list flow with the page on small screens and keeps a padded card header", () => {
     seedAtlas();
     render(<AtlasView />);

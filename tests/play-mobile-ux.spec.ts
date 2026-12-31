@@ -73,9 +73,55 @@ test.describe("mobile /play UX", () => {
     await seedPlay(page);
     await page.goto("/play/daily");
     await openGlobe(page);
-    await page.getByTestId("mobile-species-pill").click();
+    const pill = page.getByTestId("mobile-species-pill");
+    await expect(pill).toBeVisible();
+    await expect(pill).not.toContainText("Card");
+    const name = pill.locator(".play-species-pill-name");
+    const clip = await name.evaluate((el) => ({
+      text: (el.textContent || "").trim(),
+      overflowX: el.scrollWidth > el.clientWidth + 1,
+    }));
+    expect(clip.text.length).toBeGreaterThan(0);
+    expect(clip.text.includes("...")).toBeFalsy();
+    expect(clip.overflowX).toBeFalsy();
+    await pill.click();
     await expect(page.getByTestId("mobile-species-dossier")).toBeVisible();
     await expect(page.getByTestId("place-pin-cta")).toBeVisible();
+  });
+
+  test("expanded specimen close stays clear of Place Pin at 390px", async ({ page }) => {
+    await seedPlay(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/play?specimen=whale-shark");
+    await expect(page.getByTestId("mobile-species-dossier")).toBeVisible();
+    await page.getByRole("button", { name: /inspect/i }).first().click();
+    const close = page.getByTestId("play-lightbox-close");
+    await expect(close).toBeVisible();
+    const metrics = await page.evaluate(() => {
+      const closeEl = document.querySelector("[data-testid='play-lightbox-close']");
+      const cta = document.querySelector("[data-testid='place-pin-cta']");
+      if (!closeEl) return null;
+      const closeBox = closeEl.getBoundingClientRect();
+      const ctaBox = cta?.getBoundingClientRect();
+      const style = getComputedStyle(closeEl);
+      const overlap = Boolean(
+        ctaBox &&
+          !(closeBox.right < ctaBox.left || closeBox.left > ctaBox.right || closeBox.bottom < ctaBox.top || closeBox.top > ctaBox.bottom),
+      );
+      return {
+        closeHeight: closeBox.height,
+        closeWidth: closeBox.width,
+        background: style.backgroundColor,
+        overlap,
+        ctaVisible: Boolean(ctaBox && ctaBox.width > 0 && getComputedStyle(cta!).visibility !== "hidden"),
+      };
+    });
+    expect(metrics).toBeTruthy();
+    expect(metrics!.closeHeight).toBeGreaterThanOrEqual(44);
+    expect(metrics!.closeWidth).toBeGreaterThanOrEqual(44);
+    expect(metrics!.overlap).toBeFalsy();
+    await close.click();
+    await expect(page.getByTestId("play-lightbox-close")).toHaveCount(0);
   });
 
   test("clean dock keeps one unobstructed prompt above Hints and Settings", async ({ page }) => {

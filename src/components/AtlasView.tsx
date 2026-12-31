@@ -53,6 +53,7 @@ import { usePlayerStore } from "@/lib/player-store";
 import {
   defaultSpecimenView,
   specimenCutoutUrl,
+  specimenPhotoCreditLine,
   specimenTogglePrimary,
   type SpecimenStageView,
 } from "@/lib/specimenMedia";
@@ -741,7 +742,7 @@ export function AtlasView() {
                   {communityChip}
                 </p>
               ) : null}
-              {specimenTogglePrimary(selected) ? (
+              {selected.media.model3dUrl || specimenCutoutUrl(selected) ? (
                 <div
                   data-testid={selected.media.model3dUrl ? "atlas-species-3d" : "atlas-species-plate"}
                   className="mt-3 overflow-hidden rounded-xl"
@@ -761,7 +762,7 @@ export function AtlasView() {
                         onInspect={() => setSpecimenView("photo")}
                         onUnavailable={() => setSpecimenView("photo")}
                       />
-                    ) : specimenView === "plate" && specimenCutoutUrl(selected) ? (
+                    ) : specimenCutoutUrl(selected) && specimenView !== "photo" ? (
                       <SpecimenCutoutPlate
                         src={specimenCutoutUrl(selected)!}
                         alt={selected.commonName}
@@ -778,13 +779,21 @@ export function AtlasView() {
                       />
                     )}
                   </div>
-                  <SpecimenViewToggle
-                    primary={specimenTogglePrimary(selected)!}
-                    view={specimenView}
-                    onView={setSpecimenView}
-                    wide
-                    testId="atlas-specimen-view-toggle"
-                  />
+                  {specimenTogglePrimary(selected) ? (
+                    <SpecimenViewToggle
+                      primary={specimenTogglePrimary(selected)!}
+                      view={specimenView}
+                      onView={setSpecimenView}
+                      wide
+                      testId="atlas-specimen-view-toggle"
+                    />
+                  ) : null}
+                  <p
+                    data-testid="atlas-species-photo-credit"
+                    className="mt-2 text-[11px] leading-snug tracking-[0.02em] text-[var(--ink-muted)]"
+                  >
+                    {specimenPhotoCreditLine(selected)}
+                  </p>
                 </div>
               ) : (
                 <SpecimenPhoto
