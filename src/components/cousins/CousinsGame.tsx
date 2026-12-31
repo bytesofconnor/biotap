@@ -102,7 +102,7 @@ export function CousinsGame() {
   if (!clientReady) {
     return (
       <div className="grid min-h-[40vh] place-items-center gap-3 text-[var(--ink-muted)]" data-testid="cousins-loading">
-        <div className="h-[min(40vh,268px)] w-full max-w-3xl animate-pulse rounded-[24px] bg-white/8" />
+        <div className="h-[min(40vh,268px)] w-full max-w-3xl animate-pulse rounded-[var(--radius-card)] bg-white/8" />
         Loading face-off…
       </div>
     );
@@ -412,7 +412,7 @@ function CousinsGameReady() {
         <section
           ref={revealRef}
           data-testid="cousins-reveal"
-          className={`cousins-reveal-slot topo-card rounded-[24px] p-3 ${nailed ? "cousins-call-right" : "cousins-call-wrong"}`}
+          className={`cousins-reveal-slot topo-card rounded-[var(--radius-card)] p-3 ${nailed ? "cousins-call-right" : "cousins-call-wrong"}`}
           aria-live="polite"
         >
           <p className={`text-sm font-semibold tracking-[0.08em] ${nailed ? "text-[var(--accent-emerald)]" : "text-[var(--accent-brass)]"}`}>

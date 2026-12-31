@@ -7,7 +7,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-[100dvh] flex-col overflow-x-hidden">
       <ScrollToTopOnRoute />
-      <Suspense fallback={<header className="h-16 border-b border-[#e8e3d5]/10 bg-[#09120e]/85" />}>
+      <Suspense fallback={<header className="ds-header" style={{ height: "var(--header-h)" }} />}>
         <TopNav />
       </Suspense>
       <main id="main-content" tabIndex={-1} className="page-shell flex-1">

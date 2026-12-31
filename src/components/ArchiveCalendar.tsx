@@ -73,7 +73,7 @@ export function ArchiveCalendar({ heading = "Daily 5 Archive" }: { heading?: str
   const selectedStatus = selected ? calendarDayStatus(selected, today, runs) : null;
 
   return (
-    <section className="topo-card rounded-[24px] px-1 py-2 sm:p-4" data-testid="archive-calendar">
+    <section className="topo-card rounded-[var(--radius-card)] px-1 py-2 sm:p-4" data-testid="archive-calendar">
       <div className="flex flex-wrap items-start justify-between gap-3 px-2 sm:px-0">
         <div className="min-w-0">
           <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
@@ -252,7 +252,7 @@ function ArchiveDaySheet({
       open
       onClose={onClose}
       labelledBy="archive-day-title"
-      className="topo-card relative z-10 flex max-h-[min(92dvh,calc(100dvh-1.5rem))] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] sm:rounded-[28px]"
+      className="topo-card relative z-10 flex max-h-[min(92dvh,calc(100dvh-1.5rem))] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] sm:rounded-[var(--radius-card)]"
     >
       <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
         <div className="min-w-0">

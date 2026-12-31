@@ -36,7 +36,7 @@ export function PathsHub({ tierParam }: Props) {
   return (
     <AppShell>
       <div className="flex flex-col gap-[var(--space-section)] overflow-x-hidden" data-testid="paths-hub">
-        <header className="topo-card rounded-[28px] px-[var(--pad-card)] py-4 sm:py-[var(--pad-card)]">
+        <header className="topo-card ds-card">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] text-[var(--accent-brass)]">
               <EmblemTrail className="h-5 w-5" />

@@ -47,10 +47,10 @@ describe("Wave 9 launch polish", () => {
     render(<HomeHub />);
     expect(screen.queryByText("GLOBAL AVG")).not.toBeInTheDocument();
     expect(screen.queryByText("657")).not.toBeInTheDocument();
-    expect(screen.getByText("BEST DAILY")).toBeInTheDocument();
-    expect(screen.getByText("SPECIES FOUND")).toBeInTheDocument();
-    expect(screen.getByText("TODAY'S 5 ROUNDS")).toBeInTheDocument();
-    expect(screen.getAllByText("—").length).toBeGreaterThan(0);
+    expect(screen.getByTestId("home-guest-progress")).toBeInTheDocument();
+    expect(screen.queryByText("BEST DAILY")).not.toBeInTheDocument();
+    expect(screen.queryByText("SPECIES FOUND")).not.toBeInTheDocument();
+    expect(screen.queryByText("TODAY'S 5 ROUNDS")).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Groups/ }).some((link) => link.getAttribute("href") === "/groups")).toBe(
       true,
     );

@@ -127,7 +127,7 @@ export function ShareArtifactSheet({
       onClose={onClose}
       labelledBy={titleId}
       describedBy={hintId}
-      className="topo-card relative z-10 flex max-h-[min(100dvh-1.25rem,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.25rem))] w-full max-w-md flex-col overflow-hidden rounded-[28px]"
+      className="topo-card relative z-10 flex max-h-[min(100dvh-1.25rem,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.25rem))] w-full max-w-md flex-col overflow-hidden rounded-[var(--radius-card)]"
     >
       <div className="flex shrink-0 items-start justify-between gap-3 px-4 pt-4">
         <div className="min-w-0">

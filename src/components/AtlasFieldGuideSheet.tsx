@@ -105,7 +105,7 @@ export function AtlasFieldGuideSheet({
       describedBy={descId}
       overlayClassName="atlas-guide-overlay"
       overlayShown={shown}
-      className={`atlas-guide-sheet topo-card relative z-10 flex max-h-[min(85dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-0.75rem))] w-full max-w-2xl flex-col overflow-hidden rounded-t-[28px] sm:max-h-[min(85dvh,calc(100dvh-2rem))] sm:rounded-[28px] ${
+      className={`atlas-guide-sheet topo-card relative z-10 flex max-h-[min(85dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-0.75rem))] w-full max-w-2xl flex-col overflow-hidden rounded-t-[28px] sm:max-h-[min(85dvh,calc(100dvh-2rem))] sm:rounded-[var(--radius-card)] ${
         shown ? "is-shown" : ""
       }`}
     >

@@ -101,7 +101,7 @@ export function FieldStories({ rounds, todayRun }: Props) {
   return (
     <section
       data-testid="field-stories"
-      className="topo-card min-w-0 overflow-x-clip rounded-[28px] p-[var(--pad-card)]"
+      className="topo-card ds-card min-w-0 overflow-x-clip"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-serif text-[length:var(--text-lg)]">Today&apos;s Field Stories</h2>

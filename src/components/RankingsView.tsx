@@ -192,12 +192,12 @@ export function RankingsView() {
   return (
     <AppShell>
       <div className="flex min-w-0 flex-col gap-5 overflow-x-hidden" data-testid="rankings-page">
-        <section className="topo-card rounded-[28px] p-[var(--pad-card)]">
-          <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
+        <section className="topo-card ds-card">
+          <p className="ds-kicker">
             FIELD SCIENTIST RANKINGS
           </p>
-          <h1 className="mt-2 font-serif text-[length:var(--text-2xl)] text-[var(--ink-primary)]">Rankings</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <h1 className="ds-title mt-1">Rankings</h1>
+          <p className="ds-copy mt-1 max-w-2xl">
             Official Daily 5 and Birds finishes, scored once per UTC day. Replays stay in the notebook and never rewrite
             the ladder.
           </p>
@@ -266,7 +266,7 @@ export function RankingsView() {
           {status}
         </p>
 
-        <section className="topo-card rounded-[24px] p-4" data-testid="rankings-standing">
+        <section className="topo-card ds-card" data-testid="rankings-standing">
           <h2 className="font-serif text-[length:var(--text-lg)] text-[var(--ink-primary)]">Your Standing</h2>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">{displayName}</p>
           <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -316,7 +316,7 @@ export function RankingsView() {
           </div>
         </section>
 
-        <section className="topo-card min-w-0 overflow-x-hidden rounded-[24px] p-4">
+        <section className="topo-card ds-card min-w-0 overflow-x-hidden">
           <h2 className="font-serif text-[length:var(--text-lg)] text-[var(--ink-primary)]">
             {scope === "groups" ? "Group ladder" : "Individual ladder"}
           </h2>

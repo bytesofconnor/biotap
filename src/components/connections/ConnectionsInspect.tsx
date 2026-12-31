@@ -18,7 +18,7 @@ export function ConnectionsInspect({ species, onClose }: Props) {
       open={open}
       onClose={onClose}
       labelledBy={titleId}
-      className="topo-card relative z-[1] w-full max-w-md rounded-[24px] p-4"
+      className="topo-card relative z-[1] w-full max-w-md rounded-[var(--radius-card)] p-4"
     >
       {species ? (
         <div data-testid="connections-inspect-sheet">
@@ -46,7 +46,7 @@ export function ConnectionsInspect({ species, onClose }: Props) {
           <SpecimenInspectStage
             species={species}
             className="mt-3"
-            stageClassName="h-[min(42vh,280px)] rounded-[20px] bg-[#0c1611]"
+            stageClassName="h-[min(42vh,280px)] rounded-[var(--radius-lg)] bg-[#0c1611]"
           />
 
           <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">

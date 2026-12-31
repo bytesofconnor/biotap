@@ -179,10 +179,10 @@ export function ProfileView() {
 
   return (
     <AppShell>
-      <div className="flex min-w-0 flex-col gap-5">
+      <div className="ds-stack">
         <AccountStrip />
         <MergePreview />
-        <section className="topo-card relative overflow-hidden rounded-[28px] p-[var(--pad-card)]">
+        <section className="topo-card ds-card relative overflow-hidden">
           <button
             type="button"
             aria-label="Edit Field Dossier"
@@ -283,7 +283,7 @@ export function ProfileView() {
         </section>
 
         <section
-          className="grid min-w-0 grid-cols-3 overflow-hidden rounded-[20px] border border-[var(--border-default)] bg-[var(--surface-elevated)]"
+          className="grid min-w-0 grid-cols-3 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-elevated)]"
           aria-label="Career totals"
         >
           <KpiCell
@@ -314,7 +314,7 @@ export function ProfileView() {
         <Link
           href="/atlas?view=species&filter=seen"
           data-testid="profile-life-list-link"
-          className="topo-card flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-[24px] px-4 py-3"
+          className="topo-card flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 py-3"
         >
           <span>
             <span className="block font-serif text-[length:var(--text-lg)]">Life List</span>
@@ -323,7 +323,7 @@ export function ProfileView() {
           <span className="tnum text-sm font-semibold text-[var(--accent-brass)]">Seen IRL · {seenIrlCount} →</span>
         </Link>
 
-        <section className="topo-card rounded-[24px] p-4">
+        <section className="topo-card ds-card">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-serif text-[length:var(--text-lg)]">Recent Daily Scores</h2>
             {profile.hasPlays ? (
@@ -346,7 +346,7 @@ export function ProfileView() {
 
         <ArchiveCalendar />
 
-        <section className="topo-card rounded-[24px] p-4">
+        <section className="topo-card ds-card">
           <h2 className="font-serif text-[length:var(--text-lg)]">Accuracy & scoring</h2>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <HeadlineScore
@@ -390,7 +390,7 @@ export function ProfileView() {
           </p>
         </section>
 
-        <section className="topo-card rounded-[24px] p-4">
+        <section className="topo-card ds-card">
           <h2 className="font-serif text-[length:var(--text-lg)]">Biogeographic realm mastery</h2>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="min-w-0 rounded-[14px] border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] px-3 py-2.5">
@@ -425,7 +425,7 @@ export function ProfileView() {
           </div>
         </section>
 
-        <section className="topo-card rounded-[24px] p-4">
+        <section className="topo-card ds-card">
           <h2 className="font-serif text-[length:var(--text-lg)]">Taxonomic groups</h2>
           <div className="mt-2.5 flex flex-col gap-0.5">
             {profile.taxa.map((row) => (
@@ -442,7 +442,7 @@ export function ProfileView() {
         </section>
 
         <section className="grid gap-3 md:grid-cols-2">
-          <article className="topo-card rounded-[24px] p-4">
+          <article className="topo-card ds-card">
             <h2 className="font-serif text-[length:var(--text-lg)]">Field highlights</h2>
             <div className="mt-3 flex flex-col gap-2">
               <SpecimenTag
@@ -467,7 +467,7 @@ export function ProfileView() {
               />
             </div>
           </article>
-          <article className="topo-card rounded-[24px] p-4">
+          <article className="topo-card ds-card">
             <h2 className="font-serif text-[length:var(--text-lg)]">Recent expeditions</h2>
             {profile.recentRuns.length === 0 ? (
               <div className="mt-3">
@@ -501,7 +501,7 @@ export function ProfileView() {
 
         <FieldLogStrip runs={runs} />
 
-        <section className="topo-card rounded-[24px] p-4" data-testid="profile-field-modes">
+        <section className="topo-card ds-card" data-testid="profile-field-modes">
           <div className="flex min-w-0 items-center justify-between gap-2">
             <h2 className="font-serif text-[length:var(--text-lg)]">Field modes</h2>
             {offline ? (
@@ -570,7 +570,7 @@ export function ProfileView() {
 
         <AccountDataPanel />
 
-        <section className="topo-card rounded-[24px] p-4">
+        <section className="topo-card ds-card">
           <h2 className="font-serif text-[length:var(--text-lg)]">Shareable field card</h2>
           <SharePreview imageUrl={dossierImageUrl} displayName={displayName} />
           <div className="mt-3 flex flex-wrap gap-2">
@@ -811,7 +811,7 @@ function SpecimenTag({
 
 function SharePreview({ imageUrl, displayName }: { imageUrl: string; displayName: string }) {
   return (
-    <div className="relative mx-auto mt-3 w-full max-w-[360px] overflow-hidden rounded-[18px] border border-[var(--border-accent)] bg-[#0A120F]">
+    <div className="relative mx-auto mt-3 w-full max-w-[360px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-accent)] bg-[#0A120F]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={imageUrl}

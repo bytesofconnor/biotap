@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BioTapMark } from "@/components/art/BioTapIcons";
+import { FlightDownload } from "@/components/FlightDownload";
 import { SPECIES_CATALOG } from "@/data";
 import { WWF_REALMS } from "@/domain/types";
 
@@ -27,8 +28,8 @@ const SOURCE_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[#e8e3d5]/10 bg-[#070d0a]">
-      <div className="mx-auto grid max-w-[var(--container-max)] gap-8 px-4 py-10 md:grid-cols-3 md:px-8">
+    <footer className="border-t border-[var(--border-subtle)] bg-[#070d0a]">
+      <div className="mx-auto grid max-w-[var(--container-max)] gap-6 px-[var(--pad-page-x)] py-8 md:grid-cols-3">
         <div>
           <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-serif text-2xl tracking-tight text-[var(--ink-primary)]">
             <BioTapMark size={32} title="BioTap" />
@@ -37,9 +38,12 @@ export function SiteFooter() {
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
             Build an intuition for why life lives where it does on Earth.
           </p>
-          <p className="mt-4 inline-flex rounded-full border border-[#e8e3d5]/15 px-3 py-1 text-xs tracking-[0.04em] text-[var(--accent-brass)]">
+          <p className="mt-4 inline-flex rounded-full border border-[var(--border-subtle)] px-3 py-1 text-xs tracking-[0.04em] text-[var(--accent-brass)]">
             {SPECIES_CATALOG.length} verified species · {WWF_REALMS.length} biogeographic realms
           </p>
+          <div className="mt-4">
+            <FlightDownload variant="footer" />
+          </div>
         </div>
 
         <div>

@@ -217,11 +217,11 @@ export function GroupDetailView({
         )}
 
         {!hydrated ? (
-          <section className="topo-card rounded-[28px] p-[var(--pad-card)]">
+          <section className="topo-card rounded-[var(--radius-card)] p-[var(--pad-card)]">
             <p className="text-sm text-[var(--ink-muted)]">Loading group…</p>
           </section>
         ) : !group ? (
-          <section className="topo-card rounded-[28px] p-[var(--pad-card)]">
+          <section className="topo-card rounded-[var(--radius-card)] p-[var(--pad-card)]">
             <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
               PRIVATE GROUP
             </p>
@@ -257,7 +257,7 @@ export function GroupDetailView({
           </section>
         ) : (
           <>
-            <section className="topo-card rounded-[28px] p-[var(--pad-card)]">
+            <section className="topo-card rounded-[var(--radius-card)] p-[var(--pad-card)]">
               <div className="flex min-w-0 items-start gap-3">
                 <FieldEmblem emblem={group.emblem} size={56} title={`${group.name} emblem`} />
                 <div className="min-w-0">
@@ -291,7 +291,7 @@ export function GroupDetailView({
               ) : null}
             </section>
 
-            <section className="topo-card rounded-[24px] p-5">
+            <section className="topo-card rounded-[var(--radius-card)] p-5">
               <h2 className="font-serif text-xl">Invite</h2>
               <p className="mt-3 text-xs tracking-[0.08em] text-[var(--ink-muted)]">Invite code</p>
               <p className="tnum mt-1 text-lg text-[var(--accent-brass)]">{group.inviteCode}</p>
@@ -320,7 +320,7 @@ export function GroupDetailView({
               </div>
             </section>
 
-            <section className="topo-card rounded-[24px] p-5">
+            <section className="topo-card rounded-[var(--radius-card)] p-5">
               <h2 className="font-serif text-xl">Members</h2>
               <ul className="mt-3 space-y-2 text-sm text-[var(--ink-secondary)]">
                 {scores.map((member) => {
@@ -375,7 +375,7 @@ export function GroupDetailView({
             </section>
 
             {isOwner ? (
-              <section className="topo-card rounded-[24px] p-5">
+              <section className="topo-card rounded-[var(--radius-card)] p-5">
                 <h2 className="font-serif text-xl">Owner tools</h2>
                 {editing ? (
                   <form
@@ -483,7 +483,7 @@ export function GroupDetailView({
             ) : null}
 
             {isMember ? (
-              <section className="topo-card rounded-[24px] p-5">
+              <section className="topo-card rounded-[var(--radius-card)] p-5">
                 <button
                   type="button"
                   className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 py-2 text-sm"

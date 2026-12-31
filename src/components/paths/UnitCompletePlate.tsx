@@ -31,7 +31,7 @@ export function UnitCompletePlate({
   return (
     <div
       data-testid={examMessage ? "path-exam-result" : "path-unit-complete"}
-      className="mx-auto flex w-full max-w-md max-h-[min(90dvh,40rem)] flex-col overflow-hidden rounded-[28px] border border-[var(--border-default)] bg-[var(--surface-elevated)] text-center shadow-[0_24px_70px_rgba(0,0,0,0.5)]"
+      className="mx-auto flex w-full max-w-md max-h-[min(90dvh,40rem)] flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-default)] bg-[var(--surface-elevated)] text-center shadow-[0_24px_70px_rgba(0,0,0,0.5)]"
       role="dialog"
       aria-labelledby="path-complete-title"
     >

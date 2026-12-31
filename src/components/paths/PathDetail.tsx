@@ -54,7 +54,7 @@ export function PathDetail({ path }: Props) {
           </Link>
         </nav>
 
-        <header className="topo-card rounded-[28px] p-[var(--pad-card)]">
+        <header className="topo-card rounded-[var(--radius-card)] p-[var(--pad-card)]">
           <div className="flex flex-wrap items-start gap-4">
             <PathEmblem slug={path.slug} className="h-12 w-12 text-[var(--accent-brass)]" />
             <div className="min-w-0 flex-1">
@@ -81,7 +81,7 @@ export function PathDetail({ path }: Props) {
           <ul className="mt-3 flex flex-col gap-3">
             {path.units.map((unit) =>
               unit.fieldRules.map((rule) => (
-                <li key={`${unit.slug}-${rule.sentence}`} className="topo-card rounded-[20px] p-4">
+                <li key={`${unit.slug}-${rule.sentence}`} className="topo-card rounded-[var(--radius-lg)] p-4">
                   <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
                     {unit.title.toUpperCase()}
                   </p>
@@ -114,7 +114,7 @@ export function PathDetail({ path }: Props) {
                 <li key={unit.slug}>
                   <Link
                     href={`/paths/${path.slug}/${unit.slug}`}
-                    className="card-interactive topo-card flex min-h-11 items-center justify-between gap-3 rounded-[18px] px-4 py-3"
+                    className="card-interactive topo-card flex min-h-11 items-center justify-between gap-3 rounded-[var(--radius-lg)] px-4 py-3"
                   >
                     <div className="min-w-0">
                       <p className="font-serif text-base text-[var(--ink-primary)]">{unit.title}</p>
@@ -155,7 +155,7 @@ export function PathDetail({ path }: Props) {
         </section>
 
         {pack ? (
-          <section className="topo-card rounded-[20px] p-4">
+          <section className="topo-card rounded-[var(--radius-lg)] p-4">
             <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--accent-brass)]">
               RELATED PRACTICE PACK
             </p>

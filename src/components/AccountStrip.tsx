@@ -23,7 +23,7 @@ function LiveAccountStrip() {
 
   return (
     <section
-      className="topo-card rounded-[24px] p-4"
+      className="topo-card rounded-[var(--radius-card)] p-4"
       data-testid="account-strip"
       aria-labelledby="account-strip-title"
     >

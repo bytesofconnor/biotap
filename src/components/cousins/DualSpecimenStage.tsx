@@ -38,7 +38,7 @@ export function DualSpecimenStage({ left, right, revealed, roundIndex }: Props) 
   };
 
   return (
-    <section data-testid="cousins-stage" className="relative overflow-hidden rounded-[24px] border border-[var(--border-default)] bg-[#0b1410]">
+    <section data-testid="cousins-stage" className="relative overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-default)] bg-[#0b1410]">
       <div className="absolute right-2 top-2 z-[3] inline-flex rounded-full border border-white/15 bg-black/45 p-0.5">
         <button
           type="button"

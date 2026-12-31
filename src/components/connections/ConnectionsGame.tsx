@@ -498,7 +498,7 @@ export function ConnectionsGame() {
             </div>
           </div>
         ) : (
-          <section className="topo-card mt-2 rounded-[24px] p-4" data-testid="connections-result">
+          <section className="topo-card mt-2 rounded-[var(--radius-card)] p-4" data-testid="connections-result">
             <h2 className="font-serif text-[length:var(--text-lg)]">{run.status === "won" ? "Grid solved" : "Out of guesses"}</h2>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               {run.status === "won"

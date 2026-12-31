@@ -298,7 +298,7 @@ export function AtlasView() {
 
   return (
     <AppShell>
-      <div className="sticky top-20 z-20 mb-4 flex min-w-0 justify-end bg-[color-mix(in_srgb,var(--bg-space)_88%,transparent)] py-1 backdrop-blur-md">
+      <div className="sticky top-[calc(var(--header-h)+0.35rem)] z-20 mb-3 flex min-w-0 justify-end bg-[color-mix(in_srgb,var(--bg-space)_88%,transparent)] py-1 backdrop-blur-md lg:top-[calc(var(--header-h-lg)+0.35rem)]">
         <AtlasViewSwitcher view={archiveView} onView={chooseArchiveView} />
       </div>
       {archiveView !== "map" ? (
@@ -319,7 +319,7 @@ export function AtlasView() {
           showJumpPill ? "pb-[calc(6.75rem+env(safe-area-inset-bottom))]" : ""
         }`}
       >
-        <section className="topo-card relative flex min-w-0 flex-col overflow-hidden rounded-[28px] lg:sticky lg:top-20 lg:h-[calc(100dvh-6.5rem)]">
+        <section className="topo-card relative flex min-w-0 flex-col overflow-hidden lg:sticky lg:top-[calc(var(--header-h-lg)+0.75rem)] lg:h-[calc(100dvh-6.5rem)]">
           <div
             ref={globeStageRef}
             data-testid="atlas-globe-stage"
@@ -463,7 +463,7 @@ export function AtlasView() {
           ) : null}
         </section>
         <aside className="flex min-w-0 flex-col gap-3">
-          <div className="topo-card min-w-0 overflow-hidden rounded-[24px] p-4">
+          <div className="topo-card min-w-0 overflow-hidden rounded-[var(--radius-card)] p-4">
             <h1 className="font-serif text-[length:var(--text-2xl)]">Field Atlas</h1>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               {atlas.length} of {SPECIES_CATALOG.length} species discovered
@@ -579,7 +579,7 @@ export function AtlasView() {
             </div>
           </div>
           <RealmMasteryCard atlas={atlas} />
-          <div className="topo-card overflow-hidden rounded-[24px]" data-testid="atlas-species-list">
+          <div className="topo-card overflow-hidden rounded-[var(--radius-card)]" data-testid="atlas-species-list">
             <div className="flex items-baseline justify-between gap-3 px-4 pb-1 pt-4">
               <h2 className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">
                 SPECIES
@@ -701,7 +701,7 @@ export function AtlasView() {
         onClose={closeSelected}
         labelledBy="atlas-species-title"
         describedBy="atlas-species-desc"
-        className="atlas-species-dialog topo-card relative z-10 flex max-h-[min(94dvh,calc(100dvh-0.75rem))] w-full max-w-3xl flex-col overflow-hidden rounded-[24px]"
+        className="atlas-species-dialog topo-card relative z-10 flex max-h-[min(94dvh,calc(100dvh-0.75rem))] w-full max-w-3xl flex-col overflow-hidden rounded-[var(--radius-card)]"
       >
         {selected && (
           <>

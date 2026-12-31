@@ -18,7 +18,7 @@ export function PathExitSheet({ open, onClose, backHref, backLabel = "Leave less
       open={open}
       onClose={onClose}
       labelledBy="path-exit-title"
-      className="relative z-10 w-full max-w-lg max-h-[85dvh] overflow-auto rounded-t-[24px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[24px]"
+      className="relative z-10 w-full max-w-lg max-h-[85dvh] overflow-auto rounded-t-[24px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[var(--radius-card)]"
     >
       <div data-testid="path-exit-sheet" className="mx-auto w-full max-w-lg">
         <div className="mb-3 flex items-start justify-between gap-3">

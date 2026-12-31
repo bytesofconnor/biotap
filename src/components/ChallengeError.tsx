@@ -9,7 +9,7 @@ type Props = {
 export function ChallengeError({ message }: Props) {
   return (
     <div className="relative grid h-[100dvh] place-items-center bg-[#00000f] p-4">
-      <main id="main-content" tabIndex={-1} className="topo-card w-full max-w-md rounded-[28px] p-5">
+      <main id="main-content" tabIndex={-1} className="topo-card w-full max-w-md rounded-[var(--radius-card)] p-5">
         <p className="text-xs tracking-[0.18em] text-[var(--accent-brass)]">CHALLENGE LINK</p>
         <h1 className="font-serif mt-2 text-3xl text-white">This challenge could not be opened</h1>
         <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">{message}</p>

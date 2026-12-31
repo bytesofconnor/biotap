@@ -67,7 +67,7 @@ export function CousinsScorecard({ puzzleNumber, score, guesses, pairs, practice
   return (
     <section
       data-testid="cousins-scorecard"
-      className="topo-card overflow-hidden rounded-[28px] p-[var(--pad-card)]"
+      className="topo-card overflow-hidden rounded-[var(--radius-card)] p-[var(--pad-card)]"
       aria-live="polite"
     >
       <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.12em] text-[var(--accent-brass)]">

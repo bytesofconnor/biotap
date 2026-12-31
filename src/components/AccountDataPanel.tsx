@@ -27,7 +27,7 @@ export function AccountDataPanel() {
   };
 
   return (
-    <section id="account-data-panel" className="topo-card rounded-[24px] p-4" data-testid="account-data-panel">
+    <section id="account-data-panel" className="topo-card rounded-[var(--radius-card)] p-4" data-testid="account-data-panel">
       <h2 className="font-serif text-[length:var(--text-lg)]">Account & Data</h2>
       <p className="mt-2 text-sm text-[var(--ink-secondary)]">
         Keep a portable copy of this Field Dossier, scores, streaks, and Atlas finds.

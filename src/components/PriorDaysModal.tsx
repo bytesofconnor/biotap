@@ -23,7 +23,7 @@ export function PriorDaysModal({ open, onClose }: Props) {
       onClose={onClose}
       labelledBy="prior-days-title"
       describedBy="prior-days-desc"
-      className="topo-card relative z-10 w-full max-w-lg rounded-[28px] p-5"
+      className="topo-card relative z-10 w-full max-w-lg rounded-[var(--radius-card)] p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

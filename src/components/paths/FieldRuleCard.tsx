@@ -13,7 +13,7 @@ export function FieldRuleCard({ rules, title, onContinue, onSkip }: Props) {
   return (
     <div
       data-testid="path-field-rule"
-      className="mx-auto flex w-full max-w-lg flex-col gap-4 rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+      className="mx-auto flex w-full max-w-lg flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
       role="dialog"
       aria-labelledby="path-field-rule-title"
     >

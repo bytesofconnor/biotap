@@ -21,7 +21,7 @@ export function ContinueCard({ target }: Props) {
       href={href}
       data-testid="paths-continue"
       aria-label={`${attempted ? "Resume" : "Start"} ${label}`}
-      className="card-interactive topo-card flex min-h-11 cursor-pointer flex-col gap-3 rounded-[24px] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)]"
+      className="card-interactive topo-card flex min-h-11 cursor-pointer flex-col gap-3 rounded-[var(--radius-card)] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)]"
     >
       <div className="flex items-center gap-2">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-brass-tint)] text-[var(--accent-brass)]">
