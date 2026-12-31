@@ -72,6 +72,23 @@ describe("daily selection", () => {
     expect(birds.some((species) => !SPECIMEN_MODELS[species.id])).toBe(true);
   });
 
+  it("keeps published Birds Mode days on the prior recorded-bird pool", () => {
+    expect(selectDailySpecies(SPECIES_CATALOG, "2026-12-24", "birds").map((species) => species.id)).toEqual([
+      "keel-billed-toucan",
+      "atlantic-puffin",
+      "himalayan-monal",
+      "kagu",
+      "new-caledonian-crow",
+    ]);
+    expect(
+      selectDailySpecies(SPECIES_CATALOG, "2026-12-31", "birds").some((species) =>
+        ["common-loon", "eurasian-hoopoe", "great-horned-owl", "laughing-kookaburra", "sandhill-crane"].includes(
+          species.id,
+        ),
+      ),
+    ).toBe(false);
+  });
+
   it("still builds a Daily 5 when the illustrated pool is only five species", () => {
     const tiny = dailyIllustratedSpeciesPool(SPECIES_CATALOG).slice(0, 5);
     expect(() => selectDailySpecies(tiny, "2026-12-23", "daily")).not.toThrow();

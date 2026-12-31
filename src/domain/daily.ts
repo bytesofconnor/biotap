@@ -1,7 +1,9 @@
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
+import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { pinnedDailySpeciesIds } from "./dailyPins";
 import {
+  EXPANDED_SCHEDULE_START,
   ILLUSTRATED_SCHEDULE_START,
   illustratedSpeciesPool,
   selectIllustratedDailySpecies,
@@ -166,7 +168,12 @@ function selectDailySpeciesAttempt(
   const seed = attempt === 0 ? `${mode}:${date}:biotap-v1` : `${mode}:${date}:biotap-v1:realm${attempt}`;
   const pool =
     mode === "birds"
-      ? catalog.filter((species) => species.taxon === "Birds" && hasBirdModeRecording(species.id))
+      ? catalog.filter(
+          (species) =>
+            species.taxon === "Birds" &&
+            hasBirdModeRecording(species.id) &&
+            (date >= EXPANDED_SCHEDULE_START || !WAVE350_SPECIES_IDS.has(species.id)),
+        )
       : daily3dSpeciesPool(catalog);
   const rng = mulberry32(hashString(seed));
   const chosen: Species[] = [];
