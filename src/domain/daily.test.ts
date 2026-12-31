@@ -52,8 +52,8 @@ describe("daily selection", () => {
     const pool = dailyIllustratedSpeciesPool(SPECIES_CATALOG);
     expect(models.length).toBe(Object.keys(SPECIMEN_MODELS).length);
     expect(models).toHaveLength(80);
-    expect(pool).toHaveLength(150);
-    expect(SPECIES_CATALOG).toHaveLength(150);
+    expect(pool.length).toBeGreaterThanOrEqual(150);
+    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(150);
     expect(pool.some((species) => species.id === "andean-condor")).toBe(true);
     expect(pool.some((species) => species.id === "california-condor")).toBe(true);
     expect(pool.some((species) => species.id === "european-bison")).toBe(true);

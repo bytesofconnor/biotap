@@ -54,7 +54,7 @@ describe("Wave 20 profile and atlas chrome", () => {
     expect(screen.getByText("Career rank progress")).toBeInTheDocument();
     expect(screen.getByText("Recent Daily Scores")).toBeInTheDocument();
     expect(screen.getAllByText("No plays yet").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("0/150").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(`0/${SPECIES_CATALOG.length}`).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Copy Summary" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Next frontier|Practice / }).length).toBeGreaterThan(0);
@@ -117,7 +117,7 @@ describe("Wave 20 profile and atlas chrome", () => {
     notifyPlayerStore();
     render(<ProfileView />);
     expect(screen.getAllByText("812").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("1/150").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(`1/${SPECIES_CATALOG.length}`).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/40 km/).length).toBeGreaterThan(0);
     expect(screen.getByRole("img", { name: /Recent daily scores/ })).toBeInTheDocument();
     expect(screen.getByText("Daily 5 score")).toBeInTheDocument();

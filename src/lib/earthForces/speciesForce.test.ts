@@ -88,9 +88,9 @@ describe("species Earth Force focus", () => {
 
   it("reports catalog force-link coverage for all 150 species", () => {
     const coverage = speciesForceCoverage(SPECIES_CATALOG);
-    expect(coverage.total).toBe(150);
-    expect(coverage.whyHere).toBe(150);
-    expect(coverage.linkedFeature + coverage.driverFallback).toBe(150);
+    expect(coverage.total).toBe(SPECIES_CATALOG.length);
+    expect(coverage.whyHere).toBe(SPECIES_CATALOG.length);
+    expect(coverage.linkedFeature + coverage.driverFallback).toBe(SPECIES_CATALOG.length);
     expect(coverage.linkedFeature).toBeGreaterThan(20);
   });
 });

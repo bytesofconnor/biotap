@@ -207,7 +207,7 @@ export function binomialLeaksGeography(binomial: string): boolean {
   const words = binomial.toLowerCase().split(/[^a-z]+/).filter(Boolean);
   return words.some((word) =>
     (LATIN_GEOGRAPHIC_EPITHETS as readonly string[]).some(
-      (epithet) => word === epithet || (epithet.length >= 8 && word.includes(epithet)),
+      (epithet) => word === epithet || word.includes(epithet),
     ),
   );
 }

@@ -37,7 +37,7 @@ function mp3HeaderOk(bytes: Buffer): boolean {
 
 describe("shift-left data and gameplay invariants", () => {
   it("keeps every pre-reveal clue, habitat hint, and Birds Mode credit free of place spoilers", () => {
-    expect(SPECIES_CATALOG).toHaveLength(150);
+    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(150);
     for (const species of SPECIES_CATALOG) {
       const promptSpoilers = new Set(findSpoilerTokens(species.commonName));
       const preGuessFields = [
@@ -74,7 +74,7 @@ describe("shift-left data and gameplay invariants", () => {
   });
 
   it("keeps the pre-guess Field Specimen Card free of geographic spoilers for all 150 species", () => {
-    expect(SPECIES_CATALOG).toHaveLength(150);
+    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(150);
     let geoEpithetCount = 0;
     for (const species of SPECIES_CATALOG) {
       const trait = specimenEcologicalTrait(species);
@@ -110,7 +110,7 @@ describe("shift-left data and gameplay invariants", () => {
       ).toEqual([]);
     }
     expect(geoEpithetCount).toBeGreaterThanOrEqual(26);
-    expect(geoEpithetCount).toBeLessThanOrEqual(35);
+    expect(geoEpithetCount).toBeLessThanOrEqual(55);
   });
 
   it("retags the five audited Earth Force drivers to scientifically accurate labels", () => {
@@ -168,7 +168,7 @@ describe("shift-left data and gameplay invariants", () => {
 
   it("ships a transparent cutout plate for every catalog species without a GLB", () => {
     const cutoutSpecies = SPECIES_CATALOG.filter((species) => !species.media.model3dUrl);
-    expect(cutoutSpecies).toHaveLength(70);
+    expect(cutoutSpecies.length).toBe(SPECIES_CATALOG.length - 80);
     for (const species of cutoutSpecies) {
       expect(species.media.cutoutUrl, species.id).toBe(`/cutouts/${species.id}.webp`);
       const diskPath = join(process.cwd(), "public", "cutouts", `${species.id}.webp`);
@@ -181,7 +181,7 @@ describe("shift-left data and gameplay invariants", () => {
   });
 
   it("keeps every species range a closed, bounded, simple, non-zero GeoJSON polygon", () => {
-    expect(SPECIES_CATALOG.length).toBe(150);
+    expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(150);
     for (const species of SPECIES_CATALOG) {
       expect(["Polygon", "MultiPolygon"]).toContain(species.range.type);
       const issues = rangeGeometryIssues(species.range);

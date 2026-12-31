@@ -3,6 +3,7 @@ import { WAVE4_BIOMES } from "./wave4";
 import { WAVE5_BIOMES } from "./wave5";
 import { WAVE6_BIOMES } from "./wave6";
 import { WAVE13_BIOMES } from "./species-wave13";
+import { WAVE350_BIOMES } from "./species-wave350";
 
 export type WallaceaSide = "sunda" | "wallacea" | "sahul";
 export type IslandGroup = "madagascar" | "galapagos" | "new-zealand" | "socotra" | "seychelles" | "other";
@@ -129,6 +130,43 @@ const OVERRIDES: Record<string, Partial<PackMeta> & { packs?: PackSlug[] }> = {
   "puya-raimondii": { packs: ["alpine-polar"] },
   "bar-tailed-godwit": { packs: ["migration-flyways", "birdsong-masters"] },
   "blue-whale": { packs: ["migration-flyways"] },
+  "panther-chameleon": { packs: ["island-endemics"], islandGroup: "madagascar" },
+  "tomato-frog": { packs: ["island-endemics"], islandGroup: "madagascar" },
+  emu: { packs: ["wallacea-australasia", "birdsong-masters"], wallaceaSide: "sahul" },
+  galah: { packs: ["wallacea-australasia", "birdsong-masters"], wallaceaSide: "sahul" },
+  "laughing-kookaburra": { packs: ["wallacea-australasia", "birdsong-masters"], wallaceaSide: "sahul" },
+  "rainbow-lorikeet": { packs: ["wallacea-australasia", "birdsong-masters"], wallaceaSide: "sahul" },
+  "sulphur-crested-cockatoo": { packs: ["wallacea-australasia", "birdsong-masters"], wallaceaSide: "sahul" },
+  "superb-fairywren": { packs: ["wallacea-australasia", "birdsong-masters"], wallaceaSide: "sahul" },
+  "tawny-frogmouth": { packs: ["wallacea-australasia", "birdsong-masters"], wallaceaSide: "sahul" },
+  "wedge-tailed-eagle": { packs: ["wallacea-australasia", "birdsong-masters"], wallaceaSide: "sahul" },
+  "common-brushtail-possum": { packs: ["wallacea-australasia"], wallaceaSide: "sahul" },
+  "common-wombat": { packs: ["wallacea-australasia"], wallaceaSide: "sahul" },
+  "eastern-grey-kangaroo": { packs: ["wallacea-australasia"], wallaceaSide: "sahul" },
+  "short-beaked-echidna": { packs: ["wallacea-australasia"], wallaceaSide: "sahul" },
+  "leafy-seadragon": { packs: ["wallacea-australasia"], wallaceaSide: "sahul" },
+  "eastern-blue-tongued-skink": { packs: ["wallacea-australasia"], wallaceaSide: "sahul" },
+  "frilled-lizard": { packs: ["wallacea-australasia"], wallaceaSide: "sahul" },
+  "king-vulture": { packs: ["rainforest-canopy", "birdsong-masters"], rainforestBlock: "amazon" },
+  "red-and-green-macaw": { packs: ["rainforest-canopy", "birdsong-masters"], rainforestBlock: "amazon" },
+  "amazon-water-lily": { packs: ["rainforest-canopy"], rainforestBlock: "amazon" },
+  "goliath-birdeater": { packs: ["rainforest-canopy"], rainforestBlock: "amazon" },
+  "hercules-beetle": { packs: ["rainforest-canopy"], rainforestBlock: "amazon" },
+  "brown-throated-sloth": { packs: ["rainforest-canopy"], rainforestBlock: "amazon" },
+  ocelot: { packs: ["rainforest-canopy"], rainforestBlock: "amazon" },
+  "south-american-tapir": { packs: ["rainforest-canopy"], rainforestBlock: "amazon" },
+  "dyeing-poison-frog": { packs: ["rainforest-canopy"], rainforestBlock: "amazon" },
+  "green-iguana": { packs: ["rainforest-canopy"], rainforestBlock: "amazon" },
+  "gaboon-viper": { packs: ["rainforest-canopy"], rainforestBlock: "congo" },
+  "emperor-scorpion": { packs: ["rainforest-canopy"], rainforestBlock: "congo" },
+  "victoria-crowned-pigeon": { packs: ["rainforest-canopy", "birdsong-masters"], rainforestBlock: "new-guinea" },
+  "oriental-pied-hornbill": { packs: ["rainforest-canopy", "birdsong-masters"], rainforestBlock: "sundaland" },
+  "atlas-moth": { packs: ["rainforest-canopy"], rainforestBlock: "sundaland" },
+  "corpse-flower": { packs: ["rainforest-canopy"], rainforestBlock: "sundaland" },
+  "malayan-tapir": { packs: ["rainforest-canopy"], rainforestBlock: "sundaland" },
+  "king-cobra": { packs: ["rainforest-canopy"], rainforestBlock: "sundaland" },
+  "reticulated-python": { packs: ["rainforest-canopy"], rainforestBlock: "sundaland" },
+  "asian-elephant": { packs: ["rainforest-canopy"], rainforestBlock: "sundaland" },
 };
 
 function difficultyFromTier(tier: number): 1 | 2 | 3 {
@@ -139,7 +177,12 @@ function difficultyFromTier(tier: number): 1 | 2 | 3 {
 
 export function packMetaFor(speciesId: string, difficulty: number, taxon: string): PackMeta {
   const override = OVERRIDES[speciesId];
-  const biome = WAVE4_BIOMES[speciesId] ?? WAVE5_BIOMES[speciesId] ?? WAVE6_BIOMES[speciesId] ?? WAVE13_BIOMES[speciesId];
+  const biome =
+    WAVE4_BIOMES[speciesId] ??
+    WAVE5_BIOMES[speciesId] ??
+    WAVE6_BIOMES[speciesId] ??
+    WAVE13_BIOMES[speciesId] ??
+    WAVE350_BIOMES[speciesId];
   const seeded = biome ? BIOME_TO_PACK[biome] : undefined;
   const packs = new Set<PackSlug>(override?.packs ?? (seeded ? [seeded] : []));
   if (taxon === "Birds") packs.add("birdsong-masters");

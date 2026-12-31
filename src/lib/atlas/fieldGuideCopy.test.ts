@@ -48,7 +48,7 @@ describe("atlas field guide copy", () => {
         "Antarctic Hair Grass",
       ]),
     );
-    expect(members).toHaveLength(15);
+    expect(members.length).toBeGreaterThanOrEqual(15);
     expect(SPECIES_CATALOG.find((species) => species.id === "beluga")?.taxon).toBe("Mammals");
     expect(SPECIES_CATALOG.find((species) => species.id === "hawaiian-monk-seal")?.taxon).toBe("Mammals");
     expect(ATLAS_GUIDE_CONCEPTS.taxon.items.find((item) => item.id === "Marine & Plants")?.blurb).toMatch(

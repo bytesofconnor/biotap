@@ -59,6 +59,13 @@ export function seedDateWindow(today: string, archiveDays = SEED_ARCHIVE_DAYS, f
   return dates;
 }
 
+/** Published illustrated days before the Wave 350 expansion must not be rewritten. */
+export const PUBLISHED_SCHEDULE_FREEZE_BEFORE = "2027-01-01";
+
+export function shouldKeepPublishedPuzzle(date: string, exists: boolean): boolean {
+  return exists && date < PUBLISHED_SCHEDULE_FREEZE_BEFORE;
+}
+
 export function buildDailyPuzzleSeedRows(
   catalog: Species[],
   dates: string[],

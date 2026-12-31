@@ -169,14 +169,14 @@ describe("profile share text", () => {
       longestStreak: 0,
       bestDaily: "—",
       speciesFound: 0,
-      speciesTotal: 150,
+      speciesTotal: 347,
       strongestRealm: "None yet",
       origin: LIVE_SITE_ORIGIN,
     });
     expect(text).toContain("BIOTAP · FIELD DOSSIER");
     expect(text).toContain("Ridge");
     expect(text).toContain("Rank: Trail Scribe");
-    expect(text).toContain("Species: 0 / 150");
+    expect(text).toContain("Species: 0 / 347");
     expect(text).toContain("Best Daily: —");
     expect(text).toContain(`${LIVE_SITE_ORIGIN}/play`);
     expect(text).not.toMatch(/snow-leopard|Snow Leopard/i);
