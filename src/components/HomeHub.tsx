@@ -163,18 +163,18 @@ export function HomeHub() {
   const puzzleNumber = puzzleNumberForDate(today);
   const discoveredToday = atlas.filter((entry) => entry.discoveredAt.slice(0, 10) === today).length;
   const tiles = [
-    streak > 0 ? { label: "STREAK", value: String(streak), tone: "brass" as const } : null,
-    todayRun ? { label: "SCORE", value: String(todayRun.totalScore), tone: "sage" as const } : null,
+    streak > 0 ? { label: "STREAK", value: String(streak), tone: "brass" as const, hint: "Streak" } : null,
+    todayRun ? { label: "SCORE", value: String(todayRun.totalScore), tone: "sage" as const, hint: "Score" } : null,
     liveStats
-      ? { label: "GLOBAL AVG", value: String(liveStats.avgScore), tone: "brass" as const }
+      ? { label: "AVG", value: String(liveStats.avgScore), tone: "brass" as const, hint: "Global average" }
       : stats.bestDailyScore > 0
-        ? { label: "BEST DAILY", value: String(stats.bestDailyScore), tone: "brass" as const }
+        ? { label: "BEST", value: String(stats.bestDailyScore), tone: "brass" as const, hint: "Best daily" }
         : null,
-    stats.totalPerfects > 0 ? { label: "PERFECTS", value: String(stats.totalPerfects), tone: "sage" as const } : null,
+    stats.totalPerfects > 0 ? { label: "PERFECTS", value: String(stats.totalPerfects), tone: "sage" as const, hint: "Perfects" } : null,
     atlas.length > 0 && !(streak > 0 || todayRun || stats.bestDailyScore > 0 || stats.totalPerfects > 0)
-      ? { label: "SPECIES", value: String(atlas.length), tone: "sage" as const }
+      ? { label: "SPECIES", value: String(atlas.length), tone: "sage" as const, hint: "Species found" }
       : null,
-  ].filter((tile): tile is { label: string; value: string; tone: "brass" | "sage" } => Boolean(tile));
+  ].filter((tile): tile is { label: string; value: string; tone: "brass" | "sage"; hint: string } => Boolean(tile));
   const hasFieldStats = tiles.length > 0;
   const showRank = atlas.length > 0 || Boolean(todayRun) || stats.totalRuns > 0;
   const notes = todayFieldNotes({
@@ -230,7 +230,7 @@ export function HomeHub() {
           {hasFieldStats ? (
             <Link href="/profile" className="ds-progress home-stats" data-count={tiles.length}>
               {tiles.map((tile) => (
-                <StatTile key={tile.label} label={tile.label} value={tile.value} tone={tile.tone} />
+                <StatTile key={tile.label} label={tile.label} value={tile.value} tone={tile.tone} hint={tile.hint} />
               ))}
             </Link>
           ) : (
@@ -282,22 +282,20 @@ export function HomeHub() {
                   const communityCopy = atlasChipForStats(community);
                   return (
                     <li key={round.speciesId}>
-                      <strong>
-                        {round.index + 1}: {species.commonName}
-                      </strong>
-                      <span>
-                        {guess ? (
-                          <>
-                            Your score: <span className="tnum">{guess.percent}</span>
-                          </>
-                        ) : (
-                          "No pin recorded"
-                        )}
-                        {communityCopy ? ` · ${communityCopy}` : ""}
-                        {community?.ready && community.avgDistanceKm != null
-                          ? ` · Community avg miss ${community.avgDistanceKm.toLocaleString("en-US")} km`
-                          : ""}
-                      </span>
+                      <div className="home-species-perf-row">
+                        <strong>
+                          {round.index + 1}: {species.commonName}
+                        </strong>
+                        <span className="tnum">{guess ? guess.percent : "—"}</span>
+                      </div>
+                      {communityCopy || (community?.ready && community.avgDistanceKm != null) ? (
+                        <span className="home-species-perf-community">
+                          {communityCopy ?? ""}
+                          {community?.ready && community.avgDistanceKm != null
+                            ? `${communityCopy ? " · " : ""}Community avg miss ${community.avgDistanceKm.toLocaleString("en-US")} km`
+                            : ""}
+                        </span>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -468,13 +466,15 @@ function StatTile({
   label,
   value,
   tone = "brass",
+  hint,
 }: {
   label: string;
   value: string;
   tone?: "brass" | "sage";
+  hint?: string;
 }) {
   return (
-    <div className="ds-stat">
+    <div className="ds-stat" aria-label={hint ? `${hint}: ${value}` : undefined}>
       <p className="ds-stat-value" data-tone={tone}>
         {value}
       </p>

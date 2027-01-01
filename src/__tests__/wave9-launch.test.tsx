@@ -50,6 +50,7 @@ describe("Wave 9 launch polish", () => {
     expect(screen.getByTestId("home-guest-progress")).toBeInTheDocument();
     expect(document.querySelector('.ds-row[data-cta-route="/cousins"] .ds-row-cta')).toHaveTextContent("Play face-off →");
     expect(screen.queryByText("Play today's 5 →")).not.toBeInTheDocument();
+    expect(screen.queryByText("BEST")).not.toBeInTheDocument();
     expect(screen.queryByText("BEST DAILY")).not.toBeInTheDocument();
     expect(screen.queryByText("SPECIES FOUND")).not.toBeInTheDocument();
     expect(screen.queryByText("TODAY'S 5 ROUNDS")).not.toBeInTheDocument();

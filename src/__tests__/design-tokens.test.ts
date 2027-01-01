@@ -27,4 +27,13 @@ describe("Field Atlas design tokens", () => {
       expect(PRIMITIVES).toContain(cls);
     }
   });
+
+  it("keeps home stat labels single-line and species scores on one compact row", () => {
+    expect(PRIMITIVES).toMatch(/\.ds-stat-label\s*\{[^}]*white-space:\s*nowrap;/);
+    expect(PRIMITIVES).toMatch(/\.ds-stat\s*\{[^}]*height:\s*100%;/);
+    expect(PRIMITIVES).toMatch(/\.home-stats\s*\{[^}]*align-items:\s*stretch;/);
+    expect(PRIMITIVES).toMatch(/\.home-species-perf-row\s*\{[^}]*justify-content:\s*space-between;/);
+    expect(PRIMITIVES).toMatch(/\.home-species-perf \.tnum\s*\{[^}]*font-variant-numeric:\s*tabular-nums;/);
+    expect(PRIMITIVES).toMatch(/\.home-species-perf \.tnum\s*\{[^}]*text-align:\s*right;/);
+  });
 });
