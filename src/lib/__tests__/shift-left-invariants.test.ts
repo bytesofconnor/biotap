@@ -141,7 +141,19 @@ describe("shift-left data and gameplay invariants", () => {
     expect(SPECIES_CATALOG.find((species) => species.id === "andean-condor")?.media.model3dUrl).toBe(
       "/models/andean-condor.add434a5.glb",
     );
-    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(80);
+    expect(Object.keys(SPECIMEN_MODELS)).toHaveLength(84);
+    expect(SPECIES_CATALOG.find((species) => species.id === "bornean-orangutan")?.media.model3dUrl).toBe(
+      "/models/bornean-orangutan.fdc01025.glb",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "california-condor")?.media.model3dUrl).toBe(
+      "/models/california-condor.0f459804.glb",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "galapagos-tortoise")?.media.model3dUrl).toBe(
+      "/models/galapagos-tortoise.c6a9f635.glb",
+    );
+    expect(SPECIES_CATALOG.find((species) => species.id === "tuatara")?.media.model3dUrl).toBe(
+      "/models/tuatara.8fc01460.glb",
+    );
     expect(SPECIES_CATALOG.find((species) => species.id === "saltwater-crocodile")?.media.model3dUrl).toBe(
       "/models/saltwater-crocodile.829e5bd6.glb",
     );
@@ -168,7 +180,7 @@ describe("shift-left data and gameplay invariants", () => {
 
   it("ships a transparent cutout plate for every catalog species without a GLB", () => {
     const cutoutSpecies = SPECIES_CATALOG.filter((species) => !species.media.model3dUrl);
-    expect(cutoutSpecies.length).toBe(SPECIES_CATALOG.length - 80);
+    expect(cutoutSpecies.length).toBe(SPECIES_CATALOG.length - 84);
     for (const species of cutoutSpecies) {
       expect(species.media.cutoutUrl, species.id).toBe(`/cutouts/${species.id}.webp`);
       const diskPath = join(process.cwd(), "public", "cutouts", `${species.id}.webp`);

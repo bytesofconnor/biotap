@@ -86,6 +86,10 @@ export const SPECIMEN_MODELS: Record<string, SpecimenModelRecord> = {
   "rhinoceros-hornbill": { speciesId: "rhinoceros-hornbill", file: "rhinoceros-hornbill.177369bd.glb", bytes: 325288 },
   secretarybird: { speciesId: "secretarybird", file: "secretarybird.19122c14.glb", bytes: 355688 },
   "superb-lyrebird": { speciesId: "superb-lyrebird", file: "superb-lyrebird.3f5a3eb0.glb", bytes: 429956 },
+  "bornean-orangutan": { speciesId: "bornean-orangutan", file: "bornean-orangutan.fdc01025.glb", bytes: 412028 },
+  "california-condor": { speciesId: "california-condor", file: "california-condor.0f459804.glb", bytes: 683696 },
+  "galapagos-tortoise": { speciesId: "galapagos-tortoise", file: "galapagos-tortoise.c6a9f635.glb", bytes: 474076 },
+  tuatara: { speciesId: "tuatara", file: "tuatara.8fc01460.glb", bytes: 430212 },
 };
 
 /** Models eagerly precached on service-worker install (keep this small). */

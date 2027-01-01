@@ -51,13 +51,13 @@ describe("daily selection", () => {
     const models = daily3dSpeciesPool(SPECIES_CATALOG);
     const pool = dailyIllustratedSpeciesPool(SPECIES_CATALOG);
     expect(models.length).toBe(Object.keys(SPECIMEN_MODELS).length);
-    expect(models).toHaveLength(80);
+    expect(models).toHaveLength(84);
     expect(pool.length).toBeGreaterThanOrEqual(150);
     expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(150);
     expect(pool.some((species) => species.id === "andean-condor")).toBe(true);
     expect(pool.some((species) => species.id === "california-condor")).toBe(true);
     expect(pool.some((species) => species.id === "european-bison")).toBe(true);
-    expect(models.some((species) => species.id === "california-condor")).toBe(false);
+    expect(models.some((species) => species.id === "california-condor")).toBe(true);
 
     for (const date of ["2026-12-27", "2026-12-28", "2026-12-29"]) {
       const daily = selectDailySpecies(SPECIES_CATALOG, date, "daily");

@@ -17,6 +17,16 @@ describe("specimen media toggle policy", () => {
     expect(specimenPlateDerivedFromPhoto(polarBear)).toBe(false);
   });
 
+  it("defaults the four new 3D species to the model with a 3D/Photo toggle", () => {
+    for (const id of ["bornean-orangutan", "california-condor", "galapagos-tortoise", "tuatara"] as const) {
+      const species = getSpecies(id);
+      expect(species.media.model3dUrl, id).toMatch(/^\/models\/.+\.glb$/);
+      expect(species.media.cutoutUrl, id).toBeUndefined();
+      expect(defaultSpecimenView(species), id).toBe("3d");
+      expect(specimenTogglePrimary(species), id).toBe("3d");
+    }
+  });
+
   it("hides Plate/Photo when the cutout is derived from the catalog photo", () => {
     const hoatzin = getSpecies("hoatzin");
     expect(hoatzin.media.model3dUrl).toBeUndefined();

@@ -36,6 +36,8 @@ export const SPECIMEN_BASE_AZIMUTH = Math.PI * 0.72;
  */
 const SPECIES_DEFAULT_AZIMUTH_OFFSET: Record<string, number> = {
   "snow-leopard": -Math.PI * 0.72,
+  // Rest pose otherwise opens on the back of the head.
+  "bornean-orangutan": Math.PI,
 };
 
 export function specimenDefaultAzimuth(speciesId?: string | null): number {
@@ -46,6 +48,7 @@ export function specimenDefaultAzimuth(speciesId?: string | null): number {
 /** Intro yaw. Snow Leopard completes a full turn so load and reset both settle front-facing. */
 const SPECIES_INTRO_SWEEP: Record<string, number> = {
   "snow-leopard": Math.PI * 2,
+  "bornean-orangutan": Math.PI * 2,
 };
 
 const DEFAULT_INTRO_SWEEP = THREE.MathUtils.degToRad(300);
