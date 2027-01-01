@@ -1325,20 +1325,29 @@ export const getDailyStanding = query({
     totalPlayers: v.number(),
     percentile: v.union(v.number(), v.null()),
     betterThanCopy: v.union(v.string(), v.null()),
+    histogramBuckets: v.array(v.number()),
   }),
   handler: async (ctx, args) => {
+    const empty = {
+      live: false,
+      avgScore: null,
+      totalPlayers: 0,
+      percentile: null,
+      betterThanCopy: null,
+      histogramBuckets: [] as number[],
+    };
     if (!isValidDateKey(args.dateKey)) {
-      return { live: false, avgScore: null, totalPlayers: 0, percentile: null, betterThanCopy: null };
+      return empty;
     }
     const stats = await ctx.db
       .query("dailyStats")
       .withIndex("by_date_mode", (q) => q.eq("dateKey", args.dateKey).eq("mode", args.mode))
       .unique();
     if (!stats || stats.totalPlayers <= 0) {
-      return { live: false, avgScore: null, totalPlayers: 0, percentile: null, betterThanCopy: null };
+      return empty;
     }
     if (typeof args.score === "number" && (!Number.isFinite(args.score) || args.score < 0 || args.score > 1000)) {
-      return { live: false, avgScore: null, totalPlayers: 0, percentile: null, betterThanCopy: null };
+      return empty;
     }
     const percentile = typeof args.score === "number" ? computePercentile(args.score, stats.histogramBuckets) : null;
     return {
@@ -1347,6 +1356,7 @@ export const getDailyStanding = query({
       totalPlayers: stats.totalPlayers,
       percentile,
       betterThanCopy: percentile == null ? null : `Better than ${percentile}% of naturalists today`,
+      histogramBuckets: stats.histogramBuckets,
     };
   },
 });

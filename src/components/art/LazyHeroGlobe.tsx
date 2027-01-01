@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 function HeroGlobeFallback() {
   return (
     <div
-      className="flex h-full w-full items-center justify-center rounded-full bg-[radial-gradient(circle_at_38%_34%,#1b4d6e_0%,#0c263b_62%,#06111c_100%)]"
+      className="flex h-full w-full items-center justify-center rounded-full bg-[radial-gradient(circle_at_38%_34%,#2f6f96_0%,#163a56_62%,#0a1c2c_100%)]"
       aria-hidden
     >
       <svg viewBox="0 0 220 220" className="h-full w-full">

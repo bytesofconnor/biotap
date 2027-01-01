@@ -12,6 +12,7 @@ const getDailyStandingQuery = makeFunctionReference<
     totalPlayers: number;
     percentile: number | null;
     betterThanCopy: string | null;
+    histogramBuckets?: number[];
   }
 >("rankings:getDailyStanding");
 
@@ -20,6 +21,7 @@ const UNCONFIGURED = {
   avgScore: null,
   totalPlayers: 0,
   percentile: null,
+  histogramBuckets: [] as number[],
   reason: "convex_unconfigured",
 } as const;
 
@@ -61,6 +63,7 @@ export async function GET(request: Request) {
       totalPlayers: standing.totalPlayers,
       percentile: standing.percentile,
       betterThanCopy: standing.betterThanCopy,
+      histogramBuckets: Array.isArray(standing.histogramBuckets) ? standing.histogramBuckets : [],
       reason: standing.live ? null : "no_sample",
     });
   } catch {
@@ -69,6 +72,7 @@ export async function GET(request: Request) {
       avgScore: null,
       totalPlayers: 0,
       percentile: null,
+      histogramBuckets: [],
       reason: "convex_unreachable",
     });
   }

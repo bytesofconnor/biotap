@@ -71,9 +71,9 @@ const PLANET_FRAGMENT_SHADER = /* glsl */ `
     float twilight = exp(-pow((ndl + 0.02) * 5.2, 2.0));
     vec3 twilightTint = vec3(0.94, 0.62, 0.32) * twilight * 0.24;
 
-    // Deep-slate ambient on the night hemisphere so continents remain softly legible
-    vec3 nightBase = albedo * vec3(0.11, 0.16, 0.24);
-    vec3 dayColor = albedo * (0.26 + 0.88 * diffuse);
+    // Lift night-side continents so the Home thumbnail stays crisp at 88–148px.
+    vec3 nightBase = albedo * vec3(0.24, 0.32, 0.40);
+    vec3 dayColor = albedo * (0.46 + 0.92 * diffuse);
     vec3 color = mix(nightBase, dayColor, dayFactor) + twilightTint;
 
     // Blinn-Phong ocean specular sheen (strictly masked to ocean pixels)
@@ -400,7 +400,7 @@ export function HeroGlobeThree({
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
     camera.position.set(0, 0, 3.85);
 
-    const sunDir = new THREE.Vector3(-0.72, 0.34, 0.60).normalize();
+    const sunDir = new THREE.Vector3(-0.38, 0.28, 0.88).normalize();
     const isSmallScreen = window.innerWidth < 640;
     const { albedo, oceanMask } = createProceduralEarthTextures(
       isSmallScreen ? 1024 : 2048,

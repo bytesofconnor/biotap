@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { FieldGuideModal } from "@/components/FieldGuideModal";
+import { HomeDistributionChart } from "@/components/HomeDistributionChart";
 import { HomePathsCard } from "@/components/paths/HomePathsCard";
 import { PracticePacksSection } from "@/components/PracticePacksSection";
 import { LazyHeroGlobe } from "@/components/art/LazyHeroGlobe";
 import { PriorDaysModal } from "@/components/PriorDaysModal";
 import { AppShell } from "@/components/AppShell";
 import { FieldStories } from "@/components/FieldStories";
-import { SPECIES_CATALOG } from "@/data";
+import { SPECIES_CATALOG, getSpecies } from "@/data";
 import { selectDailyFieldStories } from "@/domain/stories";
-import { overallMasteryPercent, rankForProgress, realmMastery } from "@/domain/atlas";
+import { overallMasteryPercent, rankForProgress, rankProgress, realmMastery } from "@/domain/atlas";
 import { puzzleNumberForDate } from "@/domain/daily";
 import { rankForScore } from "@/domain/ranks";
 import {
@@ -23,11 +24,13 @@ import {
   visibleStreak,
 } from "@/lib/hub";
 import { liveConvexReadable } from "@/lib/convexLive";
+import { atlasChipForStats, fetchSpeciesStats, type PublicSpeciesStats } from "@/lib/convexSpeciesStats";
 import { flushModeRunRetryQueue } from "@/lib/convexModeRuns";
 import { flushAtlasRetryQueue, flushRunRetryQueue } from "@/lib/storage";
 import { usePlayerStore } from "@/lib/player-store";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { dailyModeCta, readDailyModeStatus } from "@/lib/dailyModeStatus";
+import { histogramHasSample, isDailyHistogram, rankFieldCopy, todayFieldNotes } from "@/lib/homeFieldCopy";
 
 function subscribeDailyModeStatus(listener: () => void) {
   window.addEventListener("storage", listener);
@@ -42,13 +45,29 @@ function subscribeDailyModeStatus(listener: () => void) {
 
 const IDLE_MODE_STATUS = JSON.stringify({ connections: "idle", cousins: "idle", transect: "idle" });
 
+const NATURALIST_LEVEL: Record<string, number> = {
+  "trail-scribe": 1,
+  "ridge-walker": 2,
+  "canopy-reader": 3,
+  "range-mapper": 4,
+  "realm-naturalist": 5,
+  "field-naturalist": 6,
+};
+
+type LiveDailyStats = {
+  avgScore: number;
+  totalPlayers: number;
+  percentile: number | null;
+  histogramBuckets: number[] | null;
+};
+
 export function HomeHub() {
-  const { runs, atlas, stats, settings } = usePlayerStore();
-  const ready = true;
+  const { runs, atlas, stats, settings, displayName } = usePlayerStore();
   const today = todayIso();
   const [priorOpen, setPriorOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  const [liveStats, setLiveStats] = useState<{ avgScore: number; percentile: number | null } | null>(null);
+  const [liveStats, setLiveStats] = useState<LiveDailyStats | null>(null);
+  const [speciesStats, setSpeciesStats] = useState<PublicSpeciesStats[]>([]);
   const modeStatus = useSyncExternalStore(
     subscribeDailyModeStatus,
     () => JSON.stringify(readDailyModeStatus(today)),
@@ -59,6 +78,7 @@ export function HomeHub() {
   const warmPlay = () => {
     router.prefetch("/play/daily");
   };
+  const todayRun = findRunSafe(runs, today, "daily");
 
   useEffect(() => {
     if (settings.startOnTodaysGlobe) {
@@ -78,26 +98,52 @@ export function HomeHub() {
   useEffect(() => {
     if (!liveConvexReadable()) return;
     let cancelled = false;
-    void fetch(`/api/biotap/daily-stats?dateKey=${today}&mode=daily`)
+    const params = new URLSearchParams({ dateKey: today, mode: "daily" });
+    if (todayRun) params.set("score", String(todayRun.totalScore));
+    void fetch(`/api/biotap/daily-stats?${params.toString()}`)
       .then((response) => response.json())
-      .then((payload: { live?: boolean; avgScore?: number | null; totalPlayers?: number; percentile?: number | null }) => {
-        if (cancelled) return;
-        if (payload.live && typeof payload.avgScore === "number" && (payload.totalPlayers ?? 0) > 0) {
-          setLiveStats({ avgScore: payload.avgScore, percentile: payload.percentile ?? null });
-        } else {
-          setLiveStats(null);
-        }
-      })
+      .then(
+        (payload: {
+          live?: boolean;
+          avgScore?: number | null;
+          totalPlayers?: number;
+          percentile?: number | null;
+          histogramBuckets?: unknown;
+        }) => {
+          if (cancelled) return;
+          if (payload.live && typeof payload.avgScore === "number" && (payload.totalPlayers ?? 0) > 0) {
+            setLiveStats({
+              avgScore: payload.avgScore,
+              totalPlayers: payload.totalPlayers ?? 0,
+              percentile: payload.percentile ?? null,
+              histogramBuckets: isDailyHistogram(payload.histogramBuckets) ? payload.histogramBuckets : null,
+            });
+          } else {
+            setLiveStats(null);
+          }
+        },
+      )
       .catch(() => {
         if (!cancelled) setLiveStats(null);
       });
     return () => {
       cancelled = true;
     };
-  }, [today]);
+  }, [today, todayRun]);
 
   const puzzle = useMemo(() => buildDailyPuzzle(SPECIES_CATALOG, today, "daily"), [today]);
-  const todayRun = findRunSafe(runs, today, "daily");
+
+  useEffect(() => {
+    if (!todayRun) return;
+    let cancelled = false;
+    void fetchSpeciesStats(puzzle.rounds.map((round) => round.speciesId)).then((rows) => {
+      if (!cancelled) setSpeciesStats(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [puzzle, todayRun]);
+
   const storyRounds = useMemo(
     () =>
       selectDailyFieldStories(SPECIES_CATALOG, today).map((species, index) => ({
@@ -109,12 +155,39 @@ export function HomeHub() {
   const streak = visibleStreak(stats.streak, today);
   const mastery = overallMasteryPercent(SPECIES_CATALOG, atlas);
   const rank = rankForProgress(atlas.length, mastery);
+  const progress = rankProgress(atlas.length, mastery);
+  const rankLevel = NATURALIST_LEVEL[rank.id] ?? 1;
   const scoreRank = todayRun ? rankForScore(todayRun.totalScore) : null;
   const realms = realmMastery(SPECIES_CATALOG, atlas);
   const avgMastery = Math.round(realms.reduce((sum, row) => sum + row.percent, 0) / realms.length);
   const puzzleNumber = puzzleNumberForDate(today);
-  const hasFieldStats =
-    streak > 0 || Boolean(todayRun) || stats.bestDailyScore > 0 || Boolean(liveStats) || atlas.length > 0;
+  const discoveredToday = atlas.filter((entry) => entry.discoveredAt.slice(0, 10) === today).length;
+  const tiles = [
+    streak > 0 ? { label: "STREAK", value: String(streak), tone: "brass" as const } : null,
+    todayRun ? { label: "SCORE", value: String(todayRun.totalScore), tone: "sage" as const } : null,
+    liveStats
+      ? { label: "GLOBAL AVG", value: String(liveStats.avgScore), tone: "brass" as const }
+      : stats.bestDailyScore > 0
+        ? { label: "BEST DAILY", value: String(stats.bestDailyScore), tone: "brass" as const }
+        : null,
+    stats.totalPerfects > 0 ? { label: "PERFECTS", value: String(stats.totalPerfects), tone: "sage" as const } : null,
+    atlas.length > 0 && !(streak > 0 || todayRun || stats.bestDailyScore > 0 || stats.totalPerfects > 0)
+      ? { label: "SPECIES", value: String(atlas.length), tone: "sage" as const }
+      : null,
+  ].filter((tile): tile is { label: string; value: string; tone: "brass" | "sage" } => Boolean(tile));
+  const hasFieldStats = tiles.length > 0;
+  const showRank = atlas.length > 0 || Boolean(todayRun) || stats.totalRuns > 0;
+  const notes = todayFieldNotes({
+    today,
+    streak,
+    lastCompletedDate: stats.streak.lastCompletedDate,
+    todayScore: todayRun?.totalScore ?? null,
+    todayPerfects: todayRun?.perfects ?? 0,
+    scoreRankTitle: scoreRank?.title ?? null,
+    discoveredToday,
+    rankTitle: rank.title,
+  });
+  const statsBySpecies = new Map((todayRun ? speciesStats : []).map((row) => [row.speciesId, row]));
 
   return (
     <AppShell>
@@ -122,7 +195,7 @@ export function HomeHub() {
         <section className="home-hero" data-testid="home-daily-hero" aria-labelledby="home-daily-title">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
             <p className="ds-kicker">Daily #{puzzleNumber} · Living Earth</p>
-            <p className="font-serif text-sm text-[var(--ink-secondary)]">{formatDisplayDate(today)}</p>
+            <p className="font-serif text-sm text-[var(--ink-primary)]">{formatDisplayDate(today)}</p>
           </div>
 
           <div className="home-hero-main">
@@ -135,76 +208,50 @@ export function HomeHub() {
               <h1 id="home-daily-title" className="ds-title">
                 Today&apos;s Daily 5
               </h1>
-              <p className="ds-copy mt-1">Read the bare planet, drop five pins, and learn why each species lives there.</p>
+              <p className="ds-copy mt-1">Drop five pins on the bare planet, then learn why each species lives there.</p>
             </div>
           </div>
 
-          {hasFieldStats ? (
-            <>
-              <Link href="/profile" className="ds-progress">
-                <StatTile label="STREAK" value={ready ? String(streak) : "—"} />
-                <StatTile
-                  label={scoreRank ? scoreRank.title.toUpperCase() : "SCORE"}
-                  value={todayRun ? String(todayRun.totalScore) : "—"}
-                  tone="sage"
+          {liveStats ? (
+            <div className="home-community" data-testid="home-live-stats">
+              <p className="home-community-count">
+                <span className="tnum">{liveStats.totalPlayers.toLocaleString("en-US")}</span> naturalists so far today
+              </p>
+              {histogramHasSample(liveStats.histogramBuckets) ? (
+                <HomeDistributionChart
+                  buckets={liveStats.histogramBuckets!}
+                  score={todayRun?.totalScore ?? null}
+                  avgScore={liveStats.avgScore}
                 />
-                {liveStats ? (
-                  <StatTile label="GLOBAL AVG" value={String(liveStats.avgScore)} />
-                ) : (
-                  <StatTile
-                    label="BEST DAILY"
-                    value={ready && stats.bestDailyScore > 0 ? String(stats.bestDailyScore) : "—"}
-                  />
-                )}
-              </Link>
-              {atlas.length > 0 ? (
-                <p className="ds-chip w-fit" data-tone="sage">
-                  <span>SPECIES FOUND</span>
-                  <span className="tnum">{atlas.length}</span>
-                </p>
               ) : null}
-              {liveStats && todayRun && liveStats.percentile != null && (
-                <p className="text-sm text-[var(--accent-emerald)]">
-                  Better than {liveStats.percentile}% of naturalists today
-                </p>
-              )}
-              {todayRun ? (
-                <div>
-                  <p className="mb-2 text-[length:var(--text-xs)] tracking-[0.08em] text-[var(--ink-muted)]">TODAY&apos;S 5 ROUNDS</p>
-                  <div className="ds-round-pips">
-                    {puzzle.rounds.map((round) => {
-                      const guess = todayRun.guesses[round.index];
-                      return (
-                        <div key={round.speciesId} className="ds-round-pip">
-                          <p className="tnum text-base text-[var(--accent-emerald)]">{guess ? guess.percent : "—"}</p>
-                          <p className="text-[length:var(--text-2xs)] font-semibold tracking-[0.02em] text-[var(--ink-muted)]">
-                            ROUND {round.index + 1}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ) : null}
-            </>
+            </div>
+          ) : null}
+
+          {hasFieldStats ? (
+            <Link href="/profile" className="ds-progress home-stats" data-count={tiles.length}>
+              {tiles.map((tile) => (
+                <StatTile key={tile.label} label={tile.label} value={tile.value} tone={tile.tone} />
+              ))}
+            </Link>
           ) : (
-            <p className="ds-copy" data-testid="home-guest-progress">
-              No scores yet. Play today&apos;s Daily 5 to start a field log.
+            <p className="home-guest-invite" data-testid="home-guest-progress">
+              No field log yet. Today&apos;s five pins start your streak, score, and atlas.
             </p>
           )}
+
+          {liveStats && todayRun && liveStats.percentile != null ? (
+            <p className="home-percentile">
+              Better than <span className="tnum">{liveStats.percentile}%</span> of naturalists today
+              {scoreRank ? ` · ${scoreRank.title}` : ""}
+            </p>
+          ) : scoreRank ? (
+            <p className="home-percentile">Today&apos;s rank: {scoreRank.title}</p>
+          ) : null}
 
           <div className="home-hero-actions">
             {todayRun ? (
               <>
-                <p className="inline-flex min-h-11 items-center text-sm font-semibold tracking-[0.04em] text-[var(--accent-emerald)]">
-                  Completed Today
-                </p>
-                <Link
-                  href="/play/daily"
-                  onPointerEnter={warmPlay}
-                  onTouchStart={warmPlay}
-                  className="ds-btn-primary"
-                >
+                <Link href="/play/daily" onPointerEnter={warmPlay} onTouchStart={warmPlay} className="ds-btn-primary">
                   View Summary
                 </Link>
                 <Link href="/play/daily?mode=endless" className="ds-btn-ghost">
@@ -212,28 +259,114 @@ export function HomeHub() {
                 </Link>
               </>
             ) : (
-              <Link
-                href="/play/daily"
-                onPointerEnter={warmPlay}
-                onTouchStart={warmPlay}
-                className="ds-btn-primary"
-              >
+              <Link href="/play/daily" onPointerEnter={warmPlay} onTouchStart={warmPlay} className="ds-btn-primary">
                 Play Today&apos;s 5 →
               </Link>
             )}
-            <button type="button" onClick={() => setPriorOpen(true)} className="ds-btn-quiet">
+            <button type="button" onClick={() => setPriorOpen(true)} className="ds-btn-ghost">
               Prior Days
             </button>
-            <button type="button" onClick={() => setGuideOpen(true)} className="ds-btn-quiet">
+            <button type="button" onClick={() => setGuideOpen(true)} className="ds-btn-ghost">
               Field Guide
             </button>
           </div>
+
+          {todayRun ? (
+            <section className="home-species-perf" data-testid="home-species-performance" aria-labelledby="home-species-perf-heading">
+              <h2 id="home-species-perf-heading">Today&apos;s Species Performance</h2>
+              <ol>
+                {puzzle.rounds.map((round) => {
+                  const guess = todayRun.guesses[round.index];
+                  const species = getSpecies(round.speciesId);
+                  const community = statsBySpecies.get(round.speciesId);
+                  const communityCopy = atlasChipForStats(community);
+                  return (
+                    <li key={round.speciesId}>
+                      <strong>
+                        {round.index + 1}: {species.commonName}
+                      </strong>
+                      <span>
+                        {guess ? (
+                          <>
+                            Your score: <span className="tnum">{guess.percent}</span>
+                          </>
+                        ) : (
+                          "No pin recorded"
+                        )}
+                        {communityCopy ? ` · ${communityCopy}` : ""}
+                        {community?.ready && community.avgDistanceKm != null
+                          ? ` · Community avg miss ${community.avgDistanceKm.toLocaleString("en-US")} km`
+                          : ""}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ) : null}
+
+          {notes.length > 0 ? (
+            <section className="home-notes" data-testid="home-today-notes" aria-labelledby="home-today-notes-heading">
+              <div className="home-notes-head">
+                <h2 id="home-today-notes-heading">Field notes earned today</h2>
+                <Link href="/profile" className="ds-row-cta">
+                  Open profile →
+                </Link>
+              </div>
+              {notes.map((note) => (
+                <article key={note.id} className="home-note" data-tone={note.tone}>
+                  <span className="home-note-mark" aria-hidden="true">
+                    {note.title.slice(0, 1)}
+                  </span>
+                  <div>
+                    <p className="home-note-title">{note.title}</p>
+                    <p className="home-note-copy">{note.copy}</p>
+                  </div>
+                </article>
+              ))}
+            </section>
+          ) : null}
+
+          {showRank ? (
+            <>
+              <Link href="/profile" className="home-level" data-testid="home-rank-strip">
+                <span>{displayName}</span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  Rank <span className="tnum">{rankLevel}</span>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{rank.title}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tnum">{atlas.length} species</span>
+              </Link>
+              <Link href="/profile" className="home-rank" data-testid="home-rank-card">
+                <span className="home-rank-mark" aria-hidden="true">
+                  {rank.title.slice(0, 1)}
+                </span>
+                <span className="min-w-0">
+                  <span className="home-rank-title">
+                    {rank.title}
+                    {progress.next ? (
+                      <span className="tnum">
+                        {" "}
+                        · {progress.percent}% to {progress.next.title}
+                      </span>
+                    ) : (
+                      <span> · Field log complete</span>
+                    )}
+                  </span>
+                  <span className="home-rank-copy">{rankFieldCopy(rank.id)}</span>
+                </span>
+              </Link>
+            </>
+          ) : null}
         </section>
 
         <section className="ds-section" aria-labelledby="home-slate-heading">
           <div className="ds-section-head">
             <h2 id="home-slate-heading">Today&apos;s other expeditions</h2>
-            <Link href="/play" className="ds-btn-quiet">
+            <Link href="/play" className="ds-btn-ghost home-slate-link">
               Field Slate
             </Link>
           </div>
@@ -278,7 +411,7 @@ export function HomeHub() {
               href="/profile"
               kicker="Naturalist rank"
               title={rank.title}
-              detail={`${atlas.length} species · ${avgMastery}% realm mastery · ${atlas.length} SPECIES FOUND`}
+              detail={`${atlas.length} species · ${avgMastery}% realm mastery`}
               cta="Open profile →"
             />
           </div>

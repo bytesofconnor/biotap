@@ -123,7 +123,7 @@ export function FieldStories({ rounds, todayRun }: Props) {
                 href={`/atlas?species=${card.speciesId}`}
                 aria-label={`Open ${card.commonName} field story: ${card.title}`}
                 data-testid={featured ? "field-story-featured" : "field-story-card"}
-                className={`card-interactive flex h-full min-w-0 cursor-pointer flex-col rounded-2xl p-2 ${layoutClass}`}
+                className={`card-interactive flex h-full min-w-0 cursor-pointer flex-col rounded-[var(--radius-card)] p-2 ${layoutClass}`}
               >
                 <StoryPhotoFrame featured={featured}>
                   <FieldStoryPhoto
@@ -150,7 +150,7 @@ export function FieldStories({ rounds, todayRun }: Props) {
               key={`locked-${round.index}`}
               aria-label={`Locked field story ${card.roundNumber}: ${card.title}. Finish today's Daily 5 to unlock.`}
               data-testid={featured ? "field-story-featured" : "field-story-card"}
-              className={`card-locked flex h-full min-w-0 flex-col rounded-2xl p-2 ${layoutClass}`}
+              className={`card-locked flex h-full min-w-0 flex-col rounded-[var(--radius-card)] p-2 ${layoutClass}`}
             >
               <StoryPhotoFrame featured={featured}>
                 <div className="story-lock-plate absolute inset-0 flex items-center justify-center">

@@ -18,6 +18,7 @@ describe("GET /api/biotap/daily-stats", () => {
       avgScore: null;
       totalPlayers: number;
       percentile: null;
+      histogramBuckets: number[];
       reason: string;
     };
     expect(body).toMatchObject({
@@ -25,6 +26,7 @@ describe("GET /api/biotap/daily-stats", () => {
       avgScore: null,
       totalPlayers: 0,
       percentile: null,
+      histogramBuckets: [],
       reason: "convex_unconfigured",
     });
   });
