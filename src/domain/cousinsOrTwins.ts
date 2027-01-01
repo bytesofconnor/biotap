@@ -1,9 +1,9 @@
-import { SPECIES_BY_ID, SPECIES_CATALOG } from "@/data/species";
+import { SPECIES_ID_SET } from "@/data/catalogMeta";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { cousinsTaxonomyIssues } from "@/domain/cousinsTaxonomy";
 import { hashString, mulberry32, puzzleNumberForDate, todayIso } from "@/domain/daily";
 import { publishedCousinsPairIds } from "@/domain/publishedSchedule";
-import { LIVE_SCHEDULE_START, selectScheduledCousinsPairIds } from "@/domain/speciesSchedule";
+import { liveCousinsPairIds } from "@/domain/liveCousinsSchedule";
 import { COUSINS_EXTRA_PAIRS } from "@/domain/cousinsExtraPairs";
 
 export type CousinsAnswer = "cousins" | "twins";
@@ -363,7 +363,7 @@ export function cousinsCatalogIssues(): string[] {
     }
 
     for (const speciesId of [pair.leftId, pair.rightId]) {
-      if (!SPECIES_BY_ID[speciesId]) issues.push(`${pair.id} unknown species ${speciesId}`);
+      if (!SPECIES_ID_SET.has(speciesId)) issues.push(`${pair.id} unknown species ${speciesId}`);
       if (!SPECIMEN_MODELS[speciesId]) issues.push(`${pair.id} missing 3D model for ${speciesId}`);
     }
   }
@@ -411,10 +411,9 @@ export function buildCousinsDaily(date: string): CousinsPair[] {
     const resolved = published.map((id) => cousinsPairById(id)).filter((pair): pair is CousinsPair => Boolean(pair));
     if (resolved.length === COUSINS_DAILY_SIZE) return resolved;
   }
-  if (date >= LIVE_SCHEDULE_START) {
-    const resolved = selectScheduledCousinsPairIds(SPECIES_CATALOG, date)
-      .map((id) => cousinsPairById(id))
-      .filter((pair): pair is CousinsPair => Boolean(pair));
+  const liveIds = liveCousinsPairIds(date);
+  if (liveIds) {
+    const resolved = liveIds.map((id) => cousinsPairById(id)).filter((pair): pair is CousinsPair => Boolean(pair));
     if (resolved.length === COUSINS_DAILY_SIZE) return resolved;
   }
   const rng = mulberry32(hashString(`cousins-or-twins:${date}`));

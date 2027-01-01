@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { WhyHeroVisual } from "@/components/why/WhyHeroVisual";
-import { prefersReducedMotion } from "@/lib/atlas/fieldGuideCopy";
+import { prefersReducedMotion } from "@/lib/scrollToTop";
 import { scrollViewportToTop } from "@/lib/scrollToTop";
 
 type PuzzleId = "lemurs" | "wallace" | "rainforest" | "sky";

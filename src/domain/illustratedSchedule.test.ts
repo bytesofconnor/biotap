@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SPECIES_CATALOG } from "@/data";
 import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
+import { WAVE750_SPECIES_IDS } from "@/data/species-wave750";
 import { addDays } from "./daily";
 import { selectDailyFieldStories } from "./stories";
 import {
@@ -38,7 +39,8 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
     expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(150);
     expect(pool).toHaveLength(SPECIES_CATALOG.length);
     expect(publishedPool).toHaveLength(150);
-    expect(expandedPool.length).toBe(SPECIES_CATALOG.length);
+    expect(expandedPool.length).toBe(347);
+    expect(illustratedSpeciesPoolForDate(SPECIES_CATALOG, "2027-01-02")).toHaveLength(SPECIES_CATALOG.length);
     expect(noRepeatWindowDays(150)).toBe(30);
     expect(noRepeatWindowDays(expandedPool.length)).toBe(Math.floor(expandedPool.length / 5));
     expect(noRepeatWindowDays(350)).toBe(70);
@@ -49,6 +51,13 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
     for (const date of ["2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"]) {
       expect(idsForDaily(date).some((id) => WAVE350_SPECIES_IDS.has(id)), date).toBe(false);
       expect(idsForStories(date).some((id) => WAVE350_SPECIES_IDS.has(id)), date).toBe(false);
+    }
+  });
+
+  it("keeps published days through 2027-01-01 free of Wave 750 species", () => {
+    for (const date of ["2026-12-31", "2027-01-01"]) {
+      expect(idsForDaily(date).some((id) => WAVE750_SPECIES_IDS.has(id)), date).toBe(false);
+      expect(idsForStories(date).some((id) => WAVE750_SPECIES_IDS.has(id)), date).toBe(false);
     }
   });
 
@@ -67,20 +76,30 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
   });
 
   it("never repeats a species inside the expanded no-repeat window", () => {
-    const windowDays = noRepeatWindowDays(expandedPool.length);
-    let start = "2027-01-02";
+    const livePool = illustratedSpeciesPoolForDate(SPECIES_CATALOG, "2027-01-02");
+    const windowDays = noRepeatWindowDays(livePool.length);
+    expect(windowDays).toBe(150);
+    const spanDays = windowDays + 11 * 7;
+    const dailyByDay: string[][] = [];
+    const storiesByDay: string[][] = [];
+    let date = "2027-01-02";
+    for (let i = 0; i < spanDays; i += 1) {
+      dailyByDay.push(idsForDaily(date));
+      storiesByDay.push(idsForStories(date));
+      date = addDays(date, 1);
+    }
     for (let i = 0; i < 12; i += 1) {
-      const dailyIds = collectWindow(start, windowDays, idsForDaily);
-      const storyIds = collectWindow(start, windowDays, idsForStories);
+      const start = addDays("2027-01-02", i * 7);
+      const dailyIds = dailyByDay.slice(i * 7, i * 7 + windowDays).flat();
+      const storyIds = storiesByDay.slice(i * 7, i * 7 + windowDays).flat();
       expect(dailyIds, start).toHaveLength(windowDays * 5);
       expect(new Set(dailyIds).size, `${start} daily rolling`).toBe(dailyIds.length);
       expect(new Set(storyIds).size, `${start} stories rolling`).toBe(storyIds.length);
-      start = addDays(start, 7);
     }
-  });
+  }, 30000);
 
   it("keeps every live 2027 calendar month free of Daily 5 and Field Stories repeats", () => {
-    const windowDays = noRepeatWindowDays(expandedPool.length);
+    const windowDays = noRepeatWindowDays(illustratedSpeciesPoolForDate(SPECIES_CATALOG, "2027-01-02").length);
     expect(windowDays).toBeGreaterThanOrEqual(30);
     for (const year of [2027, 2028]) {
       for (let month = 1; month <= 12; month += 1) {

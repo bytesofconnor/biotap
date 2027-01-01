@@ -8,7 +8,7 @@ import { SpecimenCutoutPlate } from "@/components/specimen/SpecimenCutoutPlate";
 import { SpecimenViewToggle } from "@/components/specimen/SpecimenViewToggle";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import type { Species } from "@/domain/types";
-import { prefersReducedMotion } from "@/lib/atlas/fieldGuideCopy";
+import { prefersReducedMotion } from "@/lib/scrollToTop";
 import {
   compressFieldPhoto,
   stampYear,

@@ -1,9 +1,17 @@
 import type { PackSlug } from "@/content/practicePacks";
-import { WAVE4_BIOMES } from "./wave4";
-import { WAVE5_BIOMES } from "./wave5";
-import { WAVE6_BIOMES } from "./wave6";
-import { WAVE13_BIOMES } from "./species-wave13";
-import { WAVE350_BIOMES } from "./species-wave350";
+import wave4Biomes from "./wave4-biomes.json";
+import wave5Biomes from "./wave5-biomes.json";
+import wave6Biomes from "./wave6-biomes.json";
+import wave13Biomes from "./wave13-biomes.json";
+import wave350Biomes from "./wave350-biomes.json";
+import wave750Biomes from "./wave750-biomes.json";
+
+const WAVE4_BIOMES = wave4Biomes as Record<string, string>;
+const WAVE5_BIOMES = wave5Biomes as Record<string, string>;
+const WAVE6_BIOMES = wave6Biomes as Record<string, string>;
+const WAVE13_BIOMES = wave13Biomes as Record<string, string>;
+const WAVE350_BIOMES = wave350Biomes as Record<string, string>;
+const WAVE750_BIOMES = wave750Biomes as Record<string, string>;
 
 export type WallaceaSide = "sunda" | "wallacea" | "sahul";
 export type IslandGroup = "madagascar" | "galapagos" | "new-zealand" | "socotra" | "seychelles" | "other";
@@ -182,7 +190,8 @@ export function packMetaFor(speciesId: string, difficulty: number, taxon: string
     WAVE5_BIOMES[speciesId] ??
     WAVE6_BIOMES[speciesId] ??
     WAVE13_BIOMES[speciesId] ??
-    WAVE350_BIOMES[speciesId];
+    WAVE350_BIOMES[speciesId] ??
+    WAVE750_BIOMES[speciesId];
   const seeded = biome ? BIOME_TO_PACK[biome] : undefined;
   const packs = new Set<PackSlug>(override?.packs ?? (seeded ? [seeded] : []));
   if (taxon === "Birds") packs.add("birdsong-masters");

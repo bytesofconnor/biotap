@@ -1,4 +1,3 @@
-import { SPECIES_CATALOG } from "@/data";
 import { SPECIMEN_CUTOUTS } from "@/data/specimenCutouts";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import {
@@ -139,7 +138,7 @@ function localFallbackUrls(): { tiles: string[]; models: string[]; cutouts: stri
     tiles,
     models: Object.values(SPECIMEN_MODELS).map((model) => `/models/${model.file}`),
     cutouts: Object.values(SPECIMEN_CUTOUTS).map((cutout) => `/cutouts/${cutout.file}`),
-    photos: SPECIES_CATALOG.map((species) => species.media.photoThumbUrl),
+    photos: [],
   };
 }
 

@@ -26,6 +26,9 @@ const RARITIES: Array<SpecimenRarity | "All"> = ["All", "Common", "Uncommon", "R
 const CHIP =
   "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-[length:var(--text-xs)]";
 
+/** First binder page. Later pages load on demand so the atlas does not mount every card at once. */
+const BINDER_PAGE_SIZE = 48;
+
 type Props = {
   history: GameHistorySnapshot;
   lifeList: LifeListMap;
@@ -51,6 +54,13 @@ export function AtlasBinderView({
   const [biome, setBiome] = useState("All");
   const [realm, setRealm] = useState<BiogeographicRealm | "All">("All");
   const [rarity, setRarity] = useState<SpecimenRarity | "All">("All");
+  const [shownCount, setShownCount] = useState(BINDER_PAGE_SIZE);
+  const pageKey = `${biome}|${filter}|${query}|${rarity}|${realm}`;
+  const [pageSeed, setPageSeed] = useState(pageKey);
+  if (pageSeed !== pageKey) {
+    setPageSeed(pageKey);
+    setShownCount(BINDER_PAGE_SIZE);
+  }
   const seenCount = Object.keys(lifeList).length;
 
   const biomes = useMemo(() => {
@@ -87,6 +97,9 @@ export function AtlasBinderView({
       })
       .sort((a, b) => b.updatedAt - a.updatedAt);
   }, [filter, lifeList, query]);
+
+  const rendered = visible.slice(0, shownCount);
+  const remaining = Math.max(0, visible.length - rendered.length);
 
   const chooseFilter = (next: AtlasSpeciesFilter) => {
     setFilter(next);
@@ -252,7 +265,7 @@ export function AtlasBinderView({
               </div>
             </article>
           ))}
-          {visible.map((species) => (
+          {rendered.map((species) => (
             <SpecimenBinderCard
               key={species.id}
               species={species}
@@ -263,6 +276,16 @@ export function AtlasBinderView({
           ))}
         </div>
       )}
+      {remaining > 0 ? (
+        <button
+          type="button"
+          data-testid="binder-show-more"
+          onClick={() => setShownCount((count) => count + BINDER_PAGE_SIZE)}
+          className="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[var(--accent-brass)] px-4 text-sm font-semibold text-[var(--ink-on-brass)]"
+        >
+          Show more species
+        </button>
+      ) : null}
     </section>
   );
 }

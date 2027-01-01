@@ -30,7 +30,7 @@ import { hashPlayerKey } from "@/domain/rankings";
 import { resolveProfileAvatar } from "@/lib/signatureSpecies";
 import { getPlayerKey } from "@/lib/storage";
 import { COUSINS_DAILY_SIZE, COUSINS_STORAGE_KEY, readCousinsRuns, type CousinsRun } from "@/domain/cousinsOrTwins";
-import { TRANSECT_RUN_MAX, TRANSECT_STORAGE_KEY, type TransectRun } from "@/domain/transect";
+import { TRANSECT_RUN_MAX, TRANSECT_STORAGE_KEY, type TransectRun } from "@/domain/transectKeys";
 import { displayNameContainsTag, fieldModeLabel, formatFieldModeDate } from "@/lib/authSession";
 import { readOfflineSnapshot, readOnlineServerSnapshot, subscribeOnline } from "@/lib/offline/online";
 import { listTransectDailyRuns } from "@/lib/transectStorage";

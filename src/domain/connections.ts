@@ -1,7 +1,7 @@
-import { SPECIES_BY_ID, SPECIES_CATALOG } from "@/data";
+import { SPECIES_ID_SET } from "@/data/catalogMeta";
 import { BIOTAP_EPOCH, daysBetween, hashString, isIsoDate, mulberry32, puzzleNumberForDate, todayIso } from "@/domain/daily";
 import { publishedConnectionsId } from "@/domain/publishedSchedule";
-import { LIVE_SCHEDULE_START, selectScheduledConnectionsId } from "@/domain/speciesSchedule";
+import { liveConnectionsPuzzleId } from "@/domain/liveConnectionsSchedule";
 import { CONNECTIONS_EXTRA_PUZZLES } from "@/domain/connectionsExtra";
 
 export const CONNECTIONS_MAX_MISTAKES = 3;
@@ -526,8 +526,9 @@ export function connectionsPuzzleForDate(date: string): ConnectionsPuzzle {
     const puzzle = connectionsPuzzleById(published);
     if (puzzle) return puzzle;
   }
-  if (date >= LIVE_SCHEDULE_START) {
-    const puzzle = connectionsPuzzleById(selectScheduledConnectionsId(SPECIES_CATALOG, date));
+  const liveId = liveConnectionsPuzzleId(date);
+  if (liveId) {
+    const puzzle = connectionsPuzzleById(liveId);
     if (puzzle) return puzzle;
   }
   const library = date <= "2027-01-01" ? CONNECTIONS_CORE_PUZZLES : CONNECTIONS_PUZZLES;
@@ -580,7 +581,7 @@ export function evaluateConnectionsGuess(
 ): ConnectionsGuessResult {
   const unique = [...new Set(selectedIds)];
   if (unique.length !== CONNECTIONS_GROUP_SIZE) return { kind: "invalid" };
-  if (unique.some((id) => !SPECIES_BY_ID[id] || !groupForSpecies(puzzle, id))) return { kind: "invalid" };
+  if (unique.some((id) => !SPECIES_ID_SET.has(id) || !groupForSpecies(puzzle, id))) return { kind: "invalid" };
   if (previousGuesses.some((guess) => guessKey(guess) === guessKey(unique))) return { kind: "already-guessed" };
 
   const solved = new Set(solvedGroupIds);

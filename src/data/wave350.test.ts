@@ -21,7 +21,7 @@ const REQUIRED = [
 describe("wave 350 catalog integrity", () => {
   it("adds the verified wave without duplicate ids, names, or binomials", () => {
     expect(WAVE350_RAW_SPECIES.length).toBeGreaterThanOrEqual(190);
-    expect(SPECIES_CATALOG.length).toBe(150 + WAVE350_RAW_SPECIES.length);
+    expect(SPECIES_CATALOG.length).toBe(150 + WAVE350_RAW_SPECIES.length + 403);
     expect(new Set(SPECIES_CATALOG.map((species) => species.id)).size).toBe(SPECIES_CATALOG.length);
     expect(new Set(SPECIES_CATALOG.map((species) => species.commonName)).size).toBe(SPECIES_CATALOG.length);
     expect(new Set(SPECIES_CATALOG.map((species) => species.binomial)).size).toBe(SPECIES_CATALOG.length);

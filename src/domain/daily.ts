@@ -1,5 +1,6 @@
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
-import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
+import { WAVE350_SPECIES_IDS } from "@/data/wave350Ids";
+import { WAVE750_SPECIES_IDS } from "@/data/wave750Ids";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { pinnedDailySpeciesIds } from "./dailyPins";
 import { PUBLISHED_CATALOG_IDS, publishedBirdIds, publishedDailyIds } from "./publishedSchedule";
@@ -223,10 +224,15 @@ function selectDailySpeciesAttempt(
             species.taxon === "Birds" &&
             hasBirdModeRecording(species.id) &&
             (date >= EXPANDED_SCHEDULE_START || !WAVE350_SPECIES_IDS.has(species.id)) &&
+            (date > "2027-01-01" || !WAVE750_SPECIES_IDS.has(species.id)) &&
             (date > "2027-01-01" || PUBLISHED_CATALOG_IDS.has(species.id)) &&
             (date > "2027-01-01" || LEGACY_BIRDS_MODE_IDS.has(species.id)),
         )
-      : daily3dSpeciesPool(catalog).filter((species) => date > "2027-01-01" || PUBLISHED_CATALOG_IDS.has(species.id));
+      : daily3dSpeciesPool(catalog).filter(
+          (species) =>
+            (date > "2027-01-01" || PUBLISHED_CATALOG_IDS.has(species.id)) &&
+            (date > "2027-01-01" || !WAVE750_SPECIES_IDS.has(species.id)),
+        );
   const rng = mulberry32(hashString(seed));
   const chosen: Species[] = [];
   const used = new Set<string>();

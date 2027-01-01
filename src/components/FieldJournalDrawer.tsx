@@ -7,8 +7,8 @@ import { createPortal } from "react-dom";
 import { useSignedIn } from "@/components/auth/AuthState";
 import { useSignOut } from "@/components/auth/SignOutProvider";
 import { FlightDownload } from "@/components/FlightDownload";
-import { SPECIES_CATALOG } from "@/data";
-import { overallMasteryPercent, rankProgress } from "@/domain/atlas";
+import { SPECIES_COUNT, SPECIES_ID_SET } from "@/data/catalogMeta";
+import { rankProgress } from "@/domain/atlas";
 import { todayIso, visibleStreak } from "@/domain/daily";
 import {
   atlasSubtitle,
@@ -270,8 +270,9 @@ export function FieldJournalDrawer({
   };
 
   const discovered = atlas.length;
-  const total = SPECIES_CATALOG.length;
-  const mastery = overallMasteryPercent(SPECIES_CATALOG, atlas);
+  const total = SPECIES_COUNT;
+  const found = atlas.reduce((count, entry) => count + (SPECIES_ID_SET.has(entry.speciesId) ? 1 : 0), 0);
+  const mastery = total === 0 ? 0 : Math.round((found / total) * 100);
   const rankTitle = rankProgress(discovered, mastery).current.title;
   const streak = visibleStreak(stats.streak, todayIso());
   const progress = total === 0 ? 0 : Math.round((discovered / total) * 100);

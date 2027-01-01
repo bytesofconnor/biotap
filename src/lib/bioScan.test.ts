@@ -32,7 +32,7 @@ describe("bio-scan catalog matching", () => {
 
   it("returns null for wildlife that is not in the catalog", () => {
     expect(matchCatalogSpecies("Alces alces", "Moose")?.slug).toBe("moose");
-    expect(matchCatalogSpecies("Gorilla gorilla", "Western Gorilla")).toBeNull();
+    expect(matchCatalogSpecies("Quercus robur", "English Oak")).toBeNull();
   });
 });
 

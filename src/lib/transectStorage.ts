@@ -3,7 +3,7 @@ import {
   type TransectGuess,
   type TransectMode,
   type TransectRun,
-} from "@/domain/transect";
+} from "@/domain/transectKeys";
 
 export const TRANSECT_PROGRESS_KEY = "biotap:v1:transectProgress";
 

@@ -1,7 +1,19 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "./biotap-test";
 
-const ROUTES = ["/", "/play", "/play/daily", "/birds", "/atlas", "/scan", "/why", "/profile", "/groups", "/rankings", "/connections", "/cousins"] as const;
+type AppRoute =
+  | "/"
+  | "/play"
+  | "/play/daily"
+  | "/birds"
+  | "/atlas"
+  | "/scan"
+  | "/why"
+  | "/profile"
+  | "/groups"
+  | "/rankings"
+  | "/connections"
+  | "/cousins";
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1280, height: 800 },
@@ -57,56 +69,43 @@ async function openGlobeIfNeeded(page: Page) {
   });
 }
 
+function routeCase(viewport: (typeof VIEWPORTS)[number], route: AppRoute) {
+  return { viewport, route };
+}
+
+// Playwright shards this file in contiguous groups. Keep the slow atlas,
+// cousins, binder, and Why Here cases in different thirds so three CI shards
+// finish together.
+const INITIAL_CASES = [
+  routeCase(VIEWPORTS[0], "/atlas"),
+  routeCase(VIEWPORTS[0], "/"),
+  routeCase(VIEWPORTS[0], "/play"),
+  routeCase(VIEWPORTS[0], "/play/daily"),
+  routeCase(VIEWPORTS[0], "/birds"),
+  routeCase(VIEWPORTS[0], "/scan"),
+  routeCase(VIEWPORTS[0], "/why"),
+  routeCase(VIEWPORTS[0], "/groups"),
+  routeCase(VIEWPORTS[0], "/rankings"),
+  routeCase(VIEWPORTS[0], "/connections"),
+  routeCase(VIEWPORTS[1], "/atlas"),
+  routeCase(VIEWPORTS[1], "/"),
+  routeCase(VIEWPORTS[1], "/play"),
+  routeCase(VIEWPORTS[1], "/play/daily"),
+  routeCase(VIEWPORTS[1], "/birds"),
+  routeCase(VIEWPORTS[1], "/scan"),
+  routeCase(VIEWPORTS[1], "/why"),
+  routeCase(VIEWPORTS[1], "/groups"),
+  routeCase(VIEWPORTS[1], "/rankings"),
+  routeCase(VIEWPORTS[1], "/connections"),
+  routeCase(VIEWPORTS[1], "/cousins"),
+  routeCase(VIEWPORTS[0], "/cousins"),
+  routeCase(VIEWPORTS[0], "/profile"),
+  routeCase(VIEWPORTS[1], "/profile"),
+] as const;
+
 test.describe("WCAG 2.1 AA axe-core", () => {
   test.beforeEach(async ({ page }) => {
     await seed(page);
-  });
-
-  for (const viewport of VIEWPORTS) {
-    for (const route of ROUTES) {
-      test(`${viewport.name} ${route} initial state has no serious, critical, or moderate violations`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        await page.goto(route, { waitUntil: "load" });
-        await waitForRoute(page, route);
-        await expect(page.getByRole("link", { name: "Skip to main content" })).toHaveAttribute("href", "#main-content");
-        await expect(page.locator("main#main-content")).toHaveCount(1);
-        await expectNoBlockingViolations(page, `${viewport.name} ${route}`);
-      });
-    }
-  }
-
-  test("mobile menu drawer stays accessible", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/", { waitUntil: "load" });
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await expectNoBlockingViolations(page, "mobile menu");
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
-  });
-
-  test("home Field Guide dialog stays accessible", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/", { waitUntil: "load" });
-    await page.getByRole("button", { name: "Field Guide" }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.getByTestId("field-guide-scroll")).toBeVisible();
-    await expectNoBlockingViolations(page, "home field guide");
-  });
-
-  test("play post-guess Why Here stays accessible", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/play/daily", { waitUntil: "load" });
-    await waitForRoute(page, "/play/daily");
-    await openGlobeIfNeeded(page);
-    const canvas = page.locator('[data-testid="play-globe-frame"] canvas, [data-testid="play-globe-stage"] canvas').first();
-    const box = await canvas.boundingBox();
-    expect(box).toBeTruthy();
-    await page.mouse.click(box!.x + box!.width * 0.52, box!.y + box!.height * 0.42);
-    await expect(page.getByTestId("why-here-beat")).toBeVisible({ timeout: 20_000 });
-    await expectNoBlockingViolations(page, "play why here");
   });
 
   test("atlas binder and life list stay accessible", async ({ page }) => {
@@ -131,14 +130,18 @@ test.describe("WCAG 2.1 AA axe-core", () => {
     await expectNoBlockingViolations(page, "atlas map");
   });
 
-  test("atlas field guide sheet stays accessible", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/atlas", { waitUntil: "load" });
-    await page.getByRole("button", { name: /Learn more about|Open realm/i }).first().click();
-    await expect(page.getByTestId("atlas-guide-scroll")).toBeVisible();
-    await expect(page.locator(".atlas-guide-sheet.is-shown")).toBeVisible();
-    await expectNoBlockingViolations(page, "atlas field guide");
-  });
+  for (const item of INITIAL_CASES.slice(0, 9)) {
+    test(`${item.viewport.name} ${item.route} initial state has no serious, critical, or moderate violations`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: item.viewport.width, height: item.viewport.height });
+      await page.goto(item.route, { waitUntil: "load" });
+      await waitForRoute(page, item.route);
+      await expect(page.getByRole("link", { name: "Skip to main content" })).toHaveAttribute("href", "#main-content");
+      await expect(page.locator("main#main-content")).toHaveCount(1);
+      await expectNoBlockingViolations(page, `${item.viewport.name} ${item.route}`);
+    });
+  }
 
   test("profile archive calendar stays accessible", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -151,6 +154,73 @@ test.describe("WCAG 2.1 AA axe-core", () => {
       await expect(page.getByTestId("archive-day-sheet")).toBeVisible();
       await expectNoBlockingViolations(page, "profile archive day");
     }
+  });
+
+  test("play post-guess Why Here stays accessible", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/play/daily", { waitUntil: "load" });
+    await waitForRoute(page, "/play/daily");
+    await openGlobeIfNeeded(page);
+    const canvas = page.locator('[data-testid="play-globe-frame"] canvas, [data-testid="play-globe-stage"] canvas').first();
+    const box = await canvas.boundingBox();
+    expect(box).toBeTruthy();
+    await page.mouse.click(box!.x + box!.width * 0.52, box!.y + box!.height * 0.42);
+    await expect(page.getByTestId("why-here-beat")).toBeVisible({ timeout: 20_000 });
+    await expectNoBlockingViolations(page, "play why here");
+  });
+
+  for (const item of INITIAL_CASES.slice(9, 19)) {
+    test(`${item.viewport.name} ${item.route} initial state has no serious, critical, or moderate violations`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: item.viewport.width, height: item.viewport.height });
+      await page.goto(item.route, { waitUntil: "load" });
+      await waitForRoute(page, item.route);
+      await expect(page.getByRole("link", { name: "Skip to main content" })).toHaveAttribute("href", "#main-content");
+      await expect(page.locator("main#main-content")).toHaveCount(1);
+      await expectNoBlockingViolations(page, `${item.viewport.name} ${item.route}`);
+    });
+  }
+
+  test("atlas field guide sheet stays accessible", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/atlas", { waitUntil: "load" });
+    await page.getByRole("button", { name: /Learn more about|Open realm/i }).first().click();
+    await expect(page.getByTestId("atlas-guide-scroll")).toBeVisible();
+    await expect(page.locator(".atlas-guide-sheet.is-shown")).toBeVisible();
+    await expectNoBlockingViolations(page, "atlas field guide");
+  });
+
+  for (const item of INITIAL_CASES.slice(19)) {
+    test(`${item.viewport.name} ${item.route} initial state has no serious, critical, or moderate violations`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: item.viewport.width, height: item.viewport.height });
+      await page.goto(item.route, { waitUntil: "load" });
+      await waitForRoute(page, item.route);
+      await expect(page.getByRole("link", { name: "Skip to main content" })).toHaveAttribute("href", "#main-content");
+      await expect(page.locator("main#main-content")).toHaveCount(1);
+      await expectNoBlockingViolations(page, `${item.viewport.name} ${item.route}`);
+    });
+  }
+
+  test("mobile menu drawer stays accessible", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "load" });
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectNoBlockingViolations(page, "mobile menu");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+  });
+
+  test("home Field Guide dialog stays accessible", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "load" });
+    await page.getByRole("button", { name: "Field Guide" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByTestId("field-guide-scroll")).toBeVisible();
+    await expectNoBlockingViolations(page, "home field guide");
   });
 
   test("skip link moves focus to main content", async ({ page }) => {

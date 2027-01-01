@@ -11,10 +11,11 @@ import { WAVE5_NOTES, WAVE5_RANGES } from "./wave5";
 import { WAVE6_NOTES, WAVE6_RANGES } from "./wave6";
 import { WAVE13_NOTES, WAVE13_RANGES } from "./species-wave13";
 import { WAVE350_NOTES, WAVE350_RANGES } from "./species-wave350";
+import { WAVE750_NOTES, WAVE750_RANGES } from "./species-wave750";
 import { WAVE7_RANGES, applyWave7Science } from "./wave7";
 import { applyWave18Polish } from "./wave18";
 
-const NOTES = { ...NATURALIST_NOTES, ...WAVE4_NOTES, ...WAVE5_NOTES, ...WAVE6_NOTES, ...WAVE13_NOTES, ...WAVE350_NOTES };
+const NOTES = { ...NATURALIST_NOTES, ...WAVE4_NOTES, ...WAVE5_NOTES, ...WAVE6_NOTES, ...WAVE13_NOTES, ...WAVE350_NOTES, ...WAVE750_NOTES };
 const RANGES = {
   ...ORGANIC_RANGES,
   ...WAVE4_RANGES,
@@ -23,6 +24,7 @@ const RANGES = {
   ...WAVE7_RANGES,
   ...WAVE13_RANGES,
   ...WAVE350_RANGES,
+  ...WAVE750_RANGES,
 };
 
 export type RawFieldNote = Omit<FieldNote, "family" | "order" | "biome" | "climate" | "fieldCues">;

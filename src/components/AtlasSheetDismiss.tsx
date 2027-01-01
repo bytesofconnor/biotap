@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type PointerEvent, type ReactNode } from "react";
-import { prefersReducedMotion } from "@/lib/atlas/fieldGuideCopy";
+import { prefersReducedMotion } from "@/lib/scrollToTop";
 import { sheetDragOffset, shouldDismissAtlasSheet } from "@/lib/atlas/sheetDismiss";
 
 type Props = {

@@ -1,4 +1,5 @@
-import { WAVE350_WHY_HERE } from "@/data/species-wave350";
+import wave350WhyHere from "../data/wave350-why-here.json";
+import wave750WhyHere from "../data/wave750-why-here.json";
 import { hashString, mulberry32 } from "./daily";
 import type { GameMode, RoundGuess, Species } from "./types";
 
@@ -107,6 +108,9 @@ export const WHY_HERE_DRIVERS: Record<WhyHereDriverId, WhyHereDriver> = {
  * Assignments follow each species' verified whyHere, biomeCue, field note, realm,
  * and micro-endemic status. One driver per species; never a fabricated habitat.
  */
+const WAVE350_WHY_HERE = wave350WhyHere as Record<string, WhyHereDriverId>;
+const WAVE750_WHY_HERE = wave750WhyHere as Record<string, WhyHereDriverId>;
+
 export const SPECIES_WHY_HERE_DRIVER: Record<string, WhyHereDriverId> = {
   "emperor-penguin": "stable-polar-sea-ice",
   "snowy-owl": "stable-polar-sea-ice",
@@ -259,6 +263,7 @@ export const SPECIES_WHY_HERE_DRIVER: Record<string, WhyHereDriverId> = {
   "hyacinth-macaw": "wetlands-river-basins",
   "humboldt-penguin": "cold-ocean-upwelling",
   ...WAVE350_WHY_HERE,
+  ...WAVE750_WHY_HERE,
 };
 
 /** Drivers that can feel like the same story, so they never share a 3-choice set. */

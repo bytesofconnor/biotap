@@ -2,7 +2,8 @@ import { PRACTICE_PACKS, type PackSlug } from "@/content/practicePacks";
 import { SPECIMEN_CUTOUTS } from "@/data/specimenCutouts";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
-import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
+import { WAVE350_SPECIES_IDS } from "@/data/wave350Ids";
+import { WAVE750_SPECIES_IDS } from "@/data/wave750Ids";
 import scheduleHistory from "@/data/scheduleHistory.json";
 import { CONNECTIONS_PUZZLES, speciesIdsForPuzzle, type ConnectionsPuzzle } from "./connections";
 import { COUSINS_PAIRS, type CousinsPair } from "./cousinsOrTwins";
@@ -18,7 +19,7 @@ import {
   zoneForMeters,
   type TransectBucket,
   type TransectSpecies,
-} from "./transect";
+} from "./transectPool";
 import { packPool } from "@/lib/packs/selectPackRounds";
 import type { Species } from "./types";
 
@@ -76,6 +77,18 @@ type ScheduleState = {
 };
 
 const HEADLINE_GAMES: HeadlineGame[] = ["daily", "birds", "stories", "transect", "cousins", "connections"];
+let cousinsById: Map<string, CousinsPair> | null = null;
+let connectionsById: Map<string, ConnectionsPuzzle> | null = null;
+
+function cousinPair(id: string): CousinsPair | undefined {
+  if (!cousinsById) cousinsById = new Map(COUSINS_PAIRS.map((pair) => [pair.id, pair]));
+  return cousinsById.get(id);
+}
+
+function connectionsPuzzle(id: string): ConnectionsPuzzle | undefined {
+  if (!connectionsById) connectionsById = new Map(CONNECTIONS_PUZZLES.map((puzzle) => [puzzle.id, puzzle]));
+  return connectionsById.get(id);
+}
 
 let cache: ScheduleState | null = null;
 
@@ -98,8 +111,19 @@ export function addScheduleDays(date: string, days: number): string {
   return formatIsoDate(parsed);
 }
 
+const DAY_MS = 86_400_000;
+const dayNumbers = new Map<string, number>();
+
+function dayNumber(date: string): number {
+  const cached = dayNumbers.get(date);
+  if (cached !== undefined) return cached;
+  const value = parseIsoDate(date).getTime() / DAY_MS;
+  dayNumbers.set(date, value);
+  return value;
+}
+
 export function scheduleDaysBetween(start: string, end: string): number {
-  return Math.round((parseIsoDate(end).getTime() - parseIsoDate(start).getTime()) / 86_400_000);
+  return dayNumber(end) - dayNumber(start);
 }
 
 function hashString(input: string): number {
@@ -126,11 +150,17 @@ function sortByDifficulty(species: Species[]): Species[] {
   return [...species].sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id));
 }
 
+let fingerprintCatalog: Species[] | null = null;
+let fingerprintValue = "";
+
 function catalogFingerprint(catalog: Species[]): string {
-  return catalog
+  if (catalog === fingerprintCatalog) return fingerprintValue;
+  fingerprintValue = catalog
     .map((species) => species.id)
     .sort()
     .join(",");
+  fingerprintCatalog = catalog;
+  return fingerprintValue;
 }
 
 function emptyState(fingerprint: string): ScheduleState {
@@ -181,10 +211,10 @@ function usedWithin(last: string | undefined, date: string, windowDays: number):
 function headlineIdsOnDate(day: ScheduledDay | undefined, catalogById: Map<string, Species>): string[] {
   if (!day) return [];
   const cousinSpecies = day.cousins.flatMap((pairId) => {
-    const pair = COUSINS_PAIRS.find((entry) => entry.id === pairId);
+    const pair = cousinPair(pairId);
     return pair ? [pair.leftId, pair.rightId] : [];
   });
-  const connections = CONNECTIONS_PUZZLES.find((puzzle) => puzzle.id === day.connections);
+  const connections = connectionsPuzzle(day.connections);
   return [
     ...day.daily,
     ...day.birds,
@@ -205,7 +235,7 @@ function todayHeadlineIds(state: ScheduleState, date: string, exceptGame: string
   if (exceptGame !== "transect") for (const id of day.transect) ids.add(id);
   if (exceptGame !== "cousins") {
     for (const pairId of day.cousins) {
-      const pair = COUSINS_PAIRS.find((entry) => entry.id === pairId);
+      const pair = cousinPair(pairId);
       if (pair) {
         ids.add(pair.leftId);
         ids.add(pair.rightId);
@@ -213,7 +243,7 @@ function todayHeadlineIds(state: ScheduleState, date: string, exceptGame: string
     }
   }
   if (exceptGame !== "connections") {
-    const puzzle = CONNECTIONS_PUZZLES.find((entry) => entry.id === day.connections);
+    const puzzle = connectionsPuzzle(day.connections);
     if (puzzle) for (const id of speciesIdsForPuzzle(puzzle)) ids.add(id);
   }
   return ids;
@@ -381,7 +411,8 @@ function birdsPool(catalog: Species[], date: string): Species[] {
       (species) =>
         species.taxon === "Birds" &&
         hasBirdModeRecording(species.id) &&
-        (date >= "2027-01-01" || !WAVE350_SPECIES_IDS.has(species.id)),
+        (date >= "2027-01-01" || !WAVE350_SPECIES_IDS.has(species.id)) &&
+        (date > "2027-01-01" || !WAVE750_SPECIES_IDS.has(species.id)),
     ),
     date,
   );
@@ -395,9 +426,12 @@ function dailyPool(catalog: Species[], date: string): Species[] {
   const pool = catalog.filter(isIllustratedSpecies);
   if (date < "2027-01-01") {
     return publishedCatalogFilter(
-      pool.filter((species) => !WAVE350_SPECIES_IDS.has(species.id)),
+      pool.filter((species) => !WAVE350_SPECIES_IDS.has(species.id) && !WAVE750_SPECIES_IDS.has(species.id)),
       date,
     );
+  }
+  if (date <= "2027-01-01") {
+    return pool.filter((species) => !WAVE750_SPECIES_IDS.has(species.id));
   }
   return pool;
 }
@@ -419,22 +453,20 @@ function pickCousinsPairs(date: string, state: ScheduleState, catalogById: Map<s
   const todayBlocked = todayHeadlineIds(state, date, "cousins");
   const recentBlocked = recentHeadlineIds(state, date, CROSS_GAME_WINDOW_DAYS, "cousins");
 
-  const ranked = [...COUSINS_PAIRS].sort((a, b) => {
-    const score = (pair: CousinsPair) => {
-      let value = daysSince(state.lastPairUse.get(pair.id), date) * 14;
-      const species = [pair.leftId, pair.rightId];
-      for (const id of species) {
-        value += daysSince(state.lastGameUse.get("cousins")?.get(id), date) * 6;
-        if (todayBlocked.has(id)) value -= 120;
-        if (recentBlocked.has(id)) value -= 20;
-        if (usedWithin(state.lastGameUse.get("cousins")?.get(id), date, speciesWindow)) value -= 80;
-      }
-      if (usedWithin(state.lastPairUse.get(pair.id), date, pairWindow)) value -= 200;
-      value += hashString(`cousins:${date}:${pair.id}`) % 7;
-      return value;
-    };
-    return score(b) - score(a) || a.id.localeCompare(b.id);
-  });
+  const ranked = COUSINS_PAIRS.map((pair) => {
+    let value = daysSince(state.lastPairUse.get(pair.id), date) * 14;
+    for (const id of [pair.leftId, pair.rightId]) {
+      value += daysSince(state.lastGameUse.get("cousins")?.get(id), date) * 6;
+      if (todayBlocked.has(id)) value -= 120;
+      if (recentBlocked.has(id)) value -= 20;
+      if (usedWithin(state.lastGameUse.get("cousins")?.get(id), date, speciesWindow)) value -= 80;
+    }
+    if (usedWithin(state.lastPairUse.get(pair.id), date, pairWindow)) value -= 200;
+    value += hashString(`cousins:${date}:${pair.id}`) % 7;
+    return { pair, value };
+  })
+    .sort((a, b) => b.value - a.value || a.pair.id.localeCompare(b.pair.id))
+    .map((entry) => entry.pair);
 
   const chosen: CousinsPair[] = [];
   const usedSpecies = new Set<string>();
@@ -688,12 +720,12 @@ function recordDay(state: ScheduleState, day: ScheduledDay): void {
   markUse(state, "transect", day.date, day.transect);
   const cousinIds = day.cousins.flatMap((pairId) => {
     state.lastPairUse.set(pairId, day.date);
-    const pair = COUSINS_PAIRS.find((entry) => entry.id === pairId);
+    const pair = cousinPair(pairId);
     return pair ? [pair.leftId, pair.rightId] : [];
   });
   markUse(state, "cousins", day.date, cousinIds);
   state.lastBoardUse.set(day.connections, day.date);
-  const board = CONNECTIONS_PUZZLES.find((puzzle) => puzzle.id === day.connections);
+  const board = connectionsPuzzle(day.connections);
   if (board) markUse(state, "connections", day.date, speciesIdsForPuzzle(board));
   for (const pack of PRACTICE_PACKS) {
     markUse(state, packGameKey(pack.slug), day.date, day.packs[pack.slug] ?? []);

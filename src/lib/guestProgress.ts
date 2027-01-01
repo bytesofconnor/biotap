@@ -1,5 +1,5 @@
 import { readCousinsRuns } from "@/domain/cousinsOrTwins";
-import { TRANSECT_RUN_MAX } from "@/domain/transect";
+import { TRANSECT_RUN_MAX } from "@/domain/transectKeys";
 import { readConnectionsStore } from "@/lib/connectionsStorage";
 import { listTransectDailyRuns } from "@/lib/transectStorage";
 import { getPlayerKey, loadAtlas, loadRuns, loadStats } from "@/lib/storage";
