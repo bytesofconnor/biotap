@@ -94,6 +94,8 @@ test.describe("Field Journal mobile drawer", () => {
       await openSiteMenu(page);
       const atlasDrawer = page.getByRole("dialog", { name: "Wallacea" });
       await expect(atlasDrawer.getByText("FIELD EDITION")).toHaveCount(0);
+      await expect(atlasDrawer.getByRole("link", { name: "Wallacea home" })).toHaveCount(0);
+      await expect(atlasDrawer.getByTestId("drawer-close")).toBeVisible();
       await expect(atlasDrawer.getByTestId("field-status-strip")).toBeVisible();
       await expect(atlasDrawer.getByTestId("field-status-strip")).toContainText("0 day streak");
       await expect(atlasDrawer.getByTestId("field-status-strip")).toContainText("Trail Scribe");

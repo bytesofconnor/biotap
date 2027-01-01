@@ -96,6 +96,10 @@ label {
   --site-header-offset: calc(var(--header-h) + env(safe-area-inset-top, 0px));
 }
 
+.field-journal-root {
+  z-index: 120;
+  overscroll-behavior: none;
+}
 .field-journal-root.pointer-events-none,
 .field-journal-root.pointer-events-none * {
   pointer-events: none;
@@ -108,16 +112,48 @@ label {
   opacity: 1;
 }
 .field-journal-drawer {
+  z-index: 121;
   transform: translateX(-104%);
   transition: transform 280ms var(--ease-calm);
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: 18px 0 40px rgba(0, 0, 0, 0.42);
+  will-change: transform;
 }
 .field-journal-root[data-open="true"] .field-journal-drawer {
   transform: translateX(0);
 }
+.field-journal-drawer[data-dragging="true"] {
+  transition: none;
+}
+.field-journal-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.field-journal-fade {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22px;
+  opacity: 0;
+  transition: opacity 160ms var(--ease-calm);
+}
+.field-journal-fade.is-visible {
+  opacity: 1;
+}
+.field-journal-fade-top {
+  top: 0;
+  background: linear-gradient(to bottom, var(--surface-card), transparent);
+}
+.field-journal-fade-bottom {
+  bottom: 0;
+  background: linear-gradient(to top, var(--surface-card), transparent);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .field-journal-backdrop,
-  .field-journal-drawer {
+  .field-journal-drawer,
+  .field-journal-fade {
     transition: opacity 160ms linear;
   }
   .field-journal-drawer {
@@ -450,14 +486,6 @@ body {
   box-shadow: var(--elev-card);
 }
 
-.field-journal-drawer.topo-card {
-  /* Edge-docked chrome: square to the viewport, outline only on the inner edge. */
-  border-radius: 0;
-  border-top: 0;
-  border-right: 1px solid var(--border-default);
-  border-bottom: 0;
-  border-left: 0;
-}
 
 .maplibregl-ctrl-attrib,
 .maplibregl-ctrl-logo {

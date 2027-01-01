@@ -1446,7 +1446,6 @@ function PlayGameReady(props: Props) {
         score={playScore}
         puzzleNumber={puzzle.puzzleNumber}
         modeLabel={playModeLabel}
-        raiseForMenu={menuOpen}
       />
       {archiveBanner && (
         <p

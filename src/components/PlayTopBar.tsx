@@ -20,7 +20,6 @@ type Props = {
   score: number;
   puzzleNumber: number;
   modeLabel?: string | null;
-  raiseForMenu?: boolean;
 };
 
 function MenuGlyph() {
@@ -65,7 +64,6 @@ export function PlayTopBar({
   score,
   puzzleNumber,
   modeLabel,
-  raiseForMenu = false,
 }: Props) {
   const completedRounds = reviewingComplete ? roundCount : roundIndex + (revealed ? 1 : 0);
   const activeRound = reviewingComplete ? roundCount : roundIndex + 1;
@@ -97,7 +95,7 @@ export function PlayTopBar({
   return (
     <header
       data-testid="play-top-hud"
-      className={`play-top-chrome relative shrink-0 pt-[env(safe-area-inset-top)] ${raiseForMenu ? "z-[95]" : "z-30"}`}
+      className="play-top-chrome relative z-30 shrink-0 pt-[env(safe-area-inset-top)]"
     >
       <nav
         aria-label="Primary"
