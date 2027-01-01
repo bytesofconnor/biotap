@@ -76,7 +76,9 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
   });
 
   it("never repeats a species inside the expanded no-repeat window", () => {
-    const windowDays = noRepeatWindowDays(expandedPool.length);
+    const livePool = illustratedSpeciesPoolForDate(SPECIES_CATALOG, "2027-01-02");
+    const windowDays = noRepeatWindowDays(livePool.length);
+    expect(windowDays).toBe(150);
     let start = "2027-01-02";
     for (let i = 0; i < 12; i += 1) {
       const dailyIds = collectWindow(start, windowDays, idsForDaily);
@@ -89,7 +91,7 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
   });
 
   it("keeps every live 2027 calendar month free of Daily 5 and Field Stories repeats", () => {
-    const windowDays = noRepeatWindowDays(expandedPool.length);
+    const windowDays = noRepeatWindowDays(illustratedSpeciesPoolForDate(SPECIES_CATALOG, "2027-01-02").length);
     expect(windowDays).toBeGreaterThanOrEqual(30);
     for (const year of [2027, 2028]) {
       for (let month = 1; month <= 12; month += 1) {

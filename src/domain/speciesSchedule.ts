@@ -77,6 +77,18 @@ type ScheduleState = {
 };
 
 const HEADLINE_GAMES: HeadlineGame[] = ["daily", "birds", "stories", "transect", "cousins", "connections"];
+let cousinsById: Map<string, CousinsPair> | null = null;
+let connectionsById: Map<string, ConnectionsPuzzle> | null = null;
+
+function cousinPair(id: string): CousinsPair | undefined {
+  if (!cousinsById) cousinsById = new Map(COUSINS_PAIRS.map((pair) => [pair.id, pair]));
+  return cousinsById.get(id);
+}
+
+function connectionsPuzzle(id: string): ConnectionsPuzzle | undefined {
+  if (!connectionsById) connectionsById = new Map(CONNECTIONS_PUZZLES.map((puzzle) => [puzzle.id, puzzle]));
+  return connectionsById.get(id);
+}
 
 let cache: ScheduleState | null = null;
 
@@ -182,10 +194,10 @@ function usedWithin(last: string | undefined, date: string, windowDays: number):
 function headlineIdsOnDate(day: ScheduledDay | undefined, catalogById: Map<string, Species>): string[] {
   if (!day) return [];
   const cousinSpecies = day.cousins.flatMap((pairId) => {
-    const pair = COUSINS_PAIRS.find((entry) => entry.id === pairId);
+    const pair = cousinPair(pairId);
     return pair ? [pair.leftId, pair.rightId] : [];
   });
-  const connections = CONNECTIONS_PUZZLES.find((puzzle) => puzzle.id === day.connections);
+  const connections = connectionsPuzzle(day.connections);
   return [
     ...day.daily,
     ...day.birds,
@@ -206,7 +218,7 @@ function todayHeadlineIds(state: ScheduleState, date: string, exceptGame: string
   if (exceptGame !== "transect") for (const id of day.transect) ids.add(id);
   if (exceptGame !== "cousins") {
     for (const pairId of day.cousins) {
-      const pair = COUSINS_PAIRS.find((entry) => entry.id === pairId);
+      const pair = cousinPair(pairId);
       if (pair) {
         ids.add(pair.leftId);
         ids.add(pair.rightId);
@@ -214,7 +226,7 @@ function todayHeadlineIds(state: ScheduleState, date: string, exceptGame: string
     }
   }
   if (exceptGame !== "connections") {
-    const puzzle = CONNECTIONS_PUZZLES.find((entry) => entry.id === day.connections);
+    const puzzle = connectionsPuzzle(day.connections);
     if (puzzle) for (const id of speciesIdsForPuzzle(puzzle)) ids.add(id);
   }
   return ids;
@@ -693,12 +705,12 @@ function recordDay(state: ScheduleState, day: ScheduledDay): void {
   markUse(state, "transect", day.date, day.transect);
   const cousinIds = day.cousins.flatMap((pairId) => {
     state.lastPairUse.set(pairId, day.date);
-    const pair = COUSINS_PAIRS.find((entry) => entry.id === pairId);
+    const pair = cousinPair(pairId);
     return pair ? [pair.leftId, pair.rightId] : [];
   });
   markUse(state, "cousins", day.date, cousinIds);
   state.lastBoardUse.set(day.connections, day.date);
-  const board = CONNECTIONS_PUZZLES.find((puzzle) => puzzle.id === day.connections);
+  const board = connectionsPuzzle(day.connections);
   if (board) markUse(state, "connections", day.date, speciesIdsForPuzzle(board));
   for (const pack of PRACTICE_PACKS) {
     markUse(state, packGameKey(pack.slug), day.date, day.packs[pack.slug] ?? []);

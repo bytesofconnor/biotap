@@ -74,6 +74,10 @@ test.describe("Atlas binder and life list", () => {
     await page.getByTestId("atlas-view-species").click();
     await expect(page.getByTestId("atlas-binder-view")).toBeVisible();
     await expect(page.getByTestId("binder-card-snow-leopard")).toBeVisible();
+    await expect(page.getByTestId("binder-visible-count")).toHaveText("750 species");
+    expect(await page.locator("[data-testid^='binder-card-']").count()).toBeLessThanOrEqual(48);
+    await page.getByTestId("binder-show-more").click();
+    expect(await page.locator("[data-testid^='binder-card-']").count()).toBeGreaterThan(48);
     expect(await overflowWidth(page)).toBeLessThanOrEqual(1);
 
     await page.getByTestId("binder-card-snow-leopard").click();
