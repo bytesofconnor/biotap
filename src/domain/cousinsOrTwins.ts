@@ -1,7 +1,9 @@
-import { SPECIES_BY_ID } from "@/data/species";
+import { SPECIES_BY_ID, SPECIES_CATALOG } from "@/data/species";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { cousinsTaxonomyIssues } from "@/domain/cousinsTaxonomy";
 import { hashString, mulberry32, puzzleNumberForDate, todayIso } from "@/domain/daily";
+import { publishedCousinsPairIds } from "@/domain/publishedSchedule";
+import { LIVE_SCHEDULE_START, selectScheduledCousinsPairIds } from "@/domain/speciesSchedule";
 
 export type CousinsAnswer = "cousins" | "twins";
 
@@ -397,6 +399,17 @@ function takeBalancedDaily(rng: () => number): CousinsPair[] {
 }
 
 export function buildCousinsDaily(date: string): CousinsPair[] {
+  const published = publishedCousinsPairIds(date);
+  if (published) {
+    const resolved = published.map((id) => cousinsPairById(id)).filter((pair): pair is CousinsPair => Boolean(pair));
+    if (resolved.length === COUSINS_DAILY_SIZE) return resolved;
+  }
+  if (date >= LIVE_SCHEDULE_START) {
+    const resolved = selectScheduledCousinsPairIds(SPECIES_CATALOG, date)
+      .map((id) => cousinsPairById(id))
+      .filter((pair): pair is CousinsPair => Boolean(pair));
+    if (resolved.length === COUSINS_DAILY_SIZE) return resolved;
+  }
   const rng = mulberry32(hashString(`cousins-or-twins:${date}`));
   return takeBalancedDaily(rng);
 }

@@ -1,5 +1,7 @@
-import { SPECIES_BY_ID } from "@/data";
+import { SPECIES_BY_ID, SPECIES_CATALOG } from "@/data";
 import { BIOTAP_EPOCH, daysBetween, hashString, isIsoDate, mulberry32, puzzleNumberForDate, todayIso } from "@/domain/daily";
+import { publishedConnectionsId } from "@/domain/publishedSchedule";
+import { LIVE_SCHEDULE_START, selectScheduledConnectionsId } from "@/domain/speciesSchedule";
 
 export const CONNECTIONS_MAX_MISTAKES = 3;
 export const CONNECTIONS_GROUP_SIZE = 3;
@@ -511,6 +513,15 @@ export function connectionsPuzzleIndexForDate(date: string): number {
 }
 
 export function connectionsPuzzleForDate(date: string): ConnectionsPuzzle {
+  const published = publishedConnectionsId(date);
+  if (published) {
+    const puzzle = connectionsPuzzleById(published);
+    if (puzzle) return puzzle;
+  }
+  if (date >= LIVE_SCHEDULE_START) {
+    const puzzle = connectionsPuzzleById(selectScheduledConnectionsId(SPECIES_CATALOG, date));
+    if (puzzle) return puzzle;
+  }
   return CONNECTIONS_PUZZLES[connectionsPuzzleIndexForDate(date)]!;
 }
 

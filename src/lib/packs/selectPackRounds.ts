@@ -1,6 +1,8 @@
 import { PRACTICE_PACKS, type PackSlug, type PracticePack } from "@/content/practicePacks";
 import { packMetaFor } from "@/data/packMembership";
 import { hashString, mulberry32 } from "@/domain/daily";
+import { publishedPackIds } from "@/domain/publishedSchedule";
+import { LIVE_SCHEDULE_START, selectScheduledPackIds } from "@/domain/speciesSchedule";
 import type { Species } from "@/domain/types";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { getBirdCallProfile } from "@/lib/birdAudio";
@@ -187,6 +189,34 @@ export function selectPackRounds(opts: {
 }): PackSession {
   const attempt = opts.attempt ?? 0;
   const nonce = opts.nonce ?? 0;
+  if (attempt === 0 && nonce === 0) {
+    const published = publishedPackIds(opts.dateISO, opts.pack.slug);
+    if (published) {
+      return {
+        slug: opts.pack.slug,
+        dateISO: opts.dateISO,
+        seed: packSeed(opts.pack.slug, opts.dateISO, attempt, nonce),
+        attempt,
+        nonce,
+        speciesIds: published as PackSession["speciesIds"],
+        multipliers: [1, 1, 2, 3, 3],
+      };
+    }
+    if (opts.dateISO >= LIVE_SCHEDULE_START) {
+      const scheduled = selectScheduledPackIds(opts.corpus, opts.dateISO, opts.pack.slug);
+      if (scheduled.length === 5) {
+        return {
+          slug: opts.pack.slug,
+          dateISO: opts.dateISO,
+          seed: packSeed(opts.pack.slug, opts.dateISO, attempt, nonce),
+          attempt,
+          nonce,
+          speciesIds: scheduled as PackSession["speciesIds"],
+          multipliers: [1, 1, 2, 3, 3],
+        };
+      }
+    }
+  }
   let pool = packPool(opts.pack, opts.corpus);
   const excluded = opts.excludeSpeciesIds ?? [];
   if (excluded.length > 0) {

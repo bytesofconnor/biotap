@@ -2,6 +2,8 @@ import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { pinnedDailySpeciesIds } from "./dailyPins";
+import { PUBLISHED_CATALOG_IDS, publishedBirdIds, publishedDailyIds } from "./publishedSchedule";
+import { LIVE_SCHEDULE_START, selectScheduledBirdSpecies } from "./speciesSchedule";
 import {
   EXPANDED_SCHEDULE_START,
   ILLUSTRATED_SCHEDULE_START,
@@ -151,6 +153,25 @@ export function selectDailySpecies(
         return resolved;
       }
     }
+    const published = publishedDailyIds(date);
+    if (published) {
+      const resolved = published.map((id) => catalog.find((species) => species.id === id) ?? null);
+      if (resolved.every((species): species is Species => Boolean(species))) {
+        return resolved;
+      }
+    }
+  }
+  if (mode === "birds") {
+    const published = publishedBirdIds(date);
+    if (published) {
+      const resolved = published.map((id) => catalog.find((species) => species.id === id) ?? null);
+      if (resolved.every((species): species is Species => Boolean(species))) {
+        return resolved;
+      }
+    }
+    if (date >= LIVE_SCHEDULE_START) {
+      return selectScheduledBirdSpecies(catalog, date);
+    }
   }
   return selectDailySpeciesLive(catalog, date, mode);
 }
@@ -172,9 +193,10 @@ function selectDailySpeciesAttempt(
           (species) =>
             species.taxon === "Birds" &&
             hasBirdModeRecording(species.id) &&
-            (date >= EXPANDED_SCHEDULE_START || !WAVE350_SPECIES_IDS.has(species.id)),
+            (date >= EXPANDED_SCHEDULE_START || !WAVE350_SPECIES_IDS.has(species.id)) &&
+            (date > "2027-01-01" || PUBLISHED_CATALOG_IDS.has(species.id)),
         )
-      : daily3dSpeciesPool(catalog);
+      : daily3dSpeciesPool(catalog).filter((species) => date > "2027-01-01" || PUBLISHED_CATALOG_IDS.has(species.id));
   const rng = mulberry32(hashString(seed));
   const chosen: Species[] = [];
   const used = new Set<string>();

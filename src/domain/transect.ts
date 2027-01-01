@@ -1,5 +1,8 @@
+import { SPECIES_CATALOG } from "@/data/species";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { hashString, mulberry32, puzzleNumberForDate } from "./daily";
+import { publishedTransectIds } from "./publishedSchedule";
+import { LIVE_SCHEDULE_START, selectScheduledTransectIds } from "./speciesSchedule";
 import { shareSquareForPercent } from "@/lib/shareText";
 
 /** Earth's playable vertical slice: Challenger-deep waters up to high peaks. */
@@ -816,6 +819,21 @@ function puzzleFromEntries(date: string, mode: TransectMode, entries: TransectSp
 }
 
 export function selectDailyTransect(date: string): TransectPuzzle {
+  const published = publishedTransectIds(date);
+  if (published) {
+    return puzzleFromEntries(
+      date,
+      "daily",
+      published.map((speciesId) => getTransectSpecies(speciesId)),
+    );
+  }
+  if (date >= LIVE_SCHEDULE_START) {
+    return puzzleFromEntries(
+      date,
+      "daily",
+      selectScheduledTransectIds(SPECIES_CATALOG, date).map((speciesId) => getTransectSpecies(speciesId)),
+    );
+  }
   let best: TransectSpecies[] | null = null;
   let bestZones = 0;
   for (let attempt = 0; attempt < 48; attempt++) {
