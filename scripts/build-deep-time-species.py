@@ -15,6 +15,23 @@ OUT_JSON = ROOT / "src" / "data" / "deepTime" / "catalog.json"
 IMG_DIR = ROOT / "public" / "deep-time" / "specimens"
 UA = {"User-Agent": "WallaceaDeepTime/1.0 (https://github.com/bytesofconnor/biotap; educational)"}
 
+
+def sources_for_pack(pack: str) -> list[str]:
+    fossils = "Paleobiology Database occurrence download, CC BY 4.0, https://paleobiodb.org"
+    if pack == "ice":
+        return [
+            fossils,
+            "Natural Earth 50m land, public domain, https://www.naturalearthdata.com",
+            "Batchelor et al. 2019 LGM ice outlines, CC BY 4.0",
+        ]
+    if pack == "recent":
+        return [fossils, "Natural Earth 50m land, public domain, https://www.naturalearthdata.com"]
+    return [
+        fossils,
+        "Cao et al. 2017 paleogeography / Matthews et al. 2016 plate model, EarthByte, CC BY 4.0",
+        "Natural Earth 50m land, public domain, https://www.naturalearthdata.com",
+    ]
+
 # Curated v1 roster. Dropped candidates are listed in DROPPED.
 SPECIES = [
     # Age of Dinosaurs
@@ -574,10 +591,7 @@ def main() -> None:
                 "license": info["license"],
                 "page": info["page"],
             },
-            "sources": [
-                "Paleobiology Database occurrence download, CC BY 4.0, https://paleobiodb.org",
-                "Cao et al. 2017 paleogeography / Matthews et al. 2016 plate model, EarthByte, CC BY 4.0",
-            ],
+            "sources": sources_for_pack(spec["pack"]),
         })
         time.sleep(0.25)
     payload = {

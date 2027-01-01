@@ -8,6 +8,9 @@ import {
   deepTimeBaseScore,
   deepTimeNoRepeatWindow,
   deepTimeCentroid,
+  deepTimeCoastNote,
+  deepTimeMapCredit,
+  deepTimeSourcesForPack,
   formatDeepTimeEarthLabel,
   formatDeepTimeImageCredit,
   formatDeepTimeShareText,
@@ -99,6 +102,20 @@ describe("Deep Time scheduling", () => {
     ]);
     expect(center.lng).toBeGreaterThan(100);
     expect(center.lng).toBeLessThan(110);
+  });
+
+  it("cites the map source that matches each era", () => {
+    expect(deepTimeCoastNote("76ma")).toContain("Cao et al. 2017");
+    expect(deepTimeCoastNote("ice")).toContain("Batchelor et al. 2019");
+    expect(deepTimeMapCredit("ice")).toContain("Natural Earth");
+    expect(deepTimeSourcesForPack("ice").some((source) => source.includes("Batchelor"))).toBe(true);
+    expect(deepTimeSourcesForPack("dinosaurs").some((source) => source.includes("Cao et al. 2017"))).toBe(true);
+    expect(DEEP_TIME_SPECIES.every((species) => species.sources.join(" ").includes("Paleobiology Database"))).toBe(true);
+    expect(
+      DEEP_TIME_SPECIES.filter((species) => species.pack === "ice").every((species) =>
+        species.sources.some((source) => source.includes("Batchelor")),
+      ),
+    ).toBe(true);
   });
 
   it("keeps share text spoiler-free", () => {

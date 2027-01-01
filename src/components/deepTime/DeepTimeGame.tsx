@@ -11,6 +11,8 @@ import {
   buildDeepTimeDaily,
   buildDeepTimePractice,
   deepTimeCentroid,
+  deepTimeCoastNote,
+  deepTimeMapCredit,
   deepTimePuzzleNumber,
   formatDeepTimeDistance,
   formatDeepTimeEarthLabel,
@@ -396,8 +398,7 @@ function DeepTimeGameReady({ dateParam, modeParam, packParam }: Props) {
             </div>
             {infoOpen ? (
               <p id="deep-time-coast-note" className="deep-time-note mb-2">
-                Coastlines are one reconstruction from the Cao et al. 2017 EarthByte model. Other scientific models differ,
-                especially shorelines and shallow seas.
+                {deepTimeCoastNote(species.slice)}
               </p>
             ) : null}
             <LazyDeepTimeGlobe
@@ -592,7 +593,7 @@ function PlatesReveal({
         <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">{species.why}</p>
       </div>
       <p className="mt-2 text-xs text-[var(--ink-muted)]">
-        Fossil sites: Paleobiology Database (CC BY 4.0). Map: Cao et al. plate model, via EarthByte.
+        {deepTimeMapCredit(species.slice)}
       </p>
       <button type="button" className="ds-btn-primary mt-4 w-full" onClick={onNext}>
         {lastRound ? "See the summary →" : "Next species →"}

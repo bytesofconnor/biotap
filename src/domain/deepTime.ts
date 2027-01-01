@@ -332,6 +332,45 @@ export function formatDeepTimeEarthLabel(species: {
   return species.yearsBackLabel;
 }
 
+export function deepTimeCoastNote(slice: DeepTimeSlice): string {
+  if (slice === "ice") {
+    return "Land follows Natural Earth. Ice sheets follow Batchelor et al. 2019. Coastlines and ice edges differ a little between reconstructions.";
+  }
+  if (slice === "now") {
+    return "Today's coastlines follow Natural Earth. Fossil dots are recorded finds, not a full range map.";
+  }
+  return "Coastlines are one reconstruction from the Cao et al. 2017 EarthByte model. Other scientific models differ, especially shorelines and shallow seas.";
+}
+
+export function deepTimeMapCredit(slice: DeepTimeSlice): string {
+  if (slice === "ice") {
+    return "Fossil sites: Paleobiology Database (CC BY 4.0). Land: Natural Earth. Ice: Batchelor et al. 2019 (CC BY 4.0).";
+  }
+  if (slice === "now") {
+    return "Fossil sites: Paleobiology Database (CC BY 4.0). Map: Natural Earth.";
+  }
+  return "Fossil sites: Paleobiology Database (CC BY 4.0). Map: Cao et al. plate model, via EarthByte. Today: Natural Earth.";
+}
+
+export function deepTimeSourcesForPack(pack: DeepTimePack): string[] {
+  const fossils = "Paleobiology Database occurrence download, CC BY 4.0, https://paleobiodb.org";
+  if (pack === "ice") {
+    return [
+      fossils,
+      "Natural Earth 50m land, public domain, https://www.naturalearthdata.com",
+      "Batchelor et al. 2019 LGM ice outlines, CC BY 4.0",
+    ];
+  }
+  if (pack === "recent") {
+    return [fossils, "Natural Earth 50m land, public domain, https://www.naturalearthdata.com"];
+  }
+  return [
+    fossils,
+    "Cao et al. 2017 paleogeography / Matthews et al. 2016 plate model, EarthByte, CC BY 4.0",
+    "Natural Earth 50m land, public domain, https://www.naturalearthdata.com",
+  ];
+}
+
 export function formatDeepTimeImageCredit(credit: DeepTimeImageCredit): string {
   const title = credit.title
     .replace(/^File:/i, "")

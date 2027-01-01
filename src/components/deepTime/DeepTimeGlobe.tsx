@@ -28,6 +28,12 @@ function tileUrl(slice: DeepTimeSlice): string {
   return `/deep-time/tiles/${slice}/{z}/{x}/{y}.webp`;
 }
 
+function sliceAttribution(slice: DeepTimeSlice): string {
+  if (slice === "ice") return "Natural Earth; Batchelor et al. 2019 ice";
+  if (slice === "now") return "Natural Earth";
+  return "Cao et al. 2017, EarthByte";
+}
+
 function markerEl(kind: "pin" | "fossil"): HTMLDivElement {
   const el = document.createElement("div");
   el.className = kind === "pin" ? "deep-time-pin" : "deep-time-fossil";
@@ -72,7 +78,7 @@ export function DeepTimeGlobe({
             tileSize: 256,
             minzoom: 0,
             maxzoom: 4,
-            attribution: "Cao et al. 2017, EarthByte",
+            attribution: sliceAttribution(slice),
           },
         },
         layers: [
