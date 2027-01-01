@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SPECIES_CATALOG } from "@/data";
 import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
+import { WAVE750_SPECIES_IDS } from "@/data/species-wave750";
 import { addDays } from "./daily";
 import { selectDailyFieldStories } from "./stories";
 import {
@@ -38,7 +39,8 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
     expect(SPECIES_CATALOG.length).toBeGreaterThanOrEqual(150);
     expect(pool).toHaveLength(SPECIES_CATALOG.length);
     expect(publishedPool).toHaveLength(150);
-    expect(expandedPool.length).toBe(SPECIES_CATALOG.length);
+    expect(expandedPool.length).toBe(347);
+    expect(illustratedSpeciesPoolForDate(SPECIES_CATALOG, "2027-01-02")).toHaveLength(SPECIES_CATALOG.length);
     expect(noRepeatWindowDays(150)).toBe(30);
     expect(noRepeatWindowDays(expandedPool.length)).toBe(Math.floor(expandedPool.length / 5));
     expect(noRepeatWindowDays(350)).toBe(70);
@@ -49,6 +51,13 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
     for (const date of ["2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"]) {
       expect(idsForDaily(date).some((id) => WAVE350_SPECIES_IDS.has(id)), date).toBe(false);
       expect(idsForStories(date).some((id) => WAVE350_SPECIES_IDS.has(id)), date).toBe(false);
+    }
+  });
+
+  it("keeps published days through 2027-01-01 free of Wave 750 species", () => {
+    for (const date of ["2026-12-31", "2027-01-01"]) {
+      expect(idsForDaily(date).some((id) => WAVE750_SPECIES_IDS.has(id)), date).toBe(false);
+      expect(idsForStories(date).some((id) => WAVE750_SPECIES_IDS.has(id)), date).toBe(false);
     }
   });
 

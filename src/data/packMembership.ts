@@ -4,6 +4,7 @@ import { WAVE5_BIOMES } from "./wave5";
 import { WAVE6_BIOMES } from "./wave6";
 import { WAVE13_BIOMES } from "./species-wave13";
 import { WAVE350_BIOMES } from "./species-wave350";
+import { WAVE750_BIOMES } from "./species-wave750";
 
 export type WallaceaSide = "sunda" | "wallacea" | "sahul";
 export type IslandGroup = "madagascar" | "galapagos" | "new-zealand" | "socotra" | "seychelles" | "other";
@@ -182,7 +183,8 @@ export function packMetaFor(speciesId: string, difficulty: number, taxon: string
     WAVE5_BIOMES[speciesId] ??
     WAVE6_BIOMES[speciesId] ??
     WAVE13_BIOMES[speciesId] ??
-    WAVE350_BIOMES[speciesId];
+    WAVE350_BIOMES[speciesId] ??
+    WAVE750_BIOMES[speciesId];
   const seeded = biome ? BIOME_TO_PACK[biome] : undefined;
   const packs = new Set<PackSlug>(override?.packs ?? (seeded ? [seeded] : []));
   if (taxon === "Birds") packs.add("birdsong-masters");

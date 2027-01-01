@@ -1,4 +1,5 @@
 import { WAVE350_PHOTO_FRAMING } from "./species-wave350";
+import { WAVE750_PHOTO_FRAMING } from "./species-wave750";
 
 /** Auto-audited card-thumb dimensions and focal points for species photos. */
 export type PhotoFramingRecord = {
@@ -164,5 +165,6 @@ const BASE_PHOTO_FRAMING: Record<string, PhotoFramingRecord> = {
 export const PHOTO_FRAMING: Record<string, PhotoFramingRecord> = {
   ...BASE_PHOTO_FRAMING,
   ...WAVE350_PHOTO_FRAMING,
+  ...WAVE750_PHOTO_FRAMING,
 };
 

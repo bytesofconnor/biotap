@@ -3,6 +3,7 @@ import { SPECIMEN_CUTOUTS } from "@/data/specimenCutouts";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
+import { WAVE750_SPECIES_IDS } from "@/data/species-wave750";
 import scheduleHistory from "@/data/scheduleHistory.json";
 import { CONNECTIONS_PUZZLES, speciesIdsForPuzzle, type ConnectionsPuzzle } from "./connections";
 import { COUSINS_PAIRS, type CousinsPair } from "./cousinsOrTwins";
@@ -381,7 +382,8 @@ function birdsPool(catalog: Species[], date: string): Species[] {
       (species) =>
         species.taxon === "Birds" &&
         hasBirdModeRecording(species.id) &&
-        (date >= "2027-01-01" || !WAVE350_SPECIES_IDS.has(species.id)),
+        (date >= "2027-01-01" || !WAVE350_SPECIES_IDS.has(species.id)) &&
+        (date > "2027-01-01" || !WAVE750_SPECIES_IDS.has(species.id)),
     ),
     date,
   );
@@ -395,9 +397,12 @@ function dailyPool(catalog: Species[], date: string): Species[] {
   const pool = catalog.filter(isIllustratedSpecies);
   if (date < "2027-01-01") {
     return publishedCatalogFilter(
-      pool.filter((species) => !WAVE350_SPECIES_IDS.has(species.id)),
+      pool.filter((species) => !WAVE350_SPECIES_IDS.has(species.id) && !WAVE750_SPECIES_IDS.has(species.id)),
       date,
     );
+  }
+  if (date <= "2027-01-01") {
+    return pool.filter((species) => !WAVE750_SPECIES_IDS.has(species.id));
   }
   return pool;
 }

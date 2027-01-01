@@ -10,6 +10,12 @@ describe("catalog integrity", () => {
     expect(BIRD_SPECIES.length).toBeGreaterThanOrEqual(29);
   });
 
+  it("holds exactly 750 species with unique slugs and binomials", () => {
+    expect(SPECIES_CATALOG.length).toBe(750);
+    expect(new Set(SPECIES_CATALOG.map((species) => species.id)).size).toBe(750);
+    expect(new Set(SPECIES_CATALOG.map((species) => species.binomial)).size).toBe(750);
+  });
+
   it("covers all 8 WWF realms and difficulty tiers 1-5", () => {
     const realms = new Set(SPECIES_CATALOG.map((species) => species.realm));
     for (const realm of WWF_REALMS) {

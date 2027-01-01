@@ -1,6 +1,7 @@
 import { SPECIMEN_CUTOUTS } from "@/data/specimenCutouts";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
+import { WAVE750_SPECIES_IDS } from "@/data/species-wave750";
 import { PUBLISHED_CATALOG_IDS, publishedDailyIds, publishedStoryIds } from "./publishedSchedule";
 import { LIVE_SCHEDULE_START, selectScheduledDailySpecies, selectScheduledStorySpecies } from "./speciesSchedule";
 import type { Species } from "./types";
@@ -66,6 +67,9 @@ export function illustratedSpeciesPoolForDate(catalog: Species[], date: string):
   const published = date <= "2027-01-01" ? pool.filter((species) => PUBLISHED_CATALOG_IDS.has(species.id)) : pool;
   if (date < EXPANDED_SCHEDULE_START) {
     return published.filter((species) => !WAVE350_SPECIES_IDS.has(species.id));
+  }
+  if (date <= "2027-01-01") {
+    return published.filter((species) => !WAVE750_SPECIES_IDS.has(species.id));
   }
   return published;
 }
