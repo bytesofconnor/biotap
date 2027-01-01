@@ -142,7 +142,7 @@
   align-items: flex-start;
   justify-content: center;
   gap: 0.15rem;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--border-control);
   background: var(--surface-card);
   padding: 0.65rem 0.8rem;
@@ -244,7 +244,7 @@
   min-height: 44px;
   cursor: pointer;
   align-items: center;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--border-control);
   background: transparent;
   padding: 0.4rem 0.9rem;
@@ -315,7 +315,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
   align-items: start;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--border-subtle);
   background: rgba(12, 22, 17, 0.72);
   padding: 0.8rem 0.9rem;
