@@ -533,8 +533,8 @@ test.describe("daily persistence", () => {
     await expect(page.locator("#daily-score-title")).toContainText(String(score));
 
     await page.goto("/");
-    await expect(page.getByText("Completed Today")).toBeVisible();
     await expect(page.getByRole("link", { name: "View Summary" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Play Today's 5/ })).toHaveCount(0);
     await expect(page.getByText(String(score)).first()).toBeVisible();
 
     await page.goto("/play/daily");

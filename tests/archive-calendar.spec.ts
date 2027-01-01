@@ -1,3 +1,4 @@
+import { firstUnplayedPastDay } from "./archive-day";
 import { expect, test } from "./biotap-test";
 
 async function seed(page: import("@playwright/test").Page) {
@@ -23,8 +24,7 @@ test("profile archive calendar opens a past day and play shows the archive banne
   await seed(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/profile", { waitUntil: "domcontentloaded" });
-  await expect(page.getByTestId("archive-calendar")).toBeVisible();
-  const unplayed = page.getByRole("button", { name: /unplayed past day/i }).first();
+  const unplayed = await firstUnplayedPastDay(page);
   await unplayed.click();
   await expect(page.getByTestId("archive-day-sheet")).toBeVisible();
   const play = page.getByTestId("archive-day-sheet").getByRole("link", { name: /Play .+ →/ });

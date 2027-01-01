@@ -1,3 +1,4 @@
+import { firstUnplayedPastDay } from "./archive-day";
 import { expect, test, type Page } from "./biotap-test";
 
 async function seedFresh(page: Page) {
@@ -175,8 +176,7 @@ test.describe("QA UI/UX regressions", () => {
     await seedFresh(page);
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto("/profile");
-    await expect(page.getByTestId("archive-calendar")).toBeVisible();
-    const day = page.getByRole("button", { name: /unplayed past day/i }).first();
+    const day = await firstUnplayedPastDay(page);
     const dayBox = await day.boundingBox();
     expect(dayBox).toBeTruthy();
     expect(dayBox!.height).toBeGreaterThanOrEqual(44);
