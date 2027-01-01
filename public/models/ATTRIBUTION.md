@@ -1,6 +1,6 @@
 # 3D Specimen Model Attribution
 
-Most Wallacea specimen GLBs under `/public/models/` are **CC0 1.0 Universal** (Public Domain Dedication). The Whale Shark model and the Wave 24–25 TRELLIS.2 models are **not** CC0 1.0; see the separate non-CC0 section below.
+Most Wallacea specimen GLBs under `/public/models/` are **CC0 1.0 Universal** (Public Domain Dedication). The Whale Shark model and the TRELLIS.2 models are **not** CC0 1.0; see the separate non-CC0 section below.
 
 ## Wave 22 — Grab3D CC0 batch (14 models)
 
@@ -95,7 +95,7 @@ Verified 2026-12-23. 47 models sourced from Mint.gg free CC0 releases and 1 (Ame
 
 Includes previously held heroes Giant River Otter, Komodo Dragon, and Platypus.
 
-## Separate Non-CC0 / AI-Generated models (14)
+## Separate Non-CC0 / AI-Generated models (18)
 
 These assets are **not** CC0 1.0. Keep them labeled separately from the CC0 roster.
 
@@ -115,6 +115,10 @@ These assets are **not** CC0 1.0. Keep them labeled separately from the CC0 rost
 | Rhinoceros Hornbill (`Buceros rhinoceros`) | `rhinoceros-hornbill.177369bd.glb` | 325288 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
 | Secretarybird (`Sagittarius serpentarius`) | `secretarybird.19122c14.glb` | 355688 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
 | Superb Lyrebird (`Menura novaehollandiae`) | `superb-lyrebird.3f5a3eb0.glb` | 429956 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Bornean Orangutan (`Pongo pygmaeus`) | `bornean-orangutan.fdc01025.glb` | 412028 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| California Condor (`Gymnogyps californianus`) | `california-condor.0f459804.glb` | 683696 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Galápagos Tortoise (`Chelonoidis niger complex`) | `galapagos-tortoise.c6a9f635.glb` | 474076 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
+| Tuatara (`Sphenodon punctatus`) | `tuatara.8fc01460.glb` | 430212 | Non-CC0 (MIT weights + Meta DINOv3 encoder; Space license `other`) |
 
 Shared TRELLIS.2 provenance:
 
@@ -131,5 +135,9 @@ Reference photos:
 - Maned Wolf: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) — Jonathan Wilkins — [https://commons.wikimedia.org/wiki/File:Maned_wolf_walking_in_the_Serra_da_Canastra_against_a_white_background.png](https://commons.wikimedia.org/wiki/File:Maned_wolf_walking_in_the_Serra_da_Canastra_against_a_white_background.png).
 - Fennec Fox: [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) — Daderot — [https://commons.wikimedia.org/wiki/File:Vulpes_zerda_(Fennecus_zerda)_-_Museo_Civico_di_Storia_Naturale_Giacomo_Doria_-_Genoa,_Italy_-_DSC02615.JPG](https://commons.wikimedia.org/wiki/File:Vulpes_zerda_(Fennecus_zerda)_-_Museo_Civico_di_Storia_Naturale_Giacomo_Doria_-_Genoa,_Italy_-_DSC02615.JPG).
 - Keel-billed Toucan: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) — Nicolás Díez Cruz — [https://commons.wikimedia.org/wiki/File:Colores_en_Tuchín.jpg](https://commons.wikimedia.org/wiki/File:Colores_en_Tuchín.jpg).
+- Bornean Orangutan: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) — Nanosanchez — [https://commons.wikimedia.org/wiki/File:Tanjung_Puting30477.jpg](https://commons.wikimedia.org/wiki/File:Tanjung_Puting30477.jpg).
+- California Condor: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) — Don Graham — [https://commons.wikimedia.org/wiki/File:California-condor-gymnogyps-californianus-078_(21196759264).jpg](https://commons.wikimedia.org/wiki/File:California-condor-gymnogyps-californianus-078_(21196759264).jpg).
+- Galápagos Tortoise: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) — Matthew Field — [https://commons.wikimedia.org/wiki/File:Galapagos_giant_tortoise_Geochelone_elephantopus.jpg](https://commons.wikimedia.org/wiki/File:Galapagos_giant_tortoise_Geochelone_elephantopus.jpg).
+- Tuatara: [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) — Sid Mosdell — [https://commons.wikimedia.org/wiki/File:Tuatara_(5205719005).jpg](https://commons.wikimedia.org/wiki/File:Tuatara_(5205719005).jpg).
 
-`european-bison.glb` was generated in the same Wave 24 batch and is intentionally unwired: the reference photo is black-and-white, so the texture is grayscale pending a color regeneration. Wave 25 holds remaining: `blue-whale` (flat back slice), `hyacinth-macaw` (cropped tail). The December 2026 eight-bird batch wires Andean Condor, Blue-footed Booby, Indian Peafowl, Kea, Resplendent Quetzal, Rhinoceros Hornbill, Secretarybird, and Superb Lyrebird.
+`european-bison.glb` was generated in the same Wave 24 batch and is intentionally unwired: the reference photo is black-and-white, so the texture is grayscale pending a color regeneration. Wave 25 holds remaining: `blue-whale` (flat back slice), `hyacinth-macaw` (cropped tail). The December 2026 eight-bird batch wires Andean Condor, Blue-footed Booby, Indian Peafowl, Kea, Resplendent Quetzal, Rhinoceros Hornbill, Secretarybird, and Superb Lyrebird. The December 31 batch wires Bornean Orangutan, California Condor, Galápagos Tortoise, and Tuatara.

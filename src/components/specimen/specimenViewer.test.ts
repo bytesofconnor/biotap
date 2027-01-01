@@ -15,6 +15,10 @@ describe("specimenDefaultAzimuth", () => {
   it("yaws snow-leopard to a front-facing default", () => {
     expect(specimenDefaultAzimuth("snow-leopard")).toBeCloseTo(0, 10);
   });
+
+  it("yaws bornean-orangutan to a front-facing default", () => {
+    expect(specimenDefaultAzimuth("bornean-orangutan")).toBeCloseTo(SPECIMEN_BASE_AZIMUTH + Math.PI, 10);
+  });
 });
 
 describe("specimenIntroSweep", () => {
@@ -25,5 +29,9 @@ describe("specimenIntroSweep", () => {
 
   it("returns snow-leopard to the front-facing pose after the intro", () => {
     expect(specimenIntroSweep("snow-leopard")).toBeCloseTo(Math.PI * 2, 10);
+  });
+
+  it("returns bornean-orangutan to the front-facing pose after the intro", () => {
+    expect(specimenIntroSweep("bornean-orangutan")).toBeCloseTo(Math.PI * 2, 10);
   });
 });
