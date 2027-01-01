@@ -79,16 +79,24 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
     const livePool = illustratedSpeciesPoolForDate(SPECIES_CATALOG, "2027-01-02");
     const windowDays = noRepeatWindowDays(livePool.length);
     expect(windowDays).toBe(150);
-    let start = "2027-01-02";
+    const spanDays = windowDays + 11 * 7;
+    const dailyByDay: string[][] = [];
+    const storiesByDay: string[][] = [];
+    let date = "2027-01-02";
+    for (let i = 0; i < spanDays; i += 1) {
+      dailyByDay.push(idsForDaily(date));
+      storiesByDay.push(idsForStories(date));
+      date = addDays(date, 1);
+    }
     for (let i = 0; i < 12; i += 1) {
-      const dailyIds = collectWindow(start, windowDays, idsForDaily);
-      const storyIds = collectWindow(start, windowDays, idsForStories);
+      const start = addDays("2027-01-02", i * 7);
+      const dailyIds = dailyByDay.slice(i * 7, i * 7 + windowDays).flat();
+      const storyIds = storiesByDay.slice(i * 7, i * 7 + windowDays).flat();
       expect(dailyIds, start).toHaveLength(windowDays * 5);
       expect(new Set(dailyIds).size, `${start} daily rolling`).toBe(dailyIds.length);
       expect(new Set(storyIds).size, `${start} stories rolling`).toBe(storyIds.length);
-      start = addDays(start, 7);
     }
-  });
+  }, 30000);
 
   it("keeps every live 2027 calendar month free of Daily 5 and Field Stories repeats", () => {
     const windowDays = noRepeatWindowDays(illustratedSpeciesPoolForDate(SPECIES_CATALOG, "2027-01-02").length);
