@@ -172,13 +172,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        # Three shards keep the required check gate under two minutes now that
+        # atlas, cousins, and the binder each take most of a worker.
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
       - uses: ./.github/actions/setup-e2e
-      - run: npm run test:a11y -- --shard=${{ matrix.shard }}/2 --workers=2
+      - run: npm run test:a11y -- --shard=${{ matrix.shard }}/3 --workers=2
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/a11y-${{ matrix.shard }}.json
       - uses: actions/upload-artifact@v4
