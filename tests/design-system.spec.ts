@@ -125,7 +125,7 @@ test.describe("Field Atlas design system", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await expect(page.getByTestId("home-guest-progress")).toBeVisible();
-    await expect(page.locator(".ds-stat-label", { hasText: "BEST DAILY" })).toHaveCount(0);
+    await expect(page.locator(".ds-stat-label", { hasText: "BEST" })).toHaveCount(0);
     await expect(page.getByText("TODAY'S 5 ROUNDS")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /Play Today's 5/ })).toBeVisible();
     await assertNoHorizontalOverflow(page);
@@ -147,12 +147,100 @@ test.describe("Field Atlas design system", () => {
     });
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto("/");
-    const label = page.locator(".ds-stat-label", { hasText: "BEST DAILY" });
+    const label = page.locator(".ds-stat-label", { hasText: "BEST" });
     await expect(label).toBeVisible();
     const clipped = await label.evaluate((node) => node.scrollWidth > node.clientWidth + 1);
     expect(clipped).toBeFalsy();
     await assertNoHorizontalOverflow(page);
   });
+
+  for (const width of [320, 390, 430] as const) {
+    test(`home stat tile labels stay single-line with equal heights at ${width}px`, async ({ page }) => {
+      await seedFresh(page);
+      await page.addInitScript(() => {
+        const today = new Date();
+        const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        window.localStorage.setItem(
+          "biotap:v1:stats",
+          JSON.stringify({
+            streak: { current: 18, best: 18, lastCompletedDate: date },
+            totalRuns: 24,
+            totalPerfects: 11,
+            bestDailyScore: 869,
+            birdsRuns: 0,
+          }),
+        );
+        window.localStorage.setItem(
+          "biotap:v1:runs",
+          JSON.stringify([
+            {
+              id: "stat-tile-run",
+              date,
+              mode: "daily",
+              puzzleNumber: 366,
+              guesses: [91, 84, 77, 100, 62].map((percent, index) => ({
+                speciesId: `seed-${index}`,
+                tap: { lng: 0, lat: 0 },
+                usedPhotoHint: false,
+                distanceKm: 40,
+                insideRange: true,
+                tappedRealm: "Nearctic",
+                baseScore: percent,
+                multiplier: 1,
+                points: percent,
+                percent,
+              })),
+              totalScore: 812,
+              maxScore: 1000,
+              perfects: 2,
+              completedAt: `${date}T12:00:00.000Z`,
+            },
+          ]),
+        );
+      });
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/");
+      const tiles = page.locator(".home-stats .ds-stat");
+      await expect(tiles).toHaveCount(4);
+      const metrics = await tiles.evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const label = node.querySelector(".ds-stat-label") as HTMLElement;
+          const style = getComputedStyle(label);
+          return {
+            height: Math.round(node.getBoundingClientRect().height),
+            label: label.textContent,
+            nowrap: style.whiteSpace === "nowrap",
+            wraps: label.getBoundingClientRect().height > 20,
+            clipped: label.scrollWidth > label.clientWidth + 1,
+          };
+        }),
+      );
+      expect(metrics.map((row) => row.label)).toEqual(["STREAK", "SCORE", "BEST", "PERFECTS"]);
+      expect(metrics.every((row) => row.nowrap && !row.wraps && !row.clipped)).toBeTruthy();
+      expect(new Set(metrics.map((row) => row.height)).size).toBe(1);
+
+      const speciesRows = page.locator("[data-testid='home-species-performance'] .home-species-perf-row");
+      await expect(speciesRows).toHaveCount(5);
+      const rowMetrics = await speciesRows.evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const name = node.querySelector("strong") as HTMLElement;
+          const score = node.querySelector(".tnum") as HTMLElement;
+          const nameBox = name.getBoundingClientRect();
+          const scoreBox = score.getBoundingClientRect();
+          const rowBox = node.getBoundingClientRect();
+          return {
+            sameLine: Math.abs(nameBox.top - scoreBox.top) < 4,
+            scoreRight: scoreBox.right >= rowBox.right - 2 && scoreBox.left > nameBox.right,
+            tabular: getComputedStyle(score).fontVariantNumeric.includes("tabular-nums"),
+            score: score.textContent,
+          };
+        }),
+      );
+      expect(rowMetrics.map((row) => row.score)).toEqual(["91", "84", "77", "100", "62"]);
+      expect(rowMetrics.every((row) => row.sameLine && row.scoreRight && row.tabular)).toBeTruthy();
+      await assertNoHorizontalOverflow(page);
+    });
+  }
 
   test("mobile menu sits on the top-left and opens the field journal", async ({ page }) => {
     await seedFresh(page);
