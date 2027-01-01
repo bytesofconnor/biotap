@@ -56,6 +56,11 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        # Two shards keep the unit pole inside the two-minute check budget.
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -71,7 +76,7 @@ jobs:
           key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci --no-audit --no-fund --prefer-offline
         if: steps.node-modules.outputs.cache-hit != 'true'
-      - run: npm test
+      - run: npm test -- --shard=${{ matrix.shard }}/2
 
   build:
     runs-on: ubuntu-latest

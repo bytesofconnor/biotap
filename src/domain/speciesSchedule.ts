@@ -111,8 +111,19 @@ export function addScheduleDays(date: string, days: number): string {
   return formatIsoDate(parsed);
 }
 
+const DAY_MS = 86_400_000;
+const dayNumbers = new Map<string, number>();
+
+function dayNumber(date: string): number {
+  const cached = dayNumbers.get(date);
+  if (cached !== undefined) return cached;
+  const value = parseIsoDate(date).getTime() / DAY_MS;
+  dayNumbers.set(date, value);
+  return value;
+}
+
 export function scheduleDaysBetween(start: string, end: string): number {
-  return Math.round((parseIsoDate(end).getTime() - parseIsoDate(start).getTime()) / 86_400_000);
+  return dayNumber(end) - dayNumber(start);
 }
 
 function hashString(input: string): number {
@@ -139,11 +150,17 @@ function sortByDifficulty(species: Species[]): Species[] {
   return [...species].sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id));
 }
 
+let fingerprintCatalog: Species[] | null = null;
+let fingerprintValue = "";
+
 function catalogFingerprint(catalog: Species[]): string {
-  return catalog
+  if (catalog === fingerprintCatalog) return fingerprintValue;
+  fingerprintValue = catalog
     .map((species) => species.id)
     .sort()
     .join(",");
+  fingerprintCatalog = catalog;
+  return fingerprintValue;
 }
 
 function emptyState(fingerprint: string): ScheduleState {
@@ -436,22 +453,20 @@ function pickCousinsPairs(date: string, state: ScheduleState, catalogById: Map<s
   const todayBlocked = todayHeadlineIds(state, date, "cousins");
   const recentBlocked = recentHeadlineIds(state, date, CROSS_GAME_WINDOW_DAYS, "cousins");
 
-  const ranked = [...COUSINS_PAIRS].sort((a, b) => {
-    const score = (pair: CousinsPair) => {
-      let value = daysSince(state.lastPairUse.get(pair.id), date) * 14;
-      const species = [pair.leftId, pair.rightId];
-      for (const id of species) {
-        value += daysSince(state.lastGameUse.get("cousins")?.get(id), date) * 6;
-        if (todayBlocked.has(id)) value -= 120;
-        if (recentBlocked.has(id)) value -= 20;
-        if (usedWithin(state.lastGameUse.get("cousins")?.get(id), date, speciesWindow)) value -= 80;
-      }
-      if (usedWithin(state.lastPairUse.get(pair.id), date, pairWindow)) value -= 200;
-      value += hashString(`cousins:${date}:${pair.id}`) % 7;
-      return value;
-    };
-    return score(b) - score(a) || a.id.localeCompare(b.id);
-  });
+  const ranked = COUSINS_PAIRS.map((pair) => {
+    let value = daysSince(state.lastPairUse.get(pair.id), date) * 14;
+    for (const id of [pair.leftId, pair.rightId]) {
+      value += daysSince(state.lastGameUse.get("cousins")?.get(id), date) * 6;
+      if (todayBlocked.has(id)) value -= 120;
+      if (recentBlocked.has(id)) value -= 20;
+      if (usedWithin(state.lastGameUse.get("cousins")?.get(id), date, speciesWindow)) value -= 80;
+    }
+    if (usedWithin(state.lastPairUse.get(pair.id), date, pairWindow)) value -= 200;
+    value += hashString(`cousins:${date}:${pair.id}`) % 7;
+    return { pair, value };
+  })
+    .sort((a, b) => b.value - a.value || a.pair.id.localeCompare(b.pair.id))
+    .map((entry) => entry.pair);
 
   const chosen: CousinsPair[] = [];
   const usedSpecies = new Set<string>();
