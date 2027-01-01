@@ -3,10 +3,10 @@
 import { AccessibleDialog } from "@/components/AccessibleDialog";
 import { SpecimenTurntable } from "@/components/cousins/SpecimenTurntable";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
-import type { Species } from "@/domain/types";
+import type { CousinsSpecimen } from "@/data/cousinsSpecies";
 
 type Props = {
-  species: Species | null;
+  species: CousinsSpecimen | null;
   preferPhoto: boolean;
   revealed: boolean;
   onClose: () => void;

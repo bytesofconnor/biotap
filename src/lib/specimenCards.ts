@@ -12,7 +12,7 @@ import { readConnectionsStore } from "@/lib/connectionsStorage";
 import { driverForSpecies } from "@/lib/earthForces/drivers";
 import { loadAtlas, loadRuns } from "@/lib/storage";
 import { listTransectDailyRuns, readTransectProgress } from "@/lib/transectStorage";
-import { TRANSECT_STORAGE_KEY, type TransectRun } from "@/domain/transect";
+import { TRANSECT_STORAGE_KEY, type TransectRun } from "@/domain/transectKeys";
 
 export const IUCN_PIP_CODES = ["LC", "NT", "VU", "EN", "CR"] as const;
 export type IucnPipCode = (typeof IUCN_PIP_CODES)[number];

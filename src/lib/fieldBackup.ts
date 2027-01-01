@@ -3,7 +3,7 @@ import { sanitizeFieldDossier, type FieldDossier } from "@/domain/fieldDossier";
 import { loadFieldDossier, saveFieldDossier } from "@/lib/fieldDossier";
 import { loadLocalGroups, replaceLocalGroups, type LocalGroup } from "@/lib/localGroups";
 import { COUSINS_STORAGE_KEY } from "@/domain/cousinsOrTwins";
-import { TRANSECT_STORAGE_KEY } from "@/domain/transect";
+import { TRANSECT_STORAGE_KEY } from "@/domain/transectKeys";
 import { CONNECTIONS_STORAGE_KEY } from "@/lib/connectionsStorage";
 import { PATH_PROGRESS_KEY } from "@/lib/paths/pathProgress";
 import {

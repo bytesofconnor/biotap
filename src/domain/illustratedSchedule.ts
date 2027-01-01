@@ -1,7 +1,7 @@
 import { SPECIMEN_CUTOUTS } from "@/data/specimenCutouts";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
-import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
-import { WAVE750_SPECIES_IDS } from "@/data/species-wave750";
+import { WAVE350_SPECIES_IDS } from "@/data/wave350Ids";
+import { WAVE750_SPECIES_IDS } from "@/data/wave750Ids";
 import { PUBLISHED_CATALOG_IDS, publishedDailyIds, publishedStoryIds } from "./publishedSchedule";
 import { LIVE_SCHEDULE_START, selectScheduledDailySpecies, selectScheduledStorySpecies } from "./speciesSchedule";
 import type { Species } from "./types";

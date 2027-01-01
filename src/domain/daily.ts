@@ -1,6 +1,6 @@
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
-import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
-import { WAVE750_SPECIES_IDS } from "@/data/species-wave750";
+import { WAVE350_SPECIES_IDS } from "@/data/wave350Ids";
+import { WAVE750_SPECIES_IDS } from "@/data/wave750Ids";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
 import { pinnedDailySpeciesIds } from "./dailyPins";
 import { PUBLISHED_CATALOG_IDS, publishedBirdIds, publishedDailyIds } from "./publishedSchedule";

@@ -1,4 +1,4 @@
-import { SPECIES_BY_ID, SPECIES_CATALOG } from "@/data/species";
+import { COUSINS_SPECIES, COUSINS_SPECIES_BY_ID } from "@/data/cousinsSpecies";
 import type { CousinsAnswer, CousinsPair } from "@/domain/cousinsOrTwins";
 
 export type CousinsTaxonClass = "Aves" | "Mammalia" | "Reptilia" | "Chondrichthyes";
@@ -101,7 +101,7 @@ function genusFromBinomial(speciesId: string, binomial: string): string {
 }
 
 export function cousinsSpeciesTaxonomy(speciesId: string): CousinsSpeciesTaxonomy | null {
-  const species = SPECIES_BY_ID[speciesId];
+  const species = COUSINS_SPECIES_BY_ID[speciesId];
   if (!species) return null;
   return {
     speciesId,
@@ -267,7 +267,7 @@ export function cousinsBranchNeighbors(
   const focus = side === "left" ? taxonomy.left : taxonomy.right;
   const value = rank === "Family" ? focus.family : focus.order;
   const exclude = new Set([pair.leftId, pair.rightId]);
-  return SPECIES_CATALOG.filter((species) => {
+  return COUSINS_SPECIES.filter((species) => {
     if (exclude.has(species.id)) return false;
     if (rank === "Family") return species.fieldNote.family === value;
     const order = ORDER_OVERRIDES[species.id] ?? species.fieldNote.order;
@@ -368,7 +368,7 @@ export function cousinsTaxonomyIssues(pairs: CousinsPair[]): string[] {
       continue;
     }
     for (const side of [taxonomy.left, taxonomy.right]) {
-      const species = SPECIES_BY_ID[side.speciesId];
+      const species = COUSINS_SPECIES_BY_ID[side.speciesId];
       if (!species) {
         issues.push(`${pair.id} unknown species ${side.speciesId}`);
         continue;

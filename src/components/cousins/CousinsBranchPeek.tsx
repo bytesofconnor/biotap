@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AccessibleDialog } from "@/components/AccessibleDialog";
-import { getSpecies } from "@/data";
+import { getCousinsSpecies } from "@/data/cousinsSpecies";
 
 type Props = {
   speciesId: string | null;
@@ -10,7 +10,7 @@ type Props = {
 };
 
 export function CousinsBranchPeek({ speciesId, onClose }: Props) {
-  const species = speciesId ? getSpecies(speciesId) : null;
+  const species = speciesId ? getCousinsSpecies(speciesId) : null;
   const titleId = "cousins-branch-peek-title";
 
   return (

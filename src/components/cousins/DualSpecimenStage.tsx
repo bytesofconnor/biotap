@@ -4,11 +4,11 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 import { CousinsInspect } from "@/components/cousins/CousinsInspect";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { SpecimenTurntable } from "@/components/cousins/SpecimenTurntable";
-import type { Species } from "@/domain/types";
+import type { CousinsSpecimen } from "@/data/cousinsSpecies";
 
 type Props = {
-  left: Species;
-  right: Species;
+  left: CousinsSpecimen;
+  right: CousinsSpecimen;
   revealed: boolean;
   roundIndex: number;
 };
@@ -29,7 +29,7 @@ export function DualSpecimenStage({ left, right, revealed, roundIndex }: Props) 
   const [spinToken, setSpinToken] = useState(0);
   const preferPhoto = useSyncExternalStore(subscribePhotoPref, readPhotoPref, () => false);
   const [hintGone, setHintGone] = useState(false);
-  const [inspect, setInspect] = useState<Species | null>(null);
+  const [inspect, setInspect] = useState<CousinsSpecimen | null>(null);
   const markHintGone = useCallback(() => setHintGone(true), []);
 
   const choosePhoto = (next: boolean) => {
@@ -126,7 +126,7 @@ function SpecimenPane({
   onInteract,
   onInspect,
 }: {
-  species: Species;
+  species: CousinsSpecimen;
   revealed: boolean;
   spinToken: number;
   preferPhoto: boolean;

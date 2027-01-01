@@ -99,6 +99,8 @@ export function AtlasView() {
   const [realm, setRealm] = useState<BiogeographicRealm | "All">("All");
   const [taxon, setTaxon] = useState<TaxonGroup | "All">("All");
   const [query, setQuery] = useState("");
+  const [silhouetteCount, setSilhouetteCount] = useState(24);
+  const [silhouetteSeed, setSilhouetteSeed] = useState("All|All||all");
   const driver = useSyncExternalStore(subscribeAtlasDriver, readAtlasDriver, () => "all" as const);
   const [showRealms, setShowRealms] = useState(false);
   const [keyOpen, setKeyOpen] = useState(false);
@@ -171,6 +173,13 @@ export function AtlasView() {
     return driverForSpecies(species).driverId === driver && matchesQuery(species);
   });
   const silhouettes = realmTaxon.filter((species) => !discoveredIds.has(species.id) && matchesQuery(species));
+  const silhouetteKey = `${realm}|${taxon}|${query}|${driver}`;
+  if (silhouetteSeed !== silhouetteKey) {
+    setSilhouetteSeed(silhouetteKey);
+    setSilhouetteCount(24);
+  }
+  const visibleSilhouettes = silhouettes.slice(0, silhouetteCount);
+  const hiddenSilhouettes = Math.max(0, silhouettes.length - visibleSilhouettes.length);
   const forcesFocus = driver === "all" ? "all" : (forceCategoryForDriver(driver) ?? "all");
   const sheetOpen = Boolean(selected) || guideOpen;
   const showJumpPill = globeOutOfView && !sheetOpen;
@@ -670,7 +679,7 @@ export function AtlasView() {
                     </span>
                   </button>
                 ))}
-                {silhouettes.map((species) => (
+                {visibleSilhouettes.map((species) => (
                   <div
                     key={species.id}
                     className="mb-2 flex min-h-11 w-full items-center gap-3 rounded-xl bg-black/10 p-2 text-left"
@@ -684,6 +693,16 @@ export function AtlasView() {
                     </span>
                   </div>
                 ))}
+                {hiddenSilhouettes > 0 ? (
+                  <button
+                    type="button"
+                    data-testid="atlas-silhouettes-show-more"
+                    onClick={() => setSilhouetteCount((count) => count + 24)}
+                    className="mt-1 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--accent-brass)] px-4 text-sm font-semibold text-[var(--ink-on-brass)]"
+                  >
+                    Show more hidden species
+                  </button>
+                ) : null}
               </>
             )}
             </div>

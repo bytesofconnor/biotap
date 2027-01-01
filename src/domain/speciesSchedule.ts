@@ -2,8 +2,8 @@ import { PRACTICE_PACKS, type PackSlug } from "@/content/practicePacks";
 import { SPECIMEN_CUTOUTS } from "@/data/specimenCutouts";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { hasBirdModeRecording } from "@/data/verifiedBirdAudio";
-import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
-import { WAVE750_SPECIES_IDS } from "@/data/species-wave750";
+import { WAVE350_SPECIES_IDS } from "@/data/wave350Ids";
+import { WAVE750_SPECIES_IDS } from "@/data/wave750Ids";
 import scheduleHistory from "@/data/scheduleHistory.json";
 import { CONNECTIONS_PUZZLES, speciesIdsForPuzzle, type ConnectionsPuzzle } from "./connections";
 import { COUSINS_PAIRS, type CousinsPair } from "./cousinsOrTwins";
@@ -19,7 +19,7 @@ import {
   zoneForMeters,
   type TransectBucket,
   type TransectSpecies,
-} from "./transect";
+} from "./transectPool";
 import { packPool } from "@/lib/packs/selectPackRounds";
 import type { Species } from "./types";
 

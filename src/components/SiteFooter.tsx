@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BioTapMark } from "@/components/art/BioTapIcons";
 import { FlightDownload } from "@/components/FlightDownload";
-import { SPECIES_CATALOG } from "@/data";
+import { SPECIES_COUNT } from "@/data/catalogMeta";
 import { WWF_REALMS } from "@/domain/types";
 
 const MODE_LINKS = [
@@ -39,7 +39,7 @@ export function SiteFooter() {
             Build an intuition for why life lives where it does on Earth.
           </p>
           <p className="mt-4 inline-flex rounded-full border border-[var(--border-subtle)] px-3 py-1 text-xs tracking-[0.04em] text-[var(--accent-brass)]">
-            {SPECIES_CATALOG.length} verified species · {WWF_REALMS.length} biogeographic realms
+            {SPECIES_COUNT} verified species · {WWF_REALMS.length} biogeographic realms
           </p>
           <div className="mt-4">
             <FlightDownload variant="footer" />

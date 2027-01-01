@@ -5,7 +5,7 @@ import { DualSpecimenStage } from "@/components/cousins/DualSpecimenStage";
 import { CousinsCladogram } from "@/components/cousins/CousinsCladogram";
 import { CousinsFullTree } from "@/components/cousins/CousinsFullTree";
 import { CousinsScorecard } from "@/components/cousins/CousinsScorecard";
-import { getSpecies } from "@/data";
+import { getCousinsSpecies } from "@/data/cousinsSpecies";
 import {
   COUSINS_DAILY_SIZE,
   COUSINS_STORAGE_KEY,
@@ -87,7 +87,7 @@ function matchingProgress(today: string, pairIds: string[]) {
 function preloadPairModels(pair: CousinsPair | undefined) {
   if (!pair) return;
   for (const id of [pair.leftId, pair.rightId]) {
-    const species = getSpecies(id);
+    const species = getCousinsSpecies(id);
     const url = species.media.model3dUrl;
     if (url) void fetch(url, { cache: "force-cache" }).catch(() => undefined);
     if (species.media.photoUrl) {
@@ -206,8 +206,8 @@ function CousinsGameReady() {
   }, [activePhase]);
 
   const pair = pairs[index] ?? pairs[0];
-  const left = pair ? getSpecies(pair.leftId) : null;
-  const right = pair ? getSpecies(pair.rightId) : null;
+  const left = pair ? getCousinsSpecies(pair.leftId) : null;
+  const right = pair ? getCousinsSpecies(pair.rightId) : null;
   const roundCount = COUSINS_DAILY_SIZE;
   const currentGuess = activeGuesses[index];
   const scorePairs =

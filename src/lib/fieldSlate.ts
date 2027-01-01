@@ -1,6 +1,6 @@
 import { findCousinsDailyRun, readCousinsProgress, readCousinsRuns } from "@/domain/cousinsOrTwins";
 import { todayIso } from "@/domain/daily";
-import { TRANSECT_RUN_MAX } from "@/domain/transect";
+import { TRANSECT_RUN_MAX } from "@/domain/transectKeys";
 import { readConnectionsStore } from "@/lib/connectionsStorage";
 import { loadPlaySession } from "@/lib/playSession";
 import { loadRuns } from "@/lib/storage";
