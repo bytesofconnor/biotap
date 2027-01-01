@@ -8,6 +8,12 @@ import {
   type DailyPuzzleSeedRow,
   type SpeciesSeedRow,
 } from "../src/domain/convexSeed";
+import {
+  buildDeepTimePuzzleSeedRows,
+  buildDeepTimeSpeciesSeedRows,
+  type DeepTimePuzzleSeedRow,
+  type DeepTimeSpeciesSeedRow,
+} from "../src/domain/deepTimeSeed";
 
 const listSpecies = makeFunctionReference<"query", Record<string, never>, Array<{ speciesId: string }>>(
   "species:list",
@@ -23,6 +29,21 @@ const getPuzzle = makeFunctionReference<
 >("dailyPuzzles:getByDate");
 
 const upsertPuzzle = makeFunctionReference<"mutation", DailyPuzzleSeedRow, string>("dailyPuzzles:upsert");
+
+const listDeepTimeSpecies = makeFunctionReference<"query", Record<string, never>, Array<{ speciesId: string }>>(
+  "deepTime:listSpecies",
+);
+const upsertDeepTimeSpecies = makeFunctionReference<"mutation", DeepTimeSpeciesSeedRow, string>(
+  "deepTime:upsertSpecies",
+);
+const getDeepTimePuzzle = makeFunctionReference<
+  "query",
+  { date: string },
+  { date: string; puzzleNumber: number; speciesIds: string[] } | null
+>("deepTime:getPuzzle");
+const upsertDeepTimePuzzle = makeFunctionReference<"mutation", DeepTimePuzzleSeedRow, string>(
+  "deepTime:upsertPuzzle",
+);
 
 function redactUrl(url: string): string {
   try {
@@ -67,6 +88,39 @@ async function seedPuzzles(
   return { created, updated };
 }
 
+async function seedDeepTimeSpecies(
+  client: ConvexHttpClient,
+  rows: DeepTimeSpeciesSeedRow[],
+): Promise<{ created: number; updated: number }> {
+  const existing = new Set((await client.query(listDeepTimeSpecies, {})).map((row) => row.speciesId));
+  let created = 0;
+  let updated = 0;
+  for (const row of rows) {
+    await client.mutation(upsertDeepTimeSpecies, row);
+    if (existing.has(row.speciesId)) updated += 1;
+    else created += 1;
+  }
+  return { created, updated };
+}
+
+async function seedDeepTimePuzzles(
+  client: ConvexHttpClient,
+  rows: DeepTimePuzzleSeedRow[],
+): Promise<{ created: number; kept: number }> {
+  let created = 0;
+  let kept = 0;
+  for (const row of rows) {
+    const existing = await client.query(getDeepTimePuzzle, { date: row.date });
+    if (existing) {
+      kept += 1;
+      continue;
+    }
+    await client.mutation(upsertDeepTimePuzzle, row);
+    created += 1;
+  }
+  return { created, kept };
+}
+
 async function main(): Promise<void> {
   const options = parseConvexSeedArgs(process.argv.slice(2));
   const plan = buildConvexSeedPlan(options.today);
@@ -78,6 +132,9 @@ async function main(): Promise<void> {
     }
     for (const row of plan.dailyPuzzles) {
       console.log(`puzzle ${row.date} ${row.mode} #${row.puzzleNumber} ${row.speciesIds.join(",")}`);
+    }
+    for (const row of buildDeepTimePuzzleSeedRows(options.today)) {
+      console.log(`deep-time ${row.date} #${row.puzzleNumber} ${row.speciesIds.join(",")}`);
     }
     return;
   }
@@ -95,11 +152,15 @@ async function main(): Promise<void> {
   (client as ConvexHttpClient & { setAdminAuth: (token: string) => void }).setAdminAuth(adminKey);
   const species = await seedSpecies(client, plan.species);
   const puzzles = await seedPuzzles(client, plan.dailyPuzzles);
+  const deepTimeSpecies = await seedDeepTimeSpecies(client, buildDeepTimeSpeciesSeedRows());
+  const deepTimePuzzles = await seedDeepTimePuzzles(client, buildDeepTimePuzzleSeedRows(options.today));
   console.log(
     [
       `seeded ${redactUrl(options.url)}`,
       `species created=${species.created} updated=${species.updated}`,
       `dailyPuzzles created=${puzzles.created} updated=${puzzles.updated}`,
+      `deepTimeSpecies created=${deepTimeSpecies.created} updated=${deepTimeSpecies.updated}`,
+      `deepTimePuzzles created=${deepTimePuzzles.created} kept=${deepTimePuzzles.kept}`,
     ].join(" "),
   );
 }

@@ -589,6 +589,16 @@ export function AtlasView() {
             </div>
           </div>
           <RealmMasteryCard atlas={atlas} />
+          <Link
+            href="/deep-time/shelf"
+            className="flex min-h-11 items-center justify-between rounded-xl border border-[var(--border-emerald)] px-3 py-2 text-sm"
+          >
+            <span>
+              Fossil Shelf · extinct species
+              <span className="mt-0.5 block text-xs text-[var(--ink-muted)]">Kept apart from the living species count</span>
+            </span>
+            <span className="text-[var(--accent-emerald)]">Open →</span>
+          </Link>
           <div className="topo-card overflow-hidden rounded-[var(--radius-card)]" data-testid="atlas-species-list">
             <div className="flex items-baseline justify-between gap-3 px-4 pb-1 pt-4">
               <h2 className="text-[length:var(--text-2xs)] font-semibold tracking-[0.08em] text-[var(--ink-muted)]">

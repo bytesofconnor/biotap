@@ -312,6 +312,37 @@ export default defineSchema({
     scoreBuckets: v.array(v.number()),
   }).index("by_mode_date", ["mode", "dateKey"]),
 
+  deepTimeSpecies: defineTable({
+    speciesId: v.string(),
+    pack: v.union(v.literal("dinosaurs"), v.literal("after"), v.literal("ice"), v.literal("recent")),
+    slice: v.string(),
+    reveal: v.union(v.literal("plates"), v.literal("ice"), v.literal("islands")),
+    commonName: v.string(),
+    binomial: v.string(),
+    sitesJson: v.string(),
+    sourcesJson: v.string(),
+  }).index("by_speciesId", ["speciesId"]),
+
+  deepTimePuzzles: defineTable({
+    date: v.string(),
+    puzzleNumber: v.number(),
+    speciesIds: v.array(v.string()),
+  }).index("by_date", ["date"]),
+
+  deepTimeRuns: defineTable({
+    playerKey: v.string(),
+    userId: v.optional(v.id("users")),
+    dateKey: v.string(),
+    score: v.number(),
+    maxScore: v.number(),
+    speciesIds: v.array(v.string()),
+    detailJson: v.optional(v.string()),
+    completedAt: v.string(),
+  })
+    .index("by_player_date", ["playerKey", "dateKey"])
+    .index("by_date", ["dateKey"])
+    .index("by_player", ["playerKey"]),
+
   lifeListSightings: defineTable({
     userId: v.id("users"),
     speciesSlug: v.string(),

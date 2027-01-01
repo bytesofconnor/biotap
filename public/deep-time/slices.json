@@ -1,0 +1,46 @@
+{
+  "218ma": {
+    "label": "218 million years ago",
+    "kind": "cao"
+  },
+  "152ma": {
+    "label": "152 million years ago",
+    "kind": "cao"
+  },
+  "126ma": {
+    "label": "126 million years ago",
+    "kind": "cao"
+  },
+  "90ma": {
+    "label": "90 million years ago",
+    "kind": "cao"
+  },
+  "76ma": {
+    "label": "66 million years ago",
+    "kind": "cao"
+  },
+  "53ma": {
+    "label": "53 million years ago",
+    "kind": "cao"
+  },
+  "33ma": {
+    "label": "34 million years ago",
+    "kind": "cao"
+  },
+  "14ma": {
+    "label": "14 million years ago",
+    "kind": "cao"
+  },
+  "6ma": {
+    "label": "6 million years ago",
+    "kind": "cao"
+  },
+  "ice": {
+    "label": "about 20,000 years ago",
+    "kind": "ice"
+  },
+  "now": {
+    "label": "today",
+    "kind": "now"
+  }
+}
