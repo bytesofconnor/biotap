@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useSignedIn } from "@/components/auth/AuthState";
 import { useSignOut } from "@/components/auth/SignOutProvider";
-import { BioTapMark } from "@/components/art/BioTapIcons";
 import { FlightDownload } from "@/components/FlightDownload";
 import { SPECIES_CATALOG } from "@/data";
 import { overallMasteryPercent, rankProgress } from "@/domain/atlas";
@@ -227,7 +226,6 @@ export function FieldJournalDrawer({
   open,
   onClose,
   onOpenGuide,
-  chrome,
   rootId,
   rootTestId,
   backdropTestId,
@@ -242,12 +240,27 @@ export function FieldJournalDrawer({
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const drawerRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const swipeRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    lastX: number;
+    axis: "undecided" | "horizontal" | "vertical";
+  } | null>(null);
   const [present, setPresent] = useState(open);
   const [visible, setVisible] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [fadeTop, setFadeTop] = useState(false);
+  const [fadeBottom, setFadeBottom] = useState(false);
 
   if (open && !present) {
     setPresent(true);
+    setDragX(0);
+    setDragging(false);
   }
 
   const closeForNavigation = () => {
@@ -262,6 +275,10 @@ export function FieldJournalDrawer({
   const rankTitle = rankProgress(discovered, mastery).current.title;
   const streak = visibleStreak(stats.streak, todayIso());
   const progress = total === 0 ? 0 : Math.round((discovered / total) * 100);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (open) {
@@ -283,14 +300,30 @@ export function FieldJournalDrawer({
 
   useEffect(() => {
     if (!open || !present) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const scrollY = window.scrollY;
+    const { body, documentElement } = document;
+    const previous = {
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyLeft: body.style.left,
+      bodyRight: body.style.right,
+      bodyWidth: body.style.width,
+      bodyOverflow: body.style.overflow,
+      htmlOverflow: documentElement.style.overflow,
+    };
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    documentElement.style.overflow = "hidden";
     (closeRef.current ?? drawerRef.current)?.focus();
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") return;
@@ -317,11 +350,36 @@ export function FieldJournalDrawer({
 
     document.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      body.style.position = previous.bodyPosition;
+      body.style.top = previous.bodyTop;
+      body.style.left = previous.bodyLeft;
+      body.style.right = previous.bodyRight;
+      body.style.width = previous.bodyWidth;
+      body.style.overflow = previous.bodyOverflow;
+      documentElement.style.overflow = previous.htmlOverflow;
+      if (typeof window.scrollTo === "function") window.scrollTo(0, scrollY);
       document.removeEventListener("keydown", onKey);
       restoreRef.current?.focus();
     };
-  }, [open, present, onClose]);
+  }, [open, present]);
+
+  const updateFades = () => {
+    const node = scrollRef.current;
+    if (!node) return;
+    const maxScroll = node.scrollHeight - node.clientHeight;
+    setFadeTop(node.scrollTop > 4);
+    setFadeBottom(maxScroll - node.scrollTop > 4);
+  };
+
+  useEffect(() => {
+    if (!present) return;
+    updateFades();
+    const node = scrollRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => updateFades());
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [present, visible, discovered, signedIn]);
 
   if (!present || typeof document === "undefined") return null;
 
@@ -353,14 +411,51 @@ export function FieldJournalDrawer({
     { id: "rankings", href: "/rankings", label: "Rankings", subtitle: "Field scientist ladders", icon: <RankingsIcon /> },
   ];
 
-  const topClass =
-    chrome === "play"
-      ? "top-[var(--play-header-offset,calc(3.5rem+env(safe-area-inset-top)))]"
-      : "top-[var(--site-header-offset,calc(var(--header-h)+env(safe-area-inset-top,0px)))]";
+  const onSwipePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    swipeRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      axis: "undecided",
+    };
+  };
+
+  const onSwipePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== event.pointerId) return;
+    const dx = event.clientX - swipe.startX;
+    const dy = event.clientY - swipe.startY;
+    if (swipe.axis === "undecided") {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      swipe.axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? "horizontal" : "vertical";
+      if (swipe.axis === "horizontal") {
+        setDragging(true);
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
+    }
+    if (swipe.axis !== "horizontal") return;
+    swipe.lastX = event.clientX;
+    if (!prefersReducedMotion()) setDragX(Math.min(0, dx));
+  };
+
+  const endSwipe = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== event.pointerId) return;
+    const dx = event.clientX - swipe.startX;
+    const shouldClose = swipe.axis === "horizontal" && dx < -56;
+    swipeRef.current = null;
+    setDragging(false);
+    setDragX(0);
+    if (shouldClose) onClose();
+  };
+
+  const drawerTransform = visible ? `translateX(${dragX}px)` : undefined;
 
   return createPortal(
     <div
-      className={`field-journal-root fixed inset-x-0 bottom-0 z-[90] ${topClass}${open ? "" : " pointer-events-none"}`}
+      className={`field-journal-root fixed inset-0 z-[110]${open ? "" : " pointer-events-none"}`}
       data-open={visible ? "true" : "false"}
       data-testid={rootTestId}
       id={open ? rootId : undefined}
@@ -371,7 +466,7 @@ export function FieldJournalDrawer({
         data-testid={backdropTestId}
         aria-label="Close menu"
         tabIndex={-1}
-        className="field-journal-backdrop absolute inset-0 cursor-pointer bg-[rgba(0,0,0,0.62)]"
+        className="field-journal-backdrop absolute inset-0 cursor-pointer bg-[rgba(4,10,8,0.58)] backdrop-blur-[8px]"
         onClick={onClose}
       />
       <div
@@ -380,36 +475,41 @@ export function FieldJournalDrawer({
         aria-modal="true"
         role="dialog"
         data-testid={drawerTestId}
+        data-dragging={dragging ? "true" : "false"}
         tabIndex={-1}
-        className="field-journal-drawer topo-card absolute bottom-0 left-0 top-0 z-[91] flex w-[min(92vw,340px)] max-w-full flex-col overflow-hidden bg-[var(--surface-card)] shadow-[18px_0_40px_rgba(0,0,0,0.45)]"
+        className="field-journal-drawer absolute bottom-0 left-0 top-0 z-[111] flex w-[min(88vw,352px)] max-w-full flex-col overflow-hidden bg-[var(--surface-card)]"
+        style={drawerTransform ? { transform: drawerTransform } : undefined}
+        onPointerDown={onSwipePointerDown}
+        onPointerMove={onSwipePointerMove}
+        onPointerUp={endSwipe}
+        onPointerCancel={endSwipe}
       >
         <h2 id={titleId} className="sr-only">
           Wallacea
         </h2>
-        {chrome === "play" ? (
-          <div className="flex shrink-0 justify-end px-3 pt-2 pl-[max(0.75rem,env(safe-area-inset-left))]">
-            <button
-              ref={closeRef}
-              type="button"
-              aria-label="Close menu"
-              onClick={onClose}
-              className="inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-control)] text-lg text-[var(--ink-primary)]"
-            >
-              ×
-            </button>
-          </div>
-        ) : null}
-
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 pt-3 pr-3 pl-[max(0.75rem,env(safe-area-inset-left))]">
-          <Link
-            href="/"
+        <div className="field-journal-toolbar flex shrink-0 items-center gap-2 border-b border-[var(--border-subtle)] pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-3 pl-[max(0.5rem,env(safe-area-inset-left))]">
+          <button
+            ref={closeRef}
+            type="button"
+            data-testid="drawer-close"
+            aria-label="Close menu"
             onClick={onClose}
-            className="mb-3 flex min-h-11 items-center gap-2.5 px-1 text-[var(--ink-primary)] no-underline"
-            aria-label="Wallacea home"
+            className="inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-control)] text-[var(--ink-primary)]"
           >
-            <BioTapMark size={28} />
-            <span className="font-serif text-[1.15rem] tracking-[-0.02em]">Wallacea</span>
-          </Link>
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M7 7l10 10M17 7L7 17" strokeLinecap="round" />
+            </svg>
+          </button>
+          <p className="text-[length:var(--text-xs)] font-semibold tracking-[0.16em] text-[var(--ink-muted)]">MENU</p>
+        </div>
+
+        <div className="relative min-h-0 flex-1">
+          <div
+            ref={scrollRef}
+            data-testid="drawer-scroll"
+            onScroll={updateFades}
+            className="field-journal-scroll h-full overflow-y-auto overscroll-contain pb-3 pt-3 pr-3 pl-[max(0.75rem,env(safe-area-inset-left))]"
+          >
           <section
             data-testid="field-status-strip"
             className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-2.5"
@@ -453,6 +553,15 @@ export function FieldJournalDrawer({
               onNavigate={closeForNavigation}
             />
           </nav>
+          </div>
+          <div
+            aria-hidden="true"
+            className={`field-journal-fade field-journal-fade-top${fadeTop ? " is-visible" : ""}`}
+          />
+          <div
+            aria-hidden="true"
+            className={`field-journal-fade field-journal-fade-bottom${fadeBottom ? " is-visible" : ""}`}
+          />
         </div>
 
         <footer className="shrink-0 border-t border-[var(--border-subtle)] pb-[max(16px,calc(env(safe-area-inset-bottom)+8px))] pt-3 pr-3 pl-[max(0.75rem,env(safe-area-inset-left))]">

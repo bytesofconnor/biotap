@@ -83,7 +83,8 @@ describe("unified Field Journal drawer", () => {
     expect(relativesIcon).not.toBe(practiceIcon);
     expect(within(drawer).getByRole("link", { name: /Rankings/ })).toHaveAttribute("href", "/rankings");
     expect(within(drawer).queryByRole("button", { name: "Field Guide" })).not.toBeInTheDocument();
-    expect(within(drawer).queryByRole("button", { name: "Close menu" })).not.toBeInTheDocument();
+    expect(within(drawer).getByRole("button", { name: "Close menu" })).toBeInTheDocument();
+    expect(within(drawer).queryByRole("link", { name: "Wallacea home" })).not.toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Primary mobile" })).toBeTruthy();
   });
 
@@ -150,6 +151,8 @@ describe("unified Field Journal drawer", () => {
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     const drawer = await screen.findByRole("dialog", { name: "Wallacea" });
     expect(document.querySelectorAll("svg").length).toBeGreaterThan(1);
+    expect(screen.getByRole("link", { name: "Wallacea home" })).toBeInTheDocument();
+    expect(within(drawer).queryByRole("link", { name: "Wallacea home" })).not.toBeInTheDocument();
     expect(within(drawer).getByTestId("field-status-strip")).toBeInTheDocument();
     expect(within(drawer).queryByText("FIELD EDITION")).not.toBeInTheDocument();
     const ids = [...document.querySelectorAll("[id]")].map((node) => node.id).filter(Boolean);

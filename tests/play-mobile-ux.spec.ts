@@ -189,7 +189,7 @@ test.describe("mobile /play UX", () => {
 
     await page.getByTestId("play-menu-button").click();
     await assertMenuOpen();
-    await page.getByTestId("play-menu-button").click();
+    await page.getByTestId("drawer-close").click();
     await expect(page.getByTestId("play-nav-menu")).toHaveCount(0);
 
     await page.getByTestId("play-menu-button").click();

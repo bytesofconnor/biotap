@@ -65,7 +65,8 @@ test.describe("QA UI/UX regressions", () => {
       const drawer = page.getByRole("dialog", { name: "Wallacea" });
       await expect(drawer).toBeVisible();
       await expect(drawer.getByRole("link", { name: /Rankings/ })).toBeVisible();
-      await expect(drawer.getByRole("button", { name: "Close menu" })).toHaveCount(0);
+      await expect(drawer.getByRole("button", { name: "Close menu" })).toHaveCount(1);
+      await expect(drawer.getByRole("link", { name: "Wallacea home" })).toHaveCount(0);
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog", { name: "Wallacea" })).toHaveCount(0);
       await assertNoHorizontalOverflow(page);
