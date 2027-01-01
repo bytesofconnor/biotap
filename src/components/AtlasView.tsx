@@ -478,6 +478,10 @@ export function AtlasView() {
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               {atlas.length} of {SPECIES_CATALOG.length} species discovered
             </p>
+            <Link href="/deep-time/shelf" className="mt-3 flex min-h-11 items-center justify-between rounded-xl border border-[var(--border-emerald)] px-3 py-2 text-sm">
+              <span>Fossil Shelf · extinct species</span>
+              <span className="text-[var(--accent-emerald)]">Open →</span>
+            </Link>
             <label className="mt-3 block text-sm text-[var(--ink-secondary)]" htmlFor="atlas-species-search">
               Search species
               <input

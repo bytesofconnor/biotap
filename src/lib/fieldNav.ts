@@ -5,6 +5,7 @@ export type FieldNavItemId =
   | "practice"
   | "connections"
   | "transect"
+  | "deepTime"
   | "atlas"
   | "scan"
   | "groups"
@@ -28,6 +29,7 @@ export function fieldNavItemIsActive(
   if (id === "practice") return endlessMode;
   if (id === "connections") return pathname === "/connections" || pathname.startsWith("/connections/");
   if (id === "transect") return pathname === "/transect" || pathname.startsWith("/transect/");
+  if (id === "deepTime") return pathname === "/deep-time" || pathname.startsWith("/deep-time/");
   if (id === "atlas") return pathname === "/atlas" || pathname.startsWith("/atlas/");
   if (id === "scan") return pathname === "/scan" || pathname.startsWith("/scan/");
   if (id === "groups") return pathname === "/groups" || pathname.startsWith("/groups/");

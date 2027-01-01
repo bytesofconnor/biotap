@@ -30,6 +30,7 @@ import { flushAtlasRetryQueue, flushRunRetryQueue } from "@/lib/storage";
 import { usePlayerStore } from "@/lib/player-store";
 import { GlobeErrorBoundary } from "@/components/GlobeErrorBoundary";
 import { dailyModeCta, readDailyModeStatus } from "@/lib/dailyModeStatus";
+import { readDeepTimeRun } from "@/lib/deepTimeStorage";
 import { histogramHasSample, isDailyHistogram, rankFieldCopy, todayFieldNotes } from "@/lib/homeFieldCopy";
 
 function subscribeDailyModeStatus(listener: () => void) {
@@ -74,6 +75,11 @@ export function HomeHub() {
     () => IDLE_MODE_STATUS,
   );
   const parsedModeStatus = JSON.parse(modeStatus) as ReturnType<typeof readDailyModeStatus>;
+  const deepTimeDone = useSyncExternalStore(
+    subscribeDailyModeStatus,
+    () => Boolean(readDeepTimeRun(today)),
+    () => false,
+  );
   const router = useRouter();
   const warmPlay = () => {
     router.prefetch("/play/daily");
@@ -369,6 +375,19 @@ export function HomeHub() {
             </Link>
           </div>
           <div className="flex flex-col gap-2">
+            <Link href="/deep-time" className="deep-time-home-card" data-testid="home-deep-time-card">
+              <img src="/deep-time/globes/76ma.png" alt="" width={72} height={72} />
+              <span className="min-w-0 flex-1">
+                <span className="ds-kicker">Deep Time · New</span>
+                <span className="deep-time-home-title">Lost Worlds</span>
+                <span className="mt-0.5 block text-sm leading-snug text-[var(--ink-secondary)]">
+                  Place 5 extinct species on the Earth of their time.
+                </span>
+              </span>
+              <span className="whitespace-nowrap text-sm font-semibold text-[var(--accent-brass)]">
+                {deepTimeDone ? "Review →" : "Play →"}
+              </span>
+            </Link>
             <ModeRow
               href="/connections"
               kicker="Daily grid"

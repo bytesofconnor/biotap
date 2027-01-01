@@ -11,6 +11,7 @@ const MODE_LINKS = [
   { href: "/connections", label: "Connections" },
   { href: "/cousins", label: "Relatives or Lookalikes" },
   { href: "/transect", label: "Transect" },
+  { href: "/deep-time", label: "Deep Time" },
   { href: "/paths", label: "Learning Paths" },
   { href: "/atlas", label: "Atlas" },
   { href: "/why", label: "Why Life Lives Here" },

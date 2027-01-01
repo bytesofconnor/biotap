@@ -98,6 +98,15 @@ function ConnectionsIcon() {
   );
 }
 
+function DeepTimeIcon() {
+  return (
+    <NavIcon>
+      <circle cx="10" cy="10" r="6.4" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M10 3.6v12.8M4.2 8.2c2.2 1 4.2 1.4 5.8 1.4s3.6-.4 5.8-1.4M4.2 11.8c2.2-1 4.2-1.4 5.8-1.4s3.6.4 5.8 1.4" stroke="currentColor" strokeWidth="1.2" />
+    </NavIcon>
+  );
+}
+
 function TransectIcon() {
   return (
     <NavIcon>
@@ -391,6 +400,7 @@ export function FieldJournalDrawer({
     { id: "practice", href: "/play/daily?mode=endless", label: "Practice", subtitle: "Endless & themed", icon: <PracticeIcon /> },
     { id: "connections", href: "/connections", label: "Connections", subtitle: "Daily 3×3 nature grid", icon: <ConnectionsIcon /> },
     { id: "transect", href: "/transect", label: "Transect", subtitle: "Depth to peaks", icon: <TransectIcon /> },
+    { id: "deepTime", href: "/deep-time", label: "Deep Time", subtitle: "Extinct species on ancient Earth", icon: <DeepTimeIcon /> },
   ];
   const exploreItems: NavItem[] = [
     {

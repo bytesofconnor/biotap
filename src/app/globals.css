@@ -5,6 +5,7 @@
 @import "../styles/field-motion.css";
 @import "../styles/specimen-cards.css";
 @import "../styles/why.css";
+@import "../styles/deep-time.css";
 
 :root {
   --space: var(--bg-space);
