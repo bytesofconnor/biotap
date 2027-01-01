@@ -456,9 +456,10 @@ function pickCousinsPairs(date: string, state: ScheduleState, catalogById: Map<s
       usedSpecies.add(pair.rightId);
     }
   };
-  take("cousins", cousinsCount, 2, true);
-  take("twins", twinsCount, 2, true);
-  take(null, 5, 2, true);
+  take("cousins", cousinsCount, speciesWindow, true);
+  take("twins", twinsCount, speciesWindow, true);
+  take(null, 5, speciesWindow, true);
+  take(null, 5, Math.max(3, speciesWindow - 2), false);
   take(null, 5, 2, false);
   take(null, 5, 1, false);
   if (chosen.length !== 5) {
@@ -476,9 +477,14 @@ function pickConnectionsBoard(date: string, state: ScheduleState): ConnectionsPu
   const recentBlocked = recentHeadlineIds(state, date, CROSS_GAME_WINDOW_DAYS, "connections");
 
   const spacedBoards = CONNECTIONS_PUZZLES.filter((puzzle) =>
-    speciesIdsForPuzzle(puzzle).every((id) => !usedWithin(state.lastGameUse.get("connections")?.get(id), date, 2)),
+    speciesIdsForPuzzle(puzzle).every(
+      (id) => !usedWithin(state.lastGameUse.get("connections")?.get(id), date, Math.min(speciesWindow, 20)),
+    ),
   );
-  const boardPool = spacedBoards.length > 0 ? spacedBoards : [...CONNECTIONS_PUZZLES];
+  const relaxedBoards = CONNECTIONS_PUZZLES.filter((puzzle) =>
+    speciesIdsForPuzzle(puzzle).every((id) => !usedWithin(state.lastGameUse.get("connections")?.get(id), date, 7)),
+  );
+  const boardPool = spacedBoards.length > 0 ? spacedBoards : relaxedBoards.length > 0 ? relaxedBoards : [...CONNECTIONS_PUZZLES];
   let best: ConnectionsPuzzle | null = null;
   let bestScore = -Infinity;
   for (const puzzle of boardPool) {

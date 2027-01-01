@@ -11,10 +11,10 @@ import {
 import { BIRDS_MODE_SPECIES } from "./species";
 
 describe("verified bird audio manifest", () => {
-  it("ships 33 local MP3 field recordings and zero Birds Mode synth fallbacks", () => {
+  it("ships local MP3 field recordings and zero Birds Mode synth fallbacks", () => {
     const entries = listVerifiedBirdAudio();
-    expect(entries).toHaveLength(33);
-    expect(verifiedRecordingCount()).toBe(33);
+    expect(entries.length).toBeGreaterThanOrEqual(80);
+    expect(verifiedRecordingCount()).toBe(entries.length);
     expect(fallbackOnlyCount()).toBe(0);
 
     for (const entry of entries) {

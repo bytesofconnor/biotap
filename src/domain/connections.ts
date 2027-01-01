@@ -2,6 +2,7 @@ import { SPECIES_BY_ID, SPECIES_CATALOG } from "@/data";
 import { BIOTAP_EPOCH, daysBetween, hashString, isIsoDate, mulberry32, puzzleNumberForDate, todayIso } from "@/domain/daily";
 import { publishedConnectionsId } from "@/domain/publishedSchedule";
 import { LIVE_SCHEDULE_START, selectScheduledConnectionsId } from "@/domain/speciesSchedule";
+import { CONNECTIONS_EXTRA_PUZZLES } from "@/domain/connectionsExtra";
 
 export const CONNECTIONS_MAX_MISTAKES = 3;
 export const CONNECTIONS_GROUP_SIZE = 3;
@@ -64,7 +65,7 @@ function group(
  * Curated 3×3 boards. Every species is a real catalog ID, and each board was
  * checked so a species belongs to only one of that day's three groups.
  */
-export const CONNECTIONS_PUZZLES: readonly ConnectionsPuzzle[] = [
+const CONNECTIONS_CORE_PUZZLES: readonly ConnectionsPuzzle[] = [
   {
     id: "first-light",
     title: "First Light",
@@ -499,6 +500,13 @@ export const CONNECTIONS_PUZZLES: readonly ConnectionsPuzzle[] = [
   },
 ];
 
+export const CONNECTIONS_PUZZLES: readonly ConnectionsPuzzle[] = [
+  ...CONNECTIONS_CORE_PUZZLES,
+  ...CONNECTIONS_EXTRA_PUZZLES,
+];
+
+const LEGACY_CONNECTIONS_COUNT = CONNECTIONS_CORE_PUZZLES.length;
+
 export function connectionsPuzzleById(id: string): ConnectionsPuzzle | undefined {
   return CONNECTIONS_PUZZLES.find((puzzle) => puzzle.id === id);
 }
@@ -508,7 +516,7 @@ export function connectionsPuzzleIndexForDate(date: string): number {
     throw new Error(`Invalid ISO date: ${date}`);
   }
   const offset = daysBetween(BIOTAP_EPOCH, date);
-  const length = CONNECTIONS_PUZZLES.length;
+  const length = date <= "2027-01-01" ? LEGACY_CONNECTIONS_COUNT : CONNECTIONS_PUZZLES.length;
   return ((offset % length) + length) % length;
 }
 
@@ -522,7 +530,8 @@ export function connectionsPuzzleForDate(date: string): ConnectionsPuzzle {
     const puzzle = connectionsPuzzleById(selectScheduledConnectionsId(SPECIES_CATALOG, date));
     if (puzzle) return puzzle;
   }
-  return CONNECTIONS_PUZZLES[connectionsPuzzleIndexForDate(date)]!;
+  const library = date <= "2027-01-01" ? CONNECTIONS_CORE_PUZZLES : CONNECTIONS_PUZZLES;
+  return library[connectionsPuzzleIndexForDate(date)]!;
 }
 
 export function connectionsPuzzleNumber(date: string): number {

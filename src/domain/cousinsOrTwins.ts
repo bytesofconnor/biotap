@@ -4,6 +4,7 @@ import { cousinsTaxonomyIssues } from "@/domain/cousinsTaxonomy";
 import { hashString, mulberry32, puzzleNumberForDate, todayIso } from "@/domain/daily";
 import { publishedCousinsPairIds } from "@/domain/publishedSchedule";
 import { LIVE_SCHEDULE_START, selectScheduledCousinsPairIds } from "@/domain/speciesSchedule";
+import { COUSINS_EXTRA_PAIRS } from "@/domain/cousinsExtraPairs";
 
 export type CousinsAnswer = "cousins" | "twins";
 
@@ -316,7 +317,13 @@ export const COUSINS_PAIRS: CousinsPair[] = [
       "Leatherbacks are reptiles; whale sharks are fish. Each lineage independently grew into a gentle giant that cruises whole oceans, far from the smaller bodies of their close relatives.",
     divergenceNote: "Reptile vs fish classes",
   },
+  ...COUSINS_EXTRA_PAIRS,
 ];
+
+/** Pair library used by dates on or before the 2027-01-01 freeze. */
+export const LEGACY_COUSINS_PAIR_IDS = new Set(
+  COUSINS_PAIRS.filter((pair) => !COUSINS_EXTRA_PAIRS.some((extra) => extra.id === pair.id)).map((pair) => pair.id),
+);
 
 export function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
@@ -382,13 +389,13 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
   return copy;
 }
 
-function takeBalancedDaily(rng: () => number): CousinsPair[] {
+function takeBalancedDaily(rng: () => number, pairs: CousinsPair[] = COUSINS_PAIRS): CousinsPair[] {
   const cousins = shuffle(
-    COUSINS_PAIRS.filter((pair) => pair.answer === "cousins"),
+    pairs.filter((pair) => pair.answer === "cousins"),
     rng,
   );
   const twins = shuffle(
-    COUSINS_PAIRS.filter((pair) => pair.answer === "twins"),
+    pairs.filter((pair) => pair.answer === "twins"),
     rng,
   );
   const cousinsFirst = rng() < 0.5;
@@ -411,7 +418,9 @@ export function buildCousinsDaily(date: string): CousinsPair[] {
     if (resolved.length === COUSINS_DAILY_SIZE) return resolved;
   }
   const rng = mulberry32(hashString(`cousins-or-twins:${date}`));
-  return takeBalancedDaily(rng);
+  const pairs =
+    date <= "2027-01-01" ? COUSINS_PAIRS.filter((pair) => LEGACY_COUSINS_PAIR_IDS.has(pair.id)) : COUSINS_PAIRS;
+  return takeBalancedDaily(rng, pairs);
 }
 
 export function buildCousinsPractice(seed: string): CousinsPair[] {
