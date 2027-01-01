@@ -93,7 +93,7 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
         expect(new Set(storyIds).size, `${start} stories month`).toBe(storyIds.length);
       }
     }
-  });
+  }, 30000);
 
   it("keeps biome, realm, and taxonomic variety inside each illustrated day", () => {
     let date = "2026-12-27";

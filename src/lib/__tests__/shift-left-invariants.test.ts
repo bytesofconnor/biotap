@@ -203,7 +203,7 @@ describe("shift-left data and gameplay invariants", () => {
   });
 
   it("gives every Birds Mode species a real local MP3 on disk and zero synth fallbacks", () => {
-    expect(listVerifiedBirdAudio()).toHaveLength(33);
+    expect(listVerifiedBirdAudio().length).toBeGreaterThanOrEqual(80);
     expect(BIRDS_MODE_SPECIES.length).toBeGreaterThan(0);
 
     for (const bird of BIRDS_MODE_SPECIES) {

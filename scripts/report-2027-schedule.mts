@@ -9,7 +9,7 @@ import {
   noRepeatWindowDays,
   scheduledDay,
 } from "../src/domain/speciesSchedule";
-import { dailyTransectSpeciesPool, selectDailyTransect } from "../src/domain/transect";
+import { dailyTransectSpeciesPool, selectDailyTransect, transectPoolByBucket } from "../src/domain/transect";
 import { BIRDS_MODE_SPECIES } from "../src/data/species";
 import { selectPackRounds } from "../src/lib/packs/selectPackRounds";
 
@@ -136,7 +136,12 @@ const reports: GameReport[] = [
     game: "Vertical Transect",
     pool: dailyTransectSpeciesPool().length,
     picks: 5,
-    window: 4,
+    window: Math.min(
+      noRepeatWindowDays(dailyTransectSpeciesPool().length, 5),
+      noRepeatWindowDays(transectPoolByBucket("marine", dailyTransectSpeciesPool()).length, 2),
+      noRepeatWindowDays(transectPoolByBucket("lowland", dailyTransectSpeciesPool()).length, 1),
+      noRepeatWindowDays(transectPoolByBucket("mountain", dailyTransectSpeciesPool()).length, 2),
+    ),
     ...(() => {
       const gap = gapsFor(games.transect.filter((row) => row.date >= LIVE_SCHEDULE_START));
       return { minGap: gap.min, medianGap: gap.median };

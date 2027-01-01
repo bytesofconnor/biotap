@@ -25,6 +25,35 @@ import type {
 
 export const BIOTAP_EPOCH = "2026-01-01";
 
+/** Birds Mode pool that was already published on and before 2027-01-01. */
+export const LEGACY_BIRDS_MODE_IDS = new Set([
+  "northern-cardinal",
+  "great-horned-owl",
+  "common-loon",
+  "bald-eagle",
+  "superb-lyrebird",
+  "kakapo",
+  "emperor-penguin",
+  "laughing-kookaburra",
+  "resplendent-quetzal",
+  "sandhill-crane",
+  "eurasian-hoopoe",
+  "snowy-owl",
+  "atlantic-puffin",
+  "hoatzin",
+  "keel-billed-toucan",
+  "andean-cock-of-the-rock",
+  "kea",
+  "himalayan-monal",
+  "kagu",
+  "new-caledonian-crow",
+  "galapagos-penguin",
+  "oilbird",
+  "wrybill",
+  "namaqua-sandgrouse",
+  "bar-tailed-godwit",
+]);
+
 export function isIsoDate(date: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!match) return false;
@@ -194,7 +223,8 @@ function selectDailySpeciesAttempt(
             species.taxon === "Birds" &&
             hasBirdModeRecording(species.id) &&
             (date >= EXPANDED_SCHEDULE_START || !WAVE350_SPECIES_IDS.has(species.id)) &&
-            (date > "2027-01-01" || PUBLISHED_CATALOG_IDS.has(species.id)),
+            (date > "2027-01-01" || PUBLISHED_CATALOG_IDS.has(species.id)) &&
+            (date > "2027-01-01" || LEGACY_BIRDS_MODE_IDS.has(species.id)),
         )
       : daily3dSpeciesPool(catalog).filter((species) => date > "2027-01-01" || PUBLISHED_CATALOG_IDS.has(species.id));
   const rng = mulberry32(hashString(seed));

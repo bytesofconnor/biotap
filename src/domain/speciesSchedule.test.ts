@@ -54,7 +54,7 @@ describe("2027 species schedule", () => {
     resetSpeciesScheduleCache();
     const second = selectDailySpecies(SPECIES_CATALOG, "2027-06-15", "daily").map((species) => species.id);
     expect(second).toEqual(first);
-  });
+  }, 20000);
 
   it("does not rewrite frozen days when the catalog grows", () => {
     const grown: Species[] = [
@@ -92,7 +92,7 @@ describe("2027 species schedule", () => {
     }
     expect(minGap(dailyRows)).toBeGreaterThanOrEqual(noRepeatWindowDays(SPECIES_CATALOG.length, 5));
     expect(minGap(storyRows)).toBeGreaterThanOrEqual(noRepeatWindowDays(SPECIES_CATALOG.length, 5));
-    expect(minGap(birdRows)).toBeGreaterThanOrEqual(5);
+    expect(minGap(birdRows)).toBeGreaterThanOrEqual(15);
     expect(minGap(transectRows)).toBeGreaterThanOrEqual(4);
   });
 

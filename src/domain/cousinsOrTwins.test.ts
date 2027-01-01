@@ -54,7 +54,7 @@ describe("Cousins or Twins catalog", () => {
 
   it("keeps verified taxonomy, shared ranks, and plain-English trait copy", () => {
     expect(cousinsTaxonomyIssues(COUSINS_PAIRS)).toEqual([]);
-    expect(COUSINS_PAIRS).toHaveLength(24);
+    expect(COUSINS_PAIRS.length).toBeGreaterThanOrEqual(80);
     expect(COUSINS_CHOICE_COPY.cousins.title).toBe("Relatives");
     expect(COUSINS_CHOICE_COPY.twins.title).toBe("Lookalikes");
     expect(COUSINS_CHOICE_COPY.cousins.subtitle).toBe("Close family · Inherited trait");
