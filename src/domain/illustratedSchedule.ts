@@ -1,6 +1,8 @@
 import { SPECIMEN_CUTOUTS } from "@/data/specimenCutouts";
 import { SPECIMEN_MODELS } from "@/data/specimenModels";
 import { WAVE350_SPECIES_IDS } from "@/data/species-wave350";
+import { PUBLISHED_CATALOG_IDS, publishedDailyIds, publishedStoryIds } from "./publishedSchedule";
+import { LIVE_SCHEDULE_START, selectScheduledDailySpecies, selectScheduledStorySpecies } from "./speciesSchedule";
 import type { Species } from "./types";
 
 function parseIsoDate(date: string): Date {
@@ -61,10 +63,11 @@ export function illustratedSpeciesPool(catalog: Species[]): Species[] {
 /** Pool used for a calendar day. Days before the expansion keep the published 150-species schedule. */
 export function illustratedSpeciesPoolForDate(catalog: Species[], date: string): Species[] {
   const pool = illustratedSpeciesPool(catalog);
+  const published = date <= "2027-01-01" ? pool.filter((species) => PUBLISHED_CATALOG_IDS.has(species.id)) : pool;
   if (date < EXPANDED_SCHEDULE_START) {
-    return pool.filter((species) => !WAVE350_SPECIES_IDS.has(species.id));
+    return published.filter((species) => !WAVE350_SPECIES_IDS.has(species.id));
   }
-  return pool;
+  return published;
 }
 
 function scheduleStartForDate(date: string): string {
@@ -73,7 +76,9 @@ function scheduleStartForDate(date: string): string {
 
 /** Days before a species may reappear. Scales as the catalog grows: 150 → 30, 350 → 70, 750 → 150. */
 export function noRepeatWindowDays(poolSize: number, picksPerDay = DAILY_PICKS): number {
-  return Math.max(1, Math.floor(poolSize / picksPerDay));
+  const raw = Math.max(1, Math.floor(poolSize / picksPerDay));
+  if (poolSize >= 150) return Math.max(30, raw);
+  return raw;
 }
 
 function shuffle<T>(items: T[], rng: () => number): T[] {
@@ -226,7 +231,19 @@ export function illustratedCyclePosition(date: string, poolSize: number): { cycl
   return { cycleIndex, slot, windowDays };
 }
 
+function resolvePinnedSpecies(catalog: Species[], ids: string[] | null, date: string, label: string): Species[] | null {
+  if (!ids) return null;
+  const resolved = ids.map((id) => catalog.find((species) => species.id === id) ?? null);
+  if (resolved.every((species): species is Species => Boolean(species))) return resolved;
+  throw new Error(`Published ${label} for ${date} references a missing species`);
+}
+
 export function selectIllustratedDailySpecies(catalog: Species[], date: string): Species[] {
+  const published = resolvePinnedSpecies(catalog, publishedDailyIds(date), date, "Daily 5");
+  if (published) return published;
+  if (date >= LIVE_SCHEDULE_START) {
+    return selectScheduledDailySpecies(catalog, date);
+  }
   const pool = illustratedSpeciesPoolForDate(catalog, date);
   if (pool.length < DAILY_PICKS) {
     throw new Error(`Not enough illustrated species to build a Daily 5 for ${date}`);
@@ -241,6 +258,11 @@ export function selectIllustratedDailySpecies(catalog: Species[], date: string):
 }
 
 export function selectIllustratedFieldStories(catalog: Species[], date: string): Species[] {
+  const published = resolvePinnedSpecies(catalog, publishedStoryIds(date), date, "Field Stories");
+  if (published) return published;
+  if (date >= LIVE_SCHEDULE_START) {
+    return selectScheduledStorySpecies(catalog, date);
+  }
   const pool = illustratedSpeciesPoolForDate(catalog, date);
   if (pool.length < DAILY_PICKS) {
     throw new Error(`Not enough illustrated species to build Field Stories for ${date}`);

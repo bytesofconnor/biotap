@@ -68,7 +68,7 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
 
   it("never repeats a species inside the expanded no-repeat window", () => {
     const windowDays = noRepeatWindowDays(expandedPool.length);
-    let start = EXPANDED_SCHEDULE_START;
+    let start = "2027-01-02";
     for (let i = 0; i < 12; i += 1) {
       const dailyIds = collectWindow(start, windowDays, idsForDaily);
       const storyIds = collectWindow(start, windowDays, idsForStories);
@@ -79,15 +79,16 @@ describe("illustrated Daily 5 and Field Stories schedule", () => {
     }
   });
 
-  it("keeps every expanded calendar month free of Daily 5 and Field Stories repeats", () => {
+  it("keeps every live 2027 calendar month free of Daily 5 and Field Stories repeats", () => {
     const windowDays = noRepeatWindowDays(expandedPool.length);
     expect(windowDays).toBeGreaterThanOrEqual(30);
     for (const year of [2027, 2028]) {
       for (let month = 1; month <= 12; month += 1) {
-        const start = `${year}-${String(month).padStart(2, "0")}-01`;
+        const start = year === 2027 && month === 1 ? "2027-01-02" : `${year}-${String(month).padStart(2, "0")}-01`;
         const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
-        const dailyIds = collectWindow(start, last, idsForDaily);
-        const storyIds = collectWindow(start, last, idsForStories);
+        const dayCount = year === 2027 && month === 1 ? last - 1 : last;
+        const dailyIds = collectWindow(start, dayCount, idsForDaily);
+        const storyIds = collectWindow(start, dayCount, idsForStories);
         expect(new Set(dailyIds).size, `${start} daily month`).toBe(dailyIds.length);
         expect(new Set(storyIds).size, `${start} stories month`).toBe(storyIds.length);
       }

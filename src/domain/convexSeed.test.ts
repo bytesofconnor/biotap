@@ -46,7 +46,8 @@ describe("convex seed builder", () => {
   it("keeps already published puzzle rows from before the expanded schedule", () => {
     expect(shouldKeepPublishedPuzzle("2026-12-31", true)).toBe(true);
     expect(shouldKeepPublishedPuzzle("2026-12-31", false)).toBe(false);
-    expect(shouldKeepPublishedPuzzle("2027-01-01", true)).toBe(false);
+    expect(shouldKeepPublishedPuzzle("2027-01-01", true)).toBe(true);
+    expect(shouldKeepPublishedPuzzle("2027-01-02", true)).toBe(false);
   });
 
   it("parses dry-run CLI flags without requiring a Convex URL", () => {

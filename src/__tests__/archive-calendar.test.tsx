@@ -45,6 +45,9 @@ describe("Daily 5 archive calendar", () => {
     const user = userEvent.setup();
     const today = todayIso();
     render(<ArchiveCalendar />);
+    if (screen.queryAllByRole("button", { name: /unplayed past day/i }).length === 0) {
+      await user.click(screen.getByRole("button", { name: "Previous month" }));
+    }
     const past = screen.getAllByRole("button", { name: /unplayed past day/i })[0];
     expect(past).toBeTruthy();
     await user.click(past!);
