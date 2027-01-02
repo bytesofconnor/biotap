@@ -1,6 +1,7 @@
 import { addDays, daysBetween, hashString, puzzleNumberForDate, BIOTAP_EPOCH } from "@/domain/daily";
 import { haversineKm } from "@/domain/geo";
 import { DAILY_MULTIPLIERS, DEFAULT_DECAY_KM, BASE_MAX } from "@/domain/scoring";
+import { findSpoilerTokens, sanitizeSpoilerText } from "@/domain/spoiler";
 import type { LngLat } from "@/domain/types";
 
 export const DEEP_TIME_FULL_MARKS_KM = 150;
@@ -43,6 +44,25 @@ export type DeepTimeImageCredit = {
   page: string;
 };
 
+export type DeepTimeFactSource = {
+  label: string;
+  url: string;
+};
+
+export type DeepTimeProfile = {
+  group?: string;
+  size?: string;
+  lived?: string;
+  diet?: string;
+  world?: string;
+  fossilsFound?: string;
+  extinction?: string;
+  closestLivingRelatives?: string;
+  surprisingFact?: string;
+  intro?: string;
+  sources: DeepTimeFactSource[];
+};
+
 export type DeepTimeSpecies = {
   id: string;
   pack: DeepTimePack;
@@ -64,9 +84,17 @@ export type DeepTimeSpecies = {
   sites: DeepTimeSite[];
   siteCount: number;
   image: string;
+  plate: string;
+  photo?: string;
+  derivedFromPhoto: boolean;
   imageCredit: DeepTimeImageCredit;
+  plateCredit: DeepTimeImageCredit;
+  photoCredit?: DeepTimeImageCredit;
+  profile: DeepTimeProfile;
   sources: string[];
 };
+
+export type DeepTimeSpecimenView = "plate" | "photo";
 
 export type DeepTimeScore = {
   distanceKm: number;
@@ -127,7 +155,159 @@ export function deepTimeNoRepeatWindow(poolSize: number, minRequiredPack = 7): n
   const scaled = Math.floor(poolSize / DEEP_TIME_PICKS);
   const packLimit = Math.max(1, minRequiredPack - 1);
   const target = poolSize >= DEEP_TIME_WINDOW_FLOOR * DEEP_TIME_PICKS ? DEEP_TIME_WINDOW_FLOOR : scaled;
-  return Math.max(1, Math.min(target, packLimit));
+  // Five picks a day must still fit after the window, so 104 species support 19 days, not 20.
+  const room = Math.max(1, Math.floor((poolSize - DEEP_TIME_PICKS) / DEEP_TIME_PICKS));
+  return Math.max(1, Math.min(target, packLimit, room));
+}
+
+/** Last Deep Time day published on the original 40-species pool. */
+export const DEEP_TIME_PUBLISHED_THROUGH = "2027-01-02";
+
+export const DEEP_TIME_LEGACY_SPECIES_IDS = [
+  "tyrannosaurus-rex",
+  "triceratops-horridus",
+  "stegosaurus-stenops",
+  "allosaurus-fragilis",
+  "diplodocus",
+  "velociraptor-mongoliensis",
+  "spinosaurus-aegyptiacus",
+  "ankylosaurus-magniventris",
+  "iguanodon-bernissartensis",
+  "archaeopteryx-lithographica",
+  "plateosaurus",
+  "edmontosaurus-annectens",
+  "deinonychus-antirrhopus",
+  "basilosaurus-cetoides",
+  "otodus-megalodon",
+  "gastornis",
+  "uintatherium-anceps",
+  "paraceratherium",
+  "dorudon-atrox",
+  "pakicetus",
+  "entelodon",
+  "mammuthus-primigenius",
+  "smilodon-fatalis",
+  "megatherium-americanum",
+  "coelodonta-antiquitatis",
+  "mammut-americanum",
+  "megaloceros-giganteus",
+  "glyptodon",
+  "ursus-spelaeus",
+  "diprotodon-optatum",
+  "mammuthus-columbi",
+  "arctodus-simus",
+  "raphus-cucullatus",
+  "thylacinus-cynocephalus",
+  "hydrodamalis-gigas",
+  "ectopistes-migratorius",
+  "pinguinus-impennis",
+  "dinornis",
+  "aepyornis",
+  "corythosaurus-casuarius",
+] as const;
+
+export function deepTimePhotoToggle(species: DeepTimeSpecies): boolean {
+  return Boolean(species.photo) && species.derivedFromPhoto === false;
+}
+
+export function deepTimeShownImage(species: DeepTimeSpecies, view: DeepTimeSpecimenView): string {
+  if (view === "photo" && deepTimePhotoToggle(species) && species.photo) return species.photo;
+  return species.plate || species.image;
+}
+
+export function deepTimeShownCredit(species: DeepTimeSpecies, view: DeepTimeSpecimenView): DeepTimeImageCredit {
+  if (view === "photo" && deepTimePhotoToggle(species) && species.photoCredit) return species.photoCredit;
+  return species.plateCredit ?? species.imageCredit;
+}
+
+const PROFILE_HEDGE =
+  /not specified|not given|not stated|does not |currently unclear|are unknown|is unknown|cited |not expanded/i;
+
+export function deepTimeProfileValue(value: string | undefined): string | null {
+  const text = value?.trim();
+  if (!text || PROFILE_HEDGE.test(text)) return null;
+  return text;
+}
+
+const DEEP_TIME_PLACE_WORDS = [
+  "Mauritius",
+  "Commander",
+  "Bering",
+  "Tasmania",
+  "Tasmanian",
+  "New Guinea",
+  "Mongolia",
+  "Wyoming",
+  "Montana",
+  "Dakota",
+  "Dakotas",
+  "Egypt",
+  "Morocco",
+  "Germany",
+  "Switzerland",
+  "Alabama",
+  "Mississippi",
+  "Louisiana",
+  "Ireland",
+  "Irish",
+  "Eurasia",
+  "Eurasian",
+  "Laramidia",
+  "Morrison",
+  "Solnhofen",
+  "Chatham",
+  "Polynesia",
+  "Polynesian",
+  "Cuba",
+  "Cuban",
+  "Shasta",
+  "Gobi",
+  "Pakistan",
+  "Kazakhstan",
+  "United States",
+  "North Pacific",
+  "South Island",
+  "North Island",
+];
+
+export function deepTimeTextSpoils(text: string, species: DeepTimeSpecies): boolean {
+  const allowed = new Set(findSpoilerTokens(`${species.common} ${species.binomial}`));
+  if (findSpoilerTokens(text).some((token) => !allowed.has(token))) return true;
+  const named = `${species.common} ${species.binomial}`.toLowerCase();
+  return DEEP_TIME_PLACE_WORDS.some((place) => {
+    const pattern = new RegExp(`\\b${place.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+    return pattern.test(text) && !pattern.test(named);
+  });
+}
+
+export function deepTimeProfileRows(
+  species: DeepTimeSpecies,
+  revealed: boolean,
+): Array<{ label: string; value: string }> {
+  const profile = species.profile;
+  const rows: Array<{ label: string; value: string | null }> = [
+    { label: "When it lived", value: deepTimeProfileValue(profile.lived) },
+    { label: "Size", value: deepTimeProfileValue(profile.size ?? species.size) },
+    { label: "Diet", value: deepTimeProfileValue(profile.diet) },
+    { label: "Extinction", value: deepTimeProfileValue(profile.extinction) },
+    { label: "Living relatives", value: deepTimeProfileValue(profile.closestLivingRelatives) },
+    { label: "Surprising fact", value: deepTimeProfileValue(profile.surprisingFact) },
+  ];
+  if (revealed) {
+    rows.push(
+      { label: "World", value: deepTimeProfileValue(profile.world) },
+      { label: "Fossils found", value: deepTimeProfileValue(profile.fossilsFound) },
+    );
+  }
+  return rows.filter((row): row is { label: string; value: string } => {
+    if (!row.value) return false;
+    if (!revealed && deepTimeTextSpoils(row.value, species)) return false;
+    return true;
+  });
+}
+
+export function deepTimePreGuessCopy(species: DeepTimeSpecies): string[] {
+  return [species.guessHint, species.timeChip, species.group, species.size].filter(Boolean);
 }
 
 export function paleoPoint(site: DeepTimeSite): LngLat {
@@ -235,47 +415,107 @@ function pickFrom(
   return shuffle(eligible, rand)[0]?.id ?? null;
 }
 
+function scheduleWindow(pool: PoolItem[]): number {
+  const packSizes = (["dinosaurs", "ice", "recent"] as DeepTimePack[]).map(
+    (pack) => pool.filter((item) => item.pack === pack).length,
+  );
+  return deepTimeNoRepeatWindow(pool.length, Math.min(...packSizes));
+}
+
+const REQUIRED_PACKS: DeepTimePack[] = ["dinosaurs", "ice", "recent"];
+
+function uniquePackCount(days: string[][], pool: PoolItem[], pack: DeepTimePack): number {
+  const ids = new Set(pool.filter((item) => item.pack === pack).map((item) => item.id));
+  const seen = new Set<string>();
+  for (const day of days) {
+    for (const id of day) if (ids.has(id)) seen.add(id);
+  }
+  return seen.size;
+}
+
+/** How many species from a required pack today can use without starving later days in the window. */
+function requiredPackBudget(history: string[][], pool: PoolItem[], pack: DeepTimePack, window: number): number {
+  const packSize = pool.filter((item) => item.pack === pack).length;
+  let budget = packSize;
+  for (let ahead = 0; ahead < window; ahead++) {
+    const stillBlocked = history.slice(Math.max(0, history.length - (window - ahead)));
+    const used = uniquePackCount(stillBlocked, pool, pack);
+    const bound = packSize - used - ahead;
+    budget = Math.min(budget, bound);
+  }
+  return budget;
+}
+
+function scheduleDay(
+  day: string,
+  pool: PoolItem[],
+  blocked: Set<string>,
+  reserveRequired: boolean,
+  history: string[][],
+  window: number,
+): string[] {
+  const rand = mulberry32(hashString(`deep-time:${day}`));
+  const picks: string[] = [];
+  const budgets = new Map<DeepTimePack, number>();
+  if (reserveRequired) {
+    for (const pack of REQUIRED_PACKS) budgets.set(pack, requiredPackBudget(history, pool, pack, window));
+  }
+  for (const pack of REQUIRED_PACKS) {
+    if (reserveRequired && (budgets.get(pack) ?? 0) < 1) {
+      throw new Error(`Could not schedule Deep Time ${pack} for ${day}`);
+    }
+    const id = reserveRequired
+      ? pickFrom(pool, pack, new Set([...blocked, ...picks]), rand)
+      : pickFrom(pool, pack, new Set([...blocked, ...picks]), rand) ??
+        pickFrom(pool, pack, new Set(picks), rand);
+    if (!id) throw new Error(`Could not schedule Deep Time ${pack} for ${day}`);
+    picks.push(id);
+  }
+  while (picks.length < DEEP_TIME_PICKS) {
+    const taken = new Set([...blocked, ...picks]);
+    const extraPool = reserveRequired
+      ? pool.filter((item) => {
+          const budget = budgets.get(item.pack);
+          if (budget == null) return true;
+          const usedToday = picks.filter((id) => pool.find((entry) => entry.id === id)?.pack === item.pack).length;
+          return usedToday < budget;
+        })
+      : pool;
+    const id = pickFrom(extraPool, null, taken, rand);
+    if (!id) {
+      if (reserveRequired) throw new Error(`Could not fill Deep Time for ${day}`);
+      const fallback = pickFrom(pool, null, new Set(picks), rand);
+      if (!fallback) throw new Error(`Could not fill Deep Time for ${day}`);
+      picks.push(fallback);
+    } else {
+      picks.push(id);
+    }
+  }
+  return shuffle(picks, rand);
+}
+
 export function buildDeepTimeDaily(date: string, pool: PoolItem[]): string[] {
   if (pool.length < DEEP_TIME_PICKS) {
     throw new Error("Deep Time pool is too small");
   }
-  const packSizes = (["dinosaurs", "ice", "recent"] as DeepTimePack[]).map(
-    (pack) => pool.filter((item) => item.pack === pack).length,
-  );
-  const window = deepTimeNoRepeatWindow(pool.length, Math.min(...packSizes));
+  const legacyIds = new Set<string>(DEEP_TIME_LEGACY_SPECIES_IDS);
+  const legacyPool = pool.filter((item) => legacyIds.has(item.id));
   const start = DEEP_TIME_EPOCH;
   const days = Math.max(0, daysBetween(start, date));
   const usedByDay: string[][] = [];
 
   for (let offset = 0; offset <= days; offset++) {
     const day = addDays(start, offset);
+    const published = day <= DEEP_TIME_PUBLISHED_THROUGH;
+    const dayPool = published && legacyPool.length >= DEEP_TIME_PICKS ? legacyPool : pool;
+    const window = scheduleWindow(dayPool);
     const blocked = new Set<string>();
     for (let back = 1; back <= window; back++) {
       const prev = usedByDay[offset - back];
       if (!prev) continue;
       for (const id of prev) blocked.add(id);
     }
-    const rand = mulberry32(hashString(`deep-time:${day}`));
-    const picks: string[] = [];
-    const required: DeepTimePack[] = ["dinosaurs", "ice", "recent"];
-    for (const pack of required) {
-      const id =
-        pickFrom(pool, pack, new Set([...blocked, ...picks]), rand) ??
-        pickFrom(pool, pack, new Set(picks), rand);
-      if (!id) throw new Error(`Could not schedule Deep Time ${pack} for ${day}`);
-      picks.push(id);
-    }
-    while (picks.length < DEEP_TIME_PICKS) {
-      const id = pickFrom(pool, null, new Set([...blocked, ...picks]), rand);
-      if (!id) {
-        const fallback = pickFrom(pool, null, new Set(picks), rand);
-        if (!fallback) throw new Error(`Could not fill Deep Time for ${day}`);
-        picks.push(fallback);
-      } else {
-        picks.push(id);
-      }
-    }
-    usedByDay.push(shuffle(picks, rand));
+    usedByDay.push(scheduleDay(day, dayPool, blocked, !published, usedByDay, window));
   }
 
   return usedByDay[days] ?? [];
@@ -377,7 +617,23 @@ export function formatDeepTimeImageCredit(credit: DeepTimeImageCredit): string {
     .replace(/\.[A-Za-z0-9]+$/, "")
     .replace(/_/g, " ")
     .trim();
-  return `${title} · ${credit.artist} · ${credit.license}`;
+  const raw = `${title} · ${credit.artist} · ${credit.license}`;
+  let cleaned = raw.replace(/\bUnited States of America\b/gi, "").replace(/\bUnited States\b/gi, "");
+  cleaned = sanitizeSpoilerText(cleaned);
+  for (const place of DEEP_TIME_PLACE_WORDS) {
+    cleaned = cleaned.replace(new RegExp(`\\b${place.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi"), "");
+  }
+  cleaned = cleaned
+    .replace(/\bfrom\s*,/gi, ",")
+    .replace(/\bfrom\s*·/gi, "·")
+    .replace(/\bof\s*·/gi, "·")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+,/g, ",")
+    .replace(/,\s*·/g, " ·")
+    .replace(/\s+·\s+·/g, " · ")
+    .replace(/^[,\s·]+|[,\s·]+$/g, "")
+    .trim();
+  return cleaned || raw;
 }
 
 export function deepTimeCentroid(points: LngLat[]): LngLat {

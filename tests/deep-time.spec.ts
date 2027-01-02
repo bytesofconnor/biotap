@@ -26,6 +26,8 @@ test.describe("Deep Time Lost Worlds", () => {
     await expect(page.getByTestId("deep-time-hub")).toBeVisible();
     await page.getByTestId("deep-time-daily-card").click();
     await expect(page.getByTestId("deep-time-specimen")).toBeVisible();
+    await expect(page.getByTestId("specimen-cutout-plate")).toBeVisible();
+    await expect(page.getByTestId("deep-time-profile")).toBeVisible();
     await page.getByRole("button", { name: "See the ancient Earth →" }).click();
     await expect(page.getByTestId("deep-time-guess")).toBeVisible();
     await expect(page.getByTestId("deep-time-globe")).toBeVisible();
@@ -33,6 +35,7 @@ test.describe("Deep Time Lost Worlds", () => {
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("deep-time-reveal")).toBeVisible();
+    await expect(page.getByTestId("deep-time-profile")).toBeVisible();
     await expect(page.getByText("What we know:")).toBeVisible();
     await page.getByRole("button", { name: /See the/ }).click();
     await expect(page.getByTestId("deep-time-plates")).toBeVisible();

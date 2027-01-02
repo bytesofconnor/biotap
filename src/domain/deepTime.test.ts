@@ -1,8 +1,13 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { addDays } from "./daily";
 import { deepTimePool, DEEP_TIME_SPECIES } from "@/data/deepTime";
 import {
   DEEP_TIME_FULL_MARKS_KM,
+  DEEP_TIME_LEGACY_SPECIES_IDS,
   DEEP_TIME_MAX_SCORE,
+  DEEP_TIME_PUBLISHED_THROUGH,
   buildDeepTimeDaily,
   buildDeepTimePractice,
   deepTimeBaseScore,
@@ -10,7 +15,13 @@ import {
   deepTimeCentroid,
   deepTimeCoastNote,
   deepTimeMapCredit,
+  deepTimePhotoToggle,
+  deepTimePreGuessCopy,
+  deepTimeProfileRows,
+  deepTimeShownCredit,
+  deepTimeShownImage,
   deepTimeSourcesForPack,
+  deepTimeTextSpoils,
   formatDeepTimeEarthLabel,
   formatDeepTimeImageCredit,
   formatDeepTimeShareText,
@@ -53,10 +64,62 @@ describe("Deep Time scoring", () => {
 describe("Deep Time scheduling", () => {
   const pool = deepTimePool();
 
-  it("keeps a 40-species pool and an 8-day no-repeat window", () => {
-    expect(DEEP_TIME_SPECIES).toHaveLength(40);
+  it("keeps a 104-species pool and a 19-day no-repeat window", () => {
+    expect(DEEP_TIME_SPECIES).toHaveLength(104);
+    expect(new Set(DEEP_TIME_SPECIES.map((species) => species.id)).size).toBe(104);
+    const recent = DEEP_TIME_SPECIES.filter((species) => species.pack === "recent").length;
+    expect(recent).toBe(24);
     expect(deepTimeNoRepeatWindow(40, 7)).toBe(6);
-    expect(deepTimeNoRepeatWindow(150, 40)).toBe(30);
+    expect(deepTimeNoRepeatWindow(104, 24)).toBe(19);
+    expect(deepTimeNoRepeatWindow(150, 40)).toBe(29);
+  });
+
+  it("ships a plate, profile, and at least 3 sites for every species", () => {
+    for (const species of DEEP_TIME_SPECIES) {
+      expect(species.plate, species.id).toBe(`/deep-time/plates/${species.id}.webp`);
+      expect(existsSync(join(process.cwd(), "public", species.plate)), species.id).toBe(true);
+      expect(species.sites.length, species.id).toBeGreaterThanOrEqual(3);
+      expect(species.siteCount, species.id).toBe(species.sites.length);
+      expect(species.profile.sources.length, species.id).toBeGreaterThan(0);
+      expect(species.profile.lived, species.id).toBeTruthy();
+      expect(species.profile.intro, species.id).toBeTruthy();
+      expect(deepTimeShownImage(species, "plate")).toBe(species.plate);
+      expect(deepTimeShownCredit(species, "plate")).toEqual(species.plateCredit);
+      if (deepTimePhotoToggle(species)) {
+        expect(species.derivedFromPhoto).toBe(false);
+        expect(species.photo).toBeTruthy();
+        expect(deepTimeShownImage(species, "photo")).toBe(species.photo);
+        expect(deepTimeShownCredit(species, "photo")).toEqual(species.photoCredit);
+        expect(species.photoCredit?.page).not.toBe(species.plateCredit.page);
+      } else {
+        expect(species.derivedFromPhoto).toBe(true);
+        expect(deepTimeShownCredit(species, "photo")).toEqual(species.plateCredit);
+      }
+    }
+  });
+
+  it("keeps pre-guess copy free of place spoilers", () => {
+    for (const species of DEEP_TIME_SPECIES) {
+      for (const text of [...deepTimePreGuessCopy(species), species.profile.intro ?? ""]) {
+        if (!text) continue;
+        if (text === species.profile.intro && deepTimeTextSpoils(text, species)) continue;
+        expect(deepTimeTextSpoils(text, species), `${species.id}: ${text}`).toBe(false);
+      }
+      for (const row of deepTimeProfileRows(species, false)) {
+        expect(deepTimeTextSpoils(row.value, species), `${species.id} ${row.label}`).toBe(false);
+      }
+    }
+  });
+
+  it("leaves published Deep Time days on the original 40-species pool", () => {
+    const pool = deepTimePool();
+    const legacy = new Set<string>(DEEP_TIME_LEGACY_SPECIES_IDS);
+    for (const date of ["2027-01-01", DEEP_TIME_PUBLISHED_THROUGH]) {
+      const day = buildDeepTimeDaily(date, pool);
+      expect(day.every((id) => legacy.has(id)), date).toBe(true);
+    }
+    const later = buildDeepTimeDaily("2027-01-03", pool);
+    expect(later).toHaveLength(5);
   });
 
   it("builds a mixed five-species day with no repeats inside the window", () => {
@@ -68,14 +131,22 @@ describe("Deep Time scheduling", () => {
     expect(packs).toContain("ice");
     expect(packs).toContain("recent");
 
-    const window = deepTimeNoRepeatWindow(pool.length, 7);
+    const minPack = Math.min(
+      ...(["dinosaurs", "ice", "recent"] as const).map(
+        (pack) => pool.filter((item) => item.pack === pack).length,
+      ),
+    );
+    const window = deepTimeNoRepeatWindow(pool.length, minPack);
+    expect(window).toBeGreaterThanOrEqual(19);
     const lastSeen = new Map<string, number>();
-    for (let i = 0; i < window + 3; i++) {
-      const date = `2027-01-${String(i + 1).padStart(2, "0")}`;
+    for (let i = 0; i < 60; i++) {
+      const date = addDays("2027-01-03", i);
       const ids = buildDeepTimeDaily(date, pool);
+      expect(ids).toHaveLength(5);
+      expect(new Set(ids).size).toBe(5);
       for (const id of ids) {
         const prev = lastSeen.get(id);
-        if (prev != null) expect(i - prev).toBeGreaterThan(window);
+        if (prev != null) expect(i - prev, `${id} on ${date}`).toBeGreaterThan(window);
         lastSeen.set(id, i);
       }
     }

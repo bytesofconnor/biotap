@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { DeepTimeProfile } from "@/components/deepTime/DeepTimeProfile";
+import { DeepTimeSpecimenStage } from "@/components/deepTime/DeepTimeSpecimenStage";
 import { LazyDeepTimeGlobe } from "@/components/deepTime/LazyDeepTimeGlobe";
-import { deepTimePool, getDeepTimeSpecies } from "@/data/deepTime";
+import { DEEP_TIME_COUNT, deepTimePool, getDeepTimeSpecies } from "@/data/deepTime";
 import { isIsoDate, todayIso } from "@/domain/daily";
 import {
   DEEP_TIME_MAX_SCORE,
@@ -16,7 +18,6 @@ import {
   deepTimePuzzleNumber,
   formatDeepTimeDistance,
   formatDeepTimeEarthLabel,
-  formatDeepTimeImageCredit,
   formatDeepTimeShareText,
   oldestYearsBackLabel,
   paleoPoint,
@@ -24,6 +25,7 @@ import {
   type DeepTimeGuess,
   type DeepTimePack,
   type DeepTimeSpecies,
+  type DeepTimeSpecimenView,
 } from "@/domain/deepTime";
 import { persistDeepTimeRunRemote } from "@/lib/convexDeepTime";
 import {
@@ -105,6 +107,7 @@ function DeepTimeGameReady({ dateParam, modeParam, packParam }: Props) {
   const [shareNote, setShareNote] = useState<string | null>(null);
   const [shelfCount, setShelfCount] = useState(() => readFossilShelf().length);
   const [newFossils, setNewFossils] = useState(0);
+  const [specimenView, setSpecimenView] = useState<DeepTimeSpecimenView>("plate");
   const liveRef = useRef<HTMLDivElement | null>(null);
 
   const species = getDeepTimeSpecies(speciesIds[roundIndex] ?? "") ?? null;
@@ -214,6 +217,7 @@ function DeepTimeGameReady({ dateParam, modeParam, packParam }: Props) {
     setPin(null);
     setDrift(0);
     setInfoOpen(false);
+    setSpecimenView("plate");
     setPhase("specimen");
   }
 
@@ -277,7 +281,7 @@ function DeepTimeGameReady({ dateParam, modeParam, packParam }: Props) {
         ))}
         <Link href="/deep-time/shelf" className="ds-card flex items-center justify-between p-3">
           <span>
-            Fossil Shelf · {shelfCount} of 40 found
+            Fossil Shelf · {shelfCount} of {DEEP_TIME_COUNT} found
             <span className="mt-1 block text-xs text-[var(--ink-muted)]">Kept apart from the living species count</span>
           </span>
           <span className="text-[var(--accent-emerald)]">View →</span>
@@ -333,10 +337,7 @@ function DeepTimeGameReady({ dateParam, modeParam, packParam }: Props) {
       {phase === "specimen" ? (
         <section data-testid="deep-time-specimen">
           <h1 className="font-serif text-3xl">{species.common}</h1>
-          <div className="deep-time-stage mt-3">
-            <span className="deep-time-chip deep-time-chip-brass absolute left-3 top-3 z-10">{species.timeChip}</span>
-            <img src={species.image} alt={`${species.common} museum specimen`} />
-          </div>
+          <DeepTimeSpecimenStage species={species} view={specimenView} onView={setSpecimenView} />
           <p className="mt-3 italic text-[var(--ink-secondary)]">{species.binomial}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <span className="deep-time-chip">{species.group}</span>
@@ -345,9 +346,9 @@ function DeepTimeGameReady({ dateParam, modeParam, packParam }: Props) {
             </span>
             <span className="deep-time-chip">{species.size}</span>
           </div>
+          <DeepTimeProfile species={species} revealed={false} />
           <h2 className="mt-4 font-serif text-xl">Where did it live?</h2>
           <p className="mt-1 text-[var(--ink-secondary)]">{species.guessHint}</p>
-          <p className="mt-2 text-xs text-[var(--ink-muted)]">{formatDeepTimeImageCredit(species.imageCredit)}</p>
           <button type="button" className="ds-btn-primary mt-4 w-full" onClick={() => setPhase("guess")}>
             See the ancient Earth →
           </button>
@@ -358,7 +359,7 @@ function DeepTimeGameReady({ dateParam, modeParam, packParam }: Props) {
         <section className="deep-time-play-guess" data-testid="deep-time-guess">
           <div className="deep-time-guess-side">
             <div className="deep-time-guess-compact mb-3 flex items-center gap-2">
-              <img src={species.image} alt="" width={44} height={44} className="rounded-lg object-contain" />
+              <img src={species.plate} alt="" width={44} height={44} loading="lazy" className="deep-time-guess-thumb rounded-lg object-contain" />
               <div className="min-w-0">
                 <div className="truncate font-serif text-lg">{species.common}</div>
                 <div className="text-xs text-[var(--ink-muted)]">Where did it live?</div>
@@ -369,10 +370,7 @@ function DeepTimeGameReady({ dateParam, modeParam, packParam }: Props) {
                 Round {roundIndex + 1} · {species.timeChip}
               </p>
               <h1 className="mt-1 font-serif text-3xl">{species.common}</h1>
-              <div className="deep-time-stage mt-3">
-                <span className="deep-time-chip deep-time-chip-brass absolute left-3 top-3 z-10">{species.timeChip}</span>
-                <img src={species.image} alt={`${species.common} museum specimen`} />
-              </div>
+              <DeepTimeSpecimenStage species={species} view={specimenView} onView={setSpecimenView} compact />
               <p className="mt-3 italic text-[var(--ink-secondary)]">{species.binomial}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <span className="deep-time-chip">{species.group}</span>
@@ -457,7 +455,7 @@ function DeepTimeGameReady({ dateParam, modeParam, packParam }: Props) {
               <span className="deep-time-chip">Your pin</span>
               <span className="deep-time-chip">Fossil sites · {species.siteCount}</span>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">{species.lived}</p>
+            <DeepTimeProfile species={species} revealed />
             <p className="deep-time-note">
               <b className="text-[var(--accent-sky)]">What we know:</b> dots are recorded fossil finds, not every place it
               lived. Coastlines are one reconstruction and differ a little between scientific models.

@@ -4,7 +4,7 @@ import { buildDeepTimePuzzleSeedRows, buildDeepTimeSpeciesSeedRows } from "./dee
 describe("Deep Time Convex seed", () => {
   it("is deterministic and covers the archive window", () => {
     const species = buildDeepTimeSpeciesSeedRows();
-    expect(species).toHaveLength(40);
+    expect(species).toHaveLength(104);
     expect(species[0]?.sitesJson.length).toBeGreaterThan(10);
     const first = buildDeepTimePuzzleSeedRows("2027-01-01");
     const second = buildDeepTimePuzzleSeedRows("2027-01-01");
