@@ -45,7 +45,7 @@ export const listSpecies = query({
     }),
   ),
   handler: async (ctx) => {
-    const rows = await ctx.db.query("deepTimeSpecies").take(80);
+    const rows = await ctx.db.query("deepTimeSpecies").take(200);
     return rows.map((row) => ({
       speciesId: row.speciesId,
       pack: row.pack,

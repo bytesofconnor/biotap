@@ -28,7 +28,12 @@ export function FossilShelf() {
           return (
             <div key={species.id} className="ds-card p-2" style={{ opacity: owned ? 1 : 0.72 }}>
               {owned ? (
-                <img src={species.image} alt="" className="h-24 w-full object-contain" />
+                <img
+                  src={species.plate}
+                  alt=""
+                  loading="lazy"
+                  className="fossil-shelf-plate h-24 w-full object-contain p-1"
+                />
               ) : (
                 <div className="fossil-shelf-empty" aria-hidden="true" />
               )}
